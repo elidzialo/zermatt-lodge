@@ -7,9 +7,19 @@
 // POST {action:"review", t, rating, comment}                         one review per completed, paid stay
 // Each listing has rental_type ("short" | "long") and let (long-term let details, or null).
 // Never returns host emails/phones, street addresses or iCal tokens.
+// Ranking (29 Nov 2026, docs/RANKING.md): list returns listings in rank order (BookHomes' own / admin-featured homes first,
+// then by score) and adds rank (1 = first), featured and is_new to each listing; search results come in the same order.
+// GET|POST ?action=rank_refresh (header x-cron-secret)   recompute bookhomes.listing_rank (pg_cron nightly)
 import { isValidIsoDate, ukToday } from "../_shared/util.ts";
 import { EMAIL_RE, features, getSetting, handle, HttpError, int, jsonRes, readBody, slugify, sql, str, UUID_RE } from "../_shared/bh.ts";
 import { lines, quote } from "../_shared/bh_quote.ts";
+import { computeRanks, loadRanks } from "../_shared/bh_rank.ts";
+
+async function cronOk(req: Request): Promise<boolean> {
+  const given = req.headers.get("x-cron-secret") ?? "";
+  const row = await sql`select value #>> '{}' as v from bookhomes.settings where key = 'cron_secret'`;
+  return !!row.length && !!given && given === row[0].v;
+}
 
 // Lookup key for an existing slug: same cleaning as slugify but no length cut (older slugs can be longer than 60).
 function slugKey(s: string): string {
@@ -30,8 +40,9 @@ async function listAll(where?: { slug?: string }) {
                                          where c.status = 'available') as p
                             from unnest(${ids}::bigint[]) as x(id)`;
   const featured = await getSetting<number[]>("featured_listings", []);
+  const ranks = await loadRanks();
   // deno-lint-ignore no-explicit-any
-  return ls.map((l: any) => {
+  const out = ls.map((l: any) => {
     const st = stats.find((s: { listing_id: number }) => Number(s.listing_id) === Number(l.id));
     return {
       ...l,
@@ -50,16 +61,31 @@ async function listAll(where?: { slug?: string }) {
       // Listing type (29 Nov 2026): "long" = long-term let, monthly rent in let.rent_pcm, enquiries only (never booked or paid here)
       rental_type: l.business?.rental_type === "long" ? "long" : "short",
       let: l.business?.rental_type === "long" ? (l.business?.let ?? null) : null,
-      featured: featured.includes(Number(l.id)),
+      featured: featured.includes(Number(l.id)) || !!ranks.get(Number(l.id))?.featured,
+      is_new: !!ranks.get(Number(l.id))?.is_new,
+      rank: ranks.get(Number(l.id))?.position ?? null,
       ...(l.extra_guest_fee !== undefined ? { extra_guest_fee: Number(l.extra_guest_fee), pet_fee: Number(l.pet_fee) } : {}),
     };
   });
+  return sortByRank(out);
+}
+
+// Rank order: featured first, then rank position; listings without a rank yet keep the old order at the end of their group.
+// deno-lint-ignore no-explicit-any
+function sortByRank<T extends { featured?: boolean; rank?: number | null }>(xs: T[]): T[] {
+  return xs.map((x, i) => [x, i] as const).sort(([a, i], [b, j]) =>
+    Number(!!b.featured) - Number(!!a.featured) || (a.rank ?? 1e9) - (b.rank ?? 1e9) || i - j).map(([x]) => x);
 }
 
 Deno.serve(handle(async (req) => {
   const u = new URL(req.url);
   if (req.method === "GET") {
     const action = u.searchParams.get("action") ?? "list";
+    if (action === "rank_refresh") {
+      if (!(await cronOk(req))) throw new HttpError(401, "Not allowed");
+      const r = await computeRanks();
+      return jsonRes({ ok: true, ranked: r ? r.length : null, busy: r === null });
+    }
     if (action === "list") {
       return jsonRes({ updated: new Date().toISOString(), listings: await listAll() }, 200, { "Cache-Control": "public, max-age=60" });
     }
@@ -100,6 +126,9 @@ Deno.serve(handle(async (req) => {
           out.push({ id: Number(l.id), available: false, reason: (e as { code?: string }).code ?? "NOT_AVAILABLE", message: e instanceof HttpError && e.status < 500 ? e.message : undefined });
         }
       }
+      const rk = await loadRanks(); // same order as the list: available homes first by rank, then the rest
+      const pos = (id: number) => (rk.get(id)?.featured ? 0 : 1e6) + (rk.get(id)?.position ?? 1e5);
+      out.sort((a, b) => Number(!!b.available) - Number(!!a.available) || pos(a.id) - pos(b.id));
       return jsonRes({ check_in: ci, check_out: co, guests, results: out }, 200, { "Cache-Control": "public, max-age=60" });
     }
     if (action === "review_info") {
@@ -115,6 +144,11 @@ Deno.serve(handle(async (req) => {
   }
 
   if (req.method !== "POST") throw new HttpError(405, "Method not allowed");
+  if (u.searchParams.get("action") === "rank_refresh") {
+    if (!(await cronOk(req))) throw new HttpError(401, "Not allowed");
+    const r = await computeRanks();
+    return jsonRes({ ok: true, ranked: r ? r.length : null, busy: r === null });
+  }
   const body = await readBody(req, 4000);
   if (body.action === "alert") {
     const email = (str(body.email, 200) ?? "").toLowerCase();

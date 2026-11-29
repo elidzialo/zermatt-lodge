@@ -12,6 +12,7 @@ import { money } from "../_shared/bh_quote.ts";
 import { normalisePlace } from "../_shared/bh_town.ts";
 import { sendSms, smsText } from "../_shared/bh_sms.ts";
 import { rateLimit } from "../_shared/bh.ts"; // payouts: kept on its own line so it merges cleanly
+import { computeRanks, loadRanks, ownHostIds } from "../_shared/bh_rank.ts"; // ranking (29 Nov 2026): rank_list, rank_refresh
 
 // Refund maths for a guest cancellation, by the listing's policy (same wording as checkout):
 //   flexible: 100% up to 1 day before check-in; moderate: 100% up to 5 days before, 50% after; strict: 100% up to 14 days,
@@ -45,7 +46,7 @@ const page = (b: Record<string, unknown>) => ({ limit: int(b.limit, 1, 500) ?? 1
 // Keep in step with RESERVED in build_listings.py.
 const RESERVED_SLUGS = new Set(["guides", "host", "admin", "stays", "api", "terms", "privacy", "become-a-host", "booking", "booked", "review",
   "assets", "kosher", "kosher-homes", "login", "search", "about", "contact", "help", "sitemap", "robots", "llms", "listing", "listings", "data",
-  "public", "index", "booking-confirmed", "booking-cancelled", "favicon", "saved", "ical", "wishlist", "wishlists", "account", "trips", "hosts"]);
+  "public", "index", "booking-confirmed", "booking-cancelled", "favicon", "saved", "ical", "wishlist", "wishlists", "account", "trips", "hosts", "how-we-rank"]);
 
 async function safeSlug(id: number, slug: string): Promise<string> {
   if (!RESERVED_SLUGS.has(slug)) return slug;
@@ -441,6 +442,22 @@ Deno.serve(handle(async (req) => {
       const out = rows.map((r: any) => ({ ...r, featured: featured.includes(Number(r.id)) }));
       if (b.format === "csv") return new Response(csv(out), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="listings.csv"' } });
       return jsonRes({ rows: out, limit, offset });
+    }
+
+    // Ranking (29 Nov 2026, docs/RANKING.md): every live listing in rank order with its score parts, so the owner can see why
+    case "rank_refresh":
+    case "rank_list": {
+      if (action === "rank_refresh") { await computeRanks(); await audit(admin, "rank_refresh", "listing_rank", "all", {}); }
+      const ranks = await loadRanks();
+      const ls = await sql`select p.id, p.title, p.slug, p.city, p.bedrooms, p.approved_at, coalesce(p.business->>'rental_type', 'short') rental_type,
+                                  l.host_id::text host_id, p.host_name from bookhomes.public_listings p join bookhomes.listings l on l.id = p.id`;
+      const own = await ownHostIds();
+      const featured = await getSetting<number[]>("featured_listings", []);
+      // deno-lint-ignore no-explicit-any
+      const rows = ls.map((l: any) => ({ ...l, id: Number(l.id), own: own.includes(l.host_id), admin_featured: featured.includes(Number(l.id)), ...(ranks.get(Number(l.id)) ?? {}) }))
+        // deno-lint-ignore no-explicit-any
+        .sort((a: any, b: any) => (a.position ?? 1e9) - (b.position ?? 1e9));
+      return jsonRes({ rows });
     }
 
     case "list_payouts": {

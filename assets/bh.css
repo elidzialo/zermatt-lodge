@@ -196,6 +196,10 @@ ul,ol{list-style:none}
 .heart .ic{width:26px;height:26px;fill:rgba(0,0,0,.45);stroke:#fff;stroke-width:2;transition:transform .15s}
 .heart:hover .ic{transform:scale(1.08)}
 .heart[aria-pressed="true"] .ic{fill:var(--accent)}
+/* Ranking badges (29 Nov 2026, /how-we-rank): "Featured" = BookHomes' own or admin-featured home, "New" = approved in the last 30 days */
+.cbadge{position:absolute;top:12px;left:12px;z-index:2;background:rgba(255,255,255,.95);color:var(--ink);font-size:12px;font-weight:700;line-height:1;padding:6px 9px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.16);pointer-events:none;letter-spacing:.01em}
+.cbadge.new{color:var(--brand-ink,var(--ink))}
+.rhead .howrank{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .cnav{position:absolute;top:50%;margin-top:-16px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.18);opacity:0;transition:opacity .15s;z-index:2}
 .cnav .ic{width:14px;height:14px;stroke-width:2.6}
 .cnav.prev{left:12px}.cnav.next{right:12px}
@@ -419,6 +423,12 @@ details>p{margin-top:10px;color:var(--ink-2)}
 .page p,.page li{margin-bottom:10px}
 .page ul.dots{list-style:disc;padding-left:22px}
 .page a:not(.btn){font-weight:600}
+.page .tbl-wrap{overflow-x:auto;margin:6px 0 16px}
+.page .rank-tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.page .rank-tbl th,.page .rank-tbl td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--line)}
+.page .rank-tbl thead th{font-size:13px;color:var(--muted);font-weight:700}
+.page .rank-tbl td:nth-child(2){white-space:nowrap;font-weight:700}
+@media (max-width:560px){.page .rank-tbl thead{display:none}.page .rank-tbl tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.page .rank-tbl th,.page .rank-tbl td{display:inline;border:0;padding:0}.page .rank-tbl td:nth-child(2)::before{content:" "}.page .rank-tbl td:nth-child(3){display:block;margin-top:4px;color:var(--muted)}}
 .draft{background:var(--accent-tint);border:1px solid var(--accent);color:#5c3c12;border-radius:12px;padding:12px 14px;font-weight:600;margin-bottom:22px}
 .hero2{padding:56px 0 32px;text-align:center}
 .hero2 h1{font-size:clamp(30px,5vw,52px);line-height:1.08;max-width:880px;margin:0 auto}

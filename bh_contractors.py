@@ -89,7 +89,7 @@ def crew(listings):
 
 
 def _sort(ls):
-    return sorted(ls, key=lambda l: (-(l.get("bedrooms") or 0), -(l.get("max_guests") or 0), l["id"]))
+    return B.ranked(ls)  # shared ranking (docs/RANKING.md): Featured first, then rank
 
 
 def _yn(v):

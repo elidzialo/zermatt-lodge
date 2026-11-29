@@ -216,11 +216,17 @@ function card(l, i){
   var pbtn = r && r.total_pence ? '<button type="button" class="prbtn" aria-expanded="false" aria-label="Price details: ' + money(r.total_pence / 100) + ' total"><b>' + money(r.total_pence / 100) + "</b> total" + (r.nights ? " for " + plural(r.nights, "night") : "") + "</button>" : "";
   return '<article class="card" data-id="' + l.id + '"' + ((l["for"] || []).length ? ' data-for="' + esc(l["for"].join(" ")) + '"' : "") + '><div class="cph"><div class="track">' + slides + "</div>" + nav +
     '<button type="button" class="heart" aria-pressed="' + (isSaved(l.id) ? "true" : "false") + '" aria-label="Save ' + esc(l.title) + '">' + icon("heart") + "</button>" +
-    '<div class="cdots" aria-hidden="true">' + dots + "</div></div>" +
+    '<div class="cdots" aria-hidden="true">' + dots + "</div>" + badgeHtml(l) + "</div>" +
     '<a class="meta" href="' + href + '"><span class="l1"><b>' + esc(place) + "</b>" + (rv.count ? '<span class="rt">' + icon("star", "ic st") + (+rv.average).toFixed(2) + " (" + rv.count + ")</span>" : "") + "</span>" +
     '<span class="l2">' + esc(l.title) + '</span><span class="l2">' + plural(l.bedrooms, "bedroom") + " · " + (isLongL(l) ? "To rent by the month" : plural(l.max_guests, "guest")) + "</span>" +
     '<span class="l2 l-d">' + dates + "</span>" + (price ? '<span class="pr">' + price + "</span>" : "") + "</a>" + (pbtn ? '<div class="pr">' + pbtn + "</div>" : "") + "</article>";
 }
+/* Ranking badge, same as card_badge() in build_listings.py: "Featured" (BookHomes' own or admin-featured) or "New" (approved in
+   the last 30 days). Explained on /how-we-rank. */
+function badgeHtml(l){ return l.featured ? '<span class="cbadge">Featured</span>' : l.is_new ? '<span class="cbadge new">New</span>' : ""; }
+/* Shared ranking (docs/RANKING.md): Featured first, then the API's rank; with dates, unavailable homes are already filtered out */
+function rankSort(ls){ return ls.map(function(l, i){ return [l, i]; }).sort(function(a, b){
+  return (b[0].featured ? 1 : 0) - (a[0].featured ? 1 : 0) || (a[0].rank || 1e6) - (b[0].rank || 1e6) || a[1] - b[1]; }).map(function(x){ return x[0]; }); }
 function saved(){ try { return JSON.parse(localStorage.getItem("bh_saved") || "[]"); } catch (e) { return []; } }
 function isSaved(id){ return saved().indexOf(+id) >= 0; }
 function toggleSaved(id){ var s = saved(), k = s.indexOf(+id); if (k >= 0) s.splice(k, 1); else s.push(+id); try { localStorage.setItem("bh_saved", JSON.stringify(s)); } catch (e) {} toast(k < 0 ? "Saved to your list" : "Removed from your list", k < 0); return k < 0; }
@@ -724,9 +730,9 @@ fetch("/api/bh/listings?action=list", {headers: {"Accept": "application/json"}})
   .then(function(j){
     if (!j || !Array.isArray(j.listings) || !j.listings.length) return;
     var byId = {}; S.listings.forEach(function(l){ byId[l.id] = l; });
-    var sig = function(){ return S.listings.map(function(l){ return [l.id, l.from_price, l.max_guests, l.tags.join("+"), (l["for"] || []).join("+"), (l.reviews || {}).count].join(":"); }).join("|"); };
+    var sig = function(){ return S.listings.map(function(l){ return [l.id, l.from_price, l.max_guests, l.tags.join("+"), (l["for"] || []).join("+"), (l.reviews || {}).count, l.featured ? 1 : 0, l.is_new ? 1 : 0].join(":"); }).join("|"); };
     var before = categoryRow().join(","), s0 = sig();
-    S.listings = j.listings.map(function(l){ return prep(l, byId[+l.id]); });
+    S.listings = rankSort(j.listings.map(function(l){ return prep(l, byId[+l.id]); }));
     if (categoryRow().join(",") !== before) drawCats();
     if (sig() !== s0) render();
   }).catch(function(){});

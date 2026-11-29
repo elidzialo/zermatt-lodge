@@ -55,7 +55,7 @@ EMAIL = _SITE_CONTACT.get("email", "")
 # Top-level paths a listing can never take (also enforced in the bookhomes-host / bookhomes-admin functions).
 RESERVED = {"guides", "host", "admin", "stays", "api", "terms", "privacy", "become-a-host", "booking", "booked", "review",
             "assets", "kosher", "kosher-homes", "login", "search", "about", "contact", "help", "sitemap", "robots", "llms",
-            "listing", "listings", "data", "public", "saved", "stays-in", "areas", "contractors", "long-term-lets", "wishlists", "trips", "hosts", "ai", "index", "booking-confirmed", "booking-cancelled", "favicon"}
+            "listing", "listings", "data", "public", "saved", "stays-in", "areas", "contractors", "long-term-lets", "wishlists", "trips", "hosts", "ai", "index", "booking-confirmed", "booking-cancelled", "favicon", "how-we-rank"}
 
 HOME_TITLE = "Holiday Homes in Manchester & Liverpool | Book Homes"  # build() rewrites from live areas
 HOME_DESC = ("Whole holiday homes in Manchester, Prestwich and Liverpool, booked direct. Kosher-friendly, no booking fees. "
@@ -492,7 +492,7 @@ def footer():
   <div class="ft-cols{' ft-4' if wo_html else ''}">
     <div><h2 class="ft-wm">Book<b>Homes</b></h2><a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a><a href="/long-term-lets">Long-term lets</a><a href="/zermatt-lodge">Zermatt Lodge, Liverpool</a><a href="/guides">Liverpool guides</a></div>
     <div><h2>Hosting</h2><a href="/hosts">Host with us</a><a href="/become-a-host">List your property</a><a href="/hosts/landlords-long-term">Landlords: long-term lets</a><a href="/ai">BookHomes AI</a><a href="/host">Host login</a><a href="/terms/hosts">Host terms</a></div>
-    <div><h2>Support</h2>{sup}<a href="/terms/guests">Guest terms</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Support</h2>{sup}<a href="/terms/guests">Guest terms</a><a href="/privacy">Privacy</a><a href="/how-we-rank">How we rank homes</a></div>
     {wo_html}
   </div>
   <div class="ft-legal"><span>© 2026 Book Homes, UK holiday homes in Manchester, Liverpool, London and Gateshead</span><span>A booking platform. Each stay is provided by its host. No booking fees for guests.</span></div>
@@ -582,6 +582,23 @@ def card_photos(l, extras):
             for p in ph if p.get("url")][:5]
 
 
+def rank_key(l):
+    """Shared listing order (docs/RANKING.md): Featured homes (BookHomes' own, or featured by an admin) first, then the rank the
+    listings API computed (bookhomes.listing_rank). Listings without a rank yet go after the ranked ones, by id."""
+    return (0 if l.get("featured") else 1, l.get("rank") or 10 ** 6, l["id"])
+
+
+def ranked(listings):
+    return sorted(listings, key=rank_key)
+
+
+def card_badge(l):
+    """Small label on the card photo: "Featured" (BookHomes' own or admin-featured, see /how-we-rank) or "New" (approved in the
+    last 30 days). Mirrored in stays.js and bh-area.js."""
+    t = "Featured" if l.get("featured") else "New" if l.get("is_new") else ""
+    return f'<span class="cbadge{" new" if t == "New" else ""}">{t}</span>' if t else ""
+
+
 def card_html(l, eager=False):
     """Airbnb-style card: 20:19 photo carousel with dots and a heart, then place, name, rooms, price. Same markup as stays.js."""
     # Slides 3+ carry data-src: stays.js loads them when the card is first hovered, touched, focused or scrolled
@@ -603,7 +620,7 @@ def card_html(l, eager=False):
              else f'<span class="from">From</span> <b>{money(l["from_price"])}</b> night' if l.get("from_price")
              else '<b>Add dates</b> for prices')
     dfor = f' data-for="{esc(" ".join(l["for"]))}"' if l.get("for") else ""
-    return (f'<article class="card" data-id="{l["id"]}"{dfor}><div class="cph"><div class="track">{slides}</div>{nav}'
+    return (f'<article class="card" data-id="{l["id"]}"{dfor}><div class="cph"><div class="track">{slides}</div>{nav}{card_badge(l)}'
             f'<button type="button" class="heart" aria-pressed="false" aria-label="Save {esc(l["title"])}">{icon("heart")}</button>'
             f'<div class="cdots" aria-hidden="true">{dots}</div></div>'
             f'<a class="meta" href="{esc(l["url"])}"><span class="l1"><b>{esc(place)}</b>{rating}</span>'
@@ -794,7 +811,8 @@ def home_page(listings, guides, path="/", preset=None, title=HOME_TITLE, desc=HO
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]})
     data = {"listings": [{k: (public_kosher(l) if k == "kosher" else l.get(k)) for k in ("id", "slug", "title", "city", "area", "max_guests", "bedrooms", "beds", "baths", "amenities",
                                                  "categories", "business", "kosher", "monthly_discount_pct", "max_nights", "lat", "lng",
-                                                 "from_price", "cleaning_fee", "reviews", "url", "card_photos", "tags", "legacy_source", "pets_allowed", "for", "rental_type")}
+                                                 "from_price", "cleaning_fee", "reviews", "url", "card_photos", "tags", "legacy_source", "pets_allowed", "for", "rental_type",
+                                                 "featured", "is_new", "rank")}
                          for l in listings],
             "tags": {k: list(v) for k, v in FEATURE_TAGS.items()}, "reserved": sorted(RESERVED), "nearby": NEARBY,
             "preset": preset or [], "amenity_labels": AMENITY_LABELS, "for": [k for k, _, _ in FOR_PRESETS], "pinned": pinned_areas()}
@@ -830,7 +848,7 @@ def home_page(listings, guides, path="/", preset=None, title=HOME_TITLE, desc=HO
   </div></div>
 </header>
 <main class="wrap home-main" id="content">
-<div class="rhead"><h1>{esc(h1)}</h1><p><span id="count">{count}</span><span class="dot-sep" aria-hidden="true">·</span><span>Total prices, no booking fees</span></p></div>
+<div class="rhead"><h1>{esc(h1)}</h1><p><span id="count">{count}</span><span class="dot-sep" aria-hidden="true">·</span><span>Total prices, no booking fees</span><span class="dot-sep" aria-hidden="true">·</span><a class="howrank" href="/how-we-rank">How we rank homes</a></p></div>
 {intro}
 {for_chips_html(listings) if path == "/" else ""}
 <div class="results" id="results"><div class="grid" id="grid">{cards or empty}</div><div class="mapview" id="mapview" hidden><div id="map" role="region" aria-label="Map of approximate locations"></div></div></div>
@@ -1510,8 +1528,11 @@ def build():
                   + (f', and we are now taking hosts in {esc(bh_areas.join(soon))}' if soon else "") + '. Total prices, no booking fees.</p>') if live else ""
     cities = [a["name"] for a, n, _ in bh_areas.status(listings) if n and not a.get("parent")][:2]
     home_title = f"Holiday Homes in {' & '.join(cities)} | Book Homes" if cities else HOME_TITLE
-    # Featured homes (admin Listings > Feature on homepage) come first on the homepage; the order is otherwise unchanged.
-    home_listings = sorted(all_listings, key=lambda l: not l.get("featured"))  # "/" also has the Long-term lets chip
+    # Shared ranking (docs/RANKING.md): Featured first, then the API's rank (bookhomes.listing_rank). "/" also has the Long-term lets chip
+    all_listings.sort(key=rank_key)
+    listings.sort(key=rank_key)
+    long_lets.sort(key=rank_key)
+    home_listings = all_listings
     write("index.html", home_page(home_listings, guides, title=home_title, desc=home_desc, intro=home_intro, areas=bh_areas.chips_html(listings)))
     write("kosher-homes/index.html", kosher_page(listings, guides))
     write("saved/index.html", saved_page(listings))

@@ -271,7 +271,7 @@ def _crumbs(items):
 
 
 def _sort(ls):
-    return sorted(ls, key=lambda l: (rent(l) or 1e9, l["id"]))
+    return B.ranked(ls)  # shared ranking (docs/RANKING.md): Featured first, then rank
 
 
 def _cards(ls):

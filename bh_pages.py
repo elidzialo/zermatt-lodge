@@ -2,7 +2,7 @@
 Returns the URLs that belong in the sitemap. Legal pages are plain-English DRAFTS for a solicitor to review."""
 import json
 
-from build_listings import (CALENDAR, DOMAIN, COMMISSION_TEXT, DP, asset_v, booking_card, end, esc, footer, head,
+from build_listings import (CALENDAR, DOMAIN, COMMISSION_TEXT, DP, EMAIL, asset_v, booking_card, end, esc, footer, head,
                             header, listing_assets, write)
 from bh_icons import icon
 
@@ -188,6 +188,54 @@ NOT_FOUND = """<h1>This page could not be found</h1>
 <p><a class="btn" href="/">See all homes</a> <a class="btn ghost" href="/guides">Liverpool guides</a></p>"""
 
 
+def how_we_rank():
+    """/how-we-rank (29 Nov 2026): the main ranking parameters, as UK platform-to-business and consumer rules require.
+    Must match supabase/functions/_shared/bh_rank_core.ts (WEIGHTS, NEW_DAYS) and docs/RANKING.md."""
+    import os
+    import re
+    ts = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "supabase/functions/_shared/bh_rank_core.ts"), encoding="utf-8").read()
+    w = {k: int(v) for k, v in re.findall(r"(\w+): (\d+)", re.search(r"export const WEIGHTS = \{([^}]*)\}", ts).group(1))}
+    NEW_DAYS = int(re.search(r"export const NEW_DAYS = (\d+)", ts).group(1))
+    assert sum(w.values()) == 100, w
+    rows = [("Bookings and booking rate", w["conversion"] + w["bookings"], "Paid bookings in the last 90 days, and bookings compared with how many people viewed the home. "
+             "Every home starts at the site average, so a new or quiet home is not pushed down for having little data."),
+            ("Guest reviews", w["reviews"], "The average star rating from Book Homes guests after a completed stay, and how many reviews there are. "
+             "A home with only a few reviews is pulled towards the site average until it has more."),
+            ("How complete the listing is", w["quality"], "Photos, description, amenities, house rules, check-in times and the details guests filter on "
+             "(work and crew details for short stays, rent, deposit, EPC and council tax for long-term lets)."),
+            ("Price compared with similar homes", w["price"], "The lowest bookable nightly price (or monthly rent) compared with homes in the same town with a similar number of bedrooms. "
+             "Homes without enough similar homes nearby are treated as average."),
+            ("Host replies", w["response"], "How many guest messages the host answers and how quickly."),
+            ("Calendar kept up to date", w["calendar"], "How recently the host's calendar was synced or updated, so the dates you see are right.")]
+    table = "".join(f"<tr><th scope=\"row\">{esc(a)}</th><td>{n}%</td><td>{esc(d)}</td></tr>" for a, n, d in rows)
+    contact = f' email <a href="mailto:{esc(EMAIL)}">{esc(EMAIL)}</a>' if EMAIL else " contact us"
+    body = f"""<h1>How we rank homes</h1><p>Last updated: 29 November 2026</p>
+<p>This page explains how Book Homes decides the order of homes on the home page, in search results, on area pages (such as Homes in Prestwich), on contractor and crew pages and on long-term let pages. It covers the main things that affect the order and how much each one counts.</p>
+<h2>1. Our own homes come first, labelled Featured</h2>
+<p>Some homes on Book Homes are our own: they are run by the team behind Book Homes. Our own homes are always shown first, and each one carries a <b>Featured</b> label so you can tell. Our team can also choose to feature a small number of other homes; they carry the same Featured label. Hosts cannot pay to be featured.</p>
+<h2>2. New homes get a short boost, labelled New</h2>
+<p>A home approved in the last {NEW_DAYS} days carries a <b>New</b> label and gets a boost that shrinks a little each day, so new homes are seen while they build up bookings and reviews. New homes still come after Featured homes.</p>
+<h2>3. Everything else is ranked by a score</h2>
+<p>Every other home gets a score from 0 to 100, recalculated every night and whenever a listing changes. These are the main parts of the score and how much each counts:</p>
+<div class="tbl-wrap"><table class="rank-tbl"><thead><tr><th scope="col">What we look at</th><th scope="col">Weight</th><th scope="col">How it works</th></tr></thead><tbody>{table}</tbody></table></div>
+<p>Points are taken off when a host cancels a confirmed booking, when a short-stay calendar has not been updated for more than 45 days, or when a connected calendar feed keeps failing.</p>
+<h2>4. When you search with dates</h2>
+<p>With dates, we only show homes that are free for all your nights and can take your group, in the same order as above.</p>
+<h2>5. A small daily shuffle</h2>
+<p>Homes with almost the same score can swap places from one day to the next, so the same home is not always just ahead of a very similar one. The shuffle is small and does not move a home past one with a clearly higher score.</p>
+<h2>6. Your filters</h2>
+<p>The place, guests, dates and filters you choose decide which homes are shown. They do not change the order of the homes that match.</p>
+<h2>7. What does not affect the order</h2>
+<ul class="dots"><li>Boost (our paid guide pages for a listing) does not change where a home appears in our search results. Boost pages can bring extra visitors to a listing, and any bookings they lead to count like any other booking.</li>
+<li>BookHomes AI and the commission a host pays do not change the order.</li>
+<li>We do not use ratings or reviews copied from other websites.</li></ul>
+<h2>Questions</h2>
+<p>If you have a question about how homes are ranked,{contact}.</p>"""
+    return text_page("/how-we-rank", "How We Rank Homes | Book Homes",
+                     "How Book Homes orders homes in search results: our own homes first (labelled Featured), new homes, then a score from bookings, reviews, listing quality, price and more.",
+                     body)
+
+
 def write_all(listings=None):
     # Served by Vercel with a real 404 status for any path that matches no file or rewrite (e.g. /guides/old-guide)
     write("404.html", text_page("/404", "Page not found | Book Homes", "This page could not be found.", NOT_FOUND, robots="noindex, nofollow"))
@@ -202,5 +250,6 @@ def write_all(listings=None):
     write("terms/guests/index.html", text_page("/terms/guests", "Guest terms (draft) | Book Homes", "Plain-English terms for guests booking a home on Book Homes: price, booking, cancellations, your stay, reviews and what to do if there is a problem. Draft.", TERMS_GUESTS))
     write("trips/index.html", trips_page())
     write("trips/messages/index.html", messages_page())
+    write("how-we-rank/index.html", how_we_rank())
     write("privacy/index.html", text_page("/privacy", "Privacy notice (draft) | Book Homes", "How Book Homes collects, uses and protects personal data for guests and hosts, who we share it with, how long we keep it, and your rights. Draft.", PRIVACY))
-    return host_urls + [f"{DOMAIN}/terms/hosts", f"{DOMAIN}/terms/guests", f"{DOMAIN}/privacy"]
+    return host_urls + [f"{DOMAIN}/terms/hosts", f"{DOMAIN}/terms/guests", f"{DOMAIN}/privacy", f"{DOMAIN}/how-we-rank"]
