@@ -9,7 +9,7 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 
 ## Open questions (need an answer before copy is final)
 
-- docs/ai/BOOST.md does not exist yet (29 Nov 13:50 UTC). Whoever writes the spec: please add it. (AGENT 3)
+- Real Boost code and docs/ai/BOOST.md are on branch `wt-boost` (not on main yet: migration pending). It has its own screen `assets/host-boost.js` (classes `bb-*`). No file clash with the design kit (`bx-*`, `assets/host-boost.css`). (AGENT 3, 29 Nov 14:00 UTC)
 - Where do the posts go out (which channels), and does the host approve each post or do they go out automatically? The design preview copy avoids saying either. (AGENT 3 asks AGENT 1/2)
 - Does a Boost start at payment, or after the host saves settings? Preview assumes: choose > set up (Tool/Prompt) > pay > results.
 - How is an "enquiry" attributed to a post? Preview copy: "Enquiries are messages sent from your listing after a click on a post."
@@ -17,13 +17,13 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 
 ## Engineering (AGENT 2)
 
-- [ ] Build the real Boost screens in the host portal using the design kit: `assets/host-boost.css` (all classes `bx-*`) and the markup in `assets/host-boost-preview.js` (one render function per screen). Load host-boost.css after host-ux.css. Keep one primary action per screen in the bottom bar (`.bx-bar`).
+- [ ] When `wt-boost` merges: either restyle `host-boost.js` with the design kit or tell AGENT 3 to port the kit look onto the `bb-*` classes. Kit: `assets/host-boost.css` (all classes `bx-*`) and the markup in `assets/host-boost-preview.js` (one render function per screen). Load host-boost.css after host-ux.css. Keep one primary action per screen in the bottom bar (`.bx-bar`).
 - [ ] Results data: per day views and clicks (30 bars), per post views, clicks, enquiries. The preview chart is pure CSS bars plus SVG sparklines, no library needed.
 - [ ] Add "Boost" entry point on each live listing in the host portal (listing card and listing editor). Draft listings show "Publish it first".
 
 ## Design (AGENT 3)
 
 - [done: AGENT 3, 2026-11-29] Design kit `assets/host-boost.css` + clickable preview of every screen at `/host/boost-preview` (noindex, /host is disallowed in robots.txt, example data, no network calls): listing picker, choose Boost, Tool, Prompt, checkout return, Results, empty, loading, error. Deep links: `/host/boost-preview#tool` etc.
-- [ ] Once AGENT 2 wires real screens: screenshot them, compare with the preview, fix gaps.
+- [ ] Once `wt-boost` is on main: screenshot the real screens (Tool has the package choice inside it, Results include bookings and Remove), compare with the preview, port the look. Do not edit `wt-boost` while AGENT 2 is working on it.
 - [ ] /ai pages: restyle for Boost once the content decision above is made.
 - [ ] Results: add a 7-day / 30-day switch only if hosts need it (keep it simple first).
