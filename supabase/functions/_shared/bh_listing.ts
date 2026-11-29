@@ -23,10 +23,18 @@ function cleanKosher(k: unknown) {
     kosher_shops: str(o.kosher_shops, 400), mikvah: str(o.mikvah, 300),
   };
 }
+// Work crew questions (all optional). van_parking_type: none / street / driveway / offroad_2plus; van_parking (true/false) is kept
+// for older pages and is true only for a driveway or off-road space. single_beds: number of separate single beds;
+// separate_beds is true when there are 2 or more. monthly_rates = "Weekly or monthly stays welcome". vat_invoice = host can give a VAT invoice.
+const VAN_TYPES = ["none", "street", "driveway", "offroad_2plus"];
 function cleanBusiness(b: unknown) {
   const o = (b && typeof b === "object" ? b : {}) as Record<string, unknown>;
-  return { desk: bool(o.desk), wifi_mbps: int(o.wifi_mbps, 1, 10000), van_parking: bool(o.van_parking),
-    separate_beds: bool(o.separate_beds), monthly_rates: bool(o.monthly_rates) };
+  const vt = VAN_TYPES.includes(String(o.van_parking_type)) ? String(o.van_parking_type) : null;
+  const sb = int(o.single_beds, 0, 30);
+  return { desk: bool(o.desk), wifi_mbps: int(o.wifi_mbps, 1, 10000),
+    van_parking: vt ? vt === "driveway" || vt === "offroad_2plus" : bool(o.van_parking), van_parking_type: vt,
+    separate_beds: sb !== null ? sb >= 2 : bool(o.separate_beds), single_beds: sb,
+    monthly_rates: bool(o.monthly_rates), vat_invoice: bool(o.vat_invoice) };
 }
 function httpsUrl(v: unknown, hosts: RegExp): string | null {
   const s = str(v, 400);

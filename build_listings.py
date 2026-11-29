@@ -890,27 +890,54 @@ def kosher_section(l):
             'certification. Please check anything important with the host after booking. For shul, mikvah and service details, contact the local community directly.</p></div></section>')
 
 
-def business_section(l, legacy=False):
+VAN_PARKING = {  # business.van_parking_type, set by the host (never guessed)
+    "none": ("No van parking", "Ask the host about other parking nearby"),
+    "street": ("On-street parking for vans", "Not a reserved space"),
+    "driveway": ("Driveway parking", "Check the size of your vans with the host"),
+    "offroad_2plus": ("Off-road parking for 2 or more vans", ""),
+}
+
+
+def crew_items(l, legacy=False):
+    """'Good for work crews' rows: only what the host set in the work-crew questions (plus the PDF receipt on Book Homes checkout)."""
     b = l.get("business") or {}
-    if not any(b.values()) and not l.get("monthly_discount_pct"):
-        return ""
     items = []
+    vt = b.get("van_parking_type")
+    if vt in VAN_PARKING:
+        items.append(("van", *VAN_PARKING[vt]))
+    elif b.get("van_parking"):
+        items.append(("van", "Parking for vans", ""))
+    sb = b.get("single_beds")
+    if isinstance(sb, (int, float)) and sb > 0:
+        items.append(("bed", plural(int(sb), "separate single bed"), "Good for colleagues sharing"))
+    elif b.get("separate_beds"):
+        items.append(("bed", "Separate beds", "Good for colleagues sharing"))
+    if b.get("wifi_mbps"):
+        items.append(("gauge", f"Wi-Fi about {b['wifi_mbps']} Mbps", "The host's own speed test"))
     if b.get("desk"):
         items.append(("workspace", "Desk or dedicated workspace", ""))
-    if b.get("wifi_mbps"):
-        items.append(("gauge", f"Wifi about {b['wifi_mbps']} Mbps", "The host's own speed test"))
-    if b.get("van_parking"):
-        items.append(("van", "Parking for vans", ""))
-    if b.get("separate_beds"):
-        items.append(("bed", "Separate beds", "Good for colleagues sharing"))
-    if b.get("monthly_rates") or l.get("monthly_discount_pct"):
-        items.append(("long_stay", "Monthly stays welcome", f"{l['monthly_discount_pct']}% off 28 nights or more" if l.get("monthly_discount_pct") else ""))
-    if not legacy:
+    if b.get("monthly_rates"):
+        disc = [f"{l['weekly_discount_pct']}% off 7 nights or more" if l.get("weekly_discount_pct") else "",
+                f"{l['monthly_discount_pct']}% off 28 nights or more" if l.get("monthly_discount_pct") else ""]
+        items.append(("long_stay", "Weekly and monthly stays welcome", ", ".join(x for x in disc if x)))
+    if b.get("vat_invoice"):
+        items.append(("receipt", "VAT invoice available", "Ask the host for it when you book"))
+    if items and not legacy:
         items.append(("receipt", "Company receipt (PDF)", "Tick the box at checkout and add your company name"))
+    return items
+
+
+def business_section(l, legacy=False):
+    items = crew_items(l, legacy)
+    ready = crew_ready(l)
+    if not items and not ready:
+        return ""
     lis = "".join(f'<li>{icon(i)}<div><b>{esc(t)}</b>{f"<span>{esc(s)}</span>" if s else ""}</div></li>' for i, t, s in items)
-    return f'<section id="work"><h2>For work stays</h2><ul class="hl">{lis}</ul></section>'
-
-
+    btn = (f'<p class="crew-cta"><a class="btn ghost" href="/contractors?home={l["id"]}#teams">{icon("users")}<span>Send a crew enquiry</span></a>'
+           '<small>Booking for a team or a company? Tell the host the crew size and dates.</small></p>') if ready else ""
+    return (f'<section id="work" class="lp-sec crew-box" aria-labelledby="workH"><h2 id="workH">Good for work crews</h2>'
+            + (f'<ul class="hl">{lis}</ul>' if lis else '<p>2 or more bedrooms, with free parking, a washing machine, a kitchen and Wi-Fi listed by the host. Ask the host about beds and van space.</p>') + btn
+            + ('<p class="muted">As set by the host.</p>' if items else "") + "</section>")
 
 
 # --------------------------------------------------------------------------- listing page (/<slug>)
@@ -1111,7 +1138,7 @@ def listing_body(l, reviews, guides, ex):
         if f["business_ready"]:
             hl.append(("work", "Business-ready", "Desk and fast wifi (the host's speed test)."))
         if f["work_crew"]:
-            hl.append(("van", "Good for work crews", "Separate beds and room for several cars."))
+            hl.append(("van", "Good for work crews", "Separate beds for colleagues, as set by the host."))
         if "self_checkin" in (l.get("amenities") or []):
             hl.append(("self_checkin", "Self check-in", "Let yourself in with the host's instructions."))
         if "parking" in (l.get("amenities") or []):

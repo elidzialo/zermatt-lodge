@@ -72,8 +72,16 @@ FAQ = [
      f"Email {EMAIL} with the crew size, dates, the site or area, how many vehicles and the invoice details. We will tell you which homes fit."),
     ("Is there van parking?",
      "Contractor-friendly homes list free parking, but the number and size of spaces varies, and some is on the street. "
+     "Where a host has said what van parking there is (driveway, off-road or on the street), it shows on the listing and in the table on this page. "
      "Tell the host how many vehicles you have, and their height and length, before you book."),
+    ("How do I send an enquiry for a crew?",
+     "Use the form on this page. Choose a home and it goes straight to that host's messages, with a copy to the Book Homes team. "
+     "Choose Any home and the Book Homes team replies with homes that fit. Your phone number is never shown publicly."),
 ]
+
+
+def SCRIPT():
+    return f'<script src="/assets/bh-crew.js?v={B.asset_v("bh-crew.js")}" defer></script>\n'
 
 
 def crew(listings):
@@ -94,13 +102,15 @@ def crew_table(ls):
     for l in ls:
         am = set(l.get("amenities") or [])
         b = l.get("business") or {}
-        park = "Yes, van parking" if b.get("van_parking") else ("Yes" if "parking" in am else "Ask the host")
+        vt = b.get("van_parking_type")
+        park = {"offroad_2plus": "Off-road, 2+ vans", "driveway": "Driveway", "street": "On the street"}.get(vt) or (
+            "Yes, van parking" if b.get("van_parking") and vt != "none" else ("Yes" if "parking" in am else "Ask the host"))
         laundry = "Washer and dryer" if {"washer", "dryer"} <= am else ("Washer" if "washer" in am else "Ask the host")
         rows.append(f'<tr><td><a class="link" href="{B.esc(l["url"])}">{B.esc(l["title"])}</a></td><td>{l.get("bedrooms") or 0}</td><td>{l.get("beds") or 0}</td>'
                     f'<td>{B.esc(l.get("baths") or 0)}</td><td>{park}</td><td>{laundry}</td><td>{_yn("wifi" in am)}</td>'
                     f'<td>{_yn("workspace" in am or b.get("desk"))}</td><td>{_yn("self_checkin" in am)}</td></tr>')
     return ('<div class="tblwrap"><table class="ct-t"><caption class="sr-only">What each contractor-friendly home lists</caption><thead><tr><th scope="col">Home</th><th scope="col">Bedrooms</th><th scope="col">Beds</th>'
-            '<th scope="col">Bathrooms</th><th scope="col">Free parking</th><th scope="col">Laundry</th><th scope="col">Wi-Fi</th><th scope="col">Workspace</th><th scope="col">Self check-in</th></tr></thead>'
+            '<th scope="col">Bathrooms</th><th scope="col">Parking</th><th scope="col">Laundry</th><th scope="col">Wi-Fi</th><th scope="col">Workspace</th><th scope="col">Self check-in</th></tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div><p class="muted">From each host\'s listing. "Ask the host" means it is not listed.</p>')
 
 
@@ -121,14 +131,41 @@ def _cards(ls):
     return "".join(A._hub_card(l, eager=i < 2) for i, l in enumerate(ls))
 
 
-def _team_html(where="your site"):
+def _home_options(first, rest=()):
+    """<option>s for the enquiry form: contractor-friendly homes only (title from the listing), then 'Any home'."""
+    opt = lambda l: f'<option value="{l["id"]}">{B.esc(l["title"])}{" (" + B.esc(l.get("city")) + ")" if l.get("city") else ""}</option>'
+    out = '<option value="">Any home (the Book Homes team replies)</option>' + "".join(opt(l) for l in first)
+    if rest:
+        out += '<optgroup label="Other areas">' + "".join(opt(l) for l in rest) + "</optgroup>"
+    return out
+
+
+def _enquiry_form(homes, page):
+    return f"""<form class="ct-enq" id="crewForm" data-page="{B.esc(page)}" novalidate>
+<div class="ct-g2"><label>Your name<input name="name" required maxlength="120" autocomplete="name"></label>
+<label>Company <small>(optional)</small><input name="company" maxlength="120" autocomplete="organization"></label></div>
+<div class="ct-g2"><label>Email<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+<label>Phone <small>(optional, never shown publicly)</small><input type="tel" name="phone" maxlength="25" autocomplete="tel"></label></div>
+<div class="ct-g3"><label>Crew size<input type="number" name="crew_size" required min="1" max="50" inputmode="numeric"></label>
+<label>Check-in<input type="date" name="check_in" required></label>
+<label>Check-out<input type="date" name="check_out" required></label></div>
+<label>Which home<select name="listing_id">{homes}</select></label>
+<label>Message <small>(optional)</small><textarea name="message" rows="4" maxlength="2000" placeholder="Site postcode or area, how many vans and their size, beds needed, invoice details"></textarea></label>
+<div class="ct-hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<label class="ct-consent"><input type="checkbox" name="consent" required><span>I agree that Book Homes can use these details to answer my enquiry and pass it to the host I chose. See the <a class="link" href="/privacy">privacy notice</a>.</span></label>
+<button class="btn" type="submit">Send enquiry</button>
+<p class="ct-msg" role="status" aria-live="polite"></p>
+</form>"""
+
+
+def _team_html(where="your site", homes="", page=BASE):
     return (f'<section class="ct-team" id="teams"><h2>Booking for a team or a company</h2>'
-            f'<p>Site managers, project managers, agencies and insurers booking alternative accommodation: email '
-            f'<a class="link" href="mailto:{EMAIL}">{EMAIL}</a> with:</p>'
-            '<ul class="dots"><li>How many people, and how many need their own room</li>'
-            f'<li>Dates, and whether they may extend</li><li>The site postcode or area, so we can suggest homes near {B.esc(where)}</li>'
-            '<li>How many vehicles, and their size</li><li>The company name for the receipt or invoice</li></ul>'
-            '<p>We will reply with the homes that fit. You then book online, or the host confirms the details with you first.</p></section>')
+            f'<p>Site managers, project managers, agencies and insurers booking alternative accommodation: send us the crew size and dates. '
+            f'Choose a home to send your enquiry straight to that host, or pick Any home and we will reply with homes near {B.esc(where)} that fit. '
+            f'You can also email <a class="link" href="mailto:{EMAIL}">{EMAIL}</a>.</p>'
+            + _enquiry_form(homes or _home_options([]), page) +
+            '<p class="muted">Useful to include: how many need their own room, whether the stay may extend, the site postcode or area, '
+            'how many vehicles and their size, and the company name for the receipt or invoice.</p></section>')
 
 
 def _host_html():
@@ -175,7 +212,7 @@ def landing(listings, guides):
 <p>Our <a class="link" href="/guides/contractor-checklist-before-booking">contractor checklist</a> has the questions to send the host.</p>
 <h2>Contractor homes by area</h2>
 <ul class="acards">{area_cards}</ul>
-{_team_html()}
+{_team_html(homes=_home_options(cl), page=BASE)}
 <h2>Guides for contractors and crews</h2>
 {_guide_list(_guides([], guides, n=12))}
 {_faq_html()}
@@ -191,7 +228,7 @@ def landing(listings, guides):
         page, {"@type": "BreadcrumbList", "itemListElement": _crumbs([("Book Homes", "/"), ("Contractors", BASE)])},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}]}
     og = B.og_img(cl[0]["card_photos"][0]["url"]) if cl and cl[0].get("card_photos") else None
-    return B.head(title, desc, BASE, schema=schema, og_image=og, body_class="area") + B.header() + body + B.footer() + B.end()
+    return B.head(title, desc, BASE, schema=schema, og_image=og, body_class="area") + B.header() + body + B.footer() + SCRIPT() + B.end()
 
 
 def area_page(a, listings, guides):
@@ -238,7 +275,7 @@ def area_page(a, listings, guides):
 <section><h2>Getting to {B.esc(name)}</h2>{A._bullets(a.get("getting_there") or [])}</section>
 <section><h2>Before you book a crew stay</h2>{A._bullets(LOOK_FOR[:5])}</section>
 </div>
-{_team_html(name)}
+{_team_html(name, homes=_home_options(cl, [l for l in _sort(crew(listings)) if l not in cl]), page=path)}
 <h2>Guides for crews</h2>
 {_guide_list(gl)}
 {near_html}
@@ -255,7 +292,7 @@ def area_page(a, listings, guides):
     schema = {"@context": "https://schema.org", "@graph": [page, {"@type": "BreadcrumbList", "itemListElement": _crumbs(crumbs)}]}
     og = B.og_img(cl[0]["card_photos"][0]["url"]) if cl and cl[0].get("card_photos") else None
     robots = "index, follow" if n else "noindex, follow"
-    return B.head(title, desc, path, robots=robots, schema=schema, og_image=og, body_class="area") + B.header() + body + B.footer() + B.end(), bool(n)
+    return B.head(title, desc, path, robots=robots, schema=schema, og_image=og, body_class="area") + B.header() + body + B.footer() + SCRIPT() + B.end(), bool(n)
 
 
 def count_in(a, listings):

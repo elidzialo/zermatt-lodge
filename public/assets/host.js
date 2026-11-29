@@ -505,7 +505,7 @@ var MIN_PHOTOS = 5;
 var NUMS = ["base_price","weekend_price","cleaning_fee","weekly_discount_pct","monthly_discount_pct","min_nights","max_nights","max_guests","bedrooms","beds","baths","guests_included","extra_guest_fee","pet_fee","advance_notice_days","prep_days","booking_window_days"];
 function blank(){ return {property_type: "house", area: "", city: "Liverpool", lat: null, lng: null, max_guests: 4, bedrooms: 2, beds: 2, baths: 1, amenities: ["wifi", "kitchen", "heating"], categories: [],
   kosher: {kitchen: false, kitchen_type: null, separate_sinks: false, separate_ovens: false, supervision: "", shabbat: {}, shul_name: "", shul_walk_mins: null, eruv: "unknown", kosher_shops: "", mikvah: ""},
-  business: {desk: false, wifi_mbps: null, van_parking: false, separate_beds: false, monthly_rates: false},
+  business: {desk: false, wifi_mbps: null, van_parking: false, van_parking_type: "", separate_beds: false, single_beds: null, monthly_rates: false, vat_invoice: false},
   title: "", description: "", house_rules: "No parties or events. No smoking.", check_in_time: "15:00", check_out_time: "11:00", cancellation_policy: "moderate",
   base_price: null, weekend_price: null, cleaning_fee: 0, weekly_discount_pct: 0, monthly_discount_pct: 0, min_nights: 1, max_nights: 28, airbnb_url: "", booking_url: "",
   guests_included: null, extra_guest_fee: 0, pets_allowed: false, pet_fee: 0, checkin_days: [], checkout_days: [], advance_notice_days: 0, prep_days: 0, booking_window_days: 365}; }
@@ -549,7 +549,14 @@ function kosherR(){ var k = W.l.kosher; return '<p class="pnote" style="margin-t
   '<h3 class="psec">Shabbat</h3>' + sw("kosher.shabbat.hotplate", "Shabbat hot plate or blech", "shabbat") + sw("kosher.shabbat.urn", "Shabbat urn", "coffee") + sw("kosher.shabbat.lamp_timers", "Shabbat lamp or timers", "bolt") +
   sw("kosher.shabbat.non_electric_key", "Non-electric key or keypad override", "self_checkin") + sw("kosher.shabbat.no_motion_sensors", "No motion-sensor lights (or they switch off)", "check") +
   '<h3 class="psec">Nearby</h3>' + inp("kosher.shul_walk_mins", "Minutes' walk to the nearest shul", "number", 'min="1" max="120" inputmode="numeric"'); }
-function workR(){ return sw("business.desk", "Desk or dedicated workspace", "workspace") + inp("business.wifi_mbps", "Wifi speed in Mbps", "number", 'min="1" max="10000" inputmode="numeric"', "Run a speed test at home, for example at fast.com.") + sw("business.van_parking", "Parking for vans", "van") + sw("business.separate_beds", "Separate beds (good for colleagues)", "bed") + sw("business.monthly_rates", "Monthly stays welcome", "long_stay"); }
+var VANS = [["", "Not set"], ["none", "No van parking"], ["street", "On the street"], ["driveway", "Driveway"], ["offroad_2plus", "Off-road for 2 or more vans"]];
+function workR(){ if (W.l.business.van_parking_type == null) W.l.business.van_parking_type = "";
+  return '<p class="pnote" style="margin-top:0">All optional. Contractors and work crews see these on your listing. Only set what is true.</p>' +
+  sel("business.van_parking_type", "Van parking", VANS) +
+  inp("business.single_beds", "Separate single beds", "number", 'min="0" max="30" inputmode="numeric" placeholder="e.g. 4"', "How many single beds, so colleagues don't have to share a bed.") +
+  inp("business.wifi_mbps", "Wi-Fi speed in Mbps (optional)", "number", 'min="1" max="10000" inputmode="numeric"', "Run a speed test at home, for example at fast.com.") +
+  sw("business.monthly_rates", "Weekly or monthly stays welcome", "long_stay") + sw("business.vat_invoice", "VAT invoice available", "receipt") +
+  sw("business.desk", "Desk or dedicated workspace", "workspace"); }
 function titleR(){ return inp("title", "Title", "text", 'maxlength="80" placeholder="e.g. Bright family house with garden near Sefton Park"') + '<small class="cnt" data-cnt="title">' + (W.l.title || "").length + " / 80</small>"; }
 function descR(){ return area("description", "Description", 'maxlength="5000" rows="9"', "At least 60 characters. No street address, no 'was' prices."); }
 function rulesR(){ return area("house_rules", "House rules", 'maxlength="2500" rows="6"', "For example: no parties, no smoking, quiet after 10pm."); }
@@ -614,7 +621,7 @@ var SECTIONS = [
   {k: "price", t: "Pricing and fees", ic: "tag", r: priceR, f: STEPS.filter(function(s){ return s.k === "price"; })[0].f, v: V.price, after: example, rerender: true, sum: function(){ return W.l.base_price ? "£" + W.l.base_price + " a night" + (W.l.cleaning_fee ? " · cleaning £" + W.l.cleaning_fee : "") : "Set your price"; }},
   {k: "avail", t: "Availability rules", ic: "calendar", r: availR, f: ["min_nights", "max_nights", "advance_notice_days", "prep_days", "booking_window_days"], v: V.avail, sum: function(){ return W.l.min_nights + " to " + W.l.max_nights + " nights"; }},
   {k: "kosher", t: "Kosher and Shabbat", ic: "kosher", r: kosherR, f: ["kosher"], rerender: true, sum: function(){ var k = W.l.kosher, n = Object.keys(k.shabbat || {}).filter(function(x){ return k.shabbat[x]; }).length; return (k.kitchen ? "Kosher kitchen" : "No kosher kitchen") + (n ? " · " + n + " Shabbat features" : ""); }},
-  {k: "work", t: "Work stays and crews", ic: "work", r: workR, f: ["business"], sum: function(){ var b = W.l.business; return [b.desk && "Desk", b.wifi_mbps && b.wifi_mbps + " Mbps", b.van_parking && "Van parking", b.separate_beds && "Separate beds"].filter(Boolean).join(" · ") || "Not set"; }},
+  {k: "work", t: "Work stays and crews", ic: "work", r: workR, f: ["business"], sum: function(){ var b = W.l.business, vt = {none: "No van parking", street: "Street parking", driveway: "Driveway", offroad_2plus: "Off-road for 2+ vans"}; return [vt[b.van_parking_type] || (b.van_parking && "Van parking"), b.single_beds ? b.single_beds + " single beds" : b.separate_beds && "Separate beds", b.wifi_mbps && b.wifi_mbps + " Mbps", b.monthly_rates && "Long stays", b.vat_invoice && "VAT invoice", b.desk && "Desk"].filter(Boolean).join(" · ") || "Not set"; }},
   {k: "sync", t: "Calendar sync", ic: "link", r: icalStep, f: ["airbnb_url", "booking_url"], sum: function(){ var n = (ME.sources || []).filter(function(s){ return +s.listing_id === W.id && s.enabled; }).length; return n ? n + " calendar" + (n === 1 ? "" : "s") + " linked" : "No calendars linked"; }},
   {k: "cancel", t: "Cancellation policy", ic: "shield", r: cancelR, f: ["cancellation_policy"], sum: function(){ var p = POLICIES.filter(function(x){ return x[0] === W.l.cancellation_policy; })[0]; return p ? p[1] : "Moderate"; }}
 ];
@@ -628,7 +635,7 @@ function setHash(h){ try { history.replaceState(null, "", location.pathname + lo
 
 /* ----- saving: one at a time, so a new draft is never created twice ----- */
 var chain = Promise.resolve(), autoT = null;
-function payload(fields){ var o = {}; fields.forEach(function(k){ var v = W.l[k]; if (NUMS.indexOf(k) >= 0) v = v === "" || v == null ? null : +v; if (k === "business" && v) v = Object.assign({}, v, {wifi_mbps: v.wifi_mbps ? +v.wifi_mbps : null}); if (k === "kosher" && v) v = Object.assign({}, v, {shul_walk_mins: v.shul_walk_mins ? +v.shul_walk_mins : null}); if ((k === "airbnb_url" || k === "booking_url") && !v) v = null; o[k] = v; }); return o; }
+function payload(fields){ var o = {}; fields.forEach(function(k){ var v = W.l[k]; if (NUMS.indexOf(k) >= 0) v = v === "" || v == null ? null : +v; if (k === "business" && v) v = Object.assign({}, v, {wifi_mbps: v.wifi_mbps ? +v.wifi_mbps : null, single_beds: v.single_beds === "" || v.single_beds == null ? null : +v.single_beds, van_parking_type: v.van_parking_type || null}); if (k === "kosher" && v) v = Object.assign({}, v, {shul_walk_mins: v.shul_walk_mins ? +v.shul_walk_mins : null}); if ((k === "airbnb_url" || k === "booking_url") && !v) v = null; o[k] = v; }); return o; }
 function saved(state, text){
   $$(".saved").forEach(function(x){ x.className = "saved " + state; x.textContent = text || ""; });
 }

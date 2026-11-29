@@ -5,12 +5,16 @@
 //   guest_thread { id } | { t }              messages, marks host replies read
 //   guest_reply  { id | t, body }
 // Host actions (signed in host):  host_list {}, host_thread { id }, host_reply { id, body }, unread {}
-// Admin actions (2-step admin, read only, audit logged): admin_list { q?, flagged? }, admin_thread { id }
+// Admin actions (2-step admin, read only, audit logged): admin_list { q?, flagged? }, admin_thread { id }, admin_enquiries {}
+// Crew enquiry (public, /contractors pages and contractor-friendly listings):
+//   crew_enquiry { name, company?, email, phone?, crew_size, check_in, check_out, listing_id? (empty = "Any home"), message?, consent, website (honeypot) }
+//   Saved in bookhomes.crew_enquiries and emailed to cs@zugati.co.uk. With a home chosen it also goes into that host's messages
+//   (same thread flow as "start", so the host gets the portal message + email/SMS). The enquirer's phone is never put in the message.
 // Notifications: email via mailer.ts (Resend; skipped and logged in zermatt.email_log when RESEND_API_KEY is missing)
 // and SMS via bh_sms.ts (off unless TWILIO_* secrets exist; every try logged in bookhomes.sms_log). The in-portal message is always saved first.
 // Host email and phone are never sent to the guest. Phone numbers / emails in messages are hidden until a paid booking.
 // Source: github.com/elidzialo/zermatt-lodge supabase/functions/bookhomes-messages (shared modules pinned by commit)
-import { adminClient, siteUrl } from "../_shared/base.ts";
+import { adminClient, siteUrl, ukToday } from "../_shared/base.ts";
 import {
   audit, EMAIL_RE, getUser, handle, HttpError, int, jsonRes, NAME_RE, PHONE_RE, rateLimit, readBody, requireAdmin, sql,
   str, UUID_RE, type AuthUser, clientIp,
@@ -248,11 +252,19 @@ async function start(req: Request, b: Record<string, unknown>) {
   const ci = dateOrNull(b.check_in), co = dateOrNull(b.check_out);
   const checkIn = ci && co && co > ci ? ci : ci && !co ? ci : null, checkOut = checkIn && co && co > checkIn ? co : null;
   const guests = int(b.guests, 1, 50);
+  const { t, m, created, notified } = await deliverToHost({ listingId, hostId: l.host_id, user, name, email, phoneRaw, checkIn, checkOut, guests, body, tok: str(b.t, 40) });
+  await audit(user, created ? "message_thread_started" : "message_sent", "thread", t.id, { listing_id: listingId, sender: "guest", redacted: m.redacted, notified });
+  return jsonRes({ ok: true, thread_id: t.id, t: t.guest_token, signed_in: !!user, redacted: m.redacted,
+    link: `/trips/messages?t=${t.guest_token}` });
+}
 
+// Find or open the guest's thread on a listing, add the guest message and notify the host (portal + email + SMS).
+async function deliverToHost(o: { listingId: number; hostId: string; user: AuthUser | null; name: string; email: string; phoneRaw: string | null;
+  checkIn: string | null; checkOut: string | null; guests: number | null; body: string; tok: string | null }) {
+  const { listingId, user, name, email, phoneRaw, checkIn, checkOut, guests, body, tok } = o;
   // Reuse a thread only when we know it is this guest's: signed in (user id / confirmed email) or the thread's own link token.
   // deno-lint-ignore no-explicit-any
   let t: any = null;
-  const tok = str(b.t, 40);
   if (tok && UUID_RE.test(tok)) {
     const x = await threadBy("token", tok);
     if (x && Number(x.listing_id) === listingId && x.status !== "blocked") t = x;
@@ -267,7 +279,7 @@ async function start(req: Request, b: Record<string, unknown>) {
   let created = false;
   if (!t) {
     const r = await sql`insert into bookhomes.threads (listing_id, host_id, guest_user_id, guest_name, guest_email, guest_phone, check_in, check_out, guests)
-                        values (${listingId}, ${l.host_id}, ${user?.id ?? null}, ${name}, ${email}, ${phoneRaw}, ${checkIn}, ${checkOut}, ${guests}) returning id`;
+                        values (${listingId}, ${o.hostId}, ${user?.id ?? null}, ${name}, ${email}, ${phoneRaw}, ${checkIn}, ${checkOut}, ${guests}) returning id`;
     t = await threadBy("id", r[0].id);
     created = true;
   } else {
@@ -277,9 +289,116 @@ async function start(req: Request, b: Record<string, unknown>) {
   }
   const m = await addMessage(t, "guest", user?.id ?? null, body);
   const notified = m.duplicate ? {} : await notifyHost(t, m.body);
-  await audit(user, created ? "message_thread_started" : "message_sent", "thread", t.id, { listing_id: listingId, sender: "guest", redacted: m.redacted, notified });
-  return jsonRes({ ok: true, thread_id: t.id, t: t.guest_token, signed_in: !!user, redacted: m.redacted,
-    link: `/trips/messages?t=${t.guest_token}` });
+  return { t, m, created, notified };
+}
+
+// ---------- crew / company enquiries
+const CREW_INBOX = "cs@zugati.co.uk";
+function fmtDay(s: string): string {
+  return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(s + "T00:00:00Z"));
+}
+function kv(rows: [string, string][]): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:0 0 16px;font-size:15px">` + rows.map(([k, v]) =>
+    `<tr><td style="padding:6px 10px 6px 0;color:${MUTED};vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0;vertical-align:top">${esc(v)}</td></tr>`).join("") + "</table>";
+}
+async function crewEnquiry(req: Request, b: Record<string, unknown>) {
+  if (str(b.website, 200)) return jsonRes({ ok: true }); // honeypot
+  const ip = clientIp(req);
+  await rateLimit("crew_enq_ip", ip, 5, 3600, "You've sent a lot of enquiries. Please wait a while and try again.");
+  await rateLimit("crew_enq_ip_day", ip, 12, 86400, "You've sent a lot of enquiries today. Please try again tomorrow.");
+  const user = await optionalUser(req);
+  const name = str(b.name, 120), email = str(b.email, 254)?.toLowerCase() ?? null;
+  const company = str(b.company, 120), phone = str(b.phone, 30);
+  if (!name || !NAME_RE.test(name)) throw new HttpError(400, "Please add your name.");
+  if (!email || !EMAIL_RE.test(email)) throw new HttpError(400, "Please add a valid email so we can reply.");
+  if (phone && !PHONE_RE.test(phone)) throw new HttpError(400, "That phone number doesn't look right.");
+  const crew = int(b.crew_size, 1, 1000);
+  if (!crew) throw new HttpError(400, "How many people are in the crew?");
+  if (crew > 50) throw new HttpError(400, "For more than 50 people, please email cs@zugati.co.uk.");
+  const ci = dateOrNull(b.check_in), co = dateOrNull(b.check_out);
+  if (!ci || !co) throw new HttpError(400, "Please add check-in and check-out dates.");
+  if (ci < ukToday()) throw new HttpError(400, "Check-in can't be in the past.");
+  if (co <= ci) throw new HttpError(400, "Check-out must be after check-in.");
+  if ((Date.parse(co) - Date.parse(ci)) / 86400000 > 365) throw new HttpError(400, "Please keep the stay under a year.");
+  const rawMsg = typeof b.message === "string" ? b.message.trim() : "";
+  const msg = rawMsg ? cleanBody(rawMsg) : "";
+  if (msg && spammy(msg)) throw new HttpError(400, "Your message looks like spam. Please remove links and try again.");
+  if (!(b.consent === true || b.consent === "on" || b.consent === "yes")) throw new HttpError(400, "Please tick the box so we can pass your enquiry on.");
+  const page = str(b.page, 200)?.replace(/[^\w\/-]/g, "") || null;
+  await rateLimit("crew_enq_email", email, 5, 86400, "You've sent a lot of enquiries today. Please try again tomorrow.");
+
+  const listingId = b.listing_id === "" || b.listing_id == null || b.listing_id === "any" ? null : int(b.listing_id, 1, 1e12);
+  // deno-lint-ignore no-explicit-any
+  let l: any = null;
+  if (listingId) {
+    l = (await sql`select l.id, l.title, l.slug, l.host_id, h.user_id as host_user, coalesce(nullif(h.display_name, ''), 'the host') as host_name
+                   from bookhomes.listings l join bookhomes.hosts h on h.id = l.host_id
+                   where l.id = ${listingId} and l.status = 'approved' and l.deleted_at is null and h.deleted_at is null`)[0];
+    if (!l) throw new HttpError(404, "That home is not taking enquiries right now. Choose another, or pick Any home.");
+    if (user && l.host_user === user.id) throw new HttpError(400, "This is your own listing.");
+  }
+
+  const ins = await sql`insert into bookhomes.crew_enquiries (name, company, email, phone, crew_size, check_in, check_out, listing_id, message, page)
+                        values (${name}, ${company}, ${email}, ${phone}, ${crew}, ${ci}, ${co}, ${l?.id ?? null}, ${msg || null}, ${page}) returning id`;
+  const enqId = ins[0].id as string;
+  const notified: Record<string, unknown> = {};
+  let link: string | null = null;
+  if (l) {
+    const body = `Work crew enquiry: ${crew} ${crew === 1 ? "person" : "people"}${company ? ` from ${company}` : ""}.` + (msg ? `\n\n${msg}` : "");
+    const d = await deliverToHost({ listingId: Number(l.id), hostId: l.host_id, user, name, email, phoneRaw: phone, checkIn: ci, checkOut: co,
+      guests: crew, body: body.slice(0, MAX_BODY), tok: null });
+    notified.host = d.notified;
+    link = `/trips/messages?t=${d.t.guest_token}`;
+    await sql`update bookhomes.crew_enquiries set thread_id = ${d.t.id} where id = ${enqId}`;
+  }
+  const site = siteUrl();
+  const nights = Math.round((Date.parse(co) - Date.parse(ci)) / 86400000);
+  const dates = `${fmtDay(ci)} to ${fmtDay(co)} (${nights} night${nights === 1 ? "" : "s"})`;
+  const home = l ? `${l.title} (${site}/${l.slug})` : "Any home";
+  const rows: [string, string][] = [["Name", name], ["Company", company || "-"], ["Email", email], ["Phone", phone || "-"],
+    ["Crew size", String(crew)], ["Dates", dates], ["Home", home], ["Sent to host", l ? `Yes, ${l.host_name}'s messages` : "No (Any home)"],
+    ["Page", page || "-"]];
+  const heading = l ? "New crew enquiry (also sent to the host)" : "New crew enquiry";
+  try {
+    notified.cs = await sendLogged(adminClient(), {
+      toRole: "admin", to: CREW_INBOX, template: "bh_crew_enquiry", replyTo: email,
+      email: {
+        subject: `Crew enquiry - ${company || name}, ${crew} ${crew === 1 ? "person" : "people"}, ${fmtDay(ci)}`.slice(0, 200),
+        html: layout(heading, kv(rows) + (msg ? `<div style="margin:0 0 16px;padding:14px 16px;background:#e9f1ec;border-radius:12px;font-size:15px;line-height:1.55;white-space:pre-wrap">${esc(msg)}</div>` : "") +
+          `<p style="margin:0 0 14px;font-size:13px;color:${MUTED}">Reply to this email to answer ${esc(name)} directly. All enquiries: ${esc(site)}/admin/messages</p>`, site),
+        text: `${heading}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${msg}\n\nReply to this email to answer ${name} directly.`,
+      },
+    });
+  } catch (e) { console.error("crew cs email failed", (e as Error).message); notified.cs = "failed"; }
+  try {
+    const intro = l ? `Thanks, ${first(name)}. Your enquiry has gone to the host of ${l.title}, and a copy to the Book Homes team. The host will reply in your messages.`
+      : `Thanks, ${first(name)}. The Book Homes team has your enquiry and will reply with homes that fit.`;
+    const full = link ? site + link : null;
+    notified.guest = await sendLogged(adminClient(), {
+      toRole: "guest", to: email, template: "bh_crew_enquiry_ack",
+      email: {
+        subject: "Your crew enquiry - Book Homes",
+        html: layout("We have your enquiry", `<p style="margin:0 0 14px;font-size:15px;line-height:1.55">${esc(intro)}</p>` +
+          kv([["Crew size", String(crew)], ["Dates", dates], ["Home", l ? l.title : "Any home"]]) +
+          (full ? `<p style="margin:0 0 14px"><a href="${esc(full)}" style="display:inline-block;background:${GREEN};color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Open your messages</a></p>` : "") +
+          `<p style="margin:0 0 14px;font-size:13px;color:${MUTED}">Questions? Email ${CREW_INBOX}.</p>`, site),
+        text: `We have your enquiry\n\n${intro}\n\nCrew size: ${crew}\nDates: ${dates}\nHome: ${l ? l.title : "Any home"}\n${full ? "\nYour messages: " + full + "\n" : ""}\nQuestions? Email ${CREW_INBOX}.`,
+      },
+    });
+  } catch (e) { console.error("crew ack email failed", (e as Error).message); notified.guest = "failed"; }
+  await sql`update bookhomes.crew_enquiries set notified = ${sql.json(notified)} where id = ${enqId}`;
+  await audit(user, "crew_enquiry", "crew_enquiry", enqId, { listing_id: l?.id ?? null, crew, notified });
+  return jsonRes({ ok: true, id: enqId, to_host: !!l, link });
+}
+
+async function adminEnquiries(req: Request) {
+  const admin = await requireAdmin(req);
+  const rows = await sql`select e.id, e.name, e.company, e.email, e.phone, e.crew_size, e.check_in::text, e.check_out::text, e.listing_id, e.thread_id,
+                                e.message, e.page, e.notified, e.status, e.created_at, l.title as listing_title, l.slug as listing_slug
+                         from bookhomes.crew_enquiries e left join bookhomes.listings l on l.id = e.listing_id
+                         order by e.created_at desc limit 200`;
+  await audit(admin, "admin_list_enquiries", "crew_enquiry", null, {});
+  return jsonRes({ enquiries: rows });
 }
 
 async function guestList(req: Request) {
@@ -391,6 +510,8 @@ Deno.serve(handle(async (req) => {
     case "unread": return await hostUnread(req);
     case "admin_list": return await adminList(req, b);
     case "admin_thread": return await adminOpen(req, b);
+    case "crew_enquiry": return await crewEnquiry(req, b);
+    case "admin_enquiries": return await adminEnquiries(req);
     case "ping": return jsonRes({ ok: true });
     default: throw new HttpError(400, "Unknown action");
   }

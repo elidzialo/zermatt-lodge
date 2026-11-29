@@ -51,10 +51,10 @@ main{max-width:1240px;margin:0 auto;padding:16px 14px 60px}
 </style>
 </head>
 <body>
-<header class="top"><a class="back" href="/admin" aria-label="Back to admin">&#8249;</a><h1>Messages<small>Guest and host conversations, read only</small></h1></header>
+<header class="top"><a class="back" href="/admin" aria-label="Back to admin">&#8249;</a><h1>Messages<small>Guest and host conversations and crew enquiries, read only</small></h1></header>
 <div class="gate hidden" id="gate"><h2 style="margin-bottom:8px">Admin sign-in needed</h2><p id="gateText">Log in on the admin page first, then come back here.</p><p style="margin-top:16px"><a href="/admin">Open admin</a></p></div>
 <main id="app" class="hidden">
-  <div class="bar"><input id="q" type="search" placeholder="Search guest, email or listing" aria-label="Search"><button type="button" id="fl" aria-pressed="false">Flagged only</button></div>
+  <div class="bar"><input id="q" type="search" placeholder="Search guest, email or listing" aria-label="Search"><button type="button" id="fl" aria-pressed="false">Flagged only</button><button type="button" id="enq" aria-pressed="false">Crew enquiries</button></div>
   <div id="err"></div>
   <div class="grid" id="grid"><div class="list" id="list"><div class="none">Loading...</div></div><div class="pane" id="pane"><div class="none">Choose a conversation.</div></div></div>
 </main>
@@ -95,8 +95,36 @@ function fail(e){
   if (e.status === 401 || e.status === 403) return gate(e.status === 403 && /2-step/.test(e.message) ? "Enter your 6-digit code on the admin page, then come back here." : e.status === 403 ? "This account isn't on the admin list." : null);
   $("#err").innerHTML = '<div class="err">Could not load: ' + esc(e.message) + "</div>";
 }
-var T = [], cur = null, flagged = false, qt = null;
+var T = [], cur = null, flagged = false, qt = null, E = [], enqMode = false;
+// Crew / company enquiries from /contractors (bookhomes.crew_enquiries). "Any home" ones only went to cs@zugati.co.uk.
+function nd(a, b){ return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
+function listEnq(){
+  api({action: "admin_enquiries"}).then(function(j){
+    E = j.enquiries || [];
+    var q = $("#q").value.trim().toLowerCase();
+    var rows = E.map(function(x, i){ return [x, i]; }).filter(function(p){ var x = p[0]; return !q || [x.name, x.company, x.email, x.listing_title].join(" ").toLowerCase().indexOf(q) >= 0; });
+    $("#list").innerHTML = rows.length ? rows.map(function(p){ var x = p[0];
+      return '<button type="button" class="it" data-e="' + p[1] + '"><b>' + esc(x.company || x.name) + " · " + esc(x.crew_size) + " people" + (x.listing_id ? '<span class="tag">To host</span>' : '<span class="tag fl">Any home</span>') + "</b><small>" +
+        esc(x.check_in) + " to " + esc(x.check_out) + " · " + esc(x.listing_title || "Any home") + "</small><small>" + esc(dt(x.created_at)) + "</small></button>";
+    }).join("") : '<div class="none">No crew enquiries yet.</div>';
+  }, fail);
+}
+function openEnq(i){
+  var x = E[i]; if (!x) return; $("#grid").classList.add("open");
+  Array.prototype.forEach.call(document.querySelectorAll(".it"), function(b){ b.setAttribute("aria-current", b.getAttribute("data-e") === String(i) ? "true" : "false"); });
+  var n = x.notified || {}, row = function(k, v){ return "<tr><td style=\"padding:6px 14px 6px 0;color:var(--muted);vertical-align:top\">" + esc(k) + '</td><td style="padding:6px 0">' + v + "</td></tr>"; };
+  $("#pane").innerHTML = '<div class="hd"><button type="button" class="back2" data-back aria-label="Back">&#8249;</button><b>Crew enquiry from ' + esc(x.name) + "</b><small>" + esc(dt(x.created_at)) + "</small></div>" +
+    '<div class="msgs"><table style="font-size:14.5px">' +
+    row("Name", esc(x.name)) + row("Company", esc(x.company || "-")) + row("Email", '<a href="mailto:' + esc(x.email) + '">' + esc(x.email) + "</a>") + row("Phone", esc(x.phone || "-")) +
+    row("Crew size", esc(x.crew_size)) + row("Dates", esc(x.check_in) + " to " + esc(x.check_out) + " (" + nd(x.check_in, x.check_out) + " nights)") +
+    row("Home", x.listing_slug ? '<a href="/' + esc(x.listing_slug) + '" target="_blank" rel="noopener">' + esc(x.listing_title) + "</a>" : "Any home (sent to cs@zugati.co.uk only)") +
+    row("Sent", "cs@zugati.co.uk: " + esc(n.cs || "-") + " · enquirer copy: " + esc(n.guest || "-") + (n.host ? " · host email: " + esc(n.host.email || "-") + ", SMS: " + esc(n.host.sms || "-") : "")) +
+    row("Page", esc(x.page || "-")) + "</table>" +
+    (x.message ? '<div class="m">' + esc(x.message).replace(/\n/g, "<br>") + "</div>" : "") +
+    (x.thread_id ? '<p style="font-size:13.5px;color:var(--muted)">This enquiry is also in the host\'s messages. Switch off Crew enquiries to find the conversation.</p>' : "") + "</div>";
+}
 function list(){
+  if (enqMode) return listEnq();
   api({action: "admin_list", q: $("#q").value.trim() || null, flagged: flagged}).then(function(j){
     T = j.threads || [];
     $("#list").innerHTML = T.length ? T.map(function(t, i){
@@ -122,7 +150,8 @@ function open(i){
   }, fail);
 }
 document.addEventListener("click", function(e){
-  var it = e.target.closest(".it"); if (it){ open(+it.getAttribute("data-i")); return; }
+  var it = e.target.closest(".it"); if (it){ if (it.hasAttribute("data-e")) openEnq(+it.getAttribute("data-e")); else open(+it.getAttribute("data-i")); return; }
+  if (e.target.id === "enq"){ enqMode = !enqMode; e.target.setAttribute("aria-pressed", enqMode ? "true" : "false"); $("#fl").classList.toggle("hidden", enqMode); cur = null; $("#grid").classList.remove("open"); $("#pane").innerHTML = '<div class="none">' + (enqMode ? "Choose an enquiry." : "Choose a conversation.") + "</div>"; list(); return; }
   if (e.target.closest("[data-back]")){ $("#grid").classList.remove("open"); cur = null; }
   if (e.target.id === "fl"){ flagged = !flagged; e.target.setAttribute("aria-pressed", flagged ? "true" : "false"); list(); }
 });

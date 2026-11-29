@@ -761,6 +761,25 @@ details>p{margin-top:10px;color:var(--ink-2)}
 .ct-t th{font-weight:700}
 .ct-team{border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-top:32px}
 .ct-team h2{margin-top:0}
+.ct-enq{display:grid;gap:12px;margin:16px 0 12px}
+.ct-enq label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600;min-width:0}
+.ct-enq label small{font-weight:500;color:var(--muted)}
+.ct-enq input,.ct-enq select,.ct-enq textarea{width:100%;min-width:0;max-width:100%;font:inherit;font-size:16px;font-weight:400;border:1px solid #cfcfcf;border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
+.ct-enq textarea{resize:vertical;min-height:96px}
+.ct-enq input:focus,.ct-enq select:focus,.ct-enq textarea:focus{outline:2px solid var(--brand);border-color:var(--brand)}
+.ct-g2,.ct-g3{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.ct-g3{grid-template-columns:1fr 1fr 1fr}
+@media (max-width:640px){.ct-g2{grid-template-columns:1fr}.ct-g3{grid-template-columns:1fr 1fr}.ct-g3 label:first-child{grid-column:1/-1}}
+.ct-enq .ct-consent{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500}
+.ct-enq .ct-consent input{width:20px;height:20px;flex:none;margin-top:2px;padding:0}
+.ct-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.ct-enq .btn{justify-self:start}
+.ct-msg{margin:0;font-size:14px}.ct-msg:empty{display:none}
+.ct-msg.err{background:#fdeceb;color:#b42318;border-radius:10px;padding:10px 12px}
+.ct-done{background:var(--brand-tint);border-radius:16px;padding:18px 22px}.ct-done h3{margin:0 0 6px}.ct-done p{margin:0 0 10px}
+.crew-box .crew-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:18px 0 6px}
+.crew-box .crew-cta .btn{display:inline-flex;align-items:center;gap:8px}.crew-box .crew-cta .ic{width:18px;height:18px}
+.crew-box .crew-cta small{color:var(--muted);font-size:13.5px}
 .ct-faq details{border-bottom:1px solid var(--line-2);padding:12px 0}
 .ct-faq summary{font-weight:600;cursor:pointer}
 .ct-faq p{margin:8px 0 0}
