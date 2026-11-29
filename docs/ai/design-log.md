@@ -17,3 +17,15 @@ Shipped:
 - Iteration: v1 had the listing cards overflowing at 390 (grid min-width), invisible bottom-bar buttons (tokens scoped to .bx only), tall stacked price cards, truncated post titles, a `.top` class clashing with the site header in bh.css, and 32px chip remove buttons. All fixed in v2/v3.
 
 Checks: no sideways scroll on any screen at 390 or 1440; no JS errors; keyboard: arrow keys switch plan radios and tabs, chip add/remove keeps focus, screen-reader announcements via aria-live.
+
+## 2026-11-29 (second run, about 21:50 UTC): real Boost screen redesign
+
+Screenshot the live Boost screen (`assets/host-boost.js`, now on main) at 390 and 1440 with a stubbed API and example data (listing picker/draft, Tool, Prompt, Results, Results empty, checkout return, no listings, error, loading). No payments, no real data.
+
+Weakest three, now redesigned (markup in the render functions and the CSS string only; no logic, API, price or Stripe changes):
+- Results: progress card "18 of 30 posts live" with a bar (replaces the grey run banner on this tab); 4 tiles with label above a big number and "x% of views" under clicks; chart in a card with stacked views/clicks bars, a legend, the max value on a dashed line, first and last dates, and a text summary for screen readers; posts as a list (title, status pill, "92 views · 17 clicks · 2 enquiries", relative bar) with a quiet 44px "Remove" button instead of an underlined link next to every title; "Where views came from" as labelled bars (Google, AI assistants, Direct... instead of "ai 22"); search queries as chips. Empty Results: icon, "No results yet" (or "Your first posts are on the way" with 3 steps when a Boost is running) instead of four zero tiles and a flat line.
+- Tool: price per post on each package (£3, £2.67, true arithmetic), "Save £30" badge on the card edge so titles and prices line up, tick on the chosen card, focus ring; keyword scores removed (meaningless to hosts) with a "Q&A" tag kept; chip remove buttons 28px; "Have a code?" moved under the main button so the one primary action comes first.
+- Not-live listing and no-listings screens: icon, clear title, 3 numbered steps.
+
+Checks: no sideways scroll at 390 or 1440, no JS errors, CSV download, package switch, chip add with Enter, code field focus all still work. Note for AGENT 2: the `#bbBd:has(.bb-prog) .bb-run` rule hides the run banner on Results only.
+Next: /ai pages still sell the retired Pro and credits (content decision pending); error state in /ai/app shows nothing if the first load fails (ai-app.js, engineering).

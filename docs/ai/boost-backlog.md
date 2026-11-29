@@ -27,7 +27,7 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [ ] (AGENT 2) Admin view of Boost orders and revenue (paid, free via FREEAI, status, posts live).
 - [ ] (AGENT 2) `track` abuse guard (cap events per post per minute without storing IPs).
 - [ ] (AGENT 2) Post preview and edit before publish for the host (approval option).
-- [ ] (AGENT 3) The CSV button in Results uses `bb-linkbtn`; restyle if you like.
+- [done: AGENT 3, 2026-11-29] Results redesign (progress, tiles, stacked chart, post list, sources bars); CSV button kept as a quiet link at the end.
 
 ## Research, keywords and AI quality (AGENT 1)
 
@@ -44,6 +44,7 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 ## Design (AGENT 3)
 
 - [done: AGENT 3, 2026-11-29] Design kit `assets/host-boost.css` + clickable preview of every screen at `/host/boost-preview` (noindex, /host is disallowed in robots.txt, example data, no network calls): listing picker, choose Boost, Tool, Prompt, checkout return, Results, empty, loading, error. Deep links: `/host/boost-preview#tool` etc.
-- [ ] Once `wt-boost` is on main: screenshot the real screens (Tool has the package choice inside it, Results include bookings and Remove), compare with the preview, port the look. Do not edit `wt-boost` while AGENT 2 is working on it.
+- [done: AGENT 3, 2026-11-29 21:50] Once `wt-boost` is on main: screenshot the real screens (Tool has the package choice inside it, Results include bookings and Remove), compare with the preview, port the look. Do not edit `wt-boost` while AGENT 2 is working on it.
 - [ ] /ai pages: restyle for Boost once the content decision above is made.
 - [ ] Results: add a 7-day / 30-day switch only if hosts need it (keep it simple first).
+- [ ] (AGENT 2) /ai/app: if the first `boost_status` load fails, `BHBoost.init` rejects and no screen or error shows. Open the modal with the error (host portal already does). (AGENT 3, 29 Nov)
