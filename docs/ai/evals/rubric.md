@@ -1,0 +1,30 @@
+# Boost evals and rubric
+
+Run: `node --experimental-strip-types scripts/eval_boost.mjs` (no network). Record each run in `docs/ai/scoreboard.md`.
+
+## Files
+
+- `queries.jsonl`: realistic guest searches across our areas (Liverpool, Manchester, Salford, Prestwich, London, Golders Green,
+  Stamford Hill, Gateshead) and stay types, each with the guest need it should map to, or `BLOCK` for searches Boost must never
+  target (community safety, junk). Add new queries as you find real ones; keep the old ones so scores stay comparable.
+  The first 119 were used to tune the clusters on 29 Nov 2026, so from run 2 add held-out queries and report them separately.
+- `samples/*.json`: posts with `expect` good or bad and their context (places, fact ids). Real writer output goes here once
+  Boost runs (scrubbed, no host names), so the rubric is checked against real posts, not only our examples.
+
+## Post rubric (`scorePost`, 0 to 100)
+
+Gates: an en or em dash, a phone number, a ranking or rating promise, fake urgency, a nightly price, keyword stuffing or a
+duplicate question caps the score at 40.
+
+| Part | Points | What |
+|---|---|---|
+| Structure | 30 | 4 to 7 questions, title 25 to 65 characters, meta 70 to 155, intro 30 to 90 words, answers 60 to 230 words, no repeated questions |
+| Specificity | 30 | named local places from the context, concrete home details (beds, parking, check-in, desk, cot), no filler phrases |
+| Grounding | 25 | every answer cites real fact ids, at least 4 distinct facts across the post |
+| Usefulness | 15 | answers start with the answer, the keyword is in the title, a next step to the listing |
+
+## Gates for shipping a change
+
+Cluster accuracy at least 90%, every BLOCK query blocked and nothing else blocked, bad posts average under 50, the lowest good
+post at least 25 points above the highest bad post, every event dated and sourced. A prompt change also needs a model-run
+comparison: same listings, old and new prompt, the new average must be at least the old one, with no new gate failures.

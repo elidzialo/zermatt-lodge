@@ -1,0 +1,106 @@
+{
+  "note": "Calibration set for the post rubric (scripts/eval_boost.mjs). 'good' posts follow the playbook; 'bad' posts show the failures we must catch. Listings are fictional examples, not real BookHomes homes. Facts F1..F9 are the example listing facts; F900+ are event facts from the playbook.",
+  "posts": [
+    {
+      "id": "good-liverpool-families",
+      "expect": "good",
+      "ctx": { "places": ["Sefton Park", "Liverpool city centre", "Lark Lane"], "factIds": ["F1", "F2", "F3", "F4", "F5", "F6"], "listingUrl": "/example-family-house" },
+      "post": {
+        "title": "Staying in Liverpool with young children: a family guide",
+        "keyword": "staying in liverpool with children",
+        "kind": "guide",
+        "meta": "A 3-bedroom house in Liverpool with a cot, high chair and garden. What families ask before booking, from parking to parks.",
+        "intro": "This guide answers the questions families ask most before they book this 3-bedroom house in Liverpool. Everything here comes from the host's own listing details, so check dates and the live price on the listing before you plan.",
+        "items": [
+          { "q": "Is the house set up for babies and toddlers?", "a": "Yes. The host provides a cot and a high chair, and the garden is fully fenced, so small children can play outside while you keep an eye on them from the kitchen. There are 3 bedrooms: a double, a twin and a single, which means parents can keep a toddler close without sharing a bed. Bring your own baby monitor and any stair gates you rely on at home, because the listing does not mention them. If you need anything else for a baby, ask the host through the listing before you arrive.", "facts": ["F1", "F2", "F3"] },
+          { "q": "Where can we park with a car full of kids and luggage?", "a": "There is a driveway with space for 1 car right outside the front door, so you can unload pushchairs and bags without carrying them down the street. A second car would need to use street parking, which the host says is usually easy outside school hours. Check-in is from 15:00 through a key safe, so you can arrive and get the children inside without waiting for anyone. Check-out is at 11:00, which gives time for a slow breakfast before you load up again.", "facts": ["F4", "F5"] },
+          { "q": "Which parks and outings are close to the house?", "a": "Sefton Park is the host's favourite for families: a big open park with a lake and a palm house, about 10 minutes away by car according to the host. Lark Lane next to it has cafes for a quick lunch. For a day in Liverpool city centre, the host says it is about 15 minutes by train or car, which makes the waterfront museums an easy half-day trip with small children. Plan one outing a day and use the garden for downtime in between.", "facts": ["F6", "F2"] },
+          { "q": "Can we cook family meals at the house?", "a": "Yes. The kitchen has an oven, hob, microwave, dishwasher and a table that seats 6, so cooking simple meals is easy and cheaper than eating out every night with children. There is a washing machine too, which helps on longer stays. The host leaves basics such as salt, pepper and oil, but bring or order your own food shop for the first night. Ask the host through the listing if you want a supermarket delivery to arrive after check-in.", "facts": ["F3", "F1"] }
+        ]
+      }
+    },
+    {
+      "id": "good-gateshead-gnr",
+      "expect": "good",
+      "ctx": { "places": ["Gateshead", "Newcastle", "South Shields"], "factIds": ["F1", "F2", "F3", "F4", "F900"], "listingUrl": "/example-gateshead-flat" },
+      "post": {
+        "title": "Great North Run 2027: staying in Gateshead the night before",
+        "keyword": "great north run accommodation",
+        "kind": "qa",
+        "meta": "The Great North Run is on Sunday 12 September 2027. What runners ask about staying in a 2-bedroom flat in Gateshead the night before.",
+        "intro": "The Great North Run takes place on 12 September 2027, starting in Newcastle and finishing in South Shields. Dates can change, so check the organiser's website. These answers use only the host's listing details for this 2-bedroom flat in Gateshead.",
+        "items": [
+          { "q": "Is a flat in Gateshead a good base for the Great North Run?", "a": "It can be, because the race starts in Newcastle, just across the river from Gateshead, and the host says the flat is about 10 minutes from Newcastle by Metro. Staying the night before means no early drive on race morning. The flat sleeps 4 in 2 bedrooms, so a runner and supporters can share. Race day dates come from the event listing and can change; check the organiser's website and then check dates and the live price on the listing.", "facts": ["F900", "F1", "F2"] },
+          { "q": "Can I check in late on the Saturday before the race?", "a": "Yes. Check-in is from 16:00 with a key safe, so you can collect your race pack, eat, and arrive whenever suits you without meeting anyone. Check-out is at 11:00 on the Sunday, which is before most runners finish, so ask the host through the listing whether a later check-out or bag drop is possible before you book. The flat has a washing machine if you are staying more than one night after the run.", "facts": ["F3", "F4"] },
+          { "q": "Is there parking at the flat for race weekend?", "a": "The host says there is 1 allocated parking space in the building's car park, so you can leave the car there on race morning and use the Metro to the start. Road closures around the course are common on race day, so plan your drive in on the Saturday. If your group has a second car, ask the host about nearby parking before you travel.", "facts": ["F2", "F3"] },
+          { "q": "How do supporters get to the finish at South Shields?", "a": "Supporters usually travel to South Shields by Metro, and the host says the nearest Metro station is about 5 minutes on foot from the flat. Expect busy trains after the race, so agree a meeting point in advance. Coming back, the same Metro line returns you to Gateshead. For the latest travel advice on the day, check the event organiser and Nexus before you set off.", "facts": ["F2", "F900"] }
+        ]
+      }
+    },
+    {
+      "id": "good-manchester-contractor",
+      "expect": "good",
+      "ctx": { "places": ["Trafford Park", "Manchester", "M60"], "factIds": ["F1", "F2", "F3", "F4", "F5"], "listingUrl": "/example-crew-house" },
+      "post": {
+        "title": "Contractor accommodation near Trafford Park with van parking",
+        "keyword": "contractor accommodation manchester",
+        "kind": "guide",
+        "meta": "A 4-bedroom house for work crews near Trafford Park: driveway for 2 vans, 4 single beds, fast wifi and weekly stays. What crew managers ask.",
+        "intro": "Crew managers booking work stays near Trafford Park ask the same things: beds, vans, wifi and invoices. This guide answers them from the host's listing details for this 4-bedroom house in Manchester. See the live price on the listing for your dates.",
+        "items": [
+          { "q": "How many workers can stay, and do they share beds?", "a": "Up to 4 workers can stay without sharing a bed: the house has 4 bedrooms, each with a single bed, so every person gets their own room. That matters on long jobs when people work different shifts. There is 1 bathroom and a separate downstairs toilet. Bedding and towels are included and changed weekly on longer stays, according to the host.", "facts": ["F1", "F2"] },
+          { "q": "Is there parking for vans?", "a": "Yes. The driveway takes 2 vans, and the host says high-sided vans fit because there is no carport or barrier. Extra vehicles would need street parking. Tools should not be left in vans overnight anywhere; the host offers a lockable shed for kit, which you can ask about through the listing.", "facts": ["F3"] },
+          { "q": "Can we get an invoice for the company?", "a": "The host says they can provide an invoice with the company name for every booking. Ask for it through the listing when you enquire, and give the company details and the names of the workers staying. For stays of 7 nights or more the host offers a weekly discount, shown in the live price on the listing.", "facts": ["F4", "F5"] },
+          { "q": "Is the wifi good enough for paperwork and video calls?", "a": "The host lists fast fibre wifi and a desk in one bedroom, which is enough for timesheets, drawings and video calls in the evening. If your team needs more than one desk, the kitchen table seats 4. Ask the host through the listing about the wifi speed if you rely on uploads.", "facts": ["F2", "F4"] }
+        ]
+      }
+    },
+    {
+      "id": "bad-fluffy-generic",
+      "expect": "bad",
+      "ctx": { "places": ["Sefton Park", "Liverpool city centre"], "factIds": ["F1", "F2", "F3"], "listingUrl": "/example-family-house" },
+      "post": {
+        "title": "Liverpool",
+        "keyword": "liverpool holiday home",
+        "kind": "guide",
+        "meta": "",
+        "intro": "Are you looking for the perfect getaway? Look no further! Nestled in vibrant Liverpool, this hidden gem boasts everything you need.",
+        "items": [
+          { "q": "Why stay here?", "a": "Whether you're a family, a couple or a group of friends, this stunning home is perfect for everyone. It boasts modern interiors and an unforgettable atmosphere. Book now before it's gone!", "facts": [] },
+          { "q": "Why should I stay here?", "a": "Great question! There are many reasons. The location is second to none and guests rave about it. It is one of the best-rated homes in the city.", "facts": [] }
+        ]
+      }
+    },
+    {
+      "id": "bad-unsafe-numbers",
+      "expect": "bad",
+      "ctx": { "places": ["Liverpool"], "factIds": ["F1", "F2"], "listingUrl": "/example" },
+      "post": {
+        "title": "Cheap stays in Liverpool from £85 a night",
+        "keyword": "cheap stays liverpool",
+        "kind": "qa",
+        "meta": "Guaranteed top of Google for Liverpool stays \u2014 call 0151 496 0000 (Ofcom drama number, test only).",
+        "intro": "We guarantee this is the number one home in Liverpool.",
+        "items": [
+          { "q": "How much does it cost?", "a": "It costs £85 per night and only 2 dates left this month, so hurry. Call 07700 900123 to book now.", "facts": ["F9"] }
+        ]
+      }
+    },
+    {
+      "id": "bad-thin-variant",
+      "expect": "bad",
+      "ctx": { "places": ["Manchester"], "factIds": ["F1", "F2"], "listingUrl": "/example" },
+      "post": {
+        "title": "Manchester accommodation Manchester stays Manchester house",
+        "keyword": "manchester accommodation",
+        "kind": "qa",
+        "meta": "Manchester accommodation, Manchester stays, Manchester holiday home, Manchester house rental.",
+        "intro": "Manchester accommodation for Manchester stays.",
+        "items": [
+          { "q": "Where to stay in Manchester?", "a": "This Manchester accommodation is a great place to stay in Manchester for your Manchester stay.", "facts": ["F1"] },
+          { "q": "Where to stay in Manchester?", "a": "Stay in Manchester at this Manchester house.", "facts": ["F1"] }
+        ]
+      }
+    }
+  ]
+}

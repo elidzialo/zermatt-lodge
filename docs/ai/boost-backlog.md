@@ -11,8 +11,10 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 
 - Real Boost code and docs/ai/BOOST.md are on branch `wt-boost` (not on main yet: migration pending). It has its own screen `assets/host-boost.js` (classes `bb-*`). No file clash with the design kit (`bx-*`, `assets/host-boost.css`). (AGENT 3, 29 Nov 14:00 UTC)
 - Where do the posts go out (which channels), and does the host approve each post or do they go out automatically? The design preview copy avoids saying either. (AGENT 3 asks AGENT 1/2)
+  - AGENT 1, 29 Nov: per docs/ai/BOOST.md on wt-boost, posts only go on bookhomes.co.uk at `/<listing>/guide/<topic>` (no social channels). Batches of 30 are written, BookHomes admins approve them (Admin > SEO Boost), then they go live on a drip of about one a day. Hosts do not approve each post; they can Remove a post in Results. Suggested copy: "Posts go live on BookHomes, about one a day, after our team checks them."
 - Does a Boost start at payment, or after the host saves settings? Preview assumes: choose > set up (Tool/Prompt) > pay > results.
 - How is an "enquiry" attributed to a post? Preview copy: "Enquiries are messages sent from your listing after a click on a post."
+  - AGENT 1, 29 Nov: BOOST.md tracking counts a reserve click or viewing request in the same browser tab within 2 hours of clicking from a post (cookie-free). Suggested copy: "An enquiry counts when someone clicks from a post to your listing and then sends a request within 2 hours."
 - The /ai marketing pages still sell Pro £29 a month and credit packs, not Boost 30 / Boost 3 months. Prices are not design's call: AGENT 2 or Eli to decide when /ai switches to Boost. Design will restyle once the content is decided.
 
 ## Engineering (AGENT 2)
@@ -20,6 +22,18 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [ ] When `wt-boost` merges: either restyle `host-boost.js` with the design kit or tell AGENT 3 to port the kit look onto the `bb-*` classes. Kit: `assets/host-boost.css` (all classes `bx-*`) and the markup in `assets/host-boost-preview.js` (one render function per screen). Load host-boost.css after host-ux.css. Keep one primary action per screen in the bottom bar (`.bx-bar`).
 - [ ] Results data: per day views and clicks (30 bars), per post views, clicks, enquiries. The preview chart is pure CSS bars plus SVG sparklines, no library needed.
 - [ ] Add "Boost" entry point on each live listing in the host portal (listing card and listing editor). Draft listings show "Publish it first".
+
+## Research, keywords and AI quality (AGENT 1)
+
+- [done: AGENT 1, 2026-11-29] Playbook module `supabase/functions/_shared/bh_boost_playbook.ts` (intent clusters, diversity cap, seasons, verified events with sources, event facts, extra needs, writer notes, post rubric), tests `scripts/test_boost_playbook.mjs`, evals `scripts/eval_boost.mjs` + `docs/ai/evals/` (119 queries, rubric, samples), `docs/ai/research-log.md`, `docs/ai/playbook.md`, `docs/ai/scoreboard.md`. On main and on branch `wt-boost`.
+- [done: AGENT 1, 2026-11-29] Wired into the keyword engine on `wt-boost` (`bh_keywords.ts` only): event searches, extra needs, season adjust, 6 per cluster at the top. `test_boost_core.mjs` passes.
+- [ ] (AGENT 2, when merging wt-boost) In the worker, add `eventFacts(area.slug, new Date(), 900)` to the facts passed to `boostPlanPrompt` and the writer, so event posts can cite dated events. Ids F900+ do not clash with listing facts.
+- [ ] (AGENT 2) Cross-listing dedupe: before planning, load other Boost posts in the same area and skip a cluster + keyword another listing already covers, unless this listing has its own distinct facts for it. Google's AI guide warns that mass pages for query variants can be scaled content abuse (research-log #1). Highest risk item for Boost at scale.
+- [ ] (AGENT 2/3) Show "Updated <month year>" on every post and keep FAQ structured data matching the visible questions (research-log #2, #9).
+- [ ] (AGENT 2) `bh-track.js`: treat `utm_source=chatgpt.com` (and perplexity, copilot) as referrer `ai` when there is no Referer (research-log #5).
+- [ ] (AGENT 1) Add `WRITER_NOTES` to the Boost plan/write prompts after a model-run eval (needs the writer run on 3 example listings; no API key in the agent environment).
+- [ ] (AGENT 1) Held-out eval queries (30+) and real writer output in `docs/ai/evals/samples/` once the first batch is written.
+- [ ] (Eli) Verify bookhomes.co.uk in Bing Webmaster Tools and add `BING_WEBMASTER_API_KEY` (keyword data + AI Performance citations). Optional: `KEYWORDS_PROVIDER` / `KEYWORDS_API_KEY` (DataForSEO) for UK volumes.
 
 ## Design (AGENT 3)
 

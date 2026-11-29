@@ -1,0 +1,252 @@
+// BookHomes Boost playbook (machine-readable). Owner: AGENT 1 (research, keywords, AI quality). Human version: docs/ai/playbook.md.
+// Pure TypeScript, no imports, so it runs under Node for tests (scripts/test_boost_playbook.mjs, scripts/eval_boost.mjs) and in
+// the bookhomes-seo function (bh_keywords.ts). Everything here is white-hat: real searches, real dated events from primary or
+// named sources, and checks that stop near-duplicate or thin posts (Google: mass-producing pages for query variants can be
+// scaled content abuse; see docs/ai/research-log.md, 29 Nov 2026).
+//
+// What it gives the keyword engine and the writer:
+//   intentCluster(q)            which guest need a search is about (one post per need, never one per wording)
+//   diversify(list, perCluster) caps how many keywords of one cluster go to the planner
+//   seasonAdjust(q, now)        small score bonus for searches that are in season now or soon, penalty when out of season
+//   eventsFor(area, now)        verified upcoming events for an area (date, source), inside their search lead window
+//   eventCandidates(area, now)  event searches for the engine (source "events")
+//   eventFacts(area, now, n)    event facts the writer may cite (source "events"), so event posts are grounded
+//   writerNotes(kind)           extra writer rules (answer first, specific, dated, link to the listing)
+//   scorePost(page, ctx)        deterministic quality rubric 0..100 used by the evals (docs/ai/evals/rubric.md)
+
+// ----------------------------------------------------------------------------- normalise
+export function norm(s: unknown): string {
+  return String(s ?? "").replace(/[\u2012-\u2015]/g, "-").toLowerCase().replace(/[^\p{L}\p{N}?'&\s-]/gu, " ").replace(/\s+/g, " ").trim();
+}
+
+// ----------------------------------------------------------------------------- intent clusters
+// Order matters: the first match wins. Each cluster is one guest need; a Boost plan should give each need one strong post
+// (two at most when the listing has a lot of distinct facts for it), not one post per wording of the same search.
+export const CLUSTERS: { id: string; label: string; re: RegExp }[] = [
+  { id: "kosher", label: "Kosher and Shabbat stays", re: /\b(kosher|shabbat|shabbos|pesach|passover|simcha|frum|orthodox jewish)\b/ },
+  { id: "events", label: "Events, festive breaks, matches and concerts", re: /\b(grand national|aintree races?|racecourse|race day|ladies day|marathon|half marathon|great north run|tour de france|match|matches|fixture|derby|anfield|stadium|concerts?|gig|festival|graduation|biennial|sound city|christmas|xmas|festive|christmas markets?|fireworks|bonfire|new year'?s eve|nye|eurovision|open golf|the open)\b/ },
+  { id: "contractor", label: "Work, contractor and business stays", re: /\b(contractors?|work crews?|crew|tradesm[ae]n|tradespeople|workers?|business (?:trip|travel|stay|accommodation)|work (?:accommodation|stays?|trips?)|corporate|site work|van parking|vans?|locum|agency staff|nhs staff|nurses?|shutdown|turnaround|invoice|vat receipt)\b/ },
+  { id: "long_stay", label: "Monthly and long stays", re: /\b(monthly|per month|month(?:s)? stay|long (?:term|stay)|long-term|extended stay|relocat\w*|moving to|house hunting|insurance (?:claim|stay)|alternative accommodation|temporary (?:accommodation|housing)|furnished let|lets? to rent|rent(?:al)? (?:a )?(?:house|flat)|student)\b/ },
+  { id: "medical", label: "Hospital and care visits", re: /\b(hospital|hospitals|clinic|patients?|visiting (?:a )?(?:relative|patient)|alder hey|royal infirmary|christie)\b/ },
+  { id: "groups", label: "Groups and large houses", re: /\b(groups?|large (?:house|home|property)|big (?:house|home)|sleeps (?:[89]|1\d|2\d)|hen|stag|reunion|friends|multi generation\w*|party house|\d{1,2} (?:people|guests))\b/ },
+  { id: "budget_value", label: "Prices, value and booking direct", re: /\b(price|prices|cost|costs|how much|cheap|cheaper|budget|afford\w*|value|deals?|discount|book direct|booking direct|no fees|service fee|airbnb alternative|vs airbnb|deposit|cancellation|refund policy)\b/ },
+  { id: "families", label: "Families with children", re: /\b(famil(?:y|ies)|kids?|children|child friendly|baby|babies|toddlers?|cots?|high chair|half term|school holidays?|soft play)\b/ },
+  { id: "pets", label: "Dog and pet friendly", re: /\b(dogs?|dog friendly|pets?|pet friendly|puppy)\b/ },
+  { id: "accessible", label: "Accessible stays", re: /\b(accessible|accessibility|wheelchair|step free|step-free|ground floor bedroom|disabled|mobility)\b/ },
+  { id: "parking_arrival", label: "Parking, arrival and check-in", re: /\b(parking|park(?:ing)? (?:near|in|at)|where to park|driveway|ev charg\w*|electric car|check in|check-in|check out|check-out|self check|key ?safe|arrive|arrival|late arrival|luggage)\b/ },
+  { id: "getting_around", label: "Getting there and around", re: /\b(how to get|getting (?:to|there|around)|train|trains|station|bus|buses|tram|metro|merseyrail|metrolink|tube|underground|airport|heathrow|gatwick|stansted|elizabeth line|taxi|uber|drive from|how far|distance|minutes from|transport)\b/ },
+  { id: "area_choice", label: "Choosing the area", re: /\b(where to stay|best area|best areas|which area|area to stay|areas? of|neighbourhoods?|is .{2,30} (?:safe|nice|a good place)|safe area|quiet area|good place to stay|near the city centre)\b/ },
+  { id: "things_to_do", label: "Things to do and eat", re: /\b(things to do|what to do|day out|days out|attractions?|museums?|galleries|beach|beaches|walks?|walking|parks?|restaurants?|places to eat|food|pubs?|bars?|nightlife|shopping|tour|tours|sightseeing|itinerary|weekend in|day trip|rainy day)\b/ },
+  { id: "the_home", label: "The home itself", re: /\b(bedrooms?|bed|beds|bathrooms?|en suite|garden|hot tub|wifi|wi-fi|workspace|desk|kitchen|washing machine|self catering|self-catering|whole house|cottage|apartment|flat|house|home|lodge|holiday let|holiday home|accommodation|stay|stays|airbnb|serviced)\b/ },
+];
+// Never targeted (mirrors BLOCK in bh_boost_core.ts on wt-boost: community safety rule in seo/next-posts.md, plus junk).
+const BLOCKED = /\b(synagogues?|shuls?|mikva\w*|mikveh|eruv|minyan\w*|yeshiv\w*|kollel|cheder|jewish (?:population|school|community)|login|log in|sign in|customer service|phone number|contact number|careers?|jobs?|salary|crime|murder|stabbing|shooting|porn|escort|refund|complaint|scam)\b/;
+export function isBlocked(q: string): boolean { return BLOCKED.test(norm(q)); }
+export function intentCluster(q: string): string {
+  const t = norm(q);
+  if (BLOCKED.test(t)) return "BLOCK";
+  for (const c of CLUSTERS) if (c.re.test(t)) return c.id;
+  return "other";
+}
+export const CLUSTER_LABELS: Record<string, string> = Object.fromEntries([...CLUSTERS.map((c) => [c.id, c.label]), ["other", "Other"]]);
+
+// Keep the best keywords but no more than `perCluster` from one cluster at the top of the list. The rest follow, so nothing
+// is lost, but the planner sees a spread of guest needs first. Input must be sorted best first.
+export function diversify<T extends { q: string }>(list: T[], perCluster = 6): (T & { cluster: string })[] {
+  const seen = new Map<string, number>(), head: (T & { cluster: string })[] = [], tail: (T & { cluster: string })[] = [];
+  for (const x of list) {
+    const cluster = intentCluster(x.q), n = seen.get(cluster) ?? 0;
+    seen.set(cluster, n + 1);
+    (n < perCluster ? head : tail).push({ ...x, cluster });
+  }
+  return [...head, ...tail];
+}
+
+// ----------------------------------------------------------------------------- seasons (UK, stable calendar patterns)
+// Months are 1..12. "lead" = how many months before guests start searching (UK guests plan short breaks weeks ahead and
+// summer and Christmas months ahead). Patterns only, never dates: exact school holiday dates vary by council.
+export const SEASONS: { id: string; months: number[]; lead: number; re: RegExp; label: string }[] = [
+  { id: "christmas", months: [12], lead: 3, re: /\b(christmas|xmas|festive|santa|christmas markets?|boxing day)\b/, label: "Christmas" },
+  { id: "new_year", months: [12, 1], lead: 2, re: /\b(new year|nye|hogmanay)\b/, label: "New Year" },
+  { id: "winter", months: [1, 2], lead: 1, re: /\b(winter|january|february|cosy|log burner|cold weather)\b/, label: "Winter breaks" },
+  { id: "feb_half_term", months: [2], lead: 2, re: /\b(february half term|feb half term)\b/, label: "February half term" },
+  { id: "valentines", months: [2], lead: 1, re: /\b(valentine'?s?|romantic)\b/, label: "Valentine's" },
+  { id: "easter", months: [3, 4], lead: 3, re: /\b(easter)\b/, label: "Easter" },
+  { id: "spring", months: [4, 5], lead: 2, re: /\b(spring|may bank holiday|bank holiday weekend|may half term)\b/, label: "Spring and May bank holidays" },
+  { id: "summer", months: [7, 8], lead: 6, re: /\b(summer|summer holidays?|august|july|heatwave|beach)\b/, label: "Summer holidays" },
+  { id: "october_half_term", months: [10], lead: 2, re: /\b(october half term|halloween|autumn half term)\b/, label: "October half term" },
+  { id: "autumn", months: [9, 10, 11], lead: 1, re: /\b(autumn|september|october|november|bonfire night|fireworks)\b/, label: "Autumn" },
+];
+function monthsAhead(from: number, to: number): number { return (to - from + 12) % 12; }
+// +0.06 when the season is now or inside its lead window, -0.12 when the season is far away (a Christmas search in June
+// is real but not what a June post should chase). 0 for searches with no season.
+export function seasonAdjust(q: string, now = new Date()): number {
+  const t = norm(q), m = now.getUTCMonth() + 1;
+  let best: number | null = null;
+  for (const s of SEASONS) {
+    if (!s.re.test(t)) continue;
+    const ahead = Math.min(...s.months.map((x) => monthsAhead(m, x)));
+    const v = ahead <= s.lead ? 0.06 : ahead >= 6 ? -0.12 : 0;
+    best = best == null ? v : Math.max(best, v);
+  }
+  return best ?? 0;
+}
+export function seasonsNow(now = new Date()): string[] {
+  const m = now.getUTCMonth() + 1;
+  return SEASONS.filter((s) => s.months.some((x) => monthsAhead(m, x) <= s.lead)).map((s) => s.label);
+}
+
+// ----------------------------------------------------------------------------- events (verified, dated, sourced)
+// Only events whose date was read on the source page. status "check" = date from a secondary source (re-verify before
+// a post states it). Area slugs match data/focus-areas.json (a child area also gets its parent's events).
+// Keep football fixtures out (TV picks move them); big one-off or annual events only. Add events with their source URL
+// and the date you checked them. Never add community event times or places (seo/next-posts.md safety rule).
+export interface BoostEvent { id: string; name: string; areas: string[]; start: string; end: string; venue: string; lead_days: number;
+  status: "verified" | "check"; source: string; checked: string; searches: string[] }
+export const EVENTS: BoostEvent[] = [
+  { id: "grand-national-2027", name: "Randox Grand National Festival", areas: ["liverpool"], start: "2027-04-08", end: "2027-04-10", venue: "Aintree Racecourse",
+    lead_days: 150, status: "verified", source: "https://www.thejockeyclub.co.uk/the-grand-national/about-the-event", checked: "2026-11-18",
+    searches: ["where to stay for the grand national", "grand national accommodation liverpool", "grand national 2027 accommodation", "how to get to aintree for the grand national", "grand national weekend house rental"] },
+  { id: "liverpool-half-marathon-2027", name: "Liverpool Half Marathon", areas: ["liverpool"], start: "2027-03-14", end: "2027-03-14", venue: "starts at Hill Dickinson Stadium",
+    lead_days: 90, status: "verified", source: "https://www.liverpoolchamber.org.uk/news/2026/06/date-now-confirmed-for-iconic-liverpool-half-marathon-2027/", checked: "2026-11-18",
+    searches: ["liverpool half marathon accommodation", "where to stay for liverpool half marathon"] },
+  { id: "tour-de-france-liverpool-2027", name: "Tour de France Stage 2 finish (Keswick to Liverpool)", areas: ["liverpool"], start: "2027-07-03", end: "2027-07-03", venue: "The Strand, Liverpool waterfront",
+    lead_days: 180, status: "verified", source: "https://liverpoolexpress.co.uk/liverpool-announced-as-a-host-for-the-2027-tour-de-france/", checked: "2026-11-18",
+    searches: ["tour de france liverpool 2027 where to stay", "tour de france liverpool accommodation", "where to watch the tour de france in liverpool"] },
+  { id: "liverpool-biennial-2027", name: "Liverpool Biennial 2027", areas: ["liverpool"], start: "2027-06-05", end: "2027-09-19", venue: "venues across the city",
+    lead_days: 90, status: "verified", source: "https://www.e-flux.com/announcements/6787883/the-age-of-magical-thinking", checked: "2026-11-18",
+    searches: ["liverpool biennial 2027", "stay in liverpool for the biennial"] },
+  { id: "manchester-marathon-2027", name: "adidas Manchester Marathon", areas: ["manchester"], start: "2027-04-18", end: "2027-04-18", venue: "Manchester and Trafford",
+    lead_days: 150, status: "check", source: "https://the5krunner.com/2026/08/27/manchester-marathon-2027/", checked: "2026-11-29",
+    searches: ["manchester marathon accommodation", "where to stay for the manchester marathon", "manchester marathon 2027 hotels alternative"] },
+  { id: "london-marathon-2027", name: "TCS London Marathon (two-day Double, one year only)", areas: ["london"], start: "2027-04-24", end: "2027-04-25", venue: "Greenwich to The Mall",
+    lead_days: 150, status: "verified", source: "https://www.londonmarathonevents.co.uk/london-marathon/2027-tcs-london-marathon-double-faqs", checked: "2026-11-29",
+    searches: ["london marathon 2027 accommodation", "where to stay for the london marathon", "london marathon weekend stay"] },
+  { id: "great-north-run-2027", name: "Great North Run", areas: ["gateshead"], start: "2027-09-12", end: "2027-09-12", venue: "Newcastle to South Shields (passes through Gateshead)",
+    lead_days: 150, status: "verified", source: "https://newcastlegateshead.com/great-north-run", checked: "2026-11-29",
+    searches: ["great north run accommodation", "where to stay for the great north run", "gateshead accommodation great north run"] },
+];
+// focus-area parents (data/focus-areas.json): a child area also gets the parent's events.
+export const AREA_PARENT: Record<string, string> = { salford: "manchester", prestwich: "manchester", "golders-green": "london", "stamford-hill": "london" };
+const DAY = 86400000;
+export function eventsFor(area: string, now = new Date(), opts: { includeCheck?: boolean } = {}): BoostEvent[] {
+  const a = norm(area).replace(/\s+/g, "-"), parent = AREA_PARENT[a];
+  const t = now.getTime();
+  return EVENTS.filter((e) => (e.areas.includes(a) || (parent && e.areas.includes(parent))) &&
+    (opts.includeCheck || e.status === "verified") &&
+    Date.parse(e.end + "T23:59:59Z") >= t && Date.parse(e.start + "T00:00:00Z") - e.lead_days * DAY <= t)
+    .sort((x, y) => x.start.localeCompare(y.start));
+}
+export function eventCandidates(area: string, now = new Date()): { q: string; sources: string[] }[] {
+  return eventsFor(area, now).flatMap((e) => e.searches.map((q) => ({ q, sources: ["events"] })));
+}
+const fmt = (iso: string) => {
+  const d = new Date(iso + "T12:00:00Z");
+  return `${d.getUTCDate()} ${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+};
+export function eventFacts(area: string, now = new Date(), startId = 900): { id: string; label: string; text: string; source: string }[] {
+  return eventsFor(area, now).slice(0, 4).map((e, i) => ({
+    id: "F" + (startId + i), label: `Event: ${e.name} (dated source, checked ${e.checked})`, source: "events",
+    text: `${e.name}: ${e.start === e.end ? fmt(e.start) : `${fmt(e.start)} to ${fmt(e.end)}`}, ${e.venue}. Dates can change; check the organiser's website before you travel.`,
+  }));
+}
+
+// ----------------------------------------------------------------------------- extra audiences (seeds only)
+// The Tool tab offers families, contractors, kosher, groups, long-term. These seed templates widen research for needs
+// guests search for anyway; they only become posts when the listing's facts support them.
+export function extraSeeds(l: { city?: string; area?: string; amenities?: string[]; pets_allowed?: boolean }, now = new Date()): string[] {
+  const city = norm(l.city || l.area), area = norm(l.area || l.city), am = l.amenities || [];
+  const out = [`hospital visit accommodation ${city}`, `business stay ${area}`];
+  // Only seed needs the home can honestly meet: accessibility only when the host lists a step-free or accessible feature.
+  if (am.some((x) => /step_free|accessible|wheelchair|ground_floor/.test(x))) out.push(`accessible accommodation ${city}`);
+  if (l.pets_allowed) out.push(`dog friendly accommodation ${city}`);
+  if (am.includes("parking")) out.push(`accommodation with free parking ${city}`);
+  if (am.includes("workspace") || am.includes("wifi")) out.push(`accommodation with fast wifi ${city}`);
+  const m = now.getUTCMonth() + 1;
+  if ([9, 10, 11, 12].includes(m)) out.push(`christmas break ${city}`, `new year stay ${city}`);
+  if ([1, 2, 3].includes(m)) out.push(`easter holiday house ${city}`, `february half term ${city}`);
+  if ([3, 4, 5, 6].includes(m)) out.push(`summer holiday house ${city}`);
+  return out.filter((x) => x.split(" ").length >= 3);
+}
+
+// ----------------------------------------------------------------------------- writer notes (appended to the plan/write prompts)
+export const WRITER_NOTES = `Quality rules from the BookHomes Boost playbook (docs/ai/playbook.md):
+- Answer the question in the first sentence, then give the detail. Guests and AI answers both use the opening lines most.
+- Be specific to THIS home and THIS area: name the real places, rooms, beds, parking and times from the facts. A sentence that could be pasted onto any listing is not allowed.
+- One post, one guest need. Never write a second post that only rewords another post's question.
+- Prices: never quote a nightly price; say "see the live price on the listing". You may state a monthly rent or deposit only if a fact gives it.
+- Events: give the event name and date only from an "Event" fact, and add that dates can change.
+- End with a short, honest next step that links the guest to the listing (for example "Check dates and the live price on the listing"). No pressure, no urgency, no "book now before it's gone".
+- No filler openings ("Are you looking for...", "Look no further", "nestled", "hidden gem", "boasts", "perfect for everyone").`;
+export function writerNotes(): string { return WRITER_NOTES; }
+
+// ----------------------------------------------------------------------------- post rubric (deterministic, used by evals)
+export interface PostItem { q: string; a: string; facts?: string[] }
+export interface Post { title: string; meta?: string; intro?: string; keyword?: string; kind?: string; items: PostItem[]; links?: string[] }
+export interface PostCtx { places: string[]; factIds: string[]; listingUrl?: string }
+const FLUFF = /\b(look no further|are you looking for|nestled|hidden gem|boasts?|perfect for everyone|second to none|unforgettable|breathtaking|world[- ]class|in today'?s (?:world|fast)|whether you'?re)\b/i;
+const URGENCY = /\b(book now|don'?t miss|limited time|only \d+ left|selling fast|hurry|before it'?s gone|act fast)\b/i;
+const PROMISE = /\b(guarantee\w*|rank(?:s|ed|ing)? (?:first|top|#1|number one)|top of google|number one|#1|best[- ]rated|five[- ]star|5[- ]star|award[- ]winning)\b/i;
+const PHONE = /(\+44\s?\d|\b0\d{3,4}\s?\d{3}\s?\d{3,4}\b|\b07\d{3}\s?\d{6}\b)/;
+const LONG_DASH = /[\u2012-\u2015]/;
+const NIGHT_PRICE = /£\s?\d[\d,]*(?:\.\d+)?\s*(?:a|per|\/)\s*night/i;
+const wc = (s: string) => String(s || "").trim().split(/\s+/).filter(Boolean).length;
+export interface PostScore { score: number; fails: string[]; notes: string[]; parts: Record<string, number> }
+// 100 points: safety gates (any fail caps the score at 40), structure 30, specificity 30, grounding 25, usefulness 15.
+export function scorePost(p: Post, ctx: PostCtx): PostScore {
+  const fails: string[] = [], notes: string[] = [], parts: Record<string, number> = {};
+  const all = [p.title, p.meta, p.intro, ...p.items.flatMap((i) => [i.q, i.a])].join("\n");
+  if (LONG_DASH.test(all)) fails.push("en or em dash");
+  if (PHONE.test(all)) fails.push("phone number");
+  if (PROMISE.test(all)) fails.push("ranking or rating promise");
+  if (URGENCY.test(all)) fails.push("fake urgency");
+  if (NIGHT_PRICE.test(all)) fails.push("nightly price quoted");
+  // keyword stuffing: a word repeated 3+ times in the title or meta, or the main keyword more than once per 60 words
+  const rep = (x: string) => { const c = new Map<string, number>(); for (const w of norm(x).split(" ")) if (w.length > 3) c.set(w, (c.get(w) ?? 0) + 1); return Math.max(0, ...c.values()); };
+  const kw = norm(p.keyword || ""), body = norm(p.items.map((i) => i.a).join(" "));
+  const kwHits = kw ? body.split(kw).length - 1 : 0;
+  if (rep(p.title) >= 3 || rep(p.meta || "") >= 3 || (kw && kwHits > Math.max(1, wc(body) / 60))) fails.push("keyword stuffing");
+  if (new Set(p.items.map((i) => norm(i.q).replace(/\?/g, ""))).size < p.items.length) fails.push("duplicate question");
+  // structure (30)
+  let s = 0;
+  const n = p.items.length;
+  s += n >= 4 && n <= 7 ? 8 : n >= 2 ? 4 : 0;
+  const t = wc(p.title), tl = (p.title || "").length;
+  s += tl >= 25 && tl <= 65 ? 5 : t ? 2 : 0;
+  const ml = (p.meta || "").length; s += ml >= 70 && ml <= 155 ? 5 : ml ? 2 : 0;
+  const iw = wc(p.intro || ""); s += iw >= 30 && iw <= 90 ? 4 : iw ? 2 : 0;
+  const lens = p.items.map((i) => wc(i.a)); s += lens.length && lens.every((x) => x >= 60 && x <= 230) ? 5 : lens.filter((x) => x >= 60 && x <= 230).length >= n / 2 ? 2 : 0;
+  const qs = new Set(p.items.map((i) => norm(i.q).replace(/\?/g, ""))); s += qs.size === n ? 3 : 0;
+  parts.structure = s;
+  // specificity (30): named local places, listing details, few generic sentences
+  let sp = 0;
+  const lower = norm(all);
+  const placeHits = ctx.places.filter((x) => x && lower.includes(norm(x))).length;
+  sp += Math.min(12, placeHits * 4);
+  const detail = (all.match(/\b(\d+ (?:bedrooms?|beds?|bathrooms?|guests?|cars?|minutes?)|driveway|garden|desk|cot|high chair|check[- ]in|check[- ]out|key ?safe|washing machine|dishwasher|parking)\b/gi) || []).length;
+  sp += Math.min(10, detail * 2);
+  const fluff = (all.match(new RegExp(FLUFF.source, "gi")) || []).length;
+  sp += fluff === 0 ? 8 : fluff === 1 ? 3 : 0;
+  if (fluff) notes.push(`${fluff} filler phrase(s)`);
+  parts.specificity = sp;
+  // grounding (25): every answer cites real facts
+  let g = 0;
+  const valid = new Set(ctx.factIds);
+  const cited = p.items.filter((i) => (i.facts || []).length && (i.facts || []).every((f) => valid.has(f))).length;
+  g += n ? Math.round(20 * cited / n) : 0;
+  const distinctFacts = new Set(p.items.flatMap((i) => i.facts || [])).size; g += distinctFacts >= 4 ? 5 : distinctFacts >= 2 ? 2 : 0;
+  parts.grounding = g;
+  // usefulness (15): answer-first openings, keyword in title, a next step to the listing
+  let u = 0;
+  const answerFirst = p.items.filter((i) => {
+    const first = (i.a.split(/(?<=[.!?])\s/)[0] || "").toLowerCase();
+    return first.length > 15 && !/^(great question|good question|well|so,|if you|when it comes|there are many)/.test(first);
+  }).length;
+  u += n ? Math.round(7 * answerFirst / n) : 0;
+  if (p.keyword && norm(p.title).includes(norm(p.keyword).split(" ").slice(0, 2).join(" "))) u += 3;
+  if (/\b(on the listing|check dates|live price|see the listing|send an enquiry|ask the host)\b/i.test(all) || (p.links || []).some((x) => ctx.listingUrl && x.includes(ctx.listingUrl))) u += 5;
+  parts.usefulness = u;
+  let score = s + sp + g + u;
+  if (fails.length) score = Math.min(score, 40);
+  return { score, fails, notes, parts };
+}

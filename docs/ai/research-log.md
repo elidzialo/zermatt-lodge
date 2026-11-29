@@ -1,0 +1,36 @@
+# Boost research log (AGENT 1)
+
+What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
+ships them. Never quote a study's numbers on the site as if they were ours.
+
+## 29 Nov 2026 (run 1)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 1 | Google, Optimizing your website for generative AI features on Google Search, https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (updated 10 Jul 2026) | AI visibility is SEO. Write non-commodity, first-hand content. Mass-producing pages for query variants or "fan-out" queries can break the scaled content abuse policy. Rejects special AI markup or files, llms.txt (Google Search does not use it), chunking, rewriting for AI, manufactured mentions, tools promising rankings. Measure in the Search Console generative AI report. | Biggest risk for Boost (30 to 90 posts a listing). Playbook: one post per guest need (`intentCluster`, `diversify` caps 6 keywords a cluster at the top of the planner list), rubric fails keyword stuffing and duplicate questions. New backlog item: cross-listing dedupe so many Liverpool hosts do not all get the same "where to stay for the Grand National" post. |
+| 2 | Google, AI features and your website, https://developers.google.com/search/docs/appearance/ai-features (updated 10 Dec 2025) | "No additional requirements to appear in AI Overviews or AI Mode." Allow crawling, internal links, important content in text, structured data matching visible text. AI Overview clicks count in Search Console (Web). | Keep FAQ/Article structured data only where it matches the visible post. Posts must link from the listing page and area hubs (internal links), not only the sitemap. |
+| 3 | Google, Update to the Site Reputation Policy, https://developers.google.com/search/blog/2026/08/update-site-reputation-policy (28 Aug 2026) | Policy still targets third-party content placed on a trusted site to borrow its reputation; EEA enforcement changed, UK not EEA. | Boost posts stay first-party BookHomes editorial about homes listed on BookHomes, built from our own listing and area data, under the listing URL. Never sell Boost as "put your content on a strong domain". Never boost homes not listed on BookHomes. |
+| 4 | Google, Vacation rental structured data, https://developers.google.com/search/docs/appearance/structured-data/vacation-rental | Rich results only for sites connected with a Google Technical Account Manager and Hotel Center. | Never claim vacation rental rich results in Boost copy (already in PLAN.md). |
+| 5 | OpenAI, Publishers and Developers FAQ, https://help.openai.com/en/articles/12627856-publishers-and-developers-faq (updated Nov 2026) | Do not block OAI-SearchBot to appear in ChatGPT search. GPTBot is training only. ChatGPT referrals carry `utm_source=chatgpt.com`. | robots.txt checked: OAI-SearchBot, GPTBot, ChatGPT-User allowed. Backlog (AGENT 2): make sure `bh-track.js` counts `utm_source=chatgpt.com` as referrer "ai" even when the Referer header is missing. |
+| 6 | Bing, New AI Visibility Insights in Bing Webmaster Tools, https://blogs.bing.com/search/June-2026/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare (16 Jun 2026) | AI Performance report (Copilot and Bing AI citations) adds Intents, Topics, Citation Share and Compare. "Observational metric, not a ranking system." | Best first-party AI citation data we can get. Eli: verify bookhomes.co.uk in Bing Webmaster Tools and add `BING_WEBMASTER_API_KEY` (also feeds the keyword engine). Results tab later: "seen in Copilot answers" from this report, described as observation, never as ranking. |
+| 7 | Anthropic, Does Anthropic crawl data from the web, https://support.claude.com/en/articles/8896518 | ClaudeBot = training, Claude-User = user questions, Claude-SearchBot = search quality. | robots.txt allows all three. No change. |
+| 8 | Perplexity, crawlers, https://docs.perplexity.ai/docs/resources/perplexity-crawlers.md | PerplexityBot surfaces and links sites in results; Perplexity-User fetches on a user's request. | robots.txt allows both. No change. |
+| 9 | Vishwakarma et al., What Gets Cited: Competitive GEO in AI Answer Engines, arXiv 2605.25517 (May 2026, SIGIR '26) | Controlled RAG test (synthetic product reviews, 6 LLMs): topical relevance and list position drive being cited first; explicit price information and a recent timestamp help; formatting-only edits do nothing. | Lab result, not rentals. We act on the safe parts: answer first, stay on topic (one need a post), show a visible "Updated" date on every post (backlog AGENT 2/3), price information only from live listing data rendered by the template with its date, never typed by the writer. No formatting-only "AI optimisation". |
+| 10 | Aggarwal et al., GEO: Generative Engine Optimization, KDD 2024, https://arxiv.org/abs/2311.09735 (via the CXL summary, https://cxl.com/blog/generative-engine-optimization-geo-what-it-is-and-what-the-research-says-works/, Nov 2026) | In a research benchmark, citing sources, quotations and statistics raised visibility; keyword stuffing lowered it. CXL also reports llms.txt and AI-specific schema showed no citation lift. | Cite sources for events (organiser link in event facts). Never invent statistics or quotes to "add stats". Rubric fails keyword stuffing. |
+| 11 | London Marathon Events, 2027 Double FAQs, https://www.londonmarathonevents.co.uk/london-marathon/2027-tcs-london-marathon-double-faqs | Sat 24 and Sun 25 April 2027 (official). | Added to `EVENTS` (verified). |
+| 12 | NewcastleGateshead, Great North Run, https://newcastlegateshead.com/great-north-run | Sunday 12 September 2027 (tourism body, organiser is The Great Run Company). | Added (verified; recheck on greatrun.org nearer the time). |
+| 13 | the5krunner, Manchester Marathon 2027, https://the5krunner.com/2026/08/27/manchester-marathon-2027/ | Sunday 18 April 2027 (blog, cites manchestermarathon.co.uk). | Added with status `check`: not used for posts until confirmed on the official site. |
+| 14 | seo/events-calendar.md (checked 18 to 23 Nov 2026) | Liverpool: Grand National 8 to 10 Apr 2027, Half Marathon 14 Mar 2027, Tour de France stage finish 3 Jul 2027, Biennial 5 Jun to 19 Sep 2027. | Added to `EVENTS`. Football fixtures left out (TV picks move them). |
+
+Not done this run: Google Trends pages are not readable from our environment, and the Sykes Staycation Index PDF was not read, so
+no seasonality numbers were taken from them. Season rules in the playbook are calendar patterns only (Christmas, half terms,
+summer), not volumes.
+
+### Myths rejected (do not build or sell)
+
+- llms.txt makes Google or ChatGPT cite you. Google says Search does not use it. We keep our llms.txt (harmless) but never sell it.
+- Special "AI schema" or AI markup. Google: not needed. Structured data is for rich results and must match the page.
+- Chunking pages into tiny pieces "for AI". Google rejects it.
+- Many pages for every wording of a search. This is the scaled content abuse pattern.
+- Guaranteed AI citations or rankings. Bing itself calls Citation Share observational.
+- Hidden text or instructions for AI crawlers. Spam and prompt injection; never.
