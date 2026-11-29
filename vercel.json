@@ -95,6 +95,10 @@
       "destination": "https://kddhkuwnkkjcnbjegsmc.supabase.co/functions/v1/bookhomes-ical-export?listing=:listing&token=:token"
     },
     {
+      "source": "/ai/p/:slug([a-z0-9-]+)",
+      "destination": "/api/ai-profile?slug=:slug"
+    },
+    {
       "source": "/:slug([a-z0-9-]+)",
       "destination": "/api/listing-page?slug=:slug"
     }
@@ -159,6 +163,28 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/ai/app(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/assets/ai-app\\.(js|css)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
         }
       ]
     },
