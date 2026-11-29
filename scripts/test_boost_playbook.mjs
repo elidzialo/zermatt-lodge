@@ -1,0 +1,47 @@
+// Tests for supabase/functions/_shared/bh_boost_playbook.ts. Run: node --experimental-strip-types scripts/test_boost_playbook.mjs
+import assert from "node:assert/strict";
+import * as P from "../supabase/functions/_shared/bh_boost_playbook.ts";
+
+const nov = new Date("2026-11-29T12:00:00Z"), jun = new Date("2027-06-10T12:00:00Z"), may27 = new Date("2027-05-01T12:00:00Z");
+// clusters
+assert.equal(P.intentCluster("Where to stay for the Grand National"), "events");
+assert.equal(P.intentCluster("contractor accommodation liverpool with van parking"), "contractor");
+assert.equal(P.intentCluster("kosher accommodation prestwich"), "kosher");
+assert.equal(P.intentCluster("eruv map golders green"), "BLOCK");
+assert(P.isBlocked("Synagogue near my airbnb") && !P.isBlocked("shabbat friendly accommodation liverpool"));
+// diversify keeps everything, but caps a cluster at the top
+const list = [...Array(8)].map((_, i) => ({ q: `grand national accommodation ${i}` })).concat([{ q: "parking in liverpool" }]);
+const d = P.diversify(list, 3);
+assert.equal(d.length, 9); assert.equal(d[3].q, "parking in liverpool"); assert.equal(d[0].cluster, "events");
+// seasons
+assert(P.seasonAdjust("christmas break liverpool", nov) > 0, "christmas in season in November");
+assert(P.seasonAdjust("christmas break liverpool", jun) < 0, "christmas out of season in June");
+assert.equal(P.seasonAdjust("parking in liverpool", nov), 0);
+assert(P.seasonAdjust("summer holiday house", new Date("2027-02-01T00:00:00Z")) > 0, "summer is searched months ahead");
+assert(P.seasonsNow(nov).includes("Christmas"));
+// events: inside lead window only, verified only, parent areas
+const liv = P.eventsFor("Liverpool", nov).map((e) => e.id);
+assert(liv.includes("grand-national-2027") && !liv.includes("liverpool-half-marathon-2027"), "half marathon lead window opens mid December");
+assert(P.eventsFor("liverpool", new Date("2027-01-05T00:00:00Z")).some((e) => e.id === "liverpool-half-marathon-2027"));
+assert(!liv.includes("tour-de-france-liverpool-2027"), "Tour de France is outside its 180 day lead in November");
+assert(P.eventsFor("liverpool", may27).some((e) => e.id === "tour-de-france-liverpool-2027"));
+assert(!P.eventsFor("liverpool", may27).some((e) => e.id === "grand-national-2027"), "past events drop out");
+assert(!P.eventsFor("manchester", nov).length, "status check events are not used by default");
+assert(P.eventsFor("salford", nov, { includeCheck: true }).some((e) => e.id === "manchester-marathon-2027"), "child area gets parent events");
+assert(P.eventsFor("golders green", nov).some((e) => e.id === "london-marathon-2027"));
+assert(P.eventCandidates("gateshead", new Date("2027-06-01T00:00:00Z")).every((c) => c.sources[0] === "events"));
+const ef = P.eventFacts("liverpool", new Date("2027-01-05T00:00:00Z"));
+assert(ef.length >= 2 && ef.every((f) => /^F9\d\d$/.test(f.id) && !/[\u2012-\u2015]/.test(f.text) && /check the organiser/.test(f.text)));
+assert(/8 April 2027 to 10 April 2027/.test(ef.find((f) => /Grand National/.test(f.text)).text));
+// every event is dated and sourced; no football fixtures (TV picks move them)
+for (const e of P.EVENTS) { assert(/^https:\/\//.test(e.source) && e.end >= e.start); assert(!/\b v \b/.test(e.name)); }
+// writer notes: no long dashes, no urgency
+assert(!/[\u2012-\u2015]/.test(P.WRITER_NOTES));
+// extra seeds
+assert(P.extraSeeds({ city: "Liverpool", amenities: ["parking"], pets_allowed: true }, nov).includes("dog friendly accommodation liverpool"));
+// rubric gates
+const ctx = { places: ["Sefton Park"], factIds: ["F1"] };
+const ok = { title: "Parking at a family house near Sefton Park", keyword: "parking", items: [{ q: "Is there parking?", a: "Yes, there is a driveway for 2 cars. ".repeat(10), facts: ["F1"] }] };
+assert.deepEqual(P.scorePost(ok, ctx).fails, []);
+assert(P.scorePost({ ...ok, intro: "Book now, guaranteed number one" }, ctx).score <= 40);
+console.log("bh_boost_playbook tests passed");

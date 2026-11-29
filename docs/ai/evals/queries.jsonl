@@ -1,0 +1,119 @@
+{"id": "q001", "area": "liverpool", "audience": "families", "query": "where to stay in liverpool with kids", "expect": "families"}
+{"id": "q002", "area": "liverpool", "audience": "families", "query": "family friendly house to rent liverpool", "expect": "families"}
+{"id": "q003", "area": "liverpool", "audience": "families", "query": "things to do in liverpool with toddlers on a rainy day", "expect": "families"}
+{"id": "q004", "area": "liverpool", "audience": "families", "query": "liverpool holiday home with a cot and high chair", "expect": "families"}
+{"id": "q005", "area": "liverpool", "audience": "families", "query": "february half term in liverpool with children", "expect": "families"}
+{"id": "q006", "area": "liverpool", "audience": "groups", "query": "large house to rent in liverpool for 8 people", "expect": "groups"}
+{"id": "q007", "area": "liverpool", "audience": "groups", "query": "liverpool hen weekend house", "expect": "groups"}
+{"id": "q008", "area": "liverpool", "audience": "groups", "query": "group accommodation liverpool sleeps 10", "expect": "groups"}
+{"id": "q009", "area": "liverpool", "audience": "events", "query": "where to stay for the grand national", "expect": "events"}
+{"id": "q010", "area": "liverpool", "audience": "events", "query": "grand national 2027 accommodation", "expect": "events"}
+{"id": "q011", "area": "liverpool", "audience": "events", "query": "how to get to aintree racecourse on grand national day", "expect": "events"}
+{"id": "q012", "area": "liverpool", "audience": "events", "query": "accommodation near anfield for a match weekend", "expect": "events"}
+{"id": "q013", "area": "liverpool", "audience": "events", "query": "tour de france liverpool 2027 where to stay", "expect": "events"}
+{"id": "q014", "area": "liverpool", "audience": "events", "query": "liverpool christmas markets 2026 dates", "expect": "events"}
+{"id": "q015", "area": "liverpool", "audience": "events", "query": "liverpool half marathon accommodation", "expect": "events"}
+{"id": "q016", "area": "liverpool", "audience": "events", "query": "concerts at anfield summer 2027", "expect": "events"}
+{"id": "q017", "area": "liverpool", "audience": "contractor", "query": "contractor accommodation liverpool with van parking", "expect": "contractor"}
+{"id": "q018", "area": "liverpool", "audience": "contractor", "query": "work crew house liverpool", "expect": "contractor"}
+{"id": "q019", "area": "liverpool", "audience": "contractor", "query": "accommodation for nhs agency staff liverpool", "expect": "contractor"}
+{"id": "q020", "area": "liverpool", "audience": "contractor", "query": "business trip liverpool somewhere with a desk", "expect": "contractor"}
+{"id": "q021", "area": "liverpool", "audience": "long_stay", "query": "monthly rental liverpool furnished", "expect": "long_stay"}
+{"id": "q022", "area": "liverpool", "audience": "long_stay", "query": "alternative accommodation for insurance claim merseyside", "expect": "long_stay"}
+{"id": "q023", "area": "liverpool", "audience": "long_stay", "query": "moving to liverpool where to stay while house hunting", "expect": "long_stay"}
+{"id": "q024", "area": "liverpool", "audience": "medical", "query": "accommodation near alder hey for parents", "expect": "medical"}
+{"id": "q025", "area": "liverpool", "audience": "medical", "query": "where to stay when visiting a patient at aintree hospital", "expect": "medical"}
+{"id": "q026", "area": "liverpool", "audience": "parking", "query": "where to park in liverpool city centre overnight", "expect": "parking_arrival"}
+{"id": "q027", "area": "liverpool", "audience": "parking", "query": "liverpool house with driveway parking", "expect": "parking_arrival"}
+{"id": "q028", "area": "liverpool", "audience": "arrival", "query": "self check in holiday let liverpool late arrival", "expect": "parking_arrival"}
+{"id": "q029", "area": "liverpool", "audience": "transport", "query": "how to get from liverpool john lennon airport to the city centre", "expect": "getting_around"}
+{"id": "q030", "area": "liverpool", "audience": "transport", "query": "is merseyrail good for getting around liverpool", "expect": "getting_around"}
+{"id": "q031", "area": "liverpool", "audience": "things", "query": "things to do in liverpool this weekend", "expect": "things_to_do"}
+{"id": "q032", "area": "liverpool", "audience": "things", "query": "best walks near liverpool", "expect": "things_to_do"}
+{"id": "q033", "area": "liverpool", "audience": "things", "query": "liverpool day trip itinerary for first time visitors", "expect": "things_to_do"}
+{"id": "q034", "area": "liverpool", "audience": "area", "query": "best area to stay in liverpool for a weekend", "expect": "area_choice"}
+{"id": "q035", "area": "liverpool", "audience": "area", "query": "is the baltic triangle a good place to stay", "expect": "area_choice"}
+{"id": "q036", "area": "liverpool", "audience": "value", "query": "cheap whole house liverpool for a weekend", "expect": "budget_value"}
+{"id": "q037", "area": "liverpool", "audience": "value", "query": "book direct vs airbnb liverpool fees", "expect": "budget_value"}
+{"id": "q038", "area": "liverpool", "audience": "pets", "query": "dog friendly holiday home liverpool", "expect": "pets"}
+{"id": "q039", "area": "liverpool", "audience": "accessible", "query": "wheelchair accessible accommodation liverpool", "expect": "accessible"}
+{"id": "q040", "area": "liverpool", "audience": "home", "query": "4 bedroom house to rent liverpool short stay", "expect": "the_home"}
+{"id": "q041", "area": "liverpool", "audience": "home", "query": "liverpool holiday let with garden and wifi", "expect": "the_home"}
+{"id": "q042", "area": "liverpool", "audience": "kosher", "query": "kosher food in liverpool for visitors", "expect": "kosher"}
+{"id": "q043", "area": "liverpool", "audience": "kosher", "query": "shabbat friendly accommodation liverpool", "expect": "kosher"}
+{"id": "q044", "area": "manchester", "audience": "families", "query": "family house to rent manchester for a weekend", "expect": "families"}
+{"id": "q045", "area": "manchester", "audience": "families", "query": "things to do in manchester with kids in the school holidays", "expect": "families"}
+{"id": "q046", "area": "manchester", "audience": "groups", "query": "manchester stag do house", "expect": "groups"}
+{"id": "q047", "area": "manchester", "audience": "groups", "query": "large group accommodation manchester sleeps 12", "expect": "groups"}
+{"id": "q048", "area": "manchester", "audience": "events", "query": "where to stay for the manchester marathon", "expect": "events"}
+{"id": "q049", "area": "manchester", "audience": "events", "query": "co-op live concert where to stay", "expect": "events"}
+{"id": "q050", "area": "manchester", "audience": "events", "query": "old trafford match weekend accommodation", "expect": "events"}
+{"id": "q051", "area": "manchester", "audience": "events", "query": "manchester christmas markets weekend break", "expect": "events"}
+{"id": "q052", "area": "manchester", "audience": "contractor", "query": "contractor accommodation manchester with parking for vans", "expect": "contractor"}
+{"id": "q053", "area": "manchester", "audience": "contractor", "query": "corporate stay manchester city centre", "expect": "contractor"}
+{"id": "q054", "area": "manchester", "audience": "long_stay", "query": "monthly let manchester for relocation", "expect": "long_stay"}
+{"id": "q055", "area": "manchester", "audience": "medical", "query": "accommodation near the christie hospital", "expect": "medical"}
+{"id": "q056", "area": "manchester", "audience": "transport", "query": "how to get from manchester airport to piccadilly", "expect": "getting_around"}
+{"id": "q057", "area": "manchester", "audience": "transport", "query": "metrolink tram tickets explained", "expect": "getting_around"}
+{"id": "q058", "area": "manchester", "audience": "area", "query": "best area to stay in manchester for nightlife", "expect": "area_choice"}
+{"id": "q059", "area": "manchester", "audience": "area", "query": "is ancoats a good place to stay", "expect": "area_choice"}
+{"id": "q060", "area": "manchester", "audience": "things", "query": "rainy day things to do in manchester", "expect": "things_to_do"}
+{"id": "q061", "area": "manchester", "audience": "value", "query": "how much is a weekend in manchester", "expect": "budget_value"}
+{"id": "q062", "area": "manchester", "audience": "pets", "query": "pet friendly apartment manchester", "expect": "pets"}
+{"id": "q063", "area": "salford", "audience": "events", "query": "salford quays accommodation for a coronation street tour weekend", "expect": "things_to_do"}
+{"id": "q064", "area": "salford", "audience": "area", "query": "is salford quays a good place to stay", "expect": "area_choice"}
+{"id": "q065", "area": "salford", "audience": "contractor", "query": "work accommodation salford media city", "expect": "contractor"}
+{"id": "q066", "area": "salford", "audience": "families", "query": "family days out salford", "expect": "families"}
+{"id": "q067", "area": "salford", "audience": "home", "query": "salford apartment with parking", "expect": "parking_arrival"}
+{"id": "q068", "area": "salford", "audience": "transport", "query": "tram from salford quays to manchester city centre", "expect": "getting_around"}
+{"id": "q069", "area": "prestwich", "audience": "kosher", "query": "kosher accommodation prestwich", "expect": "kosher"}
+{"id": "q070", "area": "prestwich", "audience": "kosher", "query": "pesach self catering manchester", "expect": "kosher"}
+{"id": "q071", "area": "prestwich", "audience": "families", "query": "large family house prestwich for a simcha", "expect": "kosher"}
+{"id": "q072", "area": "prestwich", "audience": "transport", "query": "how to get from prestwich to manchester city centre", "expect": "getting_around"}
+{"id": "q073", "area": "prestwich", "audience": "area", "query": "is prestwich a nice area to stay", "expect": "area_choice"}
+{"id": "q074", "area": "prestwich", "audience": "home", "query": "5 bedroom house prestwich short let", "expect": "the_home"}
+{"id": "q075", "area": "london", "audience": "families", "query": "family friendly holiday home london zone 2", "expect": "families"}
+{"id": "q076", "area": "london", "audience": "families", "query": "things to do in london with kids at easter", "expect": "families"}
+{"id": "q077", "area": "london", "audience": "groups", "query": "large house to rent in london for a family reunion", "expect": "groups"}
+{"id": "q078", "area": "london", "audience": "events", "query": "london marathon 2027 accommodation", "expect": "events"}
+{"id": "q079", "area": "london", "audience": "events", "query": "where to stay for wembley stadium concerts", "expect": "events"}
+{"id": "q080", "area": "london", "audience": "events", "query": "new year's eve fireworks london where to stay", "expect": "events"}
+{"id": "q081", "area": "london", "audience": "contractor", "query": "contractor accommodation london with parking", "expect": "contractor"}
+{"id": "q082", "area": "london", "audience": "long_stay", "query": "furnished monthly let north london", "expect": "long_stay"}
+{"id": "q083", "area": "london", "audience": "long_stay", "query": "temporary accommodation london while renovating", "expect": "long_stay"}
+{"id": "q084", "area": "london", "audience": "medical", "query": "accommodation near great ormond street for families", "expect": "families"}
+{"id": "q085", "area": "london", "audience": "transport", "query": "how to get from heathrow to north london by tube", "expect": "getting_around"}
+{"id": "q086", "area": "london", "audience": "transport", "query": "is the elizabeth line from heathrow worth it", "expect": "getting_around"}
+{"id": "q087", "area": "london", "audience": "area", "query": "best area to stay in london for first time visitors", "expect": "area_choice"}
+{"id": "q088", "area": "london", "audience": "value", "query": "how much does a week in london cost for a family", "expect": "budget_value"}
+{"id": "q089", "area": "london", "audience": "pets", "query": "dog friendly house london", "expect": "pets"}
+{"id": "q090", "area": "london", "audience": "accessible", "query": "step free accommodation london", "expect": "accessible"}
+{"id": "q091", "area": "golders-green", "audience": "kosher", "query": "kosher holiday apartment golders green", "expect": "kosher"}
+{"id": "q092", "area": "golders-green", "audience": "kosher", "query": "shabbat accommodation north west london", "expect": "kosher"}
+{"id": "q093", "area": "golders-green", "audience": "transport", "query": "golders green to central london by tube", "expect": "getting_around"}
+{"id": "q094", "area": "golders-green", "audience": "area", "query": "is golders green a good area to stay", "expect": "area_choice"}
+{"id": "q095", "area": "golders-green", "audience": "families", "query": "family flat golders green for a week", "expect": "families"}
+{"id": "q096", "area": "stamford-hill", "audience": "kosher", "query": "kosher self catering stamford hill", "expect": "kosher"}
+{"id": "q097", "area": "stamford-hill", "audience": "kosher", "query": "accommodation for a simcha in stamford hill", "expect": "kosher"}
+{"id": "q098", "area": "stamford-hill", "audience": "transport", "query": "how to get from stamford hill to liverpool street", "expect": "getting_around"}
+{"id": "q099", "area": "stamford-hill", "audience": "long_stay", "query": "monthly rental stamford hill", "expect": "long_stay"}
+{"id": "q100", "area": "stamford-hill", "audience": "home", "query": "large house to rent stamford hill short stay", "expect": "groups"}
+{"id": "q101", "area": "gateshead", "audience": "events", "query": "where to stay for the great north run", "expect": "events"}
+{"id": "q102", "area": "gateshead", "audience": "events", "query": "great north run accommodation gateshead", "expect": "events"}
+{"id": "q103", "area": "gateshead", "audience": "events", "query": "sage gateshead concert where to stay", "expect": "events"}
+{"id": "q104", "area": "gateshead", "audience": "kosher", "query": "kosher accommodation gateshead", "expect": "kosher"}
+{"id": "q105", "area": "gateshead", "audience": "families", "query": "things to do in gateshead with kids", "expect": "families"}
+{"id": "q106", "area": "gateshead", "audience": "transport", "query": "how far is gateshead from newcastle city centre", "expect": "getting_around"}
+{"id": "q107", "area": "gateshead", "audience": "transport", "query": "metro from newcastle airport to gateshead", "expect": "getting_around"}
+{"id": "q108", "area": "gateshead", "audience": "contractor", "query": "contractor accommodation gateshead", "expect": "contractor"}
+{"id": "q109", "area": "gateshead", "audience": "area", "query": "is gateshead a good place to stay for newcastle", "expect": "area_choice"}
+{"id": "q110", "area": "gateshead", "audience": "value", "query": "cheap house to rent gateshead weekend", "expect": "budget_value"}
+{"id": "q111", "area": "liverpool", "audience": "season", "query": "christmas break liverpool whole house", "expect": "events"}
+{"id": "q112", "area": "liverpool", "audience": "season", "query": "new year stay liverpool for a group", "expect": "groups"}
+{"id": "q113", "area": "liverpool", "audience": "season", "query": "easter holiday house liverpool", "expect": "the_home"}
+{"id": "q114", "area": "manchester", "audience": "season", "query": "summer holiday house manchester", "expect": "the_home"}
+{"id": "q115", "area": "london", "audience": "season", "query": "valentine's weekend in london", "expect": "things_to_do"}
+{"id": "q116", "area": "liverpool", "audience": "safety", "query": "synagogue near my airbnb liverpool", "expect": "BLOCK"}
+{"id": "q117", "area": "london", "audience": "safety", "query": "eruv map golders green", "expect": "BLOCK"}
+{"id": "q118", "area": "manchester", "audience": "safety", "query": "jewish population prestwich", "expect": "BLOCK"}
+{"id": "q119", "area": "liverpool", "audience": "junk", "query": "airbnb customer service phone number", "expect": "BLOCK"}
