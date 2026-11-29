@@ -124,7 +124,7 @@ function render(){
     if (l._orig == null) l._orig = l.innerHTML.trim();
     l.innerHTML = !ACCT && l._orig ? l._orig : items(ACCT); // logged out: keep the page's own menu
   });
-  Array.prototype.forEach.call(document.querySelectorAll("a.hostlink"), function(a){
+  Array.prototype.forEach.call(document.querySelectorAll("a.hostlink:not(.ailink)"), function(a){
     if (ACCT){ a.textContent = "Switch to hosting"; a.href = "/host"; } else { a.textContent = "List your property"; a.href = "/become-a-host"; }
   });
   Array.prototype.forEach.call(document.querySelectorAll(".ubtn"), function(b){
