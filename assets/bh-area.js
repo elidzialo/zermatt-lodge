@@ -29,7 +29,7 @@ fetch("/api/bh/listings?action=list", {headers: {"Accept": "application/json"}})
   .then(function(r){ if (!r.ok) throw new Error(); return r.json(); })
   .then(function(j){
     if (!j || !Array.isArray(j.listings)) return;
-    var mine = j.listings.filter(function(l){ return cfg.areas.some(function(m){ return hit(m, l); }); });
+    var mine = j.listings.filter(function(l){ return !(l.rental_type === "long" || (l.business && l.business.rental_type === "long")) && cfg.areas.some(function(m){ return hit(m, l); }); }); // long-term lets have their own hub
     if (mine.length <= (cfg.static || 0)) return;
     var have = {};
     Array.prototype.forEach.call(grid.querySelectorAll(".card"), function(c){ have[c.getAttribute("data-id")] = 1; });

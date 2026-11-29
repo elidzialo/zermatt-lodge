@@ -148,3 +148,14 @@
   .hc-d{aspect-ratio:auto;height:60px}
   .hc-bar{top:25px}
 }
+
+/* Calendar opened from a listing (wizard or editor): header with Back to listing (29 Nov 2026). Phones first. */
+.hc-ret{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:4px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#f7f7f5}
+.hc-ret.hidden{display:none}
+.hc-retb{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.hc-retb .ic{width:18px;height:18px}
+.hc-reth h1{font-size:21px;line-height:1.25;font-weight:800;letter-spacing:-.01em;margin:0;overflow-wrap:anywhere}
+.hc-reth p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--mut)}
+.hc.from-ed .hc-pick{display:none}
+.hc.from-ed .hc-top{justify-content:flex-end}
+@media (min-width:860px){.hc-ret{flex-direction:row;align-items:center;gap:18px;padding:14px 18px}.hc-reth h1{font-size:24px}}

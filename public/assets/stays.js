@@ -57,7 +57,10 @@ function tagsFor(l){
   return out;
 }
 /* "Who is it for" chips: same rules as for_keys() / crew_ready() in build_listings.py */
+/* Long-term let (business.rental_type "long", 29 Nov 2026): only listed under the "Long-term lets" chip; Zermatt Lodge never is */
+function isLongL(l){ return !l.legacy_source && (l.rental_type === "long" || !!(l.business && l.business.rental_type === "long")); }
 function forFor(l){
+  if (isLongL(l)) return ["longlet"];
   var am = l.amenities || [], t = l.tags || [];
   function has(a, x){ return a.indexOf(x) >= 0; }
   var r = {
@@ -156,6 +159,7 @@ function visible(f){
   return S.listings.filter(function(l){
     if (S.tag){ if (l.tags.indexOf(S.tag) < 0) return false; }
     else if (PRESET.length && !PRESET.some(function(t){ return l.tags.indexOf(t) >= 0; })) return false;
+    if (isLongL(l) !== (S.forKey === "longlet")) return false;
     if (S.forKey && (l["for"] || []).indexOf(S.forKey) < 0) return false;
     if (!whereMatch(l)) return false;
     if (guests() && l.max_guests < guests()) return false;
@@ -200,13 +204,15 @@ function card(l, i){
   var place = [l.city, areaName(l)].filter(Boolean).join(", ");
   var rci = r && (r.ci || S.ci), rco = r && (r.co || S.co);
   var dates = r && rci && rco ? fmtShort.format(parse(rci)) + " to " + fmtShort.format(parse(rco)) : "No booking fees";
-  var price = r && r.total_pence ? "" : l.from_price ? '<span class="from">From</span> <b>' + money(l.from_price) + "</b> night" : "<b>Add dates</b> for prices";
+  var lr = isLongL(l) && ((l["let"] || (l.business && l.business["let"]) || {}).rent_pcm);
+  if (isLongL(l)) dates = "Long-term let";
+  var price = isLongL(l) ? (lr ? "<b>" + money(lr) + "</b> pcm" : "<b>Long-term let</b>") : r && r.total_pence ? "" : l.from_price ? '<span class="from">From</span> <b>' + money(l.from_price) + "</b> night" : "<b>Add dates</b> for prices";
   var pbtn = r && r.total_pence ? '<button type="button" class="prbtn" aria-expanded="false" aria-label="Price details: ' + money(r.total_pence / 100) + ' total"><b>' + money(r.total_pence / 100) + "</b> total" + (r.nights ? " for " + plural(r.nights, "night") : "") + "</button>" : "";
   return '<article class="card" data-id="' + l.id + '"' + ((l["for"] || []).length ? ' data-for="' + esc(l["for"].join(" ")) + '"' : "") + '><div class="cph"><div class="track">' + slides + "</div>" + nav +
     '<button type="button" class="heart" aria-pressed="' + (isSaved(l.id) ? "true" : "false") + '" aria-label="Save ' + esc(l.title) + '">' + icon("heart") + "</button>" +
     '<div class="cdots" aria-hidden="true">' + dots + "</div></div>" +
     '<a class="meta" href="' + href + '"><span class="l1"><b>' + esc(place) + "</b>" + (rv.count ? '<span class="rt">' + icon("star", "ic st") + (+rv.average).toFixed(2) + " (" + rv.count + ")</span>" : "") + "</span>" +
-    '<span class="l2">' + esc(l.title) + '</span><span class="l2">' + plural(l.bedrooms, "bedroom") + " · " + plural(l.max_guests, "guest") + "</span>" +
+    '<span class="l2">' + esc(l.title) + '</span><span class="l2">' + plural(l.bedrooms, "bedroom") + " · " + (isLongL(l) ? "To rent by the month" : plural(l.max_guests, "guest")) + "</span>" +
     '<span class="l2 l-d">' + dates + "</span>" + (price ? '<span class="pr">' + price + "</span>" : "") + "</a>" + (pbtn ? '<div class="pr">' + pbtn + "</div>" : "") + "</article>";
 }
 function saved(){ try { return JSON.parse(localStorage.getItem("bh_saved") || "[]"); } catch (e) { return []; } }
@@ -309,7 +315,7 @@ $("#catNext").addEventListener("click", function(){ catsScroll.scrollBy({left: c
 
 var qchips = $("#qchips");
 if (qchips) qchips.addEventListener("click", function(e){
-  var b = e.target.closest(".qchip"); if (!b) return;
+  var b = e.target.closest(".qchip"); if (!b || b.tagName === "A") return; // the Long-term lets link (no lets yet) opens /long-term-lets
   S.forKey = b.getAttribute("data-for") || ""; pushUrl(); render();
   b.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "nearest", inline: "nearest"});
 });

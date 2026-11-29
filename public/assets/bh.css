@@ -791,3 +791,4 @@ details>p{margin-top:10px;color:var(--ink-2)}
 .ai-promo small{display:block;color:#cfe0d6;font-size:14px;margin-top:2px}
 .ai-promo .go{margin-left:auto;font-weight:700;white-space:nowrap}
 @media (max-width:760px){.ai-promo{flex-wrap:wrap}.ai-promo .go{margin-left:0}}
+a.qchip{text-decoration:none}

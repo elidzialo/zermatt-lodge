@@ -53,7 +53,7 @@ EMAIL = _SITE_CONTACT.get("email", "")
 # Top-level paths a listing can never take (also enforced in the bookhomes-host / bookhomes-admin functions).
 RESERVED = {"guides", "host", "admin", "stays", "api", "terms", "privacy", "become-a-host", "booking", "booked", "review",
             "assets", "kosher", "kosher-homes", "login", "search", "about", "contact", "help", "sitemap", "robots", "llms",
-            "listing", "listings", "data", "public", "saved", "stays-in", "areas", "contractors", "wishlists", "trips", "hosts", "ai", "index", "booking-confirmed", "booking-cancelled", "favicon"}
+            "listing", "listings", "data", "public", "saved", "stays-in", "areas", "contractors", "long-term-lets", "wishlists", "trips", "hosts", "ai", "index", "booking-confirmed", "booking-cancelled", "favicon"}
 
 HOME_TITLE = "Holiday Homes in Manchester & Liverpool | Book Homes"  # build() rewrites from live areas
 HOME_DESC = ("Whole holiday homes in Manchester, Prestwich and Liverpool, booked direct. Kosher-friendly, no booking fees. "
@@ -170,6 +170,7 @@ FOR_PRESETS = [  # key, chip label, icon
     ("kosher", "Kosher-friendly", "kosher"),
     ("pets", "Pets allowed", "pets"),
     ("beds3", "3+ bedrooms", "bed"),
+    ("longlet", "Long-term lets", "home"),  # homes to rent by the month (bh_longlet.py); hidden from every other view on "/"
 ]
 
 
@@ -181,8 +182,16 @@ def for_keys(l):
         "kosher": bool(t & set(KOSHER_TAGS)),
         "pets": l.get("pets_allowed") is True or "pets" in (l.get("amenities") or []),
         "beds3": (l.get("bedrooms") or 0) >= 3,
+        "longlet": is_long(l),
     }
+    if is_long(l):  # a long-term let only shows under "Long-term lets"
+        return ["longlet"]
     return [k for k, _, _ in FOR_PRESETS if rules[k]]
+
+
+def is_long(l):
+    """Long-term let (business.rental_type "long", bh_longlet.py). Zermatt Lodge is always a short-stay home."""
+    return (l.get("business") or {}).get("rental_type") == "long" and not l.get("legacy_source")
 
 
 def for_chips_html(listings):
@@ -190,6 +199,8 @@ def for_chips_html(listings):
     btns = [f'<button type="button" class="qchip" data-for="" aria-pressed="true"><span>All</span></button>']
     btns += [f'<button type="button" class="qchip" data-for="{k}" aria-pressed="false">{icon(ic)}<span>{esc(lbl)}</span></button>'
              for k, lbl, ic in FOR_PRESETS if counts[k]]
+    if not counts.get("longlet"):  # no long-term lets yet: the chip opens the /long-term-lets hub
+        btns.append(f'<a class="qchip" href="/long-term-lets">{icon("home")}<span>Long-term lets</span></a>')
     return f'<div class="qchips" id="qchips" role="group" aria-label="Who is the stay for">{"".join(btns)}</div>'
 
 
@@ -421,7 +432,7 @@ def menu_html():
     return (f'<div class="umenu"><button type="button" class="ubtn" id="umBtn" aria-haspopup="true" aria-expanded="false" aria-controls="umList" aria-label="Menu">'
             f'{icon("menu")}<span class="uav">{icon("user")}</span></button>'
             f'<div class="umlist" id="umList" hidden><a href="/host"><b>Log in</b></a><a href="/become-a-host">List your property</a><a href="/ai">BookHomes AI</a><hr>'
-            f'<a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/saved">Saved homes</a><a href="/guides">Guides</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a>{contact}</div></div>')
+            f'<a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/saved">Saved homes</a><a href="/guides">Guides</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a><a href="/long-term-lets">Long-term lets</a>{contact}</div></div>')
 
 
 def header(kind="page"):
@@ -472,8 +483,8 @@ def footer():
     sup = (f'<a href="tel:{tel}">{esc(PHONE)}</a>' if PHONE else "") + (f'<a href="mailto:{esc(EMAIL)}">{esc(EMAIL)}</a>' if EMAIL else "")
     return f"""<footer class="ft"><div class="wrap">
   <div class="ft-cols{' ft-4' if wo_html else ''}">
-    <div><h2 class="ft-wm">Book<b>Homes</b></h2><a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a><a href="/zermatt-lodge">Zermatt Lodge, Liverpool</a><a href="/guides">Liverpool guides</a></div>
-    <div><h2>Hosting</h2><a href="/hosts">Host with us</a><a href="/become-a-host">List your property</a><a href="/ai">BookHomes AI</a><a href="/host">Host login</a><a href="/terms/hosts">Host terms</a></div>
+    <div><h2 class="ft-wm">Book<b>Homes</b></h2><a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a><a href="/long-term-lets">Long-term lets</a><a href="/zermatt-lodge">Zermatt Lodge, Liverpool</a><a href="/guides">Liverpool guides</a></div>
+    <div><h2>Hosting</h2><a href="/hosts">Host with us</a><a href="/become-a-host">List your property</a><a href="/hosts/landlords-long-term">Landlords: long-term lets</a><a href="/ai">BookHomes AI</a><a href="/host">Host login</a><a href="/terms/hosts">Host terms</a></div>
     <div><h2>Support</h2>{sup}<a href="/terms/guests">Guest terms</a><a href="/privacy">Privacy</a></div>
     {wo_html}
   </div>
@@ -580,7 +591,9 @@ def card_html(l, eager=False):
     rv = l.get("reviews") or {}
     rating = f'<span class="rt">{icon("star", "ic st")}{rv["average"]:.2f} ({rv["count"]})</span>' if rv.get("count") else ""
     place = ", ".join(x for x in [l.get("city"), area_name(l)] if x)
-    price = (f'<span class="from">From</span> <b>{money(l["from_price"])}</b> night' if l.get("from_price")
+    lr = ((l.get("business") or {}).get("let") or {}).get("rent_pcm") if is_long(l) else None
+    price = (f'<b>{money(lr)}</b> pcm' if lr else '<b>Long-term let</b>' if is_long(l)
+             else f'<span class="from">From</span> <b>{money(l["from_price"])}</b> night' if l.get("from_price")
              else '<b>Add dates</b> for prices')
     dfor = f' data-for="{esc(" ".join(l["for"]))}"' if l.get("for") else ""
     return (f'<article class="card" data-id="{l["id"]}"{dfor}><div class="cph"><div class="track">{slides}</div>{nav}'
@@ -588,8 +601,8 @@ def card_html(l, eager=False):
             f'<div class="cdots" aria-hidden="true">{dots}</div></div>'
             f'<a class="meta" href="{esc(l["url"])}"><span class="l1"><b>{esc(place)}</b>{rating}</span>'
             f'<span class="l2">{esc(l["title"])}</span>'
-            f'<span class="l2">{plural(l.get("bedrooms") or 0, "bedroom")} · {plural(l.get("max_guests") or 0, "guest")}</span>'
-            f'<span class="l2 l-d">No booking fees</span><span class="pr">{price}</span></a></article>')
+            f'<span class="l2">{plural(l.get("bedrooms") or 0, "bedroom")} · {("To rent by the month" if is_long(l) else plural(l.get("max_guests") or 0, "guest"))}</span>'
+            f'<span class="l2 l-d">{"Long-term let" if is_long(l) else "No booking fees"}</span><span class="pr">{price}</span></a></article>')
 
 
 def search_ui():
@@ -737,7 +750,7 @@ def explore_guides(guides, n=9, kosher=False):
 
 
 def home_page(listings, guides, path="/", preset=None, title=HOME_TITLE, desc=HOME_DESC, h1="Whole holiday homes, booked direct", intro="", faq=None, areas=""):
-    shown = [l for l in listings if not preset or any(t in l["tags"] for t in preset)]
+    shown = [l for l in listings if (not preset or any(t in l["tags"] for t in preset)) and not is_long(l)]
     row = category_row(listings)
     cats = f'<button type="button" class="cat" data-tag="" aria-pressed="{"false" if preset else "true"}">{icon("all")}<span>All homes</span></button>' + "".join(
         f'<button type="button" class="cat" data-tag="{k}" aria-pressed="false">{icon(ic)}<span>{esc(lbl)}</span></button>' for k, lbl, ic, n in row)
@@ -773,7 +786,7 @@ def home_page(listings, guides, path="/", preset=None, title=HOME_TITLE, desc=HO
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]})
     data = {"listings": [{k: (public_kosher(l) if k == "kosher" else l.get(k)) for k in ("id", "slug", "title", "city", "area", "max_guests", "bedrooms", "beds", "baths", "amenities",
                                                  "categories", "business", "kosher", "monthly_discount_pct", "max_nights", "lat", "lng",
-                                                 "from_price", "cleaning_fee", "reviews", "url", "card_photos", "tags", "legacy_source", "pets_allowed", "for")}
+                                                 "from_price", "cleaning_fee", "reviews", "url", "card_photos", "tags", "legacy_source", "pets_allowed", "for", "rental_type")}
                          for l in listings],
             "tags": {k: list(v) for k, v in FEATURE_TAGS.items()}, "reserved": sorted(RESERVED), "nearby": NEARBY,
             "preset": preset or [], "amenity_labels": AMENITY_LABELS, "for": [k for k, _, _ in FOR_PRESETS]}
@@ -1115,14 +1128,19 @@ def things_html(l, ex):
 
 
 def listing_body(l, reviews, guides, ex):
+    import bh_longlet as LL
+    long = is_long(l)
     f = features(l)
     photos = listing_photos(l, ex)
     rv = l.get("reviews") or {}
     baths = float(l.get("baths") or 0)
     ptype = (l.get("property_type") or "home").lower()
     where = ", ".join(x for x in [area_name(l), l.get("city")] if x)
-    sub = ex.get("subtitle") or f"Entire {ptype} in {where}"
+    sub = ex.get("subtitle") or (f"Entire {ptype} to rent in {where}" if long else f"Entire {ptype} in {where}")
     facts = f'{plural(l["max_guests"], "guest")} · {plural(l["bedrooms"], "bedroom")} · {plural(l.get("beds") or 0, "bed")} · {plural(baths, "bath")}'
+    if long:
+        lt = LL.let_of(l)
+        facts = " · ".join(x for x in [plural(l["bedrooms"], "bedroom"), plural(baths, "bath"), LL.FURN.get(lt.get("furnished") or ""), LL.available_text(lt)] if x)
     rating = ""
     if rv.get("count"):
         rating = f'<a class="lp-rt" href="#reviews">{icon("star", "ic st")}<b>{rv["average"]:.2f}</b> · {plural(rv["count"], "review")}</a>'
@@ -1143,7 +1161,11 @@ def listing_body(l, reviews, guides, ex):
             hl.append(("self_checkin", "Self check-in", "Let yourself in with the host's instructions."))
         if "parking" in (l.get("amenities") or []):
             hl.append(("parking", "Free parking", "Parking at the property."))
-    hl.append(("tag", "No booking fees", "The total you see includes cleaning. Nothing is added at checkout."))
+    if long:
+        hl = [h for h in hl if h[0] not in ("self_checkin",)]
+        hl.append(("chat", "Free to enquire", "Ask a question or request a viewing. The landlord replies in your messages."))
+    else:
+        hl.append(("tag", "No booking fees", "The total you see includes cleaning. Nothing is added at checkout."))
     hl_html = "".join(f'<li>{icon(i)}<div><b>{esc(t)}</b><span>{esc(s)}</span></div></li>' for i, t, s in hl[:4])
     about = ex.get("about") or [p for p in (l.get("description") or "").split("\n") if p.strip()]
     about_html = "".join(f"<p>{esc(p)}</p>" for p in about)
@@ -1163,7 +1185,8 @@ def listing_body(l, reviews, guides, ex):
     nearby = ""
     if ex.get("nearby"):
         nearby = '<ul class="near">' + "".join(f'<li>{icon(i if i in ICONS else "pin")}<span>{esc(t)}</span><small>{esc(d)}</small></li>' for i, t, d in ex["nearby"]) + "</ul>"
-    where_txt = ex.get("where") or f'{esc(where)}. The map shows the area only. The exact address is shared after booking.'
+    where_txt = ex.get("where") or (f'{esc(where)}. The map shows the area only. The landlord shares the exact address when you arrange a viewing.' if long
+                                    else f'{esc(where)}. The map shows the area only. The exact address is shared after booking.')
     faq_html = ""
     if ex.get("faqs"):
         faq_html = ('<section class="lp-sec" id="faq" aria-labelledby="faqH"><h2 id="faqH">Questions</h2>' +
@@ -1192,16 +1215,16 @@ def listing_body(l, reviews, guides, ex):
   {rooms_html}
   {amen_html}
   {kosher_section(l)}
-  {business_section(l, bool(ex.get("legacy_checkout")))}
-  {CALENDAR}
+  {"" if long else business_section(l, bool(ex.get("legacy_checkout")))}
+  {LL.facts_section(l) if long else CALENDAR}
 </div>
-{booking_card(l, ex)}
+{LL.side_card(l) if long else booking_card(l, ex)}
 </div>
 <div class="wrap lp-full">
   {reviews_html(l, reviews, ex)}
   <section class="lp-sec" id="location" aria-labelledby="locH"><h2 id="locH">Where you'll be</h2><div class="lmap" id="lmap" role="region" aria-label="Map of the approximate area"><button type="button" class="map-load" id="mapLoad">{icon("map")}<span>Show the map of {esc(where)}</span></button></div><p class="where">{where_txt}</p>{nearby}</section>
   <section class="lp-sec lp-host2"><div class="hostcard"><span class="av big">{esc(host[:1].upper())}</span><div><h2>Hosted by {esc(host)}</h2><p class="muted">{esc(disclosure(l))}</p>{also_html}</div></div></section>
-  {things_html(l, ex)}
+  {LL.things_html(l) if long else things_html(l, ex)}
   {faq_html}
   {guides_html}
 </div>
@@ -1209,8 +1232,8 @@ def listing_body(l, reviews, guides, ex):
 <div class="modal" id="mAmen" role="dialog" aria-modal="true" aria-labelledby="mAmenH" hidden><div class="modal-box"><div class="modal-top"><button type="button" class="iconbtn" data-close aria-label="Close">{icon("x")}</button></div><h2 id="mAmenH">What this place offers</h2><ul class="amen amen-all">{amen_all}</ul></div></div>
 <div class="modal" id="mAbout" role="dialog" aria-modal="true" aria-labelledby="mAboutH" hidden><div class="modal-box"><div class="modal-top"><button type="button" class="iconbtn" data-close aria-label="Close">{icon("x")}</button></div><h2 id="mAboutH">About this home</h2>{about_html}</div></div>
 <div class="lb" id="lbox" role="dialog" aria-modal="true" aria-label="All photos" hidden><div class="lb-top"><button type="button" class="iconbtn" id="lbClose" aria-label="Close photos">{icon("chev_l")}</button><span id="lbCount"></span><span></span></div><div class="lbg" id="lbg">{"".join(f'<img src="{esc(img(p["url"], 1080))}" alt="{esc(p["caption"])}" loading="lazy" decoding="async" width="1080" height="720" id="lbp{i}">' for i, p in enumerate(photos))}</div></div>
-<div class="mbook" id="mbook"><div id="mbookPrice"><b>{('From ' + money(l['from_price']) + '</b> night') if l.get('from_price') else 'Add dates</b>'}<small>Add dates for the total</small></div><button type="button" class="btn sbtn" id="mbookBtn">Reserve</button></div>
-{DP}
+{LL.mbook(l) if long else f"""<div class="mbook" id="mbook"><div id="mbookPrice"><b>{('From ' + money(l['from_price']) + '</b> night') if l.get('from_price') else 'Add dates</b>'}<small>Add dates for the total</small></div><button type="button" class="btn sbtn" id="mbookBtn">Reserve</button></div>
+{DP}"""}
 """
 
 
@@ -1290,6 +1313,8 @@ def listing_seo_title(l, limit=70):
 
 
 def listing_page(l, reviews, guides, ex):
+    if is_long(l):
+        return long_listing_page(l, reviews, guides, ex)
     path = listing_url(l)
     title = ex.get("seo_title") or listing_seo_title(l)
     desc = ex.get("seo_description") or cut_words(no_dashes((l.get("description") or l["title"]).replace("\n", " ")), 155)
@@ -1303,6 +1328,24 @@ def listing_page(l, reviews, guides, ex):
                  og_title=share_title(l), og_desc=share_desc, site_name="BookHomes")
             + header("listing") + listing_body(l, reviews, guides, ex) + f"<script>window.STAY = {cfg};</script>\n" + listing_scripts()
             + offer + footer() + end())
+
+
+def long_listing_page(l, reviews, guides, ex):
+    """Long-term let: same page layout, with the monthly rent, key facts and the enquiry form instead of dates and checkout."""
+    import bh_longlet as LL
+    path = listing_url(l)
+    ex = {k: v for k, v in ex.items() if k not in ("offer", "promo", "legacy_checkout", "notice")}
+    photos = listing_photos(l, ex)
+    og = share_img(photos[0]["url"]) if photos else None
+    cfg = json.dumps({"id": l["id"], "slug": l["slug"], "lat": l.get("lat"), "lng": l.get("lng"), "title": l["title"], "long": True})
+    pre = lcp_preload(photos[0]["url"], (480, 720, 1080, 1600), "(max-width:860px) 100vw, 50vw", 1080) if photos else ""
+    scripts = (f'<script src="/assets/stay-page.js?v={asset_v("stay-page.js")}" defer></script>\n'
+               f'<script src="/assets/bh-let.js?v={asset_v("bh-let.js")}" defer></script>\n')
+    rt = LL.rent(l)
+    return (head(LL.listing_title(l), LL.listing_desc(l), path, extra=listing_assets(), schema=LL.listing_schema(l, path, ex), og_image=og,
+                 body_class="has-mbook listing longlet", preload=pre,
+                 og_title=share_title(l) + (f" · {money(rt)} pcm" if rt else ""), og_desc=no_dashes(" ".join(l["title"].split())), site_name="BookHomes")
+            + header("listing") + listing_body(l, reviews, guides, ex) + f"<script>window.STAY = {cfg};</script>\n" + scripts + footer() + end())
 
 
 # --------------------------------------------------------------------------- stay.js (generated from the original Zermatt booking code)
@@ -1438,6 +1481,9 @@ def build():
             l["_hide_map"] = True
     page_paths(listings)
     write_llms_homes(listings)
+    all_listings = listings
+    long_lets = [l for l in listings if is_long(l)]
+    listings = [l for l in listings if not is_long(l)]  # every short-stay page below (areas, kosher, contractors...) leaves long-term lets out
     reviews = data.get("reviews") or {}
     guides = load_guides()
 
@@ -1453,7 +1499,7 @@ def build():
     cities = [a["name"] for a, n, _ in bh_areas.status(listings) if n and not a.get("parent")][:2]
     home_title = f"Holiday Homes in {' & '.join(cities)} | Book Homes" if cities else HOME_TITLE
     # Featured homes (admin Listings > Feature on homepage) come first on the homepage; the order is otherwise unchanged.
-    home_listings = sorted(listings, key=lambda l: not l.get("featured"))
+    home_listings = sorted(all_listings, key=lambda l: not l.get("featured"))  # "/" also has the Long-term lets chip
     write("index.html", home_page(home_listings, guides, title=home_title, desc=home_desc, intro=home_intro, areas=bh_areas.chips_html(listings)))
     write("kosher-homes/index.html", kosher_page(listings, guides))
     write("saved/index.html", saved_page(listings))
@@ -1467,17 +1513,19 @@ def build():
     import sys
     import bh_seo  # SEO Boost: published guide pages per listing (/<listing>/guide/<topic>) and extra listing FAQs
     seo = bh_seo.load(supabase_config())
-    for l in listings:
+    for l in all_listings:
         ex = bh_seo.merge(l, extras.get(l["slug"]) or {}, seo)
         write(f"listings/{l['path']}/index.html", listing_page(l, reviews.get(l["slug"], []), guides_for(l, guides), ex))
         urls.append(DOMAIN + l["url"])
         urls += bh_seo.write_pages(l, seo, sys.modules[__name__])
-    urls += bh_seo.write_unbuilt(listings, seo, sys.modules[__name__])  # live listings without a static page yet (served by /stays/listing)
+    urls += bh_seo.write_unbuilt(all_listings, seo, sys.modules[__name__])  # live listings without a static page yet (served by /stays/listing)
     import bh_pages
     urls += bh_pages.write_all(listings)
     urls += bh_areas.write_all(listings, guides)
     import bh_contractors  # /contractors landing and /contractors/<area> (contractor and work crew stays)
     urls += bh_contractors.write_all(listings, guides)
+    import bh_longlet  # /long-term-lets and /long-term-lets/<area> (homes to rent by the month)
+    urls += bh_longlet.write_all(long_lets, listings)
     row = category_row(listings)
     print(f"marketplace: {len(listings)} listing pages; categories: " + ", ".join(f"{lbl} ({n})" for _, lbl, _, n in row))
     return urls

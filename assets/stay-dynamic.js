@@ -12,7 +12,37 @@ var LABELS = {wifi:"Wifi",parking:"Free parking",kitchen:"Kitchen",washer:"Washi
 var POLICY = {flexible: "Flexible: full refund up to 24 hours before check-in.", moderate: "Moderate: full refund up to 5 days before check-in, 50% refund after that, no refund after check-in.", strict: "Strict: full refund up to 14 days before check-in, 50% refund up to 7 days before, no refund after that."};
 var path = location.pathname.replace(/\/+$/, "");
 var slug = (path.match(/^\/(?:stays\/)?([a-z0-9-]+)$/) || [])[1] || new URLSearchParams(location.search).get("slug") || "";
-function load(src){ var s = document.createElement("script"); s.src = src; document.body.appendChild(s); }
+function load(src, cb){ var s = document.createElement("script"); s.src = src; if (cb) s.onload = cb; document.body.appendChild(s); }
+function previewBar(text){
+  document.title = "Preview: " + document.title;
+  var bar = document.createElement("div");
+  bar.setAttribute("role", "status");
+  bar.style.cssText = "position:sticky;top:0;z-index:60;background:#fff4e5;color:#7a4b00;font:600 14px/1.4 Inter,system-ui,sans-serif;padding:10px 16px;text-align:center;border-bottom:1px solid #f0d9b5";
+  bar.textContent = text;
+  document.body.insertBefore(bar, document.body.firstChild);
+  $$("a[href]").forEach(function(a){ if (!a.closest("#lpAmenWrap,#gal") && a.getAttribute("href") !== "#letenq") { a.addEventListener("click", function(e){ e.preventDefault(); }); } });
+}
+/* Long-term let (business.rental_type "long", 29 Nov 2026): monthly rent, key facts and the enquiry form (assets/bh-let.js); no dates or checkout */
+function renderLong(l, where){
+  $("#lpSub").textContent = "Entire " + (l.property_type || "home") + " to rent" + (where ? " in " + where : "");
+  var rules = [["users", "Up to " + (+l.max_guests === 1 ? "1 person" : (l.max_guests || 1) + " people")]];
+  if (l.house_rules) rules.push(["list", l.house_rules]);
+  $("#lpRules").innerHTML = rules.map(function(r){ return "<li>" + icon(r[0]) + "<span>" + esc(r[1]) + "</span></li>"; }).join("");
+  var pol = $("#lpPolicy"); if (pol){ var col = pol.closest(".know > div"); if (col) col.innerHTML = "<h3>Renting safely</h3><ul><li>" + icon("shield") + "<span>Never pay rent or a deposit before you have viewed the home and signed the tenancy</span></li></ul>"; }
+  var wh = $("#location .where"); if (wh) wh.textContent = "The map shows the area only. The landlord shares the exact address when you arrange a viewing.";
+  window.STAY = {id: +l.id, slug: l.slug, lat: l.lat, lng: l.lng, title: l.title, "long": true};
+  load("/assets/bh-let.js", function(){
+    var t = l["let"] || (l.business && l.business["let"]) || {};
+    var sd = $("#bookcard").closest(".lp-side"); if (sd) sd.innerHTML = BHLet.side(l);
+    var bk = $("#book"); if (bk) bk.outerHTML = BHLet.facts(l);
+    var mb = $("#mbook"); if (mb) mb.innerHTML = '<div id="mbookPrice"><b>' + (t.rent_pcm ? "£" + (+t.rent_pcm).toLocaleString("en-GB") + "</b> pcm" : "Ask</b> for the rent") + "<small>Free to enquire</small></div>" + '<a class="btn sbtn" href="#letenq">Enquire</a>';
+    ["#dp", "#dpScrim"].forEach(function(id){ var x = $(id); if (x) x.remove(); });
+    var f = $("#letForm");
+    if (PREVIEW && f){ f.setAttribute("data-preview", "1"); f.querySelectorAll("input,select,button,textarea").forEach(function(x){ x.disabled = true; }); previewBar("Preview: this is how tenants see your listing. Enquiries are switched off here."); }
+    BHLet.bind(f);
+    load("/assets/stay-page.js");
+  });
+}
 function fail(msg){
   document.title = "Not found | Book Homes";
   $("#lpTitle").textContent = msg;
@@ -59,6 +89,7 @@ function get(s){ return fetch("/api/bh/listings?action=get&slug=" + encodeURICom
     if (l.house_rules) rules.push(["list", l.house_rules]);
     $("#lpRules").innerHTML = rules.map(function(r){ return "<li>" + icon(r[0]) + "<span>" + esc(r[1]) + "</span></li>"; }).join("");
     $("#lpPolicy").textContent = POLICY[l.cancellation_policy] || POLICY.moderate;
+    if (l.rental_type === "long" || (l.business && l.business.rental_type === "long")){ renderLong(l, where); return; }
     var cp = $("#cardPrice"); cp.setAttribute("data-from", l.from_price ? money(l.from_price) : "");
     cp.innerHTML = l.from_price ? '<span class="from">From</span> <b>' + money(l.from_price) + "</b> <span>night</span>" : "<b>Add dates</b> <span>for prices</span>";
     $("#lpSave").setAttribute("data-save", l.id);
@@ -70,16 +101,10 @@ function get(s){ return fetch("/api/bh/listings?action=get&slug=" + encodeURICom
       gl.parentNode.insertBefore(pl, gl.nextSibling);
     }
     if (PREVIEW){
-      document.title = "Preview: " + l.title + " | Book Homes";
-      var bar = document.createElement("div");
-      bar.setAttribute("role", "status");
-      bar.style.cssText = "position:sticky;top:0;z-index:60;background:#fff4e5;color:#7a4b00;font:600 14px/1.4 Inter,system-ui,sans-serif;padding:10px 16px;text-align:center;border-bottom:1px solid #f0d9b5";
-      bar.textContent = "Preview: this is how guests see your listing. Booking is switched off here.";
-      document.body.insertBefore(bar, document.body.firstChild);
+      previewBar("Preview: this is how guests see your listing. Booking is switched off here.");
       $("#bookcard").querySelectorAll("input,select,button,textarea").forEach(function(x){ x.disabled = true; });
       var mb = $("#mbookBtn"); if (mb) mb.disabled = true;
       var mo = $("#months"); if (mo) mo.innerHTML = '<p class="bd-empty">Your availability calendar shows here once the listing is live.</p>';
-      $$("a[href]").forEach(function(a){ if (!a.closest("#lpAmenWrap,#gal")) { a.addEventListener("click", function(e){ e.preventDefault(); }); } });
       load("/assets/stay-page.js");
       return;
     }

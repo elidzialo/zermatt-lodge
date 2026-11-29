@@ -139,3 +139,21 @@
 .sp.sheet #spMonths{grid-template-columns:minmax(0,1fr)}
 .sp.pop #spMonths{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sp.sheet .cal-top p{justify-content:flex-start}
+
+/* Long-term lets (29 Nov 2026): rent card, enquiry form and key facts on long-term let listing pages (bh_longlet.py, bh-let.js). Phones first. */
+.letcard .bc-price b{font-size:26px}
+.let-sub{margin:4px 0 14px;color:var(--muted);font-size:14.5px}
+.let-enq{display:grid;gap:12px}
+.let-h{font-size:18px;line-height:1.3;margin:0 0 2px}
+.let-enq .inp select,.let-enq .inp textarea{width:100%;font:inherit;font-size:16px;padding:12px 13px;border:1px solid #b0b0b0;border-radius:8px;background:#fff;color:var(--ink)}
+.let-enq .inp textarea{resize:vertical;min-height:96px}
+.let-enq .inp select:focus,.let-enq .inp textarea:focus{outline:2px solid var(--ink);outline-offset:-1px;border-color:var(--ink)}
+.let-enq .tickrow{margin-top:0}
+.let-g2{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:400px){.let-g2{grid-template-columns:1.3fr 1fr}}
+.let-msg{margin:0;font-size:14px}.let-msg:empty{display:none}
+.let-msg.err{background:#fdeceb;color:#b42318;border-radius:10px;padding:10px 12px}
+.let-msg.ok{background:#e9f1ec;color:#1f4d3a;border-radius:10px;padding:10px 12px}
+.letfacts{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:640px){.letfacts{grid-template-columns:1fr 1fr}}
+.longlet .mbook .btn{text-decoration:none}

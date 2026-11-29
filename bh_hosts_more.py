@@ -40,6 +40,10 @@ SRC = {
     "rra": ("GOV.UK: Guide to the Renters' Rights Act", "https://www.gov.uk/government/publications/guide-to-the-renters-rights-act/guide-to-the-renters-rights-act"),
     "fhl": ("GOV.UK: Furnished holiday lettings tax regime abolition", "https://www.gov.uk/government/publications/furnished-holiday-lettings-tax-regime-abolition"),
     "council": ("GOV.UK: Find your local council", "https://www.gov.uk/find-local-council"),
+    "rra_landlord": ("GOV.UK: Renters' Rights Act, an overview for landlords", "https://www.gov.uk/guidance/renters-rights-act-an-overview-for-landlords"),
+    "rent_advance": ("GOV.UK: Assured periodic tenancies, rent in advance and deposits", "https://www.gov.uk/assured-tenancy-agreements-a-guide-for-landlords/rent-in-advance-and-deposits"),
+    "epc": ("GOV.UK: Energy Performance Certificates for the marketing, sale and let of dwellings", "https://www.gov.uk/government/publications/energy-performance-certificates-for-the-construction-sale-and-let-of-dwellings/a-guide-to-energy-performance-certificates-for-the-marketing-sale-and-let-of-dwellings"),
+    "mees": ("GOV.UK: Domestic private rented property minimum energy efficiency standard", "https://www.gov.uk/guidance/domestic-private-rented-property-minimum-energy-efficiency-standard-landlord-guidance"),
 }
 
 
@@ -358,6 +362,52 @@ add("landlords-between-tenants", "Landlords between tenants",
     srcs=["rra", "fhl", "gov_rules", "fire_small", "council"])
 
 
+# /hosts/landlords-long-term (29 Nov 2026): long-term lets. Fees for long-term lets are NOT decided (Eli): no fee or commission
+# wording here unless data/long-term-lets.json has "free_to_list_during_launch": true (see docs/ROADMAP.md, "Long-term lets").
+def _ll_free():
+    import bh_longlet
+    return bh_longlet.free_launch()
+
+
+add("landlords-long-term", "Landlords: long-term lets",
+    title="Landlords: List a Home to Rent, Find a Tenant | Book Homes",
+    desc="Landlords: list a home to rent by the month on Book Homes and find a tenant. Tenants enquire and ask for viewings in your messages. Built for the 2026 rules.",
+    h1="Landlords: list a home to rent and find a tenant",
+    lead=("List your home to rent by the month" + (", free during our launch" if _ll_free() else "") +
+          ". Tenants see the rent, the deposit and the key facts, then send an enquiry or ask for a viewing. "
+          "You reply in your Book Homes messages and agree the tenancy with them directly."),
+    sections=[
+        ("How it works", ol([
+            "<b>Create your host account</b> (email and password, or Google) and tap <b>Add a listing</b>.",
+            "<b>Choose Long-term let (monthly, find a tenant)</b> on the first screen.",
+            "<b>Add the rent, deposit and key facts</b>: available from, furnishing, bills included, council tax band, EPC rating and pets. Then photos and a description.",
+            "<b>Submit it.</b> We check every listing, usually within one working day.",
+            "<b>Tenants enquire.</b> Enquiries and viewing requests arrive in your Messages, and we email you each time."])),
+        ("What tenants see", ul([
+            "The monthly rent (pcm) and the deposit, up front.",
+            "When they can move in, furnishing, bills included, the council tax band and the EPC rating.",
+            "Photos, your description and the area on a map. Never the street address: you share it when you arrange a viewing.",
+            "An enquiry form. There is no online booking or payment for lets: you agree the tenancy, rent and deposit with the tenant directly."])),
+        ("Advertising within the rules (England)", ul([
+            "<b>One fixed rent.</b> Since 1 May 2026 you must state the rent and can't invite bids or accept offers above it. The form only takes one monthly rent, and blocks wording like \"offers over\".",
+            "<b>Deposit cap.</b> At most 5 weeks' rent (6 weeks if the rent is £50,000 a year or more), protected in a government-approved scheme. The form checks the cap for you.",
+            "<b>Rent in advance.</b> Nothing before you both sign, then at most 1 month's rent.",
+            "<b>No turning people away</b> because they get benefits or have children. Wording like \"No DSS\" or \"adults only\" is blocked.",
+            "<b>Pets.</b> You must consider every request to keep a pet and give a reason if you refuse.",
+            "<b>EPC.</b> Adverts must show the EPC rating, and most lets need E or better.",
+            "<b>Periodic tenancies.</b> New tenancies in England roll on with no end date. Tenants can leave with 2 months' notice.",
+            "<b>Before the tenancy:</b> Right to Rent checks, gas safety, an electrical report (EICR), smoke and carbon monoxide alarms, and an HMO licence if the home needs one."])),
+        ("Already let short stays?", "<p>A home can be a short-stay listing or a long-term let, not both at once. You can switch a listing's type in the host app at any time. "
+         "If you have a gap between tenants instead, see <a href=\"/hosts/landlords-between-tenants\">short lets between tenants</a>.</p>"
+         '<p>See homes to rent now: <a href="/long-term-lets">long-term lets</a>.</p>'),
+    ],
+    faqs=[("Does Book Homes take the rent or the deposit?", "No. Book Homes shows your listing and passes on enquiries. You agree the tenancy with the tenant and take rent and the deposit yourself, and you protect the deposit in a government-approved scheme."),
+          ("Can I ask for offers?", "No. In England you must state one rent and can't ask for or accept offers above it. The listing form takes a single monthly rent."),
+          ("Can I set a minimum term?", "Not for new assured tenancies in England: from 1 May 2026 they are periodic, and tenants can leave with 2 months' notice. A minimum term option is there for homes outside England, where other rules apply."),
+          ("What is the most deposit I can take?", "5 weeks' rent if the annual rent is under £50,000, or 6 weeks' rent if it is £50,000 or more (Tenant Fees Act 2019). A holding deposit is at most 1 week's rent."),
+          ("Can I refuse pets?", "You must consider every request and give a reason if you refuse. You can still say on the listing whether pets are considered.")],
+    srcs=["rra", "rra_landlord", "rent_advance", "epc", "mees", "hmo"])
+
 def write_all():
     urls = []
     for p in PAGES:
@@ -380,5 +430,6 @@ HUB_CARDS = [
     ("/hosts/property-managers", "grid", "A property manager", "Several homes in one host account"),
     ("/hosts/serviced-accommodation", "work", "Serviced accommodation", "Work, relocation and longer stays"),
     ("/hosts/landlords-between-tenants", "clock", "A landlord between tenants", "Short lets for void periods, checks first"),
+    ("/hosts/landlords-long-term", "home", "A landlord letting long-term", "List a home to rent by the month, find a tenant"),
     ("/hosts/kosher", "kosher", "A kosher host", f"Kosher hosts pay {KOSHER} commission"),
 ]

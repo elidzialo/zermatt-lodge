@@ -380,9 +380,9 @@ function renderDash(){
       '<button type="button" class="btn sm" data-edit="' + l.id + '">' + (l.status === "draft" ? "Continue" : l.status === "rejected" ? "Make changes" : "Edit") + '</button>' +
       (l.status === "approved" ? '<a class="btn ghost sm" href="/' + esc(l.slug) + '" target="_blank" rel="noopener">View</a><button type="button" class="btn ghost sm" data-status="paused" data-id="' + l.id + '">Pause</button>' : "") +
       (l.status === "paused" && l.approved_at ? '<button type="button" class="btn ghost sm" data-status="approved" data-id="' + l.id + '">Unpause</button>' : "") +
-      (l.status !== "draft" ? '<button type="button" class="btn ghost sm" data-calfor="' + l.id + '">Calendar</button>' : "") +
+      (l.status !== "draft" && !lng(l) ? '<button type="button" class="btn ghost sm" data-calfor="' + l.id + '">Calendar</button>' : "") +
       (l.status === "draft" ? '<button type="button" class="btn ghost sm" data-dellisting data-id="' + l.id + '">Delete</button>' : "");
-    return '<div class="lcard"><div class="ph">' + (ph ? HP.img(ph.thumb_url || ph.url, 480, 'alt="" loading="lazy"') : icon("camera")) + '</div><div class="bd2"><b>' + esc(l.title) + '</b><span class="st ' + esc(l.status) + '">' + esc(STATUS[l.status] || l.status) + '</span>' +
+    return '<div class="lcard"><div class="ph">' + (ph ? HP.img(ph.thumb_url || ph.url, 480, 'alt="" loading="lazy"') : icon("camera")) + '</div><div class="bd2"><b>' + esc(l.title) + '</b><span class="st ' + esc(l.status) + '">' + esc(STATUS[l.status] || l.status) + '</span>' + (lng(l) ? '<span class="m" style="display:block;font-size:13px;margin-top:4px">Long-term let' + (l.business.let && l.business.let.rent_pcm ? " · £" + esc(l.business.let.rent_pcm) + " pcm" : "") + "</span>" : "") +
       (l.reject_reason ? '<p class="m" style="font-size:13.5px;color:#b42318">' + esc(l.reject_reason) + '</p>' : "") +
       (l.ical_export_url ? '<p style="font-size:12.5px;color:var(--muted);margin-top:6px">Calendar link for Airbnb / Booking.com:<code class="code-line">' + esc(l.ical_export_url) + '</code></p>' : "") +
       '<div class="acts">' + acts + '</div></div></div>';
@@ -407,7 +407,7 @@ document.addEventListener("click", function(e){
   var gp = e.target.closest && e.target.closest("[data-gopayout]");
   if (gp){ var mt = $$(".tabs button").filter(function(x){ return x.getAttribute("data-tab") === "earnings"; })[0]; if (mt) mt.click(); setTimeout(function(){ var c = $("#connectBtn"); if (c){ c.scrollIntoView({block: "center"}); c.click(); } }, 50); return; }
   var oc = e.target.closest && e.target.closest("[data-opencal]");
-  if (oc){ var lid = oc.getAttribute("data-opencal"); if (W.dirty && !confirm("You have unsaved changes. Leave without saving?")) return; W.dirty = false; dropBackup(); closeAll(); $("#calListing").value = lid; var ct = $$(".tabs button").filter(function(x){ return x.getAttribute("data-tab") === "calendar"; })[0]; if (ct) ct.click(); return; }
+  if (oc){ leaveToCal(oc.getAttribute("data-opencal")); return; }
   var cf = e.target.closest && e.target.closest("[data-calfor]");
   if (cf){ $("#calListing").value = cf.getAttribute("data-calfor"); var tb = $$(".tabs button").filter(function(x){ return x.getAttribute("data-tab") === "calendar"; })[0]; if (tb) tb.click(); return; }
   var ed = e.target.closest && e.target.closest("[data-edit]");
@@ -420,6 +420,53 @@ document.addEventListener("click", function(e){
     api("bookhomes-host", {action: "set_status", id: +st.getAttribute("data-id"), status: st.getAttribute("data-status")}).then(refresh).catch(function(err){ if (sl){ sl.status = was; renderDash(); } else st.disabled = false; alert(err.message); });
   }
 });
+/* ---------- the calendar opened from a listing (wizard or editor): a clear "Calendar - <listing>" header, a Back to listing
+   button, and browser Back / Android back return to the listing with nothing lost (fix 29 Nov 2026).
+   The draft or section edits stay in memory (and the local backup); a wizard step is also saved in the background. ---------- */
+var RET = null;
+function calTab(){ return $$(".tabs button").filter(function(x){ return x.getAttribute("data-tab") === "calendar"; })[0]; }
+function leaveToCal(id){
+  id = +id; if (!id) return;
+  clearTimeout(autoT);
+  if (W.mode === "wizard"){ var s = STEPS[W.i]; if (s.f && W.id && !(s.v && s.v())) save(s.f).catch(function(){}); }
+  backup();
+  RET = {id: id, mode: W.mode, i: W.i, sec: W.sec, dirty: W.dirty, hash: (location.hash || "").slice(1), snap: JSON.parse(JSON.stringify(findL(id) || {})), live: true, pushed: false};
+  try { sessionStorage.setItem("bh_ret", JSON.stringify({id: id, hash: RET.hash})); } catch (e) {}
+  show("#wz", false); show("#ed", false); show("#pv", false); document.body.style.overflow = "";
+  try { history.pushState({bh: "cal", id: id}, "", location.pathname + location.search + "#calendar=" + id); RET.pushed = true; } catch (e) {}
+  var sl = $("#calListing"), l = findL(id);
+  if (!sl.querySelector('option[value="' + id + '"]')){ var o = document.createElement("option"); o.value = id; o.textContent = (l && l.title) || (W.l && W.l.title) || "Your listing"; sl.appendChild(o); }
+  sl.value = String(id); retBar();
+  var ct = calTab(); if (ct) ct.click();
+  window.scrollTo(0, 0); var rb = $("#hcRetBtn"); if (rb) rb.focus({preventScroll: true});
+}
+function retBar(){
+  var bar = $("#hcRet"); if (!bar) return;
+  var on = !!RET, hc = $("#hc"); if (hc) hc.classList.toggle("from-ed", on); bar.classList.toggle("hidden", !on);
+  if (!on) return;
+  var l = findL(RET.id) || {}, t = l.title || (W.l && +W.id === RET.id && W.l.title) || "your listing";
+  $("#hcRetH").textContent = "Calendar - " + t;
+  $("#hcRetNote").textContent = l.status === "approved" ? "Block dates or change the price for certain days. Changes show to guests straight away."
+    : "Your listing isn't live yet. Block dates or set prices for certain days now: they apply once it's approved, and nobody can book until then.";
+}
+function backToListing(fromPop){
+  var r = RET; if (!r) return;
+  if (!fromPop && r.pushed && history.state && history.state.bh === "cal"){ history.back(); return; } // popstate below finishes the job
+  RET = null; retBar(); try { sessionStorage.removeItem("bh_ret"); } catch (e) {}
+  var lt = $$(".tabs button").filter(function(x){ return x.getAttribute("data-tab") === "listings"; })[0]; if (lt) lt.click();
+  if (!r.live || !W.l || +W.id !== r.id){ setHash(r.hash || "edit=" + r.id); resumeFromHash(); return; }
+  // settings saved in the calendar while away (price, nights...) win over the copy kept in memory
+  var cur = findL(r.id) || {}; Object.keys(cur).forEach(function(k){ if (k in W.l && JSON.stringify(cur[k]) !== JSON.stringify(r.snap[k])) W.l[k] = norm(cur)[k]; });
+  W.mode = r.mode; document.body.style.overflow = "hidden";
+  if (r.mode === "wizard"){ W.i = r.i; show("#wz", true); show("#ed", false); drawStep(); var h = $("#wzH"); if (h) h.focus({preventScroll: true}); }
+  else { show("#ed", true); show("#wz", false); edHead(); if (r.sec) drawSection(r.sec); else showList(); W.dirty = r.dirty; edDirty(); if (r.dirty) saved("ing", "Unsaved changes"); var eh = $("#edH") || $("#edTitle"); if (eh) eh.focus({preventScroll: true}); }
+}
+window.addEventListener("popstate", function(e){
+  var st = e.state || {};
+  if (PV_PUSHED && st.bh !== "pv"){ PV_PUSHED = false; closePreview(true); return; }
+  if (RET && st.bh !== "cal") backToListing(true);
+});
+document.addEventListener("click", function(e){ if (e.target.closest && e.target.closest("#hcRetBtn")) backToListing(false); });
 (function(){ var b = document.getElementById("mfaOptIn"); if (!b) return;
   b.addEventListener("click", function(){ if (aal() === "aal2"){ b.textContent = "2-step login is on"; b.disabled = true; return; } WANT_MFA = true; lsDel(LATER_KEY); route(SESSION); });
   setInterval(function(){ if (SESSION && aal() === "aal2" && !b.disabled){ b.textContent = "2-step login is on"; b.disabled = true; } }, 3000);
@@ -505,13 +552,25 @@ var MIN_PHOTOS = 5;
 var NUMS = ["base_price","weekend_price","cleaning_fee","weekly_discount_pct","monthly_discount_pct","min_nights","max_nights","max_guests","bedrooms","beds","baths","guests_included","extra_guest_fee","pet_fee","advance_notice_days","prep_days","booking_window_days"];
 function blank(){ return {property_type: "house", area: "", city: "Liverpool", lat: null, lng: null, max_guests: 4, bedrooms: 2, beds: 2, baths: 1, amenities: ["wifi", "kitchen", "heating"], categories: [],
   kosher: {kitchen: false, kitchen_type: null, separate_sinks: false, separate_ovens: false, supervision: "", shabbat: {}, shul_name: "", shul_walk_mins: null, eruv: "unknown", kosher_shops: "", mikvah: ""},
-  business: {desk: false, wifi_mbps: null, van_parking: false, van_parking_type: "", separate_beds: false, single_beds: null, monthly_rates: false, vat_invoice: false},
+  business: {desk: false, wifi_mbps: null, van_parking: false, van_parking_type: "", separate_beds: false, single_beds: null, monthly_rates: false, vat_invoice: false, rental_type: "short", let: let0()},
   title: "", description: "", house_rules: "No parties or events. No smoking.", check_in_time: "15:00", check_out_time: "11:00", cancellation_policy: "moderate",
   base_price: null, weekend_price: null, cleaning_fee: 0, weekly_discount_pct: 0, monthly_discount_pct: 0, min_nights: 1, max_nights: 28, airbnb_url: "", booking_url: "",
   guests_included: null, extra_guest_fee: 0, pets_allowed: false, pet_fee: 0, checkin_days: [], checkout_days: [], advance_notice_days: 0, prep_days: 0, booking_window_days: 365}; }
+/* Long-term lets (29 Nov 2026): business.rental_type "long" + business.let (rent, deposit, key facts). England rules, GOV.UK, Nov 2026. */
+function let0(){ return {rent_pcm: null, deposit: null, available_from: "", furnished: "", bills: [], periodic: true, min_term_months: null, council_tax_band: "", epc_rating: "", pets_considered: true, max_occupants: null, hmo_licence: ""}; }
+function lng(l){ return !!(l && l.business && l.business.rental_type === "long"); }
+function isLong(){ return lng(W.l); }
+function isShort(){ return !isLong(); }
+function depCap(r){ r = +r || 0; return Math.floor(r * 12 / 52 * (r * 12 >= 50000 ? 6 : 5) * 100) / 100; }
+var BID_RE = /\b(offers?\s+(over|in excess of|above|invited)|o\.?i\.?r\.?o\b|o\.?n\.?o\b|or nearest offer|best offers?|highest (bid|bidder|offer)|bids?\s+(invited|welcome)|sealed bids?|bidding|rent (is )?negotiable)/i;
+var DISC_RE = /\b(no\s+(dss|benefits?|housing benefit|universal credit|uc|lha|children|kids|families|under\s*\d+s?)\b|(dss|benefits?|housing benefit|universal credit)\s+(not accepted|need not apply)|not suitable for (children|families|kids)|adults? only|professionals? only|working (people|professionals?) only)/i;
+function letWording(t){ t = t || ""; return BID_RE.test(t) ? "Please state one fixed monthly rent. Wording like 'offers over' or inviting bids is not allowed for lets in England." : DISC_RE.test(t) ? "Please remove wording that turns away tenants on benefits or with children (for example 'No DSS' or 'adults only'). It is not allowed for lets in England." : ""; }
 function norm(l){
   var o = Object.assign(blank(), l ? JSON.parse(JSON.stringify(l)) : {});
   ["kosher", "business"].forEach(function(k){ o[k] = Object.assign(blank()[k], o[k] || {}); });
+  o.business.rental_type = o.business.rental_type === "long" ? "long" : "short";
+  o.business.let = Object.assign(let0(), o.business.let || {}); if (!Array.isArray(o.business.let.bills)) o.business.let.bills = [];
+  ["available_from", "furnished", "council_tax_band", "epc_rating", "hmo_licence"].forEach(function(k){ if (o.business.let[k] == null) o.business.let[k] = ""; });
   o.kosher.shabbat = o.kosher.shabbat || {};
   ["amenities", "categories", "checkin_days", "checkout_days"].forEach(function(k){ if (!Array.isArray(o[k])) o[k] = []; });
   ["check_in_time", "check_out_time"].forEach(function(k){ if (o[k]) o[k] = String(o[k]).slice(0, 5); });
@@ -536,7 +595,7 @@ function rowNum(path, label, sub, min, max){ return '<label class="prow"><span><
 
 /* ----- screens (used by both the wizard and the editor) ----- */
 function typeR(){ return tiles(TYPES, function(k){ return W.l.property_type === k; }, "data-type"); }
-function roomsR(){ return stepper("max_guests", "Guests", 1, 30) + stepper("bedrooms", "Bedrooms", 0, 30) + stepper("beds", "Beds", 0, 50) + stepper("baths", "Bathrooms", 0, 20, 0.5); }
+function roomsR(){ return stepper("max_guests", isLong() ? "Most people who can live there" : "Guests", 1, 30) + stepper("bedrooms", "Bedrooms", 0, 30) + stepper("beds", "Beds", 0, 50) + stepper("baths", "Bathrooms", 0, 20, 0.5); }
 function locR(){ return inp("area", "Area or neighbourhood", "text", 'placeholder="e.g. Allerton, south Liverpool" maxlength="80" autocomplete="off"', "Not the street address. Guests get the address after they book.") + inp("city", "Town or city", "text", 'maxlength="60"') +
   '<p class="pnote" style="margin-top:0">Find your home on the map: search, then drag the pin if needed. Guests only see a circle about 1 km wide, never the exact spot.</p>' +
   '<div class="geo"><label class="sr-only" for="geoQ">Search for your address or postcode</label><input type="search" id="geoQ" placeholder="Postcode or street, e.g. L18 1EE" autocomplete="off" enterkeyhint="search"><button type="button" class="btn ghost" id="geoGo">Search</button></div><div id="geoOut" aria-live="polite"></div>' +
@@ -581,49 +640,98 @@ function availR(){
     sel("prep_days", "Preparation time between stays", [[0, "None"], [1, "Block 1 night before and after each booking"], [2, "Block 2 nights before and after each booking"]]) +
     sel("booking_window_days", "How far ahead can guests book?", [[90, "3 months"], [180, "6 months"], [365, "12 months"], [730, "24 months"]]);
 }
+/* ----- long-term let screens ----- */
+var RTYPES = [["short", "Short stays (nightly)", "Guests book nights and pay online, like Airbnb. You set nightly prices and a calendar."],
+  ["long", "Long-term let (monthly, find a tenant)", "List a home to rent by the month. People send you an enquiry or ask for a viewing. No online booking or payment."]];
+var BILLS = [["electricity", "Electricity"], ["gas", "Gas"], ["water", "Water"], ["internet", "Internet"], ["council_tax", "Council tax"], ["tv_licence", "TV licence"]];
+var FURN = [["", "Choose"], ["furnished", "Furnished"], ["part", "Part furnished"], ["unfurnished", "Unfurnished"]];
+var BANDS = [["", "Choose"]].concat("ABCDEFGHI".split("").map(function(b){ return [b, "Band " + b + (b === "I" ? " (Wales only)" : "")]; }));
+var EPCS = [["", "Choose"]].concat("ABCDEFG".split("").map(function(b){ return [b, b]; }));
+function rtypeR(){ var v = W.l.business.rental_type; return '<div class="radios">' + RTYPES.map(function(t){ return '<label class="radio"><input type="radio" name="rtype" data-in="business.rental_type" value="' + t[0] + '"' + (v === t[0] ? " checked" : "") + "><span><b>" + esc(t[1]) + "</b><small>" + esc(t[2]) + "</small></span></label>"; }).join("") + "</div>" +
+  (W.id && v === "long" ? '<p class="pnote">Long-term lets have no nightly prices or booking calendar. Your listing page shows the monthly rent and an enquiry form.</p>' : ""); }
+function depHint(){ var r = +get("business.let.rent_pcm") || 0; return r >= 50 ? "At most £" + depCap(r).toFixed(2) + " (" + (r * 12 >= 50000 ? 6 : 5) + " weeks' rent, the legal cap). Leave blank if you don't take a deposit." : "Set the rent to see the most you can take."; }
+function letR(){
+  var t = W.l.business.let;
+  return '<div class="bigp"><span>£</span><input id="bigRent" type="number" inputmode="numeric" data-in="business.let.rent_pcm" value="' + esc(money0(t.rent_pcm)) + '" min="50" max="50000" step="1" aria-label="Rent per month in pounds" placeholder="0"></div><p class="bigp-sub">rent per calendar month (pcm)</p>' +
+    '<p class="pnote">One fixed rent. In England you can\'t ask for or accept offers above the rent you advertise.</p>' +
+    '<label class="prow"><span><b>Deposit</b><small id="depHint">' + esc(depHint()) + '</small></span><span class="pin">£<input type="number" inputmode="decimal" data-in="business.let.deposit" value="' + esc(money0(t.deposit)) + '" min="0" max="100000" step="1"></span></label>' +
+    inp("business.let.available_from", "Available from", "date", 'min="' + ukToday() + '"') +
+    '<h3 class="psec">Tenancy</h3><div class="radios"><label class="radio"><input type="radio" name="lterm" data-lterm="periodic"' + (t.periodic !== false ? " checked" : "") + '><span><b>Periodic (rolling)</b><small>The rule for new tenancies in England from 1 May 2026. The tenant can leave with 2 months\' notice.</small></span></label>' +
+    '<label class="radio"><input type="radio" name="lterm" data-lterm="fixed"' + (t.periodic === false ? " checked" : "") + '><span><b>Minimum term</b><small>Only outside England (Wales, Scotland or Northern Ireland rules apply).</small></span></label></div>' +
+    (t.periodic === false ? inp("business.let.min_term_months", "Minimum term in months", "number", 'min="1" max="36" inputmode="numeric"') : "");
+}
+function billChips(){ var on = W.l.business.let.bills || []; return '<div class="bchips">' + BILLS.map(function(b){ return '<button type="button" class="tile" data-bill="' + b[0] + '" aria-pressed="' + (on.indexOf(b[0]) >= 0) + '"><span>' + esc(b[1]) + "</span></button>"; }).join("") + "</div>"; }
+function letChecklist(){
+  return '<details class="notice" style="margin:16px 0 0"><summary><b>Advertising a let in England: checklist</b></summary><ul style="margin:8px 0 0 18px;padding:0;font-size:14px;line-height:1.5">' +
+    "<li>State one fixed monthly rent. Don't invite bids or accept offers above it.</li>" +
+    "<li>Deposit: at most 5 weeks' rent (6 weeks if the rent is £50,000 a year or more), protected in a government-approved scheme. A holding deposit is at most 1 week's rent.</li>" +
+    "<li>No rent before you both sign the tenancy. After signing, at most 1 month's rent in advance.</li>" +
+    "<li>Don't turn away people on benefits or with children. Wording like \"No DSS\" or \"adults only\" is not allowed.</li>" +
+    "<li>Consider every request to keep a pet, and give a reason if you refuse.</li>" +
+    "<li>Show the EPC rating (most lets need E or better) and the council tax band.</li>" +
+    "<li>New tenancies in England are periodic. Do Right to Rent checks, and have gas, electrical and alarm safety in place, plus an HMO licence if needed.</li>" +
+    '<li>Book Homes doesn\'t take rent or deposits. You agree the tenancy with the tenant directly.</li></ul><p class="m" style="font-size:13px;margin-top:8px">From GOV.UK guidance on the Renters\' Rights Act and the Tenant Fees Act, checked 29 November 2026. Not legal advice.</p></details>';
+}
+function letFactsR(){
+  return sel("business.let.furnished", "Furnishing", FURN) +
+    '<div class="f2">Bills included in the rent<small style="color:var(--muted);display:block;margin-bottom:6px">Tap any that are included. None ticked means the tenant pays all bills.</small>' + billChips() + "</div>" +
+    '<div class="two">' + sel("business.let.council_tax_band", "Council tax band", BANDS) + sel("business.let.epc_rating", "EPC rating", EPCS) + "</div>" +
+    '<p class="pnote" style="margin-top:0">Find both on GOV.UK: <a href="https://www.gov.uk/find-energy-certificate" target="_blank" rel="noopener">EPC</a> and <a href="https://www.gov.uk/council-tax-bands" target="_blank" rel="noopener">council tax band</a>. Adverts must show the EPC rating.</p>' +
+    sw("business.let.pets_considered", "Pets considered", "pets") +
+    inp("business.let.hmo_licence", "HMO licence number (optional)", "text", 'maxlength="60" autocomplete="off"', "Only if the home is a licensed house in multiple occupation.") +
+    letChecklist();
+}
 var V = {
   location: function(){ var a = (W.l.area || "").trim(); return a.length < 2 ? "Please add the area, for example 'Allerton, south Liverpool'." : /\b\d+[a-z]?\s+[a-z' ]+\s(street|st|road|rd|avenue|ave|lane|ln|close|drive|dr|way|crescent|grove|terrace|place|court)\b/i.test(a) ? "Please give the area only, not the street address." : W.l.lat == null ? "Please tap the map near your home to set the pin." : ""; },
   photos: function(){ return W.photos.length < MIN_PHOTOS ? "Please add at least " + MIN_PHOTOS + " photos (you have " + W.photos.length + ")." : ""; },
-  title: function(){ return (W.l.title || "").trim().length < 3 ? "Please add a title (at least 3 characters)." : ""; },
-  description: function(){ var n = (W.l.description || "").trim().length; return n < 60 ? "A few more words please: " + (60 - n) + " more characters needed." : ""; },
+  title: function(){ return (W.l.title || "").trim().length < 3 ? "Please add a title (at least 3 characters)." : isLong() ? letWording(W.l.title) : ""; },
+  description: function(){ var n = (W.l.description || "").trim().length; return n < 60 ? "A few more words please: " + (60 - n) + " more characters needed." : isLong() ? letWording(W.l.description) || letWording(W.l.title) || letWording(W.l.house_rules) : ""; },
+  let: function(){ var t = W.l.business.let, r = +t.rent_pcm; if (!(r >= 50)) return "Please set the monthly rent (at least £50)."; if (t.deposit !== "" && t.deposit != null && +t.deposit > depCap(r)) return "The deposit can be at most £" + depCap(r).toFixed(2) + " for this rent (Tenant Fees Act)."; if (!t.available_from) return "Please add the date the home is available from."; if (t.periodic === false && !(+t.min_term_months >= 1)) return "Please add the minimum term in months, or choose periodic."; return ""; },
+  letfacts: function(){ var t = W.l.business.let; return !t.furnished ? "Please say whether the home is furnished." : !t.council_tax_band ? "Please add the council tax band." : !t.epc_rating ? "Please add the EPC rating. Adverts for lets must show it." : ""; },
   price: function(){ return !(+W.l.base_price >= 10) ? "Please set a nightly price of at least £10." : W.l.weekend_price !== "" && W.l.weekend_price != null && +W.l.weekend_price < 10 ? "The weekend price must be at least £10, or left blank." : ""; },
   avail: function(){ return +W.l.min_nights < 1 ? "Minimum nights must be at least 1." : +W.l.max_nights && +W.l.min_nights > +W.l.max_nights ? "Minimum nights can't be more than maximum nights." : ""; },
   times: function(){ return !/^\d\d:\d\d$/.test(W.l.check_in_time || "") || !/^\d\d:\d\d$/.test(W.l.check_out_time || "") ? "Please set check-in and checkout times." : ""; }
 };
 var STEPS = [
-  {k: "import", h: "Already on Airbnb? Import your listing", lead: "Paste the link to your Airbnb listing. We copy the title, description, rooms, amenities and photos into a draft. You check every screen before you submit.", r: importStep, imp: true, hide: function(){ return W.l.status && W.l.status !== "draft" && W.l.status !== "rejected"; }},
-  {k: "type", h: "Which of these best describes your place?", r: typeR, f: ["property_type"]},
+  {k: "rtype", h: "What would you like to list?", lead: "Choose how you want to let your home. You can change this later.", r: rtypeR, f: ["business"], noCreate: true},
+  {k: "import", h: "Already on Airbnb? Import your listing", lead: "Paste the link to your Airbnb listing. We copy the title, description, rooms, amenities and photos into a draft. You check every screen before you submit.", r: importStep, imp: true, hide: function(){ return isLong() || (W.l.status && W.l.status !== "draft" && W.l.status !== "rejected"); }},
+  {k: "type", h: "Which of these best describes your place?", r: typeR, f: ["property_type", "business"]},
   {k: "location", h: "Where's your place?", lead: "Give the area, not the street address.", r: locR, f: ["area", "city", "lat", "lng"], v: V.location, after: pinMap},
   {k: "rooms", h: "Share some basics", lead: "How many people can stay, and the rooms they get.", r: roomsR, f: ["max_guests", "bedrooms", "beds", "baths"]},
   {k: "amenities", h: "What does your place offer?", lead: "Tap everything guests can use.", r: amenR, f: ["amenities"]},
   {k: "kosher", h: "Kosher and Shabbat (optional)", r: kosherR, f: ["kosher"], rerender: true},
-  {k: "work", h: "Work stays (optional)", lead: "Helps work crews and business guests find you.", r: workR, f: ["business"]},
-  {k: "cats", h: "Which of these fit your place?", lead: "Pick any that apply. They help guests find you.", r: catR, f: ["categories"]},
+  {k: "work", h: "Work stays (optional)", lead: "Helps work crews and business guests find you.", r: workR, f: ["business"], hide: isLong},
+  {k: "cats", h: "Which of these fit your place?", lead: "Pick any that apply. They help guests find you.", r: catR, f: ["categories"], hide: isLong},
   {k: "photos", h: "Add some photos of your place", lead: "At least " + MIN_PHOTOS + ", ideally 10 or more. Bright, landscape photos work best. Drag to reorder: the first is your cover. Please don't show the house number or street sign.", r: photoStep, v: V.photos, needId: true, after: photoAfter},
   {k: "title", h: "Now, give your place a title", lead: "Short titles work best. Have fun with it, you can always change it later.", r: titleR, f: ["title"], v: V.title},
   {k: "description", h: "Create your description", lead: "Share what makes your place special: rooms, beds, the area, transport.", r: descR, f: ["description"], v: V.description},
   {k: "rules", h: "House rules", lead: "Keep them short and friendly.", r: rulesR, f: ["house_rules"]},
-  {k: "checkin", h: "Check-in and checkout", r: checkR, f: ["check_in_time", "check_out_time", "checkin_days", "checkout_days"], v: V.times},
-  {k: "cancel", h: "Choose your cancellation policy", r: cancelR, f: ["cancellation_policy"]},
-  {k: "price", h: "Now, set your price", lead: "You can change it any time.", r: priceR, f: ["base_price", "weekend_price", "cleaning_fee", "weekly_discount_pct", "monthly_discount_pct", "guests_included", "extra_guest_fee", "pets_allowed", "pet_fee"], v: V.price, after: example, rerender: true},
-  {k: "avail", h: "Availability rules", lead: "How long guests can stay and how far ahead they can book.", r: availR, f: ["min_nights", "max_nights", "advance_notice_days", "prep_days", "booking_window_days"], v: V.avail},
-  {k: "sync", h: "Sync your other calendars", lead: "Stops double bookings. Paste the calendar link (iCal) from Airbnb, Booking.com, Vrbo or Guesty. We check every 15 minutes.", r: icalStep, f: ["airbnb_url", "booking_url"], needId: true},
+  {k: "checkin", h: "Check-in and checkout", r: checkR, f: ["check_in_time", "check_out_time", "checkin_days", "checkout_days"], v: V.times, hide: isLong},
+  {k: "cancel", h: "Choose your cancellation policy", r: cancelR, f: ["cancellation_policy"], hide: isLong},
+  {k: "price", h: "Now, set your price", lead: "You can change it any time.", r: priceR, f: ["base_price", "weekend_price", "cleaning_fee", "weekly_discount_pct", "monthly_discount_pct", "guests_included", "extra_guest_fee", "pets_allowed", "pet_fee"], v: V.price, after: example, rerender: true, hide: isLong},
+  {k: "avail", h: "Availability rules", lead: "How long guests can stay and how far ahead they can book.", r: availR, f: ["min_nights", "max_nights", "advance_notice_days", "prep_days", "booking_window_days"], v: V.avail, hide: isLong},
+  {k: "sync", h: "Sync your other calendars", lead: "Stops double bookings. Paste the calendar link (iCal) from Airbnb, Booking.com, Vrbo or Guesty. We check every 15 minutes.", r: icalStep, f: ["airbnb_url", "booking_url"], needId: true, hide: isLong},
+  {k: "let", h: "Rent, deposit and tenancy", lead: "What tenants pay and when they can move in. There is no online booking or payment for lets.", r: letR, f: ["business"], v: V.let, hide: isShort, rerender: true},
+  {k: "letfacts", h: "Key facts for tenants", lead: "Tenants look for these first. Only set what is true.", r: letFactsR, f: ["business"], v: V.letfacts, hide: isShort},
   {k: "review", h: "Review your listing", lead: "Here's what guests will see. Make sure everything looks good.", r: reviewStep, last: true}
 ];
 var SECTIONS = [
+  {k: "rtype", t: "Listing type", ic: "home", r: rtypeR, f: ["business"], rerender: true, sum: function(){ return isLong() ? "Long-term let (monthly)" : "Short stays (nightly)"; }},
+  {k: "let", t: "Rent, deposit and tenancy", ic: "tag", r: letR, f: ["business"], v: V.let, rerender: true, hide: isShort, sum: function(){ var t = W.l.business.let; return t.rent_pcm ? "£" + t.rent_pcm + " pcm" + (t.deposit ? " · deposit £" + t.deposit : "") + (t.available_from ? " · from " + dfmt(t.available_from) : "") : "Set the monthly rent"; }},
+  {k: "letfacts", t: "Key facts for tenants", ic: "list", r: letFactsR, f: ["business"], v: V.letfacts, hide: isShort, sum: function(){ var t = W.l.business.let, f = FURN.filter(function(x){ return x[0] === t.furnished; })[0]; return [t.furnished && f && f[1], t.epc_rating && "EPC " + t.epc_rating, t.council_tax_band && "Council tax " + t.council_tax_band].filter(Boolean).join(" · ") || "Add furnishing, EPC and council tax"; }},
   {k: "photos", t: "Photos", ic: "camera", r: photoStep, v: V.photos, after: photoAfter, instant: true, sum: function(){ return W.photos.length + " photo" + (W.photos.length === 1 ? "" : "s"); }},
   {k: "title", t: "Title and description", ic: "book", r: function(){ return titleR() + descR(); }, f: ["title", "description"], v: function(){ return V.title() || V.description(); }, sum: function(){ var t = (W.l.title || "").trim(); return t.length < 3 ? "Add a title" : V.description() ? t + " · description needs " + Math.max(1, 60 - (W.l.description || "").trim().length) + " more characters" : t; }},
   {k: "rooms", t: "Property type, guests and rooms", ic: "home", r: function(){ return '<h3 class="psec" style="margin-top:0">Property type</h3>' + typeR() + '<h3 class="psec">Guests and rooms</h3>' + stepper("max_guests", "Guests", 1, 30) + stepper("bedrooms", "Bedrooms", 0, 30) + stepper("beds", "Beds", 0, 50) + stepper("baths", "Bathrooms", 0, 20, 0.5); }, f: ["property_type", "max_guests", "bedrooms", "beds", "baths"], sum: function(){ var t = TYPES.filter(function(x){ return x[0] === W.l.property_type; })[0]; return (t ? t[1] : "Home") + " · " + pl(W.l.max_guests, "guest") + " · " + pl(W.l.bedrooms, "bedroom") + " · " + pl(W.l.beds, "bed") + " · " + pl(W.l.baths, "bath"); }},
   {k: "amenities", t: "Amenities", ic: "wifi", r: function(){ return amenR() + '<h3 class="psec">Good for</h3>' + catR(); }, f: ["amenities", "categories"], sum: function(){ var n = W.l.amenities.length; return n + (n === 1 ? " amenity" : " amenities"); }},
   {k: "location", t: "Location", ic: "pin", r: locR, f: ["area", "city", "lat", "lng"], v: V.location, after: pinMap, sum: function(){ return [W.l.area, W.l.city].filter(Boolean).join(", ") + (W.l.lat == null ? " · no map pin" : ""); }},
   {k: "rules", t: "House rules", ic: "list", r: rulesR, f: ["house_rules"], sum: function(){ return (W.l.house_rules || "None").slice(0, 60); }},
-  {k: "checkin", t: "Check-in and checkout", ic: "clock", r: checkR, f: ["check_in_time", "check_out_time", "checkin_days", "checkout_days"], v: V.times, sum: function(){ return "Check-in from " + W.l.check_in_time + " · checkout by " + W.l.check_out_time; }},
-  {k: "price", t: "Pricing and fees", ic: "tag", r: priceR, f: STEPS.filter(function(s){ return s.k === "price"; })[0].f, v: V.price, after: example, rerender: true, sum: function(){ return W.l.base_price ? "£" + W.l.base_price + " a night" + (W.l.cleaning_fee ? " · cleaning £" + W.l.cleaning_fee : "") : "Set your price"; }},
-  {k: "avail", t: "Availability rules", ic: "calendar", r: availR, f: ["min_nights", "max_nights", "advance_notice_days", "prep_days", "booking_window_days"], v: V.avail, sum: function(){ return W.l.min_nights + " to " + W.l.max_nights + " nights"; }},
+  {k: "checkin", t: "Check-in and checkout", ic: "clock", r: checkR, f: ["check_in_time", "check_out_time", "checkin_days", "checkout_days"], v: V.times, hide: isLong, sum: function(){ return "Check-in from " + W.l.check_in_time + " · checkout by " + W.l.check_out_time; }},
+  {k: "price", t: "Pricing and fees", ic: "tag", r: priceR, f: STEPS.filter(function(s){ return s.k === "price"; })[0].f, v: V.price, after: example, rerender: true, hide: isLong, sum: function(){ return W.l.base_price ? "£" + W.l.base_price + " a night" + (W.l.cleaning_fee ? " · cleaning £" + W.l.cleaning_fee : "") : "Set your price"; }},
+  {k: "avail", t: "Availability rules", ic: "calendar", r: availR, f: ["min_nights", "max_nights", "advance_notice_days", "prep_days", "booking_window_days"], v: V.avail, hide: isLong, sum: function(){ return W.l.min_nights + " to " + W.l.max_nights + " nights"; }},
   {k: "kosher", t: "Kosher and Shabbat", ic: "kosher", r: kosherR, f: ["kosher"], rerender: true, sum: function(){ var k = W.l.kosher, n = Object.keys(k.shabbat || {}).filter(function(x){ return k.shabbat[x]; }).length; return (k.kitchen ? "Kosher kitchen" : "No kosher kitchen") + (n ? " · " + n + " Shabbat features" : ""); }},
-  {k: "work", t: "Work stays and crews", ic: "work", r: workR, f: ["business"], sum: function(){ var b = W.l.business, vt = {none: "No van parking", street: "Street parking", driveway: "Driveway", offroad_2plus: "Off-road for 2+ vans"}; return [vt[b.van_parking_type] || (b.van_parking && "Van parking"), b.single_beds ? b.single_beds + " single beds" : b.separate_beds && "Separate beds", b.wifi_mbps && b.wifi_mbps + " Mbps", b.monthly_rates && "Long stays", b.vat_invoice && "VAT invoice", b.desk && "Desk"].filter(Boolean).join(" · ") || "Not set"; }},
-  {k: "sync", t: "Calendar sync", ic: "link", r: icalStep, f: ["airbnb_url", "booking_url"], sum: function(){ var n = (ME.sources || []).filter(function(s){ return +s.listing_id === W.id && s.enabled; }).length; return n ? n + " calendar" + (n === 1 ? "" : "s") + " linked" : "No calendars linked"; }},
-  {k: "cancel", t: "Cancellation policy", ic: "shield", r: cancelR, f: ["cancellation_policy"], sum: function(){ var p = POLICIES.filter(function(x){ return x[0] === W.l.cancellation_policy; })[0]; return p ? p[1] : "Moderate"; }}
+  {k: "work", t: "Work stays and crews", ic: "work", r: workR, f: ["business"], hide: isLong, sum: function(){ var b = W.l.business, vt = {none: "No van parking", street: "Street parking", driveway: "Driveway", offroad_2plus: "Off-road for 2+ vans"}; return [vt[b.van_parking_type] || (b.van_parking && "Van parking"), b.single_beds ? b.single_beds + " single beds" : b.separate_beds && "Separate beds", b.wifi_mbps && b.wifi_mbps + " Mbps", b.monthly_rates && "Long stays", b.vat_invoice && "VAT invoice", b.desk && "Desk"].filter(Boolean).join(" · ") || "Not set"; }},
+  {k: "sync", t: "Calendar sync", ic: "link", r: icalStep, f: ["airbnb_url", "booking_url"], hide: isLong, sum: function(){ var n = (ME.sources || []).filter(function(s){ return +s.listing_id === W.id && s.enabled; }).length; return n ? n + " calendar" + (n === 1 ? "" : "s") + " linked" : "No calendars linked"; }},
+  {k: "cancel", t: "Cancellation policy", ic: "shield", r: cancelR, f: ["cancellation_policy"], hide: isLong, sum: function(){ var p = POLICIES.filter(function(x){ return x[0] === W.l.cancellation_policy; })[0]; return p ? p[1] : "Moderate"; }}
 ];
 
 /* ----- local backup, so nothing is lost on refresh ----- */
@@ -635,7 +743,10 @@ function setHash(h){ try { history.replaceState(null, "", location.pathname + lo
 
 /* ----- saving: one at a time, so a new draft is never created twice ----- */
 var chain = Promise.resolve(), autoT = null;
-function payload(fields){ var o = {}; fields.forEach(function(k){ var v = W.l[k]; if (NUMS.indexOf(k) >= 0) v = v === "" || v == null ? null : +v; if (k === "business" && v) v = Object.assign({}, v, {wifi_mbps: v.wifi_mbps ? +v.wifi_mbps : null, single_beds: v.single_beds === "" || v.single_beds == null ? null : +v.single_beds, van_parking_type: v.van_parking_type || null}); if (k === "kosher" && v) v = Object.assign({}, v, {shul_walk_mins: v.shul_walk_mins ? +v.shul_walk_mins : null}); if ((k === "airbnb_url" || k === "booking_url") && !v) v = null; o[k] = v; }); return o; }
+function payload(fields){ var o = {}; fields.forEach(function(k){ var v = W.l[k]; if (NUMS.indexOf(k) >= 0) v = v === "" || v == null ? null : +v; if (k === "business" && v){ v = Object.assign({}, v, {wifi_mbps: v.wifi_mbps ? +v.wifi_mbps : null, single_beds: v.single_beds === "" || v.single_beds == null ? null : +v.single_beds, van_parking_type: v.van_parking_type || null});
+      if (v.let){ var lt = v.let; v.let = Object.assign({}, lt, {rent_pcm: lt.rent_pcm === "" || lt.rent_pcm == null ? null : +lt.rent_pcm, deposit: lt.deposit === "" || lt.deposit == null ? null : +lt.deposit,
+        min_term_months: lt.periodic ? null : lt.min_term_months === "" || lt.min_term_months == null ? null : +lt.min_term_months, max_occupants: +W.l.max_guests || null,
+        available_from: lt.available_from || null, furnished: lt.furnished || null, council_tax_band: lt.council_tax_band || null, epc_rating: lt.epc_rating || null, hmo_licence: lt.hmo_licence || null}); } } if (k === "kosher" && v) v = Object.assign({}, v, {shul_walk_mins: v.shul_walk_mins ? +v.shul_walk_mins : null}); if ((k === "airbnb_url" || k === "booking_url") && !v) v = null; o[k] = v; }); return o; }
 function saved(state, text){
   $$(".saved").forEach(function(x){ x.className = "saved " + state; x.textContent = text || ""; });
 }
@@ -660,7 +771,7 @@ function autosave(){
   if (W.mode !== "wizard") return;
   var s = STEPS[W.i]; if (!s.f) return;
   clearTimeout(autoT); saved("ing", "Unsaved changes");
-  autoT = setTimeout(function(){ if ((s.v && s.v()) || (!W.id && !s.f.length)){ saved("", ""); return; } save(s.f).catch(function(){}); }, 900);
+  autoT = setTimeout(function(){ if ((s.v && s.v()) || (!W.id && (!s.f.length || s.noCreate))){ saved("", ""); return; } save(s.f).catch(function(){}); }, 900);
 }
 
 /* ----- open a listing: drafts in the wizard, the rest in the editor ----- */
@@ -680,13 +791,15 @@ function openWizard(id, stepK){
   var want = stepK || lsGet("bh_step_" + (id || "new")) || (r.bk && r.bk.step);
   if (want === "import" && id && W.l.airbnb_url) want = "type";
   var idx = STEPS.map(function(s){ return s.k; }).indexOf(want);
-  if (idx < 0 && id){ idx = 1; for (var i = 1; i < STEPS.length; i++){ if (STEPS[i].v && STEPS[i].v()){ idx = i; break; } idx = i; } }
+  var TI = STEPS.map(function(s){ return s.k; }).indexOf("type");
+  if (idx < 0 && id){ idx = TI; for (var i = TI; i < STEPS.length; i++){ if (STEPS[i].hide && STEPS[i].hide()) continue; if (STEPS[i].v && STEPS[i].v()){ idx = i; break; } idx = i; } }
   W.i = idx < 0 ? 0 : idx;
-  if (STEPS[W.i].hide && STEPS[W.i].hide()) W.i = 1;
+  if (STEPS[W.i].hide && STEPS[W.i].hide()) W.i = TI;
+  RET = null; retBar();
   show("#wz", true); show("#ed", false); document.body.style.overflow = "hidden"; saved("", W.id ? "Saved" : "");
   setHash("wizard=" + (W.id || "new")); drawStep();
 }
-function closeAll(){ clearTimeout(autoT); show("#wz", false); show("#ed", false); show("#pv", false); document.body.style.overflow = ""; setHash(""); refresh().catch(function(){}); }
+function closeAll(){ clearTimeout(autoT); RET = null; retBar(); show("#wz", false); show("#ed", false); show("#pv", false); document.body.style.overflow = ""; setHash(""); refresh().catch(function(){}); }
 function visSteps(){ return STEPS.filter(function(x){ return !(x.hide && x.hide()); }); }
 function drawStep(){
   var s = STEPS[W.i], vis = visSteps(), pos = vis.indexOf(s) + 1;
@@ -712,7 +825,7 @@ $("#wzNext").addEventListener("click", function(){
   clearTimeout(autoT); wzMsg("");
   if (s.last){ submitListing(b, true); return; }
   var nx = W.i + 1; while (STEPS[nx].hide && STEPS[nx].hide()) nx++;
-  var need = s.f || (STEPS[nx].needId && !W.id) ? save(s.f || []) : Promise.resolve();
+  var need = (s.f && (W.id || !s.noCreate)) || (STEPS[nx].needId && !W.id) ? save(s.noCreate && !W.id ? [] : s.f || []) : Promise.resolve();
   // host-perf: once the listing exists, Next moves on at once and the save finishes in the background
   // (the footer shows "Saving..." then "Saved", or "Not saved: ..." if it fails; nothing is lost, saves run in order)
   if (W.id){ need.catch(function(){}); W.i = nx; drawStep(); return; }
@@ -720,13 +833,13 @@ $("#wzNext").addEventListener("click", function(){
   need.then(function(){ b.disabled = false; b.textContent = lbl; W.i = nx; drawStep(); }, function(e){ b.disabled = false; b.textContent = lbl; wzMsg(e.message); });
 });
 $("#wzBack").addEventListener("click", function(){
-  var s = STEPS[W.i]; if (s.f && !(s.v && s.v())) save(s.f).catch(function(){});
+  var s = STEPS[W.i]; if (s.f && !(s.v && s.v()) && (W.id || !s.noCreate)) save(s.f).catch(function(){});
   var pv = W.i - 1; while (pv > 0 && STEPS[pv].hide && STEPS[pv].hide()) pv--;
   if (pv >= 0 && !(STEPS[pv].hide && STEPS[pv].hide())){ W.i = pv; drawStep(); }
 });
 $("#wzSave").addEventListener("click", function(){
   var s = STEPS[W.i], b = this;
-  if (!s.f || (s.v && s.v()) || (!W.id && !W.l.area && !W.l.title)){ backup(); closeAll(); return; }
+  if (!s.f || (s.v && s.v()) || (!W.id && (s.noCreate || (!W.l.area && !W.l.title)))){ backup(); closeAll(); return; }
   busy(b, true, "Saving..."); clearTimeout(autoT);
   save(s.f).then(function(){ busy(b, false, "Save and exit"); closeAll(); }, function(e){ busy(b, false, "Save and exit"); wzMsg(e.message + " Your changes are kept on this device."); });
 });
@@ -752,7 +865,8 @@ function missing(){
   if (V.description()) m.push(["description", "a description of 60+ characters"]);
   if (V.location()) m.push(["location", "the area and map pin"]);
   if (V.photos()) m.push(["photos", "at least " + MIN_PHOTOS + " photos"]);
-  if (V.price()) m.push(["price", "a nightly price"]);
+  if (isLong()){ if (V.let()) m.push(["let", "the rent, available date and tenancy"]); if (V.letfacts()) m.push(["letfacts", "furnishing, council tax band and EPC rating"]); }
+  else if (V.price()) m.push(["price", "a nightly price"]);
   return m;
 }
 
@@ -761,8 +875,10 @@ function changed(){ if (W.mode === "editor"){ W.dirty = true; edDirty(); backup(
 // editor: redraw the open section in place (keep the section, unsaved changes and scroll position)
 function rerenderBody(){ if (W.mode !== "editor") return drawStep(); var d = W.dirty, m = $("#edMain"), y = m ? m.scrollTop : 0; drawSection(W.sec); W.dirty = d; edDirty(); if (m) m.scrollTop = y; }
 function onClick(e){
-  var t = e.target.closest && e.target.closest("[data-dayk],[data-type],[data-amen],[data-cat2],[data-step],[data-ge]");
+  var t = e.target.closest && e.target.closest("[data-dayk],[data-type],[data-amen],[data-cat2],[data-step],[data-ge],[data-bill],[data-lterm]");
   if (!t) return;
+  if (t.hasAttribute("data-lterm")){ var per = t.getAttribute("data-lterm") === "periodic"; if (W.l.business.let.periodic !== per){ W.l.business.let.periodic = per; changed(); rerenderBody(); } return; }
+  if (t.hasAttribute("data-bill")){ var bl = W.l.business.let.bills, bv = t.getAttribute("data-bill"), bi = bl.indexOf(bv); if (bi >= 0) bl.splice(bi, 1); else bl.push(bv); t.setAttribute("aria-pressed", bi >= 0 ? "false" : "true"); changed(); return; }
   if (t.hasAttribute("data-ge")){ $("#example").setAttribute("data-mode", t.getAttribute("data-ge")); example(); return; }
   if (t.hasAttribute("data-dayk")){ var dp = t.getAttribute("data-dayk"), dv = +t.getAttribute("data-d"), da = (get(dp) || []).slice(), di = da.indexOf(dv); if (di >= 0) da.splice(di, 1); else da.push(dv); da.sort(); set(dp, da); t.setAttribute("aria-pressed", di >= 0 ? "false" : "true"); }
   else if (t.hasAttribute("data-type")){ W.l.property_type = t.getAttribute("data-type"); $$("[data-type]", t.parentNode).forEach(function(x){ x.setAttribute("aria-pressed", x === t ? "true" : "false"); }); }
@@ -785,6 +901,7 @@ function onInput(e){
     set(t.getAttribute("data-in"), t.value);
     var c = document.querySelector('[data-cnt="' + t.getAttribute("data-in") + '"]'); if (c) c.textContent = t.value.length + " / " + (t.getAttribute("maxlength") || "");
     if (t.getAttribute("data-in") === "base_price" || /fee|price|discount/.test(t.getAttribute("data-in"))) example();
+    if (/^business\.let\.(rent_pcm|deposit)$/.test(t.getAttribute("data-in"))){ var dh = $("#depHint"); if (dh) dh.textContent = depHint(); }
     changed();
   }
 }
@@ -792,7 +909,7 @@ function onChange(e){
   var t = e.target;
   if (t.hasAttribute("data-sw")){ set(t.getAttribute("data-sw"), t.checked); changed(); var sct = W.mode === "editor" ? SECTIONS.filter(function(s){ return s.k === W.sec; })[0] : STEPS[W.i]; if (sct && sct.rerender) rerenderBody(); }
   else if (t.hasAttribute("data-in") && t.tagName === "SELECT"){ set(t.getAttribute("data-in"), t.value); changed(); }
-  else if (t.hasAttribute("data-in") && t.type === "radio" && t.checked){ set(t.getAttribute("data-in"), t.value); changed(); }
+  else if (t.hasAttribute("data-in") && t.type === "radio" && t.checked){ set(t.getAttribute("data-in"), t.value); changed(); if (t.getAttribute("data-in") === "business.rental_type"){ if (W.mode === "editor"){ rerenderBody(); edNav(); } else drawStep(); } }
   if (t.id === "phFiles"){ upload(t.files); t.value = ""; }
 }
 ["#wzIn", "#edBody"].forEach(function(id){ var el = $(id); el.addEventListener("click", onClick); el.addEventListener("input", onInput); el.addEventListener("change", onChange); });
@@ -1138,10 +1255,10 @@ $("#wzIn").addEventListener("click", icalClick); $("#edBody").addEventListener("
 /* ----- review screen (last wizard step) ----- */
 function reviewStep(){
   var l = W.l, cover = W.photos[0], miss = missing();
-  return '<div class="rv"><div class="rv-card"><div class="rv-ph">' + (cover ? HP.img(cover.thumb_url || cover.url, 720) : icon("camera")) + "</div><div class='rv-bd'><b>" + esc(l.title || "Untitled") + "</b><span>" + esc([l.area, l.city].filter(Boolean).join(", ")) + "</span><span><b>£" + esc(l.base_price || "-") + "</b> night</span></div></div>" +
+  return '<div class="rv"><div class="rv-card"><div class="rv-ph">' + (cover ? HP.img(cover.thumb_url || cover.url, 720) : icon("camera")) + "</div><div class='rv-bd'><b>" + esc(l.title || "Untitled") + "</b><span>" + esc([l.area, l.city].filter(Boolean).join(", ")) + "</span><span><b>£" + esc((isLong() ? l.business.let.rent_pcm : l.base_price) || "-") + "</b> " + (isLong() ? "pcm" : "night") + "</span></div></div>" +
     '<button type="button" class="btn ghost block" data-preview style="margin-top:12px">' + icon("search") + "Show full preview</button></div>" +
     (miss.length ? '<div class="miss"><b>Before you submit</b><ul>' + miss.map(function(m){ return '<li><button type="button" class="link" data-goto="' + m[0] + '">Add ' + esc(m[1]) + "</button></li>"; }).join("") + "</ul></div>" :
-      '<h3 class="psec">What\'s next?</h3><ul class="nexts"><li>' + icon("shield") + "<span><b>We check your listing</b>Photos, text and that no street address is shown. Usually within one working day.</span></li><li>" + icon("calendar") + "<span><b>Set up your calendar</b>Block dates and set prices for busy days.</span></li><li>" + icon("bell") + "<span><b>We email you when it's live</b>Then guests can find and book it.</span></li></ul>") +
+      '<h3 class="psec">What\'s next?</h3><ul class="nexts"><li>' + icon("shield") + "<span><b>We check your listing</b>Photos, text and that no street address is shown. Usually within one working day.</span></li>" + (isLong() ? "<li>" + icon("chat") + "<span><b>Tenants enquire</b>Enquiries and viewing requests arrive in your Messages, and by email.</span></li>" : "<li>" + icon("calendar") + "<span><b>Set up your calendar</b>Block dates and set prices for busy days.</span></li>") + "<li>" + icon("bell") + "<span><b>We email you when it's live</b>Then guests can find and book it.</span></li></ul>") +
     (W.id ? '<button type="button" class="link dellink" data-dellisting>' + icon("x") + "Delete this draft</button>" : "");
 }
 $("#wzIn").addEventListener("click", function(e){
@@ -1160,7 +1277,7 @@ var ST_TEXT = {
 };
 function openEditor(id, sec){
   if (W.dirty && W.mode === "editor" && +W.id !== +id && !confirm("Discard your unsaved changes?")) return;
-  load(id); W.mode = "editor"; W.sec = sec || null;
+  load(id); W.mode = "editor"; W.sec = sec || null; RET = null; retBar();
   show("#wz", false); show("#ed", true); document.body.style.overflow = "hidden";
   edHead(); edNav(); if (W.sec || window.innerWidth > 860) drawSection(W.sec || "photos"); else showList();
 }
@@ -1184,14 +1301,14 @@ function edStatusMsg(t, miss){
   $("#edStMsg").innerHTML = '<div class="msg err">' + esc(t) + (miss && miss.length ? '<div class="acts">' + miss.map(function(m){ return '<button type="button" class="btn ghost sm" data-sec="' + (m[0] === "description" ? "title" : m[0]) + '">' + esc(m[1]) + "</button>"; }).join("") + "</div>" : "") + "</div>";
 }
 function edNav(){
-  $("#edNav").innerHTML = SECTIONS.map(function(s){
+  $("#edNav").innerHTML = SECTIONS.filter(function(s){ return !(s.hide && s.hide()); }).map(function(s){
     var err = s.v ? s.v() : "";
     return '<button type="button" class="ednav' + (s.k === W.sec ? " on" : "") + '" data-sec="' + s.k + '"' + (s.k === W.sec ? ' aria-current="true"' : "") + ">" + icon(s.ic) + '<span><b>' + esc(s.t) + "</b><small>" + esc(s.sum()) + "</small></span>" + (err ? '<i class="dot" title="' + esc(err) + '"></i>' : "") + icon("chev_r") + "</button>";
   }).join("");
 }
 function showList(){ W.sec = null; $("#ed").classList.remove("insec"); edNav(); setHash("edit=" + W.id); }
 function drawSection(k){
-  var s = SECTIONS.filter(function(x){ return x.k === k; })[0] || SECTIONS[0];
+  var s = SECTIONS.filter(function(x){ return x.k === k && !(x.hide && x.hide()); })[0] || SECTIONS.filter(function(x){ return x.k === "photos"; })[0];
   W.sec = s.k; W.dirty = false;
   $("#ed").classList.add("insec");
   $("#edBody").innerHTML = '<button type="button" class="link edback" id="edBack">' + icon("arrow_l") + 'All sections</button><h2 id="edH" tabindex="-1">' + esc(s.t) + "</h2>" + s.r() + '<p class="msg err hidden" id="edErr"></p>';
@@ -1239,18 +1356,24 @@ $("#ed").addEventListener("click", function(e){
 function preview(){
   var l = W.l, host = (ME.host && ME.host.display_name) || (ME.profile && ME.profile.name) || "your host";
   var data = {listing: Object.assign({}, payload(Object.keys(blank())), {id: W.id || 0, slug: (findL(W.id) || {}).slug || "preview", title: l.title || "Your title", host_name: host,
-    trader_status: (ME.profile && ME.profile.trader_status) || "trader", from_price: +l.base_price || null, legacy_source: null,
+    trader_status: (ME.profile && ME.profile.trader_status) || "trader", from_price: isLong() ? null : +l.base_price || null, legacy_source: null,
+    rental_type: isLong() ? "long" : "short", let: isLong() ? payload(["business"]).business.let : null,
     photos: W.photos.map(function(p){ return {url: p.url, caption: p.caption || ""}; })})};
   try { localStorage.setItem("bh_listing_preview", JSON.stringify(data)); } catch (e) { alert("Preview needs browser storage. Please allow it and try again."); return; }
   var live = findL(W.id) && findL(W.id).status === "approved";
   $("#pvLive").classList.toggle("hidden", !live); if (live) $("#pvLive").href = "/" + findL(W.id).slug;
   $("#pvFrame").src = "/stays/listing?preview=1&t=" + Date.now();
   show("#pv", true); document.body.style.overflow = "hidden"; $("#pvClose").focus();
+  if (!PV_PUSHED){ try { history.pushState({bh: "pv"}, "", location.href); PV_PUSHED = true; } catch (e) {} } // browser Back closes the preview
 }
-function closePreview(){ show("#pv", false); $("#pvFrame").src = "about:blank"; if ($("#wz").classList.contains("hidden") && $("#ed").classList.contains("hidden")) document.body.style.overflow = ""; }
+var PV_PUSHED = false;
+function closePreview(fromPop){
+  if (!fromPop && PV_PUSHED && history.state && history.state.bh === "pv"){ history.back(); return; } // popstate calls closePreview(true)
+  PV_PUSHED = false;
+  show("#pv", false); $("#pvFrame").src = "about:blank"; if ($("#wz").classList.contains("hidden") && $("#ed").classList.contains("hidden")) document.body.style.overflow = ""; }
 document.addEventListener("click", function(e){ if (e.target.closest && e.target.closest("[data-preview]")) preview(); });
-$("#pvClose").addEventListener("click", closePreview);
-document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !$("#pv").classList.contains("hidden")) closePreview(); });
+$("#pvClose").addEventListener("click", function(){ closePreview(false); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !$("#pv").classList.contains("hidden")) closePreview(false); });
 
 /* ----- delete a listing (drafts: for good; listings that were live: archived, bookings kept) ----- */
 function deleteListing(btn){
@@ -1277,6 +1400,12 @@ document.addEventListener("click", function(e){
 window.addEventListener("beforeunload", function(e){ if ((W.mode === "editor" && W.dirty && !$("#ed").classList.contains("hidden")) || (DRAG && DRAG.on)){ backup(); e.preventDefault(); e.returnValue = ""; } });
 function resumeFromHash(){
   var h = (location.hash || START_HASH).slice(1), m = h.match(/^(wizard|edit)=(new|\d+)(?::([a-z]+))?$/);
+  var cm = h.match(/^calendar=(\d+)$/);
+  if (cm && findL(+cm[1])){ // refreshed while on the calendar opened from a listing: keep the header and Back to listing
+    var sv = null; try { sv = JSON.parse(sessionStorage.getItem("bh_ret") || "null"); } catch (e) {}
+    RET = {id: +cm[1], hash: sv && +sv.id === +cm[1] ? sv.hash : "edit=" + cm[1], live: false, pushed: false};
+    $("#calListing").value = cm[1]; retBar(); var ct = calTab(); if (ct) ct.click(); return;
+  }
   if (!m) return;
   var id = m[2] === "new" ? null : +m[2];
   if (id && !findL(id)){ setHash(""); return; }

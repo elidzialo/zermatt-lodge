@@ -10,6 +10,8 @@
 //   crew_enquiry { name, company?, email, phone?, crew_size, check_in, check_out, listing_id? (empty = "Any home"), message?, consent, website (honeypot) }
 //   Saved in bookhomes.crew_enquiries and emailed to cs@zugati.co.uk. With a home chosen it also goes into that host's messages
 //   (same thread flow as "start", so the host gets the portal message + email/SMS). The enquirer's phone is never put in the message.
+// Long-term let enquiry (public, long-term let listing pages): let_enquiry { listing_id, name, email, phone?, move_in, occupants,
+//   viewing?, message?, consent, website (honeypot) }. Same deliverToHost flow; only approved listings with business.rental_type "long".
 // Notifications: email via mailer.ts (Resend; skipped and logged in zermatt.email_log when RESEND_API_KEY is missing)
 // and SMS via bh_sms.ts (off unless TWILIO_* secrets exist; every try logged in bookhomes.sms_log). The in-portal message is always saved first.
 // Host email and phone are never sent to the guest. Phone numbers / emails in messages are hidden until a paid booking.
@@ -391,6 +393,66 @@ async function crewEnquiry(req: Request, b: Record<string, unknown>) {
   return jsonRes({ ok: true, id: enqId, to_host: !!l, link });
 }
 
+// ---------- long-term let enquiries ("Request a viewing / Enquire" on long-term let pages, 29 Nov 2026)
+// let_enquiry { listing_id, name, email, phone?, move_in, occupants, message?, consent, website (honeypot) }
+// Goes into the host's messages through the same deliverToHost flow as "start" and crew enquiries (portal message + email/SMS
+// to the host), and the enquirer gets an email with their private conversation link. No payment. The phone is never put in the message.
+async function letEnquiry(req: Request, b: Record<string, unknown>) {
+  if (str(b.website, 200)) return jsonRes({ ok: true }); // honeypot
+  const ip = clientIp(req);
+  await rateLimit("let_enq_ip", ip, 5, 3600, "You've sent a lot of enquiries. Please wait a while and try again.");
+  await rateLimit("let_enq_ip_day", ip, 12, 86400, "You've sent a lot of enquiries today. Please try again tomorrow.");
+  const user = await optionalUser(req);
+  const name = str(b.name, 120), email = str(b.email, 254)?.toLowerCase() ?? null, phone = str(b.phone, 30);
+  if (!name || !NAME_RE.test(name)) throw new HttpError(400, "Please add your name.");
+  if (!email || !EMAIL_RE.test(email)) throw new HttpError(400, "Please add a valid email so the landlord can reply.");
+  if (phone && !PHONE_RE.test(phone)) throw new HttpError(400, "That phone number doesn't look right.");
+  const moveIn = dateOrNull(b.move_in);
+  if (!moveIn) throw new HttpError(400, "When would you like to move in?");
+  if (moveIn < ukToday()) throw new HttpError(400, "The move-in date can't be in the past.");
+  if ((Date.parse(moveIn) - Date.parse(ukToday())) / 86400000 > 400) throw new HttpError(400, "Please choose a move-in date within the next year.");
+  const occ = int(b.occupants, 1, 1000);
+  if (!occ) throw new HttpError(400, "How many people would live there?");
+  if (occ > 30) throw new HttpError(400, "Please choose up to 30 people.");
+  const rawMsg = typeof b.message === "string" ? b.message.trim() : "";
+  const msg = rawMsg ? cleanBody(rawMsg) : "";
+  if (msg && spammy(msg)) throw new HttpError(400, "Your message looks like spam. Please remove links and try again.");
+  if (!(b.consent === true || b.consent === "on" || b.consent === "yes")) throw new HttpError(400, "Please tick the box so we can pass your enquiry to the landlord.");
+  const wantsViewing = b.viewing === true || b.viewing === "on" || b.viewing === "yes";
+  const listingId = int(b.listing_id, 1, 1e12);
+  if (!listingId) throw new HttpError(400, "Missing listing");
+  await rateLimit("let_enq_email", email, 6, 86400, "You've sent a lot of enquiries today. Please try again tomorrow.");
+  const l = (await sql`select l.id, l.title, l.slug, l.host_id, h.user_id as host_user, l.business
+                       from bookhomes.listings l join bookhomes.hosts h on h.id = l.host_id
+                       where l.id = ${listingId} and l.status = 'approved' and l.deleted_at is null and h.deleted_at is null`)[0];
+  if (!l || l.business?.rental_type !== "long") throw new HttpError(404, "This home is not taking enquiries right now.");
+  if (user && l.host_user === user.id) throw new HttpError(400, "This is your own listing.");
+  const body = (`${wantsViewing ? "Viewing request" : "Enquiry"} for this long-term let: move in from ${fmtDay(moveIn)}, ${occ} ${occ === 1 ? "person" : "people"}.`
+    + (msg ? `\n\n${msg}` : "")).slice(0, MAX_BODY);
+  const d = await deliverToHost({ listingId: Number(l.id), hostId: l.host_id, user, name, email, phoneRaw: phone, checkIn: moveIn, checkOut: null,
+    guests: occ, body, tok: str(b.t, 40) });
+  const site = siteUrl(), link = `/trips/messages?t=${d.t.guest_token}`;
+  const notified: Record<string, unknown> = { host: d.notified };
+  if (!d.m.duplicate) {
+    try {
+      const intro = `Thanks, ${first(name)}. Your ${wantsViewing ? "viewing request" : "enquiry"} has gone to the landlord of ${l.title}. They will reply in your messages, and we will email you when they do.`;
+      notified.guest = await sendLogged(adminClient(), {
+        toRole: "guest", to: email, template: "bh_let_enquiry_ack",
+        email: {
+          subject: `Your enquiry: ${l.title}`.slice(0, 200),
+          html: layout("We have sent your enquiry", `<p style="margin:0 0 14px;font-size:15px;line-height:1.55">${esc(intro)}</p>` +
+            kv([["Home", l.title], ["Move in from", fmtDay(moveIn)], ["People", String(occ)]]) +
+            `<p style="margin:0 0 14px"><a href="${esc(site + link)}" style="display:inline-block;background:${GREEN};color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Open your messages</a></p>` +
+            `<p style="margin:0 0 14px;font-size:13px;color:${MUTED}">Never pay rent or a deposit before you have viewed the home and both of you have signed the tenancy agreement. Questions? Email ${CREW_INBOX}.</p>`, site),
+          text: `We have sent your enquiry\n\n${intro}\n\nHome: ${l.title}\nMove in from: ${fmtDay(moveIn)}\nPeople: ${occ}\n\nYour messages: ${site + link}\n\nNever pay rent or a deposit before you have viewed the home and both of you have signed the tenancy agreement. Questions? Email ${CREW_INBOX}.`,
+        },
+      });
+    } catch (e) { console.error("let ack email failed", (e as Error).message); notified.guest = "failed"; }
+  }
+  await audit(user, "let_enquiry", "thread", d.t.id, { listing_id: Number(l.id), occupants: occ, viewing: wantsViewing, redacted: d.m.redacted, notified });
+  return jsonRes({ ok: true, thread_id: d.t.id, t: d.t.guest_token, link, redacted: d.m.redacted });
+}
+
 async function adminEnquiries(req: Request) {
   const admin = await requireAdmin(req);
   const rows = await sql`select e.id, e.name, e.company, e.email, e.phone, e.crew_size, e.check_in::text, e.check_out::text, e.listing_id, e.thread_id,
@@ -511,6 +573,7 @@ Deno.serve(handle(async (req) => {
     case "admin_list": return await adminList(req, b);
     case "admin_thread": return await adminOpen(req, b);
     case "crew_enquiry": return await crewEnquiry(req, b);
+    case "let_enquiry": return await letEnquiry(req, b);
     case "admin_enquiries": return await adminEnquiries(req);
     case "ping": return jsonRes({ ok: true });
     default: throw new HttpError(400, "Unknown action");

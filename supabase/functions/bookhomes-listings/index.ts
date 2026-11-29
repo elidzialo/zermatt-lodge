@@ -5,6 +5,7 @@
 // GET  ?action=review_info&t=<token>         for the review page (completed stays only)
 // POST {action:"alert", email, slug, check_in, check_out, guests, consent}  "email me if these dates free up" (bookhomes.date_alerts; emailed by bookhomes-ical-sync)
 // POST {action:"review", t, rating, comment}                         one review per completed, paid stay
+// Each listing has rental_type ("short" | "long") and let (long-term let details, or null).
 // Never returns host emails/phones, street addresses or iCal tokens.
 import { isValidIsoDate, ukToday } from "../_shared/util.ts";
 import { EMAIL_RE, features, getSetting, handle, HttpError, int, jsonRes, readBody, slugify, sql, str, UUID_RE } from "../_shared/bh.ts";
@@ -46,6 +47,9 @@ async function listAll(where?: { slug?: string }) {
       reviews: st ? { count: st.n, average: st.avg } : { count: 0, average: null },
       from_price: froms.find((f: { id: number }) => Number(f.id) === Number(l.id))?.p ?? null,
       features: features(l),
+      // Listing type (29 Nov 2026): "long" = long-term let, monthly rent in let.rent_pcm, enquiries only (never booked or paid here)
+      rental_type: l.business?.rental_type === "long" ? "long" : "short",
+      let: l.business?.rental_type === "long" ? (l.business?.let ?? null) : null,
       featured: featured.includes(Number(l.id)),
       ...(l.extra_guest_fee !== undefined ? { extra_guest_fee: Number(l.extra_guest_fee), pet_fee: Number(l.pet_fee) } : {}),
     };
@@ -71,9 +75,10 @@ Deno.serve(handle(async (req) => {
       const ci = u.searchParams.get("check_in"), co = u.searchParams.get("check_out");
       const guests = int(u.searchParams.get("guests"), 1, 30) ?? 1;
       if (!isValidIsoDate(ci) || !isValidIsoDate(co) || co <= ci || ci < ukToday()) throw new HttpError(400, "Choose valid dates");
-      const ls = await sql`select id, legacy_source, max_guests, cleaning_fee from bookhomes.public_listings`;
+      const ls = await sql`select id, legacy_source, max_guests, cleaning_fee, business->>'rental_type' as rental_type from bookhomes.public_listings`;
       const out = [];
       for (const l of ls) {
+        if (l.rental_type === "long") { out.push({ id: Number(l.id), available: false, reason: "long_term" }); continue; } // long-term lets: enquiries, not nights
         if (guests > l.max_guests) { out.push({ id: Number(l.id), available: false, reason: "guests" }); continue; }
         if (l.legacy_source) {
           // Zermatt Lodge: priced from its own live calendar (same as the home page) + its cleaning fee

@@ -7,7 +7,7 @@ import {
   adminEmailList, asUser, audit, authAdmin, type AuthUser, bool, feesEnabled, getUser, handle, HttpError, int, jsonRes, listingCols, NAME_RE, num,
   PHONE_RE, rateLimit, readBody, slugify, sql, str, UUID_RE, warmDb,
 } from "../_shared/bh.ts";
-import { AMENITIES, CATEGORIES, feeFields, listingFields, removeListing } from "../_shared/bh_listing.ts";
+import { AMENITIES, CATEGORIES, feeFields, letMissing, letWordingProblem, listingFields, removeListing } from "../_shared/bh_listing.ts";
 import { safeFeedUrl, syncSource } from "../_shared/bh_ical_sync.ts";
 import { sendLogged } from "../_shared/mailer.ts";
 import { adminNotice } from "../_shared/bh_emails.ts";
@@ -227,7 +227,16 @@ Deno.serve(handle(async (req) => {
 
     case "save_listing": {
       const raw = (b.listing ?? {}) as Record<string, unknown>;
-      const f = { ...listingFields(raw), ...(await feeFields(raw)) };
+      // Long-term let (business.rental_type = "long"): the text is also checked for bidding and discriminatory wording
+      const rb = raw.business && typeof raw.business === "object" ? raw.business as Record<string, unknown> : null;
+      let longLet = rb ? rb.rental_type === "long" : false;
+      if (!rb && b.id) {
+        const lid = int(b.id, 1, 1e12);
+        if (lid) longLet = (await sql`select business->>'rental_type' as rt from bookhomes.listings where id = ${lid}`)[0]?.rt === "long";
+      }
+      const f = { ...listingFields(raw, { longLet }), ...(await feeFields(raw)) };
+      // A long-term let has no nightly price, so it can never be booked or paid for by the night
+      if (rb && rb.rental_type === "long") { f.base_price = null; f.weekend_price = null; }
       // host calendar settings: same-day cut-off hour (UK time; null = same-day bookings any time)
       if (Object.prototype.hasOwnProperty.call(raw, "same_day_cutoff_hour")) {
         f.same_day_cutoff_hour = raw.same_day_cutoff_hour === null || raw.same_day_cutoff_hour === "" ? null : int(raw.same_day_cutoff_hour, 6, 23);
@@ -270,12 +279,15 @@ Deno.serve(handle(async (req) => {
 
     case "submit_listing": {
       const id = await ownListing(user, b.id);
-      const l = (await sql`select title, area, description, base_price, lat, lng, status, (select count(*)::int from bookhomes.listing_photos p where p.listing_id = l.id) as photos
+      const l = (await sql`select title, area, description, house_rules, base_price, lat, lng, status, business, (select count(*)::int from bookhomes.listing_photos p where p.listing_id = l.id) as photos
                              from bookhomes.listings l where id = ${id}`)[0];
       const missing = [];
+      const isLong = l.business?.rental_type === "long";
       if (!l.area) missing.push("the area");
       if (!l.description || l.description.length < 60) missing.push("a description (a few sentences)");
-      if (!l.base_price) missing.push("a nightly price");
+      if (isLong) missing.push(...letMissing(l.business?.let));
+      else if (!l.base_price) missing.push("a nightly price");
+      if (isLong) { const lw = letWordingProblem(l.title) || letWordingProblem(l.description) || letWordingProblem(l.house_rules); if (lw) throw new HttpError(400, lw); }
       if (l.photos < 5) missing.push(`at least 5 photos (you have ${l.photos})`);
       if (!l.title || l.title.length < 3) missing.push("a title");
       if (l.lat === null || l.lng === null) missing.push("the map pin");

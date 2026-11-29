@@ -34,7 +34,72 @@ function cleanBusiness(b: unknown) {
   return { desk: bool(o.desk), wifi_mbps: int(o.wifi_mbps, 1, 10000),
     van_parking: vt ? vt === "driveway" || vt === "offroad_2plus" : bool(o.van_parking), van_parking_type: vt,
     separate_beds: sb !== null ? sb >= 2 : bool(o.separate_beds), single_beds: sb,
-    monthly_rates: bool(o.monthly_rates), vat_invoice: bool(o.vat_invoice) };
+    monthly_rates: bool(o.monthly_rates), vat_invoice: bool(o.vat_invoice),
+    // Listing type (29 Nov 2026): "short" = nightly stays (default), "long" = long-term let (monthly rent, find a tenant).
+    // The long-term let details live in business.let (no new column). Short stays keep let = null.
+    rental_type: o.rental_type === "long" ? "long" : "short",
+    let: o.rental_type === "long" ? cleanLet(o.let) : null };
+}
+
+// ---------- long-term lets (England rules checked on GOV.UK, 29 Nov 2026)
+// Tenant Fees Act 2019: tenancy deposit capped at 5 weeks' rent (annual rent under £50,000) or 6 weeks' rent (£50,000 or more).
+// Renters' Rights Act 2025 (in force 1 May 2026): advertise a set rent, no bidding or offers above it, no rent before signing
+// (then at most 1 month), no refusing tenants on benefits or with children, pet requests must be considered, tenancies are periodic.
+export const LET_BILLS = ["electricity", "gas", "water", "internet", "council_tax", "tv_licence"];
+export const LET_FURNISHED = ["furnished", "part", "unfurnished"];
+export const EPC_RATINGS = ["A", "B", "C", "D", "E", "F", "G"];
+export const COUNCIL_TAX_BANDS = ["A", "B", "C", "D", "E", "F", "G", "H", "I"];
+/** Wording that invites rental bidding (banned in England from 1 May 2026). */
+export const BIDDING_RE = /\b(offers?\s+(over|in excess of|above|invited)|o\.?i\.?r\.?o\b|o\.?n\.?o\b|or nearest offer|best offers?|highest (bid|bidder|offer)|bids?\s+(invited|welcome)|sealed bids?|bidding|rent (is )?negotiable)/i;
+/** Wording that refuses tenants on benefits or with children (unlawful in England from 1 May 2026), or close proxies. */
+export const DISCRIM_RE = /\b(no\s+(dss|benefits?|housing benefit|universal credit|uc|lha|children|kids|families|under\s*\d+s?)\b|(dss|benefits?|housing benefit|universal credit)\s+(not accepted|need not apply)|not suitable for (children|families|kids)|adults? only|professionals? only|working (people|professionals?) only)/i;
+export function letWordingProblem(t: string | null | undefined): string | null {
+  if (!t) return null;
+  if (BIDDING_RE.test(t)) return "Please state one fixed monthly rent. Wording like 'offers over' or inviting bids is not allowed for lets in England.";
+  if (DISCRIM_RE.test(t)) return "Please remove wording that turns away tenants on benefits or with children (for example 'No DSS' or 'adults only'). It is not allowed for lets in England.";
+  return null;
+}
+/** Highest tenancy deposit allowed for a monthly rent (Tenant Fees Act 2019). */
+export function depositCap(rentPcm: number): number {
+  const weekly = (rentPcm * 12) / 52, weeks = rentPcm * 12 >= 50000 ? 6 : 5;
+  return Math.floor(weekly * weeks * 100) / 100;
+}
+function isoDate(v: unknown): string | null {
+  const s = str(v, 10);
+  return s && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T00:00:00Z")) ? s : null;
+}
+export function cleanLet(v: unknown) {
+  const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  const rent = num(o.rent_pcm, 50, 50000);
+  const deposit = o.deposit === null || o.deposit === "" || o.deposit === undefined ? null : num(o.deposit, 0, 100000);
+  if (rent !== null && deposit !== null && deposit > depositCap(rent)) {
+    throw new HttpError(400, `The deposit can be at most ${rent * 12 >= 50000 ? 6 : 5} weeks' rent: £${depositCap(rent).toFixed(2)} for £${rent} a month (Tenant Fees Act).`);
+  }
+  const term = o.periodic === false && int(o.min_term_months, 1, 36) ? int(o.min_term_months, 1, 36) : null;
+  const band = String(o.council_tax_band ?? "").toUpperCase(), epc = String(o.epc_rating ?? "").toUpperCase();
+  return {
+    rent_pcm: rent, deposit,
+    available_from: isoDate(o.available_from),
+    furnished: LET_FURNISHED.includes(String(o.furnished)) ? String(o.furnished) : null,
+    bills: Array.isArray(o.bills) ? [...new Set(o.bills.map(String).filter((x) => LET_BILLS.includes(x)))] : [],
+    periodic: term === null, min_term_months: term,
+    council_tax_band: COUNCIL_TAX_BANDS.includes(band) ? band : null,
+    epc_rating: EPC_RATINGS.includes(epc) ? epc : null,
+    pets_considered: o.pets_considered === undefined ? true : bool(o.pets_considered),
+    max_occupants: int(o.max_occupants, 1, 30),
+    hmo_licence: str(o.hmo_licence, 60),
+  };
+}
+/** What a long-term let still needs before it can be submitted (empty = ready). */
+// deno-lint-ignore no-explicit-any
+export function letMissing(l: any): string[] {
+  const m: string[] = [];
+  if (!l || !l.rent_pcm) m.push("the monthly rent");
+  if (!l || !l.epc_rating) m.push("the EPC rating");
+  if (!l || !l.council_tax_band) m.push("the council tax band");
+  if (!l || !l.available_from) m.push("the date it is available from");
+  if (!l || !l.furnished) m.push("whether it is furnished");
+  return m;
 }
 function httpsUrl(v: unknown, hosts: RegExp): string | null {
   const s = str(v, 400);
@@ -51,11 +116,11 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** Whitelisted, validated listing fields from the wizard. Only keys that were sent are returned. */
 // deno-lint-ignore no-explicit-any
-export function listingFields(b: Record<string, unknown>): Record<string, any> {
+export function listingFields(b: Record<string, unknown>, opts: { longLet?: boolean } = {}): Record<string, any> {
   // deno-lint-ignore no-explicit-any
   const f: Record<string, any> = {};
   const has = (k: string) => Object.prototype.hasOwnProperty.call(b, k);
-  if (has("title")) { const t = str(b.title, 80); if (!t || t.length < 3) throw new HttpError(400, "Give your place a short title."); f.title = t; }
+  if (has("title")) { const t = str(b.title, 80); if (!t || t.length < 3) throw new HttpError(400, "Give your place a short title."); const lw = opts.longLet ? letWordingProblem(t) : null; if (lw) throw new HttpError(400, lw); f.title = t; }
   if (has("area")) {
     const a = str(b.area, 80);
     if (a && ADDRESS_RE.test(a)) throw new HttpError(400, "Please give the area only (for example 'Allerton, south Liverpool'), not the street address.");
@@ -68,6 +133,8 @@ export function listingFields(b: Record<string, unknown>): Record<string, any> {
       const v = str(b[k], k === "description" ? 5000 : 2500);
       if (v && MONEY_WORDS_RE.test(v)) throw new HttpError(400, "Please don't use 'was' prices or 'now only' wording.");
       if (v && ADDRESS_RE.test(v)) throw new HttpError(400, "Please remove the street address. Guests get it after booking.");
+      const lw = opts.longLet ? letWordingProblem(v) : null;
+      if (lw) throw new HttpError(400, lw);
       f[k] = v;
     }
   }

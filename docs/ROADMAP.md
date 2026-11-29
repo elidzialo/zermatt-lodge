@@ -47,3 +47,20 @@ Still open:
 - **Shared wishlists across devices:** needs guest accounts. For now the list is a link (`/saved?ids=1,2`).
 - **Reserved paths:** add `saved` and `wishlists` to the reserved slug list in bookhomes-host and bookhomes-admin (front-end list already updated).
 - **Admin overview:** KPIs are worked out in the browser from `overview`. A `stats` action (revenue, commission, occupancy by month) would keep it fast as bookings grow.
+
+## Long-term lets (built 29 Nov 2026)
+
+Hosts choose "Short stays (nightly)" or "Long-term let (monthly, find a tenant)" on the first screen of Add a listing.
+Stored in `bookhomes.listings.business` (no new column): `business.rental_type` ("short" / "long") and `business.let`
+(rent_pcm, deposit, available_from, furnished, bills, periodic, min_term_months, council_tax_band, epc_rating, pets_considered,
+max_occupants, hmo_licence). Validated in `supabase/functions/_shared/bh_listing.ts` (deposit cap, bidding and "No DSS" wording).
+Public: listing pages show "£X pcm", key facts and a "Request a viewing / Enquire" form (`let_enquiry` on bookhomes-messages, into the
+host's Messages plus email). Hubs: `/long-term-lets`, `/long-term-lets/<area>` (bh_longlet.py), landlord page `/hosts/landlords-long-term`.
+A long-term let has no nightly price (saved as null), so it can't be booked or paid for by the night.
+
+TODO for Eli (decide, then tell the next agent):
+- [ ] What do landlords pay for a long-term let? (free, a flat listing fee, a fee per tenant found, or a monthly plan). Nothing is charged
+      today and no page mentions a fee. If it is free during launch, set `"free_to_list_during_launch": true` in `data/long-term-lets.json`
+      and rebuild: the hub and the landlord page then say "free during our launch". Payments code is untouched.
+- [ ] Should admin approval for long-term lets also check the EPC and council tax band before approving?
+- [ ] Do we want Wales / Scotland / Northern Ireland lets? The form and pages follow the rules for England.

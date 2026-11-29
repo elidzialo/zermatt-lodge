@@ -278,6 +278,8 @@ label.f2 input:focus,label.f2 select:focus,label.f2 textarea:focus{outline:2px s
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .dchips{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
 .dchips .tile{min-height:44px;padding:8px 0;align-items:center;justify-content:center;font-size:13px}
+.bchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:8px}
+.bchips .tile{min-height:44px;padding:8px 10px;align-items:center;justify-content:center;font-size:14px;text-align:center}
 .radios{display:grid;gap:10px}
 .radio{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer}
 .radio:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
@@ -516,6 +518,8 @@ label.f2 input:focus,label.f2 select:focus,label.f2 textarea:focus{outline:2px s
   </section>
   <section class="panel hidden" data-panel="calendar" id="panel-calendar" role="tabpanel">
     <div class="hc" id="hc">
+      <div class="hc-ret hidden" id="hcRet"><button type="button" class="btn sm hc-retb" id="hcRetBtn"><svg class="ic" aria-hidden="true"><use href="/assets/bh-icons.svg#i-arrow_l"/></svg>Back to listing</button>
+        <div class="hc-reth"><h1 id="hcRetH">Calendar</h1><p id="hcRetNote"></p></div></div>
       <div class="hc-top">
         <div class="hc-pick"><button type="button" class="hc-lbtn" id="hcListBtn" aria-haspopup="listbox" aria-expanded="false"><span class="hc-lph" id="hcListPh"></span><b id="hcListTitle">Calendar</b><span class="hc-caret" aria-hidden="true"></span></button>
           <div class="hc-lmenu hidden" id="hcListMenu" role="listbox" aria-label="Choose a listing"></div>
@@ -609,9 +613,9 @@ label.f2 input:focus,label.f2 select:focus,label.f2 textarea:focus{outline:2px s
 
 <!-- host-perf: Leaflet and Google sign-in load on demand (assets/host-perf.js); ?v= hashes for host*.js are set by build.py -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js" crossorigin></script>
-<script src="/assets/host-perf.js?v=afce3054" data-cal-js="/assets/host-calendar.js?v=6ec136c8" data-cal-css="/assets/host-calendar.css?v=f475ad87"></script>
+<script src="/assets/host-perf.js?v=afce3054" data-cal-js="/assets/host-calendar.js?v=6ec136c8" data-cal-css="/assets/host-calendar.css?v=1a8324bd"></script>
 <script src="/assets/host-payouts.js?v=65acffde"></script>
-<script src="/assets/host.js?v=7fdbc257"></script>
+<script src="/assets/host.js?v=d9edc8f6"></script>
 <script src="/assets/host-shell.js?v=cd8bbbe9" defer></script>
 <script src="/assets/host-messages.js?v=efdb059e" defer></script>
 <script src="/assets/host-seo.js?v=ad2ae544" defer></script>

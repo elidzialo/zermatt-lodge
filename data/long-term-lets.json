@@ -1,0 +1,4 @@
+{
+  "_note": "Long-term lets settings (29 Nov 2026). Eli decides the landlord fee. Set free_to_list_during_launch to true ONLY if Eli confirms long-term lets are free to list during launch; it adds that line to /long-term-lets and /hosts/landlords-long-term. While false, no fee or commission wording is shown anywhere for long-term lets.",
+  "free_to_list_during_launch": false
+}
