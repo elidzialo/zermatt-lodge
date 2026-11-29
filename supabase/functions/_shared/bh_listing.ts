@@ -1,5 +1,6 @@
 // Listing fields from the host wizard and the Airbnb importer: whitelisted and validated in one place.
 import { authAdmin, bool, FEE_COLS, feesEnabled, HttpError, int, num, sql, str } from "./bh.ts";
+import { areaFor, findTown, townFor, townProblem } from "./bh_town.ts";
 
 export const AMENITIES = ["wifi", "parking", "kitchen", "washer", "dryer", "tv", "heating", "aircon", "garden", "workspace", "cot", "highchair",
   "bath", "ev_charger", "pool_table", "bbq", "self_checkin", "step_free", "dishwasher", "coffee", "iron", "hairdryer", "fireplace", "pets"];
@@ -121,12 +122,24 @@ export function listingFields(b: Record<string, unknown>, opts: { longLet?: bool
   const f: Record<string, any> = {};
   const has = (k: string) => Object.prototype.hasOwnProperty.call(b, k);
   if (has("title")) { const t = str(b.title, 80); if (!t || t.length < 3) throw new HttpError(400, "Give your place a short title."); const lw = opts.longLet ? letWordingProblem(t) : null; if (lw) throw new HttpError(400, lw); f.title = t; }
+  // Area and town (29 Nov 2026): towns or areas only, never a street, building name or postcode (they become public tags).
+  // A street with a known town in it keeps just the town ("Limefield Rd, Salford M7 4LT" -> Salford); otherwise it is refused.
   if (has("area")) {
     const a = str(b.area, 80);
-    if (a && ADDRESS_RE.test(a)) throw new HttpError(400, "Please give the area only (for example 'Allerton, south Liverpool'), not the street address.");
-    f.area = a;
+    const bad = a ? (ADDRESS_RE.test(a) ? "Please give the area only (for example 'Allerton, south Liverpool'), not the street address." : townProblem(a)) : "";
+    if (bad) {
+      const t = findTown(a);
+      if (!t) throw new HttpError(400, bad);
+      f.area = t.name;
+    } else f.area = a;
   }
-  if (has("city")) f.city = str(b.city, 60) ?? "Liverpool";
+  if (has("city")) {
+    const c = str(b.city, 60);
+    const t = townFor(c, b.area, b.lat, b.lng);
+    if (c && !t) throw new HttpError(400, "Please choose your town from the list, or type the town name only (no street or postcode).");
+    f.city = t || "Liverpool";
+    if (has("area")) f.area = areaFor(f.area, f.city) || null;
+  }
   if (has("property_type")) f.property_type = TYPES.includes(String(b.property_type)) ? String(b.property_type) : "house";
   for (const k of ["description", "house_rules"]) {
     if (has(k)) {

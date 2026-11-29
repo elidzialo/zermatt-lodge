@@ -3,6 +3,7 @@
 import { env } from "./base.ts";
 import { authAdmin, sql } from "./bh.ts";
 import { cleanImportedText } from "./bh_listing.ts";
+import { normalisePlace } from "./bh_town.ts";
 
 export const MAX_PHOTOS = 24;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
@@ -189,8 +190,13 @@ export function parseAirbnb(html: string) {
   if (d) out.description = cleanImportedText(d, 5000);
   const pt = ptype ? propertyType(ptype) : null;
   if (pt) out.property_type = pt;
-  if (city) { out.city = String(city).split(",")[0].trim().slice(0, 60); out.area = out.city; }
   if (lat !== null && lng !== null && lat > 49 && lat < 61 && lng > -9 && lng < 2.5) { out.lat = lat; out.lng = lng; }
+  // Town only (29 Nov 2026): Airbnb's location text ("Prestwich, England, United Kingdom", "Merseyside") or the map pin,
+  // mapped to a known town. Street text is never copied.
+  if (city || out.lat != null) {
+    const p = normalisePlace({ city: city ? String(city) : null, lat: out.lat, lng: out.lng });
+    if (p.city) { out.city = p.city.slice(0, 60); out.area = p.area ?? p.city; }
+  }
   const ruleText: string[] = [];
   for (const r of rules) {
     if (/check-?in/i.test(r) && /after|from|:\d\d|\d\s*(am|pm)/i.test(r)) { const t = to24(r.replace(/^[^\d]*/, "")); if (t) out.check_in_time = t; continue; }

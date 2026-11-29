@@ -550,7 +550,7 @@ var POLICIES = [["flexible", "Flexible", "Full refund up to 24 hours before chec
 var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 var MIN_PHOTOS = 5;
 var NUMS = ["base_price","weekend_price","cleaning_fee","weekly_discount_pct","monthly_discount_pct","min_nights","max_nights","max_guests","bedrooms","beds","baths","guests_included","extra_guest_fee","pet_fee","advance_notice_days","prep_days","booking_window_days"];
-function blank(){ return {property_type: "house", area: "", city: "Liverpool", lat: null, lng: null, max_guests: 4, bedrooms: 2, beds: 2, baths: 1, amenities: ["wifi", "kitchen", "heating"], categories: [],
+function blank(){ return {property_type: "house", area: "", city: "", lat: null, lng: null, max_guests: 4, bedrooms: 2, beds: 2, baths: 1, amenities: ["wifi", "kitchen", "heating"], categories: [],
   kosher: {kitchen: false, kitchen_type: null, separate_sinks: false, separate_ovens: false, supervision: "", shabbat: {}, shul_name: "", shul_walk_mins: null, eruv: "unknown", kosher_shops: "", mikvah: ""},
   business: {desk: false, wifi_mbps: null, van_parking: false, van_parking_type: "", separate_beds: false, single_beds: null, monthly_rates: false, vat_invoice: false, rental_type: "short", let: let0()},
   title: "", description: "", house_rules: "No parties or events. No smoking.", check_in_time: "15:00", check_out_time: "11:00", cancellation_policy: "moderate",
@@ -596,7 +596,22 @@ function rowNum(path, label, sub, min, max){ return '<label class="prow"><span><
 /* ----- screens (used by both the wizard and the editor) ----- */
 function typeR(){ return tiles(TYPES, function(k){ return W.l.property_type === k; }, "data-type"); }
 function roomsR(){ return stepper("max_guests", isLong() ? "Most people who can live there" : "Guests", 1, 30) + stepper("bedrooms", "Bedrooms", 0, 30) + stepper("beds", "Beds", 0, 50) + stepper("baths", "Bathrooms", 0, 20, 0.5); }
-function locR(){ return inp("area", "Area or neighbourhood", "text", 'placeholder="e.g. Allerton, south Liverpool" maxlength="80" autocomplete="off"', "Not the street address. Guests get the address after they book.") + inp("city", "Town or city", "text", 'maxlength="60"') +
+/* Town (29 Nov 2026): a choice from the known list (assets/bh-town.js) or a checked "Other town". Tags are towns only,
+   never a street, building name or postcode. Set from the map pin until the host chooses one. */
+function townR(){
+  var T = window.BHTown, c = W.l.city || "", k = T && T.known(c), other = !!c && !k;
+  var opts = '<option value="">Choose your town</option>' + (T ? T.options().map(function(g){ return '<optgroup label="' + esc(g[0]) + '">' + g[1].map(function(n){ return '<option' + (k && k.name === n ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</optgroup>"; }).join("") : "") +
+    '<option value="__other"' + (other ? " selected" : "") + ">Other town</option>";
+  return '<label class="f2">Town<select id="townSel">' + opts + "</select><small>Shown on your listing and used for its area tag. We fill it in from your map pin if you haven't chosen.</small></label>" +
+    '<label class="f2" id="townOther"' + (other ? "" : " hidden") + '>Your town<input type="text" id="townIn" data-in="city" value="' + esc(other ? c : "") + '" maxlength="40" autocomplete="off" placeholder="e.g. Ramsbottom"><small>Town name only. No street, building, house number or postcode.</small></label>';
+}
+function autoTown(addr){
+  var T = window.BHTown; if (!T || W.l.lat == null || (W.l.city && !W.autoTown)) return;
+  var t = (addr && T.find([addr.suburb, addr.city || addr.town || addr.village].filter(Boolean).join(", "))) || T.nearest(W.l.lat, W.l.lng); if (!t) return;
+  W.l.city = t.name; W.autoTown = true;
+  var s = $("#townSel"); if (s) s.value = t.name; var o = $("#townOther"); if (o) o.hidden = true;
+}
+function locR(){ return townR() + inp("area", "Neighbourhood (optional)", "text", 'placeholder="e.g. Allerton" maxlength="80" autocomplete="off"', "Leave it empty to show just the town. Not a street, building or postcode: guests get the address after they book.") +
   '<p class="pnote" style="margin-top:0">Find your home on the map: search, then drag the pin if needed. Guests only see a circle about 1 km wide, never the exact spot.</p>' +
   '<div class="geo"><label class="sr-only" for="geoQ">Search for your address or postcode</label><input type="search" id="geoQ" placeholder="Postcode or street, e.g. L18 1EE" autocomplete="off" enterkeyhint="search"><button type="button" class="btn ghost" id="geoGo">Search</button></div><div id="geoOut" aria-live="polite"></div>' +
   '<div class="pmap" id="pmap"></div><p class="m" id="pinTxt" style="font-size:13.5px;color:var(--muted);margin-top:6px">' + (W.l.lat != null ? "Pin set. Tap again to move it." : "No pin yet.") + "</p>"; }
@@ -682,7 +697,9 @@ function letFactsR(){
     letChecklist();
 }
 var V = {
-  location: function(){ var a = (W.l.area || "").trim(); return a.length < 2 ? "Please add the area, for example 'Allerton, south Liverpool'." : /\b\d+[a-z]?\s+[a-z' ]+\s(street|st|road|rd|avenue|ave|lane|ln|close|drive|dr|way|crescent|grove|terrace|place|court)\b/i.test(a) ? "Please give the area only, not the street address." : W.l.lat == null ? "Please tap the map near your home to set the pin." : ""; },
+  location: function(){ var T = window.BHTown, c = (W.l.city || "").trim(), a = (W.l.area || "").trim(), p = T ? T.problem(c) || T.problem(a) : "";
+    return !c ? (W.l.lat == null ? "Please choose your town, or set your map pin and we'll fill it in." : "Please choose your town.") : p ? p :
+      /\b\d+[a-z]?\s+[a-z' ]+\s(street|st|road|rd|avenue|ave|lane|ln|close|drive|dr|way|crescent|grove|terrace|place|court)\b/i.test(a) ? "Please give the area only, not the street address." : W.l.lat == null ? "Please tap the map near your home to set the pin." : ""; },
   photos: function(){ return W.photos.length < MIN_PHOTOS ? "Please add at least " + MIN_PHOTOS + " photos (you have " + W.photos.length + ")." : ""; },
   title: function(){ return (W.l.title || "").trim().length < 3 ? "Please add a title (at least 3 characters)." : isLong() ? letWording(W.l.title) : ""; },
   description: function(){ var n = (W.l.description || "").trim().length; return n < 60 ? "A few more words please: " + (60 - n) + " more characters needed." : isLong() ? letWording(W.l.description) || letWording(W.l.title) || letWording(W.l.house_rules) : ""; },
@@ -723,7 +740,7 @@ var SECTIONS = [
   {k: "title", t: "Title and description", ic: "book", r: function(){ return titleR() + descR(); }, f: ["title", "description"], v: function(){ return V.title() || V.description(); }, sum: function(){ var t = (W.l.title || "").trim(); return t.length < 3 ? "Add a title" : V.description() ? t + " · description needs " + Math.max(1, 60 - (W.l.description || "").trim().length) + " more characters" : t; }},
   {k: "rooms", t: "Property type, guests and rooms", ic: "home", r: function(){ return '<h3 class="psec" style="margin-top:0">Property type</h3>' + typeR() + '<h3 class="psec">Guests and rooms</h3>' + stepper("max_guests", "Guests", 1, 30) + stepper("bedrooms", "Bedrooms", 0, 30) + stepper("beds", "Beds", 0, 50) + stepper("baths", "Bathrooms", 0, 20, 0.5); }, f: ["property_type", "max_guests", "bedrooms", "beds", "baths"], sum: function(){ var t = TYPES.filter(function(x){ return x[0] === W.l.property_type; })[0]; return (t ? t[1] : "Home") + " · " + pl(W.l.max_guests, "guest") + " · " + pl(W.l.bedrooms, "bedroom") + " · " + pl(W.l.beds, "bed") + " · " + pl(W.l.baths, "bath"); }},
   {k: "amenities", t: "Amenities", ic: "wifi", r: function(){ return amenR() + '<h3 class="psec">Good for</h3>' + catR(); }, f: ["amenities", "categories"], sum: function(){ var n = W.l.amenities.length; return n + (n === 1 ? " amenity" : " amenities"); }},
-  {k: "location", t: "Location", ic: "pin", r: locR, f: ["area", "city", "lat", "lng"], v: V.location, after: pinMap, sum: function(){ return [W.l.area, W.l.city].filter(Boolean).join(", ") + (W.l.lat == null ? " · no map pin" : ""); }},
+  {k: "location", t: "Location", ic: "pin", r: locR, f: ["area", "city", "lat", "lng"], v: V.location, after: pinMap, sum: function(){ return [W.l.area, W.l.city].filter(function(x, i, arr){ return x && arr.indexOf(x) === i; }).join(", ") + (W.l.lat == null ? " · no map pin" : ""); }},
   {k: "rules", t: "House rules", ic: "list", r: rulesR, f: ["house_rules"], sum: function(){ return (W.l.house_rules || "None").slice(0, 60); }},
   {k: "checkin", t: "Check-in and checkout", ic: "clock", r: checkR, f: ["check_in_time", "check_out_time", "checkin_days", "checkout_days"], v: V.times, hide: isLong, sum: function(){ return "Check-in from " + W.l.check_in_time + " · checkout by " + W.l.check_out_time; }},
   {k: "price", t: "Pricing and fees", ic: "tag", r: priceR, f: STEPS.filter(function(s){ return s.k === "price"; })[0].f, v: V.price, after: example, rerender: true, hide: isLong, sum: function(){ return W.l.base_price ? "£" + W.l.base_price + " a night" + (W.l.cleaning_fee ? " · cleaning £" + W.l.cleaning_fee : "") : "Set your price"; }},
@@ -907,6 +924,12 @@ function onInput(e){
 }
 function onChange(e){
   var t = e.target;
+  if (t.id === "townSel"){
+    var o = $("#townOther"), ti = $("#townIn"); W.autoTown = false;
+    if (t.value === "__other"){ if (o) o.hidden = false; W.l.city = ti ? ti.value.trim() : ""; if (ti) ti.focus(); }
+    else { if (o) o.hidden = true; if (ti) ti.value = ""; W.l.city = t.value; }
+    changed(); return;
+  }
   if (t.hasAttribute("data-sw")){ set(t.getAttribute("data-sw"), t.checked); changed(); var sct = W.mode === "editor" ? SECTIONS.filter(function(s){ return s.k === W.sec; })[0] : STEPS[W.i]; if (sct && sct.rerender) rerenderBody(); }
   else if (t.hasAttribute("data-in") && t.tagName === "SELECT"){ set(t.getAttribute("data-in"), t.value); changed(); }
   else if (t.hasAttribute("data-in") && t.type === "radio" && t.checked){ set(t.getAttribute("data-in"), t.value); changed(); if (t.getAttribute("data-in") === "business.rental_type"){ if (W.mode === "editor"){ rerenderBody(); edNav(); } else drawStep(); } }
@@ -938,6 +961,7 @@ function pinMap(){
     else MAPX.pin.setLatLng(ll);
     if (MAPX.circle) MAPX.circle.setLatLng([W.l.lat, W.l.lng]); else MAPX.circle = L.circle([W.l.lat, W.l.lng], {radius: 900, color: "#1f4d3a", weight: 1.5, fillOpacity: .12, interactive: false}).addTo(m);
     $("#pinTxt").textContent = "Pin set. Drag it or tap the map to move it. Guests only see the shaded circle.";
+    autoTown();
     if (from) changed();
   }
   if (has) put(L.latLng(start[0], start[1]));
@@ -979,7 +1003,7 @@ document.addEventListener("click", function(e){
   var ll = L.latLng(+r.lat, +r.lon); MAPX.map.setView(ll, 15); MAPX.put(ll, "search");
   $("#geoOut").innerHTML = ""; $("#geoQ").value = "";
   // fill the town if empty; never copy the street into the public area field
-  var a = r.address || {}, town = a.city || a.town || a.village; if (town && !W.l.city){ W.l.city = town; var ci = $('[data-in="city"]'); if (ci) ci.value = town; }
+  autoTown(r.address || {});
 });
 document.addEventListener("keydown", function(e){ if (e.key === "Enter" && e.target && e.target.id === "geoQ"){ e.preventDefault(); geoSearch(); } });
 function example(){
@@ -1002,7 +1026,7 @@ function example(){
 }
 
 /* ----- Airbnb import (first wizard screen) ----- */
-var CHECK_LABEL = {area: ["location", "Add your area (neighbourhood), not just the city"], map_pin: ["location", "Set your map pin"], price: ["price", "Set your nightly price (we never copy Airbnb prices)"], photos: ["photos", "Add photos: at least " + MIN_PHOTOS], description: ["description", "Write a description"], title: ["title", "Add a title"], house_rules: ["rules", "Add house rules"]};
+var CHECK_LABEL = {area: ["location", "Check your town (and neighbourhood if you want one)"], map_pin: ["location", "Set your map pin"], price: ["price", "Set your nightly price (we never copy Airbnb prices)"], photos: ["photos", "Add photos: at least " + MIN_PHOTOS], description: ["description", "Write a description"], title: ["title", "Add a title"], house_rules: ["rules", "Add house rules"]};
 function importStep(){
   if (W.imported) return importDone();
   if (W.pasteMode) return pasteStep();

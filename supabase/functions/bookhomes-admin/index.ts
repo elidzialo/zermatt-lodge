@@ -9,6 +9,7 @@ import { adminNotice, guestBooked, hostBooked, ref } from "../_shared/bh_emails.
 import { loadBooking } from "../_shared/bh_booking.ts";
 import { feeFields, listingFields, removeListing } from "../_shared/bh_listing.ts";
 import { money } from "../_shared/bh_quote.ts";
+import { normalisePlace } from "../_shared/bh_town.ts";
 import { sendSms, smsText } from "../_shared/bh_sms.ts";
 import { rateLimit } from "../_shared/bh.ts"; // payouts: kept on its own line so it merges cleanly
 
@@ -119,7 +120,7 @@ async function hostLink(type: "magiclink" | "recovery", email: string, extra = "
 // ---------- Listing review (23 Nov 2026): approve / request changes / reject / pause / unpause, one place for single and bulk ----------
 type Admin = Awaited<ReturnType<typeof requireAdmin>>;
 async function listingOp(admin: Admin, op: string, id: number, reason: string | null): Promise<{ status: string; rebuild: boolean }> {
-  const l = (await sql`select l.id, l.slug, l.title, l.status, l.legacy_source, l.approved_at, p.approved as host_approved, p.email, p.phone
+  const l = (await sql`select l.id, l.slug, l.title, l.status, l.legacy_source, l.approved_at, l.area, l.city, l.lat, l.lng, p.approved as host_approved, p.email, p.phone
                          from bookhomes.listings l join bookhomes.hosts h on h.id = l.host_id join bookhomes.profiles p on p.user_id = h.user_id
                         where l.id = ${id}`)[0];
   if (!l) throw new HttpError(404, "Listing not found");
@@ -131,7 +132,11 @@ async function listingOp(admin: Admin, op: string, id: number, reason: string | 
     if (!l.host_approved) throw new HttpError(409, "Approve the host first (Hosts tab).");
     if (from === "approved") throw new HttpError(409, "Already live.");
     const slug = await safeSlug(id, String(l.slug ?? ""));
-    await sql`update bookhomes.listings set status = 'approved', slug = ${slug}, approved_at = now(), reviewed_by = ${admin.email}, reject_reason = null where id = ${id}`;
+    // Town only (29 Nov 2026): the public town and area are normalised on approval (never a street, building or postcode)
+    const place = normalisePlace({ city: l.city, area: l.area, lat: l.lat, lng: l.lng });
+    const pl = { area: place.area ?? l.area, city: place.city ?? l.city };
+    await sql`update bookhomes.listings set status = 'approved', slug = ${slug}, approved_at = now(), reviewed_by = ${admin.email}, reject_reason = null,
+                     area = ${pl.area}, city = ${pl.city} where id = ${id}`;
     status = "approved"; rebuild = true;
     await notify(l.email, `Your listing is live: ${l.title}`, [`"${l.title}" is approved and now bookable on Book Homes.`, `Your page: ${siteUrl()}/${slug}`, "It appears in search straight away."]);
     await sendSms({ kind: "listing_approved", to: l.phone, email: l.email, listingId: id, dedupe: `listing_approved:${id}:${new Date().toISOString().slice(0, 10)}`,

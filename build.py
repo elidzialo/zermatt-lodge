@@ -133,7 +133,8 @@ def hub_body():
         items = "".join(f'<li><a href="/guides/{s}">{esc(pages[s][0]["title"])}</a></li>' for s in rest)
         secs.append(f'<h2 id="more">More guides</h2><ul class="hub-list">{items}</ul>')
     import bh_areas
-    areas = " ".join(f'<a href="{bh_areas.url(a)}">{esc(a["name"])}</a>' + ("," if i < len(bh_areas.AREAS) - 1 else ".") for i, a in enumerate(bh_areas.AREAS))
+    _fa = bh_areas.focus()
+    areas = " ".join(f'<a href="{bh_areas.url(a)}">{esc(a["name"])}</a>' + ("," if i < len(_fa) - 1 else ".") for i, a in enumerate(_fa))
     return ('<p>Local guides from Book Homes. Our guides start with Liverpool, home of <a href="/zermatt-lodge">Zermatt Lodge, a large house to rent in Liverpool listed on Book Homes</a>. '
             'Guides for our other areas follow as homes go live there.</p>'
             f'<p>Homes by area: {areas}</p><h2 id="liverpool">Liverpool guides</h2><p>Pick a topic:</p>'
@@ -288,6 +289,10 @@ for d in sorted(glob.glob(os.path.join(ROOT, "listings", "*"))):
 _hp = os.path.join(PUB, "host", "index.html")
 if os.path.exists(_hp):
     _h = open(_hp, encoding="utf-8").read()
-    _h = re.sub(r'/assets/((?:host[\w-]*|bh-ui|bh-feedback)\.(?:js|css))\?v=[^"\']*', lambda m: f"/assets/{m.group(1)}?v={build_listings.asset_v(m.group(1))}", _h)
+    _h = re.sub(r'/assets/((?:host[\w-]*|bh-ui|bh-feedback|bh-town)\.(?:js|css))\?v=[^"\']*', lambda m: f"/assets/{m.group(1)}?v={build_listings.asset_v(m.group(1))}", _h)
     open(_hp, "w", encoding="utf-8").write(_h)
+_ad = os.path.join(PUB, "admin", "index.html")  # admin: the town table (bh-town.js) gets a content-hash ?v= too
+if os.path.exists(_ad):
+    _h = open(_ad, encoding="utf-8").read()
+    open(_ad, "w", encoding="utf-8").write(re.sub(r'/assets/(bh-town\.js)\?v=[^"\']*', lambda m: f"/assets/{m.group(1)}?v={build_listings.asset_v(m.group(1))}", _h))
 print("public/ ready")

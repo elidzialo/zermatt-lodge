@@ -41,14 +41,16 @@ function feats(l){
 function tagsFor(l){
   var f = feats(l), am = l.amenities || [], cats = l.categories || [], b = l.business || {}, out = [];
   function has(a, x){ return a.indexOf(x) >= 0; }
-  if (l.city) out.push("city-" + slugify(l.city));
-  if (areaName(l)) out.push("area-" + slugify(areaName(l)));
+  // Location tags (29 Nov 2026): bh-town.js cleans city/area (never a street or postcode) and gives the town, the towns it
+  // groups under, "<City> city centre" and the neighbourhood, like bh_town.place_tags() in the build
+  if (window.BHTown){ window.BHTown.clean(l); out = window.BHTown.placeTags(l, areaName(l)); }
+  else { if (l.city) out.push("city-" + slugify(l.city)); if (areaName(l)) out.push("area-" + slugify(areaName(l))); }
   var r = {
     "large-groups": (l.max_guests || 0) >= 6 || has(cats, "groups"), "family": has(cats, "family") || has(am, "cot") || has(am, "highchair"),
     "work-crews": f.work_crew || has(cats, "work"), "business": f.business_ready, "free-parking": has(am, "parking") || b.van_parking === true,
     "games-room": has(am, "pool_table"), "garden": has(am, "garden"),
     "long-stays": has(cats, "long_stay") || (l.monthly_discount_pct || 0) > 0 || b.monthly_rates === true || (l.max_nights || 0) >= 28,
-    "hospital": has(cats, "hospital"), "events": has(cats, "events"), "city-centre": has(cats, "city"), "coast": has(cats, "coast"),
+    "hospital": has(cats, "hospital"), "events": has(cats, "events"), "coast": has(cats, "coast"),
     "countryside": has(cats, "countryside"), "pet-friendly": has(am, "pets"), "hot-tub": has(am, "hot_tub"), "ev-charger": has(am, "ev_charger"),
     "step-free": has(am, "step_free"), "self-check-in": has(am, "self_checkin"),
     "kosher-kitchen": f.kosher_kitchen, "shabbat-friendly": f.shabbat_friendly, "near-shul": f.near_shul
@@ -74,6 +76,8 @@ function forFor(l){
 }
 function tagInfo(k){
   if (TAGS[k]) return {label: TAGS[k][0], icon: TAGS[k][1]};
+  if (k === "more-areas") return {label: "More areas", icon: "pin"};
+  var pl = window.BHTown && window.BHTown.placeLabel(k); if (pl) return pl;
   for (var i = 0; i < S.listings.length; i++){
     var l = S.listings[i];
     if (k === "city-" + slugify(l.city)) return {label: l.city, icon: "city"};
@@ -81,15 +85,17 @@ function tagInfo(k){
   }
   return {label: k.replace(/^(city|area)-/, "").replace(/-/g, " "), icon: "pin"};
 }
+/* Same order as category_row() in build_listings.py: location chips from BHTown.placeChips() (focus areas pinned, then by
+   number of homes, small towns left to their parent chip, at most 8, then "More areas"), then features in TAGS order */
 function categoryRow(){
   var c = {}, order = Object.keys(TAGS);
   S.listings.forEach(function(l){ l.tags.forEach(function(t){ c[t] = (c[t] || 0) + 1; }); });
-  function grp(k){ return k.indexOf("city-") === 0 ? 0 : k.indexOf("area-") === 0 ? 1 : 2; }
-  return Object.keys(c).sort(function(a, b){
-    var ga = grp(a), gb = grp(b); if (ga !== gb) return ga - gb;
-    if (ga < 2) return c[b] - c[a] || (a < b ? -1 : 1);
-    return order.indexOf(a) - order.indexOf(b);
-  });
+  var pc = {}, places = [], more = false;
+  Object.keys(c).forEach(function(k){ if (k.indexOf("city-") === 0 || k.indexOf("area-") === 0) pc[k] = c[k]; });
+  if (window.BHTown){ var r = window.BHTown.placeChips(pc, D.pinned || []); places = r.keys; more = r.more; }
+  else places = Object.keys(pc).sort(function(a, b){ return c[b] - c[a] || (a < b ? -1 : 1); });
+  if (more) places.push("more-areas");
+  return places.concat(Object.keys(c).filter(function(k){ return TAGS[k]; }).sort(function(a, b){ return order.indexOf(a) - order.indexOf(b); }));
 }
 function pathFor(l){
   var s = slugify(l.slug) || ("home-" + l.id);
@@ -265,7 +271,7 @@ function render(){
   var ea = $("#emptyAlert"); if (ea) ea.addEventListener("submit", sendAlert);
   var c = $("#count");
   c.textContent = loading ? "Checking availability..." : plural(v.length, "home") + (S.ci && S.co ? " available " + fmtShort.format(parse(S.ci)) + " to " + fmtShort.format(parse(S.co)) : S.flex && S.results ? " free " + flexTxt() : "");
-  $$(".cat").forEach(function(b){ b.setAttribute("aria-pressed", (b.getAttribute("data-tag") || "") === S.tag ? "true" : "false"); });
+  $$("button.cat").forEach(function(b){ b.setAttribute("aria-pressed", (b.getAttribute("data-tag") || "") === S.tag ? "true" : "false"); });
   $$(".qchip").forEach(function(b){ b.setAttribute("aria-pressed", (b.getAttribute("data-for") || "") === S.forKey ? "true" : "false"); });
   var fc = filterCount();
   $$(".fcount").forEach(function(x){ x.textContent = fc; x.hidden = !fc; });
@@ -282,11 +288,11 @@ function resetAll(){
 var cats = $("#cats"), catsScroll = $("#catsScroll");
 function drawCats(){
   var row = categoryRow(), html = '<button type="button" class="cat" data-tag="" aria-pressed="false">' + icon("all") + "<span>All homes</span></button>";
-  row.forEach(function(k){ var t = tagInfo(k); html += '<button type="button" class="cat" data-tag="' + esc(k) + '" aria-pressed="false">' + icon(t.icon) + "<span>" + esc(t.label) + "</span></button>"; });
+  row.forEach(function(k){ var t = tagInfo(k); html += k === "more-areas" ? '<a class="cat" href="/stays-in" style="text-decoration:none">' + icon(t.icon) + "<span>" + esc(t.label) + "</span></a>" : '<button type="button" class="cat" data-tag="' + esc(k) + '" aria-pressed="false">' + icon(t.icon) + "<span>" + esc(t.label) + "</span></button>"; });
   cats.innerHTML = html; spaceCats();
 }
 cats.addEventListener("click", function(e){
-  var b = e.target.closest(".cat"); if (!b) return;
+  var b = e.target.closest(".cat"); if (!b || b.tagName === "A") return;
   S.tag = b.getAttribute("data-tag") || ""; pushUrl(); render();
   b.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "nearest", inline: "nearest"});
 });

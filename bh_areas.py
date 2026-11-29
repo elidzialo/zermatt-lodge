@@ -14,6 +14,7 @@ import os
 import re
 
 import build_listings as B
+import bh_town
 from bh_icons import icon
 
 FILE = os.path.join(B.ROOT, "data/focus-areas.json")
@@ -30,6 +31,63 @@ def load():
 
 AREAS = load()
 BY_SLUG = {a["slug"]: a for a in AREAS}
+AUTO_MIN = 2  # an automatic hub is noindex until it has this many approved homes
+
+
+def enough(a, n):
+    """/contractors and /long-term-lets area pages: indexed once they have a home (automatic hubs: AUTO_MIN homes)."""
+    return n >= (a.get("min") or AUTO_MIN) if a.get("auto") else n >= 1
+
+
+def host_href(a):
+    """/hosts/<area> exists for focus areas only: an automatic hub links to its nearest focus parent, else /become-a-host."""
+    while a and a.get("auto"):
+        a = BY_SLUG.get(a.get("parent") or "")
+    return f"/hosts/{a['slug']}" if a else "/become-a-host"
+
+
+def focus():
+    """The hand-written focus areas only (data/focus-areas.json), not the automatic town hubs."""
+    return [a for a in AREAS if not a.get("auto")]
+
+
+def _auto(slug, name, region, parent, tag):
+    where = name if not parent or parent not in BY_SLUG else f"{name}, {BY_SLUG[parent]['name']}"
+    return {"slug": slug, "name": name, "region": region or "England", "parent": parent if parent in BY_SLUG else None, "priority": 50,
+            "kosher_focus": False, "indexing": "auto", "min": AUTO_MIN, "match": [], "tag": tag, "auto": True,
+            "short": f"Whole homes in {where} booked direct with the host, with no guest booking fees.",
+            "intro": f"Book whole homes in {where} direct with the host. Every price is the total for the stay, with no guest booking fees.",
+            "getting_there": list((BY_SLUG.get(parent) or {}).get("getting_there") or []), "stay_types": [
+                "Whole houses and apartments for families and groups.",
+                "Weekly and monthly stays for work crews and relocations.",
+                "Homes for hospital visits, family events and short breaks."]}
+
+
+def extend(listings):
+    """Adds a hub for every town (and '<City> city centre') that approved homes are in and that has no focus area yet.
+    Data-driven from the listings' normalised towns (bh_town.py), so a new town gets its tag and /stays-in hub on the
+    next build with no manual step. Parents come first so a child can point at its parent hub."""
+    if any(a.get("auto") for a in AREAS):
+        return
+    want = []
+    for l in listings:
+        city = l.get("city")
+        if not city:
+            continue
+        for s in reversed(bh_town.ancestors(city)):
+            t = bh_town.BY_SLUG.get(s)
+            if t:
+                want.append((t["slug"], t["name"], t["region"], t.get("parent"), "city-" + t["slug"]))
+        t = bh_town.known(city)
+        want.append((B.slugify(city), city, t["region"] if t else None, t.get("parent") if t else None, "city-" + B.slugify(city)))
+        c = bh_town.centre_of(l)
+        if c:
+            want.append((B.slugify(c) + "-city-centre", c + " city centre", bh_town.region(c), B.slugify(c), bh_town.centre_key(c)))
+    for slug, name, region, parent, tag in want:
+        if slug and slug not in BY_SLUG:
+            a = _auto(slug, name, region, parent, tag)
+            AREAS.append(a)
+            BY_SLUG[slug] = a
 
 
 def url(a):
@@ -47,6 +105,11 @@ def _km(lat1, lng1, lat2, lng2):
 
 
 def own_match(a, l):
+    tags = l.get("tags") or []
+    if a.get("tag"):
+        return a["tag"] in tags
+    if "city-" + a["slug"] in tags:
+        return True
     text = " ".join([(l.get("city") or ""), (l.get("area") or ""), (l.get("title") or "")]).lower()
     if any(re.search(r"\b" + re.escape(w) + r"\b", text) for w in a.get("match") or []):
         return True
@@ -110,7 +173,7 @@ def chips_html(listings, heading="Explore by area", kosher_only=False, host=Fals
     for a, n in rows:
         badge = f'<span class="ac-n">{B.plural(n, "home")}</span>' if n else '<span class="ac-n soon">Now taking hosts</span>'
         sub = a["name"] if not a.get("parent") else f'{a["name"]}, {BY_SLUG[a["parent"]]["name"]}'
-        href = f"/hosts/{a['slug']}" if host else url(a)
+        href = host_href(a) if host else url(a)
         items.append(f'<li><a class="acard" href="{href}">{icon("pin")}<span><b>{B.esc(sub)}</b>{badge}</span></a></li>')
     return (f'<section class="areas" aria-labelledby="arH"><div class="rail-h"><div><h2 id="arH">{B.esc(heading)}</h2>'
             f'<p>Whole homes booked direct with the host. New areas open as hosts join.</p></div><a href="{BASE}">All areas</a></div>'
@@ -147,7 +210,7 @@ def _bullets(xs):
 
 def _matcher(a):
     """What bh-area.js needs to match listings that arrive from the live API after the last build."""
-    return [{k: x.get(k) for k in ("match", "center", "radius_km")} for x in [a] + children(a)]
+    return [{k: x.get(k) for k in ("match", "center", "radius_km", "tag", "slug")} for x in [a] + children(a)]
 
 
 def hub_page(a, listings, guides):
@@ -205,7 +268,7 @@ def hub_page(a, listings, guides):
             f'with free parking, a washing machine, a kitchen and Wi-Fi listed.</p>') if nc else ""
     host = (f'<section class="area-host" id="host"><div><h2>Host in {B.esc(name)}</h2><p>Own a holiday let, a family home or serviced accommodation in {B.esc(where)}? '
             f'List it on Book Homes: no sign-up or monthly fee, guests pay no booking fees, and your Airbnb and Booking.com calendars stay in sync.</p></div>'
-            f'<a class="btn amber" href="/hosts/{B.esc(a["slug"])}">Host in {B.esc(name)}</a></section>')
+            f'<a class="btn amber" href="{B.esc(host_href(a))}">Host in {B.esc(name)}</a></section>')
     body = f"""<main class="wrap area-main" id="content">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="{BASE}">Areas</a>{f' › <a href="{url(parent)}">{B.esc(parent["name"])}</a>' if parent else ""} › <span>{B.esc(name)}</span></nav>
 <div class="rhead"><h1>Holiday homes in {B.esc(name)}</h1>{state}</div>
@@ -213,7 +276,7 @@ def hub_page(a, listings, guides):
 {feat}
 {grid}
 <div class="area-cols">
-<section><h2>Getting to {B.esc(name)}</h2>{_bullets(a.get("getting_there") or [])}</section>
+{f'<section><h2>Getting to {B.esc(name)}</h2>{_bullets(a["getting_there"])}</section>' if a.get("getting_there") else ""}
 <section><h2>Types of stay in {B.esc(name)}</h2>{_bullets(a.get("stay_types") or [])}</section>
 </div>
 {crew}
@@ -224,6 +287,7 @@ def hub_page(a, listings, guides):
 {host}
 </main>
 <script id="bh-area" type="application/json">{json.dumps({"areas": _matcher(a), "static": n}).replace("</", "<\\/")}</script>
+<script src="/assets/bh-town.js?v={B.asset_v('bh-town.js')}" defer></script>
 <script src="/assets/bh-area.js?v={B.asset_v('bh-area.js')}" defer></script>
 """
     crumbs = [{"@type": "ListItem", "position": 1, "name": "Book Homes", "item": B.DOMAIN + "/"},

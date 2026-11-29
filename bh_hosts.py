@@ -286,7 +286,7 @@ def hosts_index(listings):
     import bh_hosts_more as M
     desc = "Host with Book Homes alongside Airbnb, Booking.com or Vrbo. List a whole home, a spare room or an annexe. Calendar sync, no sign-up or monthly fee."
     cards = "".join(f'<li><a class="acard" href="{p}">{icon(i)}<span><b>{B.esc(t)}</b><small class="muted" style="display:block;margin-top:2px;font-size:14px">{B.esc(d)}</small></span></a></li>' for p, i, t, d in M.HUB_CARDS)
-    areas = "".join(f'<li><a class="acard" href="{host_url(a)}">{icon("pin")}<span><b>Host in {B.esc(a["name"])}</b></span></a></li>' for a in bh_areas.AREAS)
+    areas = "".join(f'<li><a class="acard" href="{host_url(a)}">{icon("pin")}<span><b>Host in {B.esc(a["name"])}</b></span></a></li>' for a in bh_areas.focus())
     guides = [("list-holiday-let-on-more-than-one-site-uk", "How to list your holiday let on more than one site"),
               ("ical-calendar-sync-avoid-double-bookings", "Using iCal to avoid double bookings"),
               ("rent-a-room-scheme-short-lets-2026", "Rent a Room Scheme and short lets explained"),
@@ -326,7 +326,7 @@ def write_all(listings):
     urls = [f"{B.DOMAIN}/become-a-host", f"{B.DOMAIN}/hosts", f"{B.DOMAIN}/hosts/airbnb-hosts", f"{B.DOMAIN}/hosts/kosher"]
     import bh_hosts_more  # round 2 (26 Nov 2026): platform, room / annexe / shared-space and host-type pages
     urls += bh_hosts_more.write_all()
-    for a in bh_areas.AREAS:
+    for a in bh_areas.focus():
         B.write(f"hosts/{a['slug']}/index.html", area_host(a, listings))
         urls.append(B.DOMAIN + host_url(a))
     return urls

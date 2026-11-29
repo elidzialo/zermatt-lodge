@@ -1261,13 +1261,23 @@ function mpRender(){
   }
   $("#mpHostsPending").innerHTML = listOr(pendHosts, hostItem, "No hosts waiting.");
   $("#mpHostsAll").innerHTML = listOr(MP.hosts.filter(function(h){ return h.role !== "guest"; }), hostItem, "No hosts yet.");
+  /* Area check (29 Nov 2026): tags must be towns, never a street, building or postcode. Approving stores the normalised town. */
+  function placeWarn(l){
+    var T = window.BHTown; if (!T || l.legacy_source) return "";
+    var town = T.townFor(l.city, l.area, l.lat, l.lng), area = T.areaFor(l.area, town), msg = [];
+    if (T.looksBad(l.city) || T.looksBad(l.area)) msg.push("the area or town looks like a street, building or postcode");
+    else if (l.city && !T.known(l.city)) msg.push("the town is not on our list, check the spelling");
+    if (town && (town !== l.city || area !== l.area)) msg.push("approving will show it as " + [area !== town ? area : "", town].filter(Boolean).join(", "));
+    if (!town) msg.push("no town found, ask the host to choose one");
+    return msg.length ? '<div class="m" style="color:#b42318"><b>Check the area:</b> ' + esc(msg.join("; ")) + ".</div>" : "";
+  }
   var lf = $("#mpListFilter").value;
   var ls = MP.listings.filter(function(l){ return !lf || (lf === "edited" ? l.edited_since_approval && l.status === "approved" : l.status === lf); });
   $("#mpListings").innerHTML = listOr(ls, function(l){
     var ph = MP.photos.filter(function(p){ return String(p.listing_id) === String(l.id); });
     var k = l.kosher || {}, b = l.business || {};
     return '<div class="item lst">' + (ph.length ? '<img class="cov" src="' + esc(ph[0].url) + '" alt="" loading="lazy">' : '<div class="cov">No photos</div>') + '<div class="lb"><div class="h"><span>#' + esc(l.id) + " " + esc(l.title) + (l.edited_since_approval ? '<span class="newb">EDITED SINCE APPROVAL</span>' : "") + '</span><span class="pill ' + (l.status === "approved" ? "ok" : l.status === "pending" ? "warn" : l.status === "rejected" ? "error" : "") + '">' + esc(MP_ST[l.status] || l.status) + '</span></div>' +
-      '<div class="m">' + esc(l.area || "") + ", " + esc(l.city || "") + " · host " + esc(l.host_name) + " (" + esc(l.host_email) + ")" + (l.host_approved ? "" : " · <b>host not approved yet</b>") + '</div>' +
+      '<div class="m">' + esc(l.area || "") + ", " + esc(l.city || "") + " · host " + esc(l.host_name) + " (" + esc(l.host_email) + ")" + (l.host_approved ? "" : " · <b>host not approved yet</b>") + '</div>' + placeWarn(l) +
       '<div class="m">' + l.max_guests + " guests · " + l.bedrooms + " bedrooms · £" + esc(l.base_price) + "/night" + (l.weekend_price ? ", £" + esc(l.weekend_price) + " Fri/Sat" : "") + " · cleaning £" + esc(l.cleaning_fee) + " · " + ph.length + " photos" + (l.lat != null ? " · map " + esc(l.lat) + ", " + esc(l.lng) : " · no map pin") + '</div>' +
       (ph.length ? '<div class="strip" style="display:flex;gap:6px;overflow-x:auto;margin-top:8px">' + ph.slice(0, 8).map(function(p){ return '<img src="' + esc(p.url) + '" alt="" style="height:70px;border-radius:8px">'; }).join("") + '</div>' : "") +
       '<details style="margin-top:6px"><summary class="m">Text, kosher and business details</summary><div class="m" style="white-space:pre-line">' + esc(l.description || "") + "\n\nRules: " + esc(l.house_rules || "") + "\n\nKosher (host-declared): " + esc(JSON.stringify(k)) + "\nBusiness: " + esc(JSON.stringify(b)) + '</div></details>' +
@@ -1784,6 +1794,7 @@ function deleteHost(h){
 }
 })();
 </script>
+<script src="/assets/bh-town.js?v=e4bf886d"></script>
 <script src="/assets/admin-bank.js?v=817b2340" defer></script>
 <script src="/assets/admin-ops.js?v=d114ecd5" defer></script>
 <script src="/assets/admin-seo.js?v=ef1c2fe6" defer></script>

@@ -7,7 +7,13 @@ if (!cfgEl || !grid || !window.fetch) return;
 var cfg; try { cfg = JSON.parse(cfgEl.textContent); } catch (e) { return; }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
 function km(a, b, c, d){ var p = Math.PI / 180, h = Math.pow(Math.sin((c - a) * p / 2), 2) + Math.cos(a * p) * Math.cos(c * p) * Math.pow(Math.sin((d - b) * p / 2), 2); return 12742 * Math.asin(Math.sqrt(h)); }
+/* Town tags (29 Nov 2026): listings are cleaned with window.BHTown first (never a street or postcode); a hub with a tag
+   (automatic town or city centre hub) or a town whose tags include the hub's slug matches by tag, like own_match(). */
+function tagsOf(l){ var T = window.BHTown; if (!T) return []; T.clean(l); var a = String(l.area || "").split(",")[0].trim(); return T.placeTags(l, a && a.toLowerCase() !== String(l.city || "").toLowerCase() ? a : ""); }
 function hit(m, l){
+  var tg = tagsOf(l);
+  if (m.tag) return tg.indexOf(m.tag) >= 0;
+  if (m.slug && tg.indexOf("city-" + m.slug) >= 0) return true;
   var t = ((l.city || "") + " " + (l.area || "") + " " + (l.title || "")).toLowerCase();
   for (var i = 0; i < (m.match || []).length; i++){
     if (new RegExp("\\b" + m.match[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(t)) return true;

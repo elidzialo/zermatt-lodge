@@ -29,6 +29,8 @@ from urllib.parse import quote
 
 import yaml
 
+import bh_town
+
 from bh_icons import AMENITY_LABELS, ICONS, icon, sprite
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -138,7 +140,6 @@ FEATURE_TAGS = {
     "long-stays": ("Long stays", "long_stay"),
     "hospital": ("Hospital stays", "hospital"),
     "events": ("Match and event days", "events"),
-    "city-centre": ("City centre", "city"),
     "coast": ("Coast", "coast"),
     "countryside": ("Countryside", "countryside"),
     "pet-friendly": ("Pet friendly", "pets"),
@@ -220,11 +221,8 @@ def listing_tags(l):
     am = set(l.get("amenities") or [])
     cats = set(l.get("categories") or [])
     b = l.get("business") or {}
-    tags = []
-    if l.get("city"):
-        tags.append("city-" + slugify(l["city"]))
-    if area_name(l):
-        tags.append("area-" + slugify(area_name(l)))
+    # Location tags (29 Nov 2026, bh_town.py): the town, the towns it groups under, "<City> city centre" and the neighbourhood
+    tags = bh_town.place_tags(l, area_name(l))
     rules = {
         "large-groups": (l.get("max_guests") or 0) >= 6 or "groups" in cats,
         "family": "family" in cats or bool(am & {"cot", "highchair"}),
@@ -236,7 +234,6 @@ def listing_tags(l):
         "long-stays": "long_stay" in cats or (l.get("monthly_discount_pct") or 0) > 0 or b.get("monthly_rates") is True or (l.get("max_nights") or 0) >= 28,
         "hospital": "hospital" in cats,
         "events": "events" in cats,
-        "city-centre": "city" in cats,
         "coast": "coast" in cats,
         "countryside": "countryside" in cats,
         "pet-friendly": "pets" in am,
@@ -252,7 +249,12 @@ def listing_tags(l):
 
 
 def tag_label(key, listings):
+    if key == "more-areas":
+        return "More areas", "pin"
     if key.startswith("city-") or key.startswith("area-"):
+        known = bh_town.place_label(key)
+        if known:
+            return known
         for l in listings:
             if key == "city-" + slugify(l.get("city")):
                 return l["city"], "city"
@@ -262,22 +264,27 @@ def tag_label(key, listings):
     return FEATURE_TAGS[key]
 
 
+def pinned_areas():
+    """Focus area slugs (data/focus-areas.json) in priority order: their chips come first."""
+    import bh_areas
+    return [a["slug"] for a in bh_areas.focus()]
+
+
 def category_row(listings):
-    """[(key, label, icon, count)] for every tag at least one listing has. Cities first (most homes first), then areas,
-    then features in FEATURE_TAGS order. Kosher tags are ordinary tags at the end, not featured."""
+    """[(key, label, icon, count)] for the category row. Location chips first (bh_town.place_chips: focus areas pinned, then
+    by number of homes, small towns left to their parent chip, at most 8, then "More areas" linking to /stays-in), then
+    features in FEATURE_TAGS order. Kosher tags are ordinary tags at the end, not featured. Mirrored in stays.js."""
     counts = {}
     for l in listings:
         for t in l["tags"]:
             counts[t] = counts.get(t, 0) + 1
+    places, more = bh_town.place_chips({k: n for k, n in counts.items() if k.startswith(("city-", "area-"))}, pinned_areas())
     order = list(FEATURE_TAGS)
-
-    def sk(k):
-        if k.startswith("city-"):
-            return (0, -counts[k], k)
-        if k.startswith("area-"):
-            return (1, -counts[k], k)
-        return (2, order.index(k), k)
-    return [(k,) + tuple(tag_label(k, listings)) + (counts[k],) for k in sorted(counts, key=sk)]
+    feats = sorted((k for k in counts if k in FEATURE_TAGS), key=order.index)
+    row = [(k,) + tuple(tag_label(k, listings)) + (counts[k],) for k in places]
+    if more:
+        row.append(("more-areas", "More areas", "pin", 0))
+    return row + [(k,) + tuple(tag_label(k, listings)) + (counts[k],) for k in feats]
 
 
 # --------------------------------------------------------------------------- urls and images
@@ -753,7 +760,8 @@ def home_page(listings, guides, path="/", preset=None, title=HOME_TITLE, desc=HO
     shown = [l for l in listings if (not preset or any(t in l["tags"] for t in preset)) and not is_long(l)]
     row = category_row(listings)
     cats = f'<button type="button" class="cat" data-tag="" aria-pressed="{"false" if preset else "true"}">{icon("all")}<span>All homes</span></button>' + "".join(
-        f'<button type="button" class="cat" data-tag="{k}" aria-pressed="false">{icon(ic)}<span>{esc(lbl)}</span></button>' for k, lbl, ic, n in row)
+        (f'<a class="cat" href="/stays-in" style="text-decoration:none">{icon(ic)}<span>{esc(lbl)}</span></a>' if k == "more-areas" else
+         f'<button type="button" class="cat" data-tag="{k}" aria-pressed="false">{icon(ic)}<span>{esc(lbl)}</span></button>') for k, lbl, ic, n in row)
     cards = "".join(card_html(l, eager=i < 2) for i, l in enumerate(shown))
     empty = ('<div class="empty"><h2>No homes here yet</h2><p>New homes appear as soon as hosts are approved. '
              'Try all homes, or list your own.</p><p><a class="btn ghost" href="/">Show all homes</a> <a class="btn" href="/become-a-host">List your property</a></p></div>')
@@ -789,7 +797,7 @@ def home_page(listings, guides, path="/", preset=None, title=HOME_TITLE, desc=HO
                                                  "from_price", "cleaning_fee", "reviews", "url", "card_photos", "tags", "legacy_source", "pets_allowed", "for", "rental_type")}
                          for l in listings],
             "tags": {k: list(v) for k, v in FEATURE_TAGS.items()}, "reserved": sorted(RESERVED), "nearby": NEARBY,
-            "preset": preset or [], "amenity_labels": AMENITY_LABELS, "for": [k for k, _, _ in FOR_PRESETS]}
+            "preset": preset or [], "amenity_labels": AMENITY_LABELS, "for": [k for k, _, _ in FOR_PRESETS], "pinned": pinned_areas()}
     faq_html = ""
     if faq:
         faq_html = "<section class='home-faq'><h2>Questions</h2>" + "".join(
@@ -836,6 +844,7 @@ def home_page(listings, guides, path="/", preset=None, title=HOME_TITLE, desc=HO
 {filters_ui(listings)}
 <div class="scrim" id="scrim" hidden></div>
 <script id="bh-data" type="application/json">{data_js}</script>
+<script src="/assets/bh-town.js?v={asset_v('bh-town.js')}" defer></script>
 <script src="/assets/stays.js?v={asset_v('stays.js')}" defer></script>
 """ + footer() + end())
 
@@ -966,7 +975,7 @@ def vacation_schema(l, path, reviews, ex):
         "@type": ["VacationRental", "LodgingBusiness"], "@id": DOMAIN + path + "#rental", "name": l["title"],
         "description": no_dashes(desc), "url": DOMAIN + path,
         "image": [p["url"] for p in listing_photos(l, ex)][:12], "identifier": f"bookhomes-{l['id']}",
-        "address": {"@type": "PostalAddress", "addressLocality": l.get("city") or "Liverpool", "addressRegion": "Merseyside" if (l.get("city") or "") == "Liverpool" else None, "addressCountry": "GB"},
+        "address": {"@type": "PostalAddress", "addressLocality": l.get("city") or "Liverpool", "addressRegion": bh_town.region(l.get("city")), "addressCountry": "GB"},
         "checkinTime": l.get("check_in_time") or "15:00", "checkoutTime": l.get("check_out_time") or "11:00",
         "numberOfRooms": l.get("bedrooms") or 1, "petsAllowed": "pets" in (l.get("amenities") or []),
         "containsPlace": {"@type": "Accommodation", "additionalType": "EntirePlace",
@@ -1471,8 +1480,10 @@ def build():
     data = fetch_listings()
     extras = load_extras()
     listings = list(data["listings"])
+    bh_town.write_generated()  # assets/bh-town.js and _shared/bh_town.ts from data/towns.json
     for l in listings:
         l["id"] = int(l["id"])
+        bh_town.clean(l)  # town only: a street, building name or postcode is never shown or tagged (29 Nov 2026)
         l["tags"] = listing_tags(l)
         l["for"] = for_keys(l)
         l["card_photos"] = card_photos(l, extras)
@@ -1490,6 +1501,7 @@ def build():
     write("assets/bh-icons.svg", sprite(paint=True).replace(' width="0" height="0" style="position:absolute" aria-hidden="true"', "") + "\n")
     gen_stay_js()
     import bh_areas
+    bh_areas.extend(all_listings)  # a hub for every town (and city centre) with homes, even if it isn't a focus area yet
     live = [a["name"] for a, n, _ in bh_areas.status(listings) if n][:3]
     soon = bh_areas.taking_names(listings)
     home_desc = cut_words(f"Whole holiday homes in {bh_areas.join(live)}, booked direct. Kosher-friendly, no booking fees."

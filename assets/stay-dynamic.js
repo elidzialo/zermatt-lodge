@@ -60,7 +60,8 @@ function get(s){ return fetch("/api/bh/listings?action=get&slug=" + encodeURICom
     var l = j.listing;
     if (l.legacy_source && l.page_url && l.page_url !== "/" && l.page_url !== path){ location.replace(l.page_url); return; }
     document.title = l.title + " | Book Homes";
-    var where = [String(l.area || "").split(",")[0].trim(), l.city].filter(Boolean).join(", ");
+    if (window.BHTown) window.BHTown.clean(l); // town only: never a street, building name or postcode (29 Nov 2026)
+    var where = [String(l.area || "").split(",")[0].trim(), l.city].filter(function(x, i, a){ return x && a.indexOf(x) === i; }).join(", ");
     $("#lpTitle").textContent = l.title;
     $("#lpSub").textContent = "Entire " + (l.property_type || "home") + (where ? " in " + where : "");
     var ph = l.photos || [];

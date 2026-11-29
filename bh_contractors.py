@@ -272,7 +272,7 @@ def area_page(a, listings, guides):
 {main}
 {all_line}
 <div class="area-cols">
-<section><h2>Getting to {B.esc(name)}</h2>{A._bullets(a.get("getting_there") or [])}</section>
+{f'<section><h2>Getting to {B.esc(name)}</h2>{A._bullets(a["getting_there"])}</section>' if a.get("getting_there") else ""}
 <section><h2>Before you book a crew stay</h2>{A._bullets(LOOK_FOR[:5])}</section>
 </div>
 {_team_html(name, homes=_home_options(cl, [l for l in _sort(crew(listings)) if l not in cl]), page=path)}
@@ -291,8 +291,9 @@ def area_page(a, listings, guides):
             {"@type": "ListItem", "position": i + 1, "url": B.DOMAIN + l["url"], "name": l["title"]} for i, l in enumerate(cl)]}
     schema = {"@context": "https://schema.org", "@graph": [page, {"@type": "BreadcrumbList", "itemListElement": _crumbs(crumbs)}]}
     og = B.og_img(cl[0]["card_photos"][0]["url"]) if cl and cl[0].get("card_photos") else None
-    robots = "index, follow" if n else "noindex, follow"
-    return B.head(title, desc, path, robots=robots, schema=schema, og_image=og, body_class="area") + B.header() + body + B.footer() + SCRIPT() + B.end(), bool(n)
+    ok = A.enough(a, n)
+    robots = "index, follow" if ok else "noindex, follow"
+    return B.head(title, desc, path, robots=robots, schema=schema, og_image=og, body_class="area") + B.header() + body + B.footer() + SCRIPT() + B.end(), ok
 
 
 def count_in(a, listings):

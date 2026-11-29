@@ -388,8 +388,9 @@ def area_page(a, long):
         page["mainEntity"] = _item_list(ls)
         graph += [accommodation(l, l["url"]) for l in ls[:20]]
     og = B.og_img(ls[0]["card_photos"][0]["url"]) if ls and ls[0].get("card_photos") else None
-    robots = "index, follow" if n else "noindex, follow"
-    return B.head(title, desc, path, robots=robots, schema={"@context": "https://schema.org", "@graph": graph}, og_image=og, body_class="area") + B.header() + body + B.footer() + B.end(), bool(n)
+    ok = A.enough(a, n)
+    robots = "index, follow" if ok else "noindex, follow"
+    return B.head(title, desc, path, robots=robots, schema={"@context": "https://schema.org", "@graph": graph}, og_image=og, body_class="area") + B.header() + body + B.footer() + B.end(), ok
 
 
 def write_all(long, short):
