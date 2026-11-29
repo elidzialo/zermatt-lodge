@@ -90,4 +90,14 @@ const r1 = await research(listing, s, [], a, { anthropic: "k", provider: "serpap
 const used1 = r1.sources.filter((x) => x.used).map((x) => x.id);
 assert(used1.includes("ai") && used1.includes("provider") && used1.includes("trends") && !used1.includes("autocomplete"), JSON.stringify(r1.sources));
 assert(r1.keywords.some((k) => /park near anfield/.test(k.q)));
+// cross-listing dedupe: keywords another listing in the town already covers go to the back, unless the host chose them
+{
+  const kws = ["family house liverpool", "where to stay grand national", "parking near anfield", "things to do liverpool christmas", "quiet street liverpool"];
+  const taken = new Set([K.dedupeKey("Where to stay for the Grand National"), K.dedupeKey("parking near Anfield")]);
+  const bs = K.cleanSettings({ targets: ["parking near anfield"] });
+  assert.deepEqual(K.crossListingFilter(kws, new Set(), bs, 2), kws, "no taken keys: unchanged");
+  assert.deepEqual(K.crossListingFilter(kws, taken, bs, 2), ["family house liverpool", "parking near anfield", "things to do liverpool christmas", "quiet street liverpool"], "taken dropped, host target kept");
+  const short = K.crossListingFilter(kws, taken, bs, 3);
+  assert.equal(short.length, kws.length, "too few left: taken ones come back"); assert.equal(short[short.length - 1], "where to stay grand national", "taken ones last");
+}
 console.log("boost core: all tests passed", r0.keywords.length, r1.keywords.length);

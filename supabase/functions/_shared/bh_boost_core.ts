@@ -260,3 +260,12 @@ The host's current Airbnb text:
 Reply as {"title": "a clearer title under 50 characters", "summary": "a facts-first opening paragraph, 60 to 110 words", "tips": ["5 to 8 short, specific fixes, e.g. say which beds are doubles"], "missing": ["facts guests ask about that the text does not say"]}`,
   };
 }
+
+// Cross-listing dedupe (docs/ai/research-log.md #1): keywords another listing in the same town already has a Boost post for go
+// to the back of the planner list unless the host targeted or ticked them; they are only dropped when enough others remain.
+export function crossListingFilter(kws: string[], taken: Set<string>, bs: BoostSettings, posts: number): string[] {
+  if (!taken.size) return kws;
+  const own = new Set([...bs.targets, ...bs.picked].map(dedupeKey));
+  const free = kws.filter((q) => own.has(dedupeKey(q)) || !taken.has(dedupeKey(q)));
+  return free.length >= posts * 2 ? free : [...free, ...kws.filter((q) => !free.includes(q))];
+}

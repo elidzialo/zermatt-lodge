@@ -119,7 +119,9 @@
   var BOOST = "/api/boost";
   function boostSend(e, p) {
     if (off || !p) return;
+    // Referrer host only; AI assistants often send no Referer but add utm_source (chatgpt.com, perplexity, copilot).
     var r = ""; try { r = document.referrer ? new URL(document.referrer).hostname : ""; } catch (x) {}
+    if (!r) try { r = (new URLSearchParams(loc.search).get("utm_source") || "").slice(0, 60); } catch (x) {}
     var body = JSON.stringify({ e: e, p: +p, r: r });
     try { if (!(nav.sendBeacon && nav.sendBeacon(BOOST, body))) fetch(BOOST, { method: "POST", body: body, keepalive: true, credentials: "omit" }); } catch (x) {}
   }
@@ -134,7 +136,9 @@
   var bpost = document.querySelector && document.querySelector("main[data-boost-post]");
   if (bpost) {
     var bp = bpost.getAttribute("data-boost-post"), lurl = bpost.getAttribute("data-listing-url") || "";
-    if (document.readyState === "complete") boostSend("view", bp); else window.addEventListener("load", function () { boostSend("view", bp); }, { once: true });
+    // one view per post per tab (a reload or back button does not count again)
+    var bview = function () { var k = "bh_boostv_" + bp; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (x) {} boostSend("view", bp); };
+    if (document.readyState === "complete") bview(); else window.addEventListener("load", bview, { once: true });
     document.addEventListener("click", function (e) {
       var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
       if (!a || !lurl || a.getAttribute("href").split(/[?#]/)[0] !== lurl) return;

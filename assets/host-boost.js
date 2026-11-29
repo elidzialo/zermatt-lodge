@@ -287,7 +287,17 @@ function resultsHtml(l, j){
   var srcs = (j.sources || []).map(function(s){ return esc(s.source) + " " + s.n; }).join(", ");
   h += '<p class="bb-h">Top search queries</p><p class="bb-fine">' + ((j.queries || []).length ? j.queries.map(esc).join(", ") : esc(j.queries_note || "")) + "</p>" +
     (srcs ? '<p class="bb-fine">Where views came from: ' + srcs + ".</p>" : "") + '<p class="bb-fine">' + esc(j.note || "") + "</p>";
+  if (ps.length || (t.views || 0) > 0) h += '<p class="bb-fine"><button type="button" class="bb-linkbtn" data-csv="1">Download results (CSV)</button></p>';
   return h;
+}
+// CSV of the Results tab: one row per post, then one row per day (no personal data: counts only).
+function resultsCsv(j){
+  var q = function(v){ v = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var rows = [["Post", "Status", "Live since", "URL", "Views", "Clicks to listing", "Enquiries", "Bookings"]];
+  (j.posts || []).forEach(function(p){ rows.push([p.title, p.status, p.published_at ? String(p.published_at).slice(0, 10) : "", p.url ? location.origin + p.url : "", p.views, p.clicks, p.enquiries, p.bookings]); });
+  rows.push([]); rows.push(["Day", "", "", "", "Views", "Clicks to listing", "Enquiries", "Bookings"]);
+  (j.days || []).forEach(function(d){ rows.push([d.day, "", "", "", d.views, d.clicks, d.enquiries || 0, d.bookings || 0]); });
+  return rows.map(function(r){ return r.map(q).join(","); }).join("\r\n");
 }
 
 /* ---------------- events ---------------- */
@@ -339,6 +349,10 @@ function onClick(e){
     }, function(e2){ b.disabled = false; out.innerHTML = '<div class="msg err">' + esc(e2.message) + "</div>"; });
     return;
   }
+  if (b.hasAttribute("data-csv")){ var rj = RESULTS[l.id]; if (!rj) return;
+    var blob = new Blob(["\ufeff" + resultsCsv(rj)], {type: "text/csv;charset=utf-8"}), a2 = document.createElement("a");
+    a2.href = URL.createObjectURL(blob); a2.download = "boost-results-" + (rj.listing && rj.listing.slug || l.id) + "-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a2); a2.click(); setTimeout(function(){ URL.revokeObjectURL(a2.href); a2.remove(); }, 1000); return; }
   var rp = b.getAttribute("data-rmpost");
   if (rp){ if (!confirm("Remove this post? If it is live, it comes down with the next site update.")) return;
     api({action: "host_remove_page", page_id: +rp, removed: true}).then(function(){ loadResults(l); }, function(e3){ alert(e3.message); }); return; }

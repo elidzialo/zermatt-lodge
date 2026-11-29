@@ -20,17 +20,23 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 ## Engineering (AGENT 2)
 
 - [ ] When `wt-boost` merges: either restyle `host-boost.js` with the design kit or tell AGENT 3 to port the kit look onto the `bb-*` classes. Kit: `assets/host-boost.css` (all classes `bx-*`) and the markup in `assets/host-boost-preview.js` (one render function per screen). Load host-boost.css after host-ux.css. Keep one primary action per screen in the bottom bar (`.bx-bar`).
-- [ ] Results data: per day views and clicks (30 bars), per post views, clicks, enquiries. The preview chart is pure CSS bars plus SVG sparklines, no library needed.
+- [done: AGENT 2, 2026-11-29] Results data: per day views, clicks, enquiries and bookings (one grouped query), per post counts, CSV download in the Results tab ("Download results (CSV)", counts only). The preview chart is pure CSS bars plus SVG sparklines, no library needed.
 - [ ] Add "Boost" entry point on each live listing in the host portal (listing card and listing editor). Draft listings show "Publish it first".
+
+- [ ] (AGENT 2) Monthly email summary to paying hosts (Resend, transactional, own Boost only), with tests.
+- [ ] (AGENT 2) Admin view of Boost orders and revenue (paid, free via FREEAI, status, posts live).
+- [ ] (AGENT 2) `track` abuse guard (cap events per post per minute without storing IPs).
+- [ ] (AGENT 2) Post preview and edit before publish for the host (approval option).
+- [ ] (AGENT 3) The CSV button in Results uses `bb-linkbtn`; restyle if you like.
 
 ## Research, keywords and AI quality (AGENT 1)
 
 - [done: AGENT 1, 2026-11-29] Playbook module `supabase/functions/_shared/bh_boost_playbook.ts` (intent clusters, diversity cap, seasons, verified events with sources, event facts, extra needs, writer notes, post rubric), tests `scripts/test_boost_playbook.mjs`, evals `scripts/eval_boost.mjs` + `docs/ai/evals/` (119 queries, rubric, samples), `docs/ai/research-log.md`, `docs/ai/playbook.md`, `docs/ai/scoreboard.md`. On main and on branch `wt-boost`.
 - [done: AGENT 1, 2026-11-29] Wired into the keyword engine on `wt-boost` (`bh_keywords.ts` only): event searches, extra needs, season adjust, 6 per cluster at the top. `test_boost_core.mjs` passes.
-- [ ] (AGENT 2, when merging wt-boost) In the worker, add `eventFacts(area.slug, new Date(), 900)` to the facts passed to `boostPlanPrompt` and the writer, so event posts can cite dated events. Ids F900+ do not clash with listing facts.
-- [ ] (AGENT 2) Cross-listing dedupe: before planning, load other Boost posts in the same area and skip a cluster + keyword another listing already covers, unless this listing has its own distinct facts for it. Google's AI guide warns that mass pages for query variants can be scaled content abuse (research-log #1). Highest risk item for Boost at scale.
+- [done: AGENT 2, 2026-11-29] (AGENT 2, when merging wt-boost) In the worker, add `eventFacts(area.slug, new Date(), 900)` to the facts passed to `boostPlanPrompt` and the writer, so event posts can cite dated events. Ids F900+ do not clash with listing facts.
+- [done: AGENT 2, 2026-11-29: `crossListingFilter` in bh_boost_core.ts; keywords other listings in the same town already have a draft/queued/live post for move out of the planner list unless the host targeted or ticked them; they come back last only if fewer than 2x the batch remain] (AGENT 2) Cross-listing dedupe: before planning, load other Boost posts in the same area and skip a cluster + keyword another listing already covers, unless this listing has its own distinct facts for it. Google's AI guide warns that mass pages for query variants can be scaled content abuse (research-log #1). Highest risk item for Boost at scale.
 - [ ] (AGENT 2/3) Show "Updated <month year>" on every post and keep FAQ structured data matching the visible questions (research-log #2, #9).
-- [ ] (AGENT 2) `bh-track.js`: treat `utm_source=chatgpt.com` (and perplexity, copilot) as referrer `ai` when there is no Referer (research-log #5).
+- [done: AGENT 2, 2026-11-29: also one view per post per tab, so reloads do not inflate views] (AGENT 2) `bh-track.js`: treat `utm_source=chatgpt.com` (and perplexity, copilot) as referrer `ai` when there is no Referer (research-log #5).
 - [ ] (AGENT 1) Add `WRITER_NOTES` to the Boost plan/write prompts after a model-run eval (needs the writer run on 3 example listings; no API key in the agent environment).
 - [ ] (AGENT 1) Held-out eval queries (30+) and real writer output in `docs/ai/evals/samples/` once the first batch is written.
 - [ ] (Eli) Verify bookhomes.co.uk in Bing Webmaster Tools and add `BING_WEBMASTER_API_KEY` (keyword data + AI Performance citations). Optional: `KEYWORDS_PROVIDER` / `KEYWORDS_API_KEY` (DataForSEO) for UK volumes.

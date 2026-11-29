@@ -21,9 +21,10 @@ import {
 } from "../_shared/bh_seo_core.ts";
 import {
   airbnbPrompt, type AreaInfo, areaFacts, BATCH, BOOST_AUDIENCES, BOOST_PACKAGES, boostPlanPrompt, type BoostSettings, cleanSettings, dedupeKey,
-  hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES,
+  crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
+import { eventFacts } from "../_shared/bh_boost_playbook.ts";
 
 const ACTIVE = ["paid", "needs_setup", "researching", "planning", "writing", "host_review", "admin_review", "publishing", "published", "failed"];
 const money = (p: number) => "£" + (p / 100).toFixed(2).replace(/\.00$/, "");
@@ -447,8 +448,11 @@ function longLetFacts(l: Row, start: number): Fact[] {
 async function boostFacts(l: Row, s: BoostSettings, answers: Row): Promise<Fact[]> {
   const facts = buildFacts(l, { ...(answers || {}), guests: s.audiences.map((a) => BOOST_AUDIENCES[a].seo) });
   const more = [...longLetFacts(l, facts.length + 1)];
-  more.push(...areaFacts(matchArea(await areas(), l), facts.length + more.length + 1));
+  const area = matchArea(await areas(), l);
+  more.push(...areaFacts(area, facts.length + more.length + 1));
   more.push(...promptFact(s, facts.length + more.length + 1));
+  // Verified, dated upcoming events for the area (AGENT 1 playbook), ids F900+ so they never clash with listing facts.
+  more.push(...eventFacts(area?.slug || String(l.city || l.area || ""), new Date(), 900).map((e) => ({ id: e.id, label: e.label, text: e.text, source: "area" as const })));
   return [...facts, ...more];
 }
 function kwKeys() {
@@ -599,10 +603,12 @@ async function boostResults(req: Request, b: Record<string, unknown>) {
     from bookhomes.seo_pages p left join bookhomes.boost_events e on e.page_id = p.id and e.created_at > now() - interval '30 days'
     where p.listing_id = ${l.id} and p.status in ('published', 'queued', 'draft', 'unpublished')
     group by p.id order by p.status = 'published' desc, views desc, p.published_at desc nulls last, p.position limit 200`;
-  const days = await sql`select to_char(d, 'YYYY-MM-DD') as day,
-      (select count(*)::int from bookhomes.boost_events e where e.listing_id = ${l.id} and e.event = 'view' and e.created_at >= d and e.created_at < d + interval '1 day') as views,
-      (select count(*)::int from bookhomes.boost_events e where e.listing_id = ${l.id} and e.event = 'click' and e.created_at >= d and e.created_at < d + interval '1 day') as clicks
-    from generate_series(date_trunc('day', now()) - interval '29 days', date_trunc('day', now()), interval '1 day') d order by d`;
+  const days = await sql`with e as (select date_trunc('day', created_at) d, event from bookhomes.boost_events
+        where listing_id = ${l.id} and created_at >= date_trunc('day', now()) - interval '29 days')
+    select to_char(g, 'YYYY-MM-DD') as day, count(e.*) filter (where e.event = 'view')::int as views, count(e.*) filter (where e.event = 'click')::int as clicks,
+      count(e.*) filter (where e.event = 'enquiry')::int as enquiries, count(e.*) filter (where e.event = 'booking')::int as bookings
+    from generate_series(date_trunc('day', now()) - interval '29 days', date_trunc('day', now()), interval '1 day') g left join e on e.d = g
+    group by g order by g`;
   const sources = await sql`select source, count(*)::int n from bookhomes.boost_events where listing_id = ${l.id} and event = 'view' and created_at > now() - interval '30 days' group by 1 order by 2 desc`;
   const t = (k: string) => posts.reduce((n: number, p: Row) => n + (p[k] || 0), 0);
   return jsonRes({
@@ -663,8 +669,9 @@ async function boostStep(o: Row, s: SeoSettings, key: string | undefined): Promi
   if (o.status === "planning") {
     const existing = (await sql`select title, keyword from bookhomes.seo_pages where listing_id = ${o.listing_id} and status <> 'removed'`).map((r: Row) => `${r.title}${r.keyword ? " (" + r.keyword + ")" : ""}`);
     const used = new Set((await sql`select lower(keyword) k from bookhomes.seo_pages where listing_id = ${o.listing_id} and keyword is not null`).map((r: Row) => r.k));
-    const kw = (o.keywords?.suggestions || []).map((x: { q: string }) => x.q).filter((q: string) => !used.has(q));
     const posts = Math.min(BATCH, o.pages_target - written);
+    const kw = crossListingFilter((o.keywords?.suggestions || []).map((x: { q: string }) => x.q).filter((q: string) => !used.has(q)),
+      await areaTakenKeys(l), bs, posts);
     if (posts <= 0) { await sql`update bookhomes.seo_orders set status = 'publishing', updated_at = now() where id = ${o.id}`; return "done"; }
     const p = boostPlanPrompt({ listingTitle: l.title, area: l.area || l.city, city: l.city || l.area, type: rentalType(l) === "long" ? `${l.property_type || "home"} to rent by the month` : l.property_type || "home",
       facts, keywords: kw, existing, posts, settings: bs });
@@ -729,6 +736,18 @@ async function boostStep(o: Row, s: SeoSettings, key: string | undefined): Promi
   }
   return "idle";
 }
+// Cross-listing dedupe (research-log #1, scaled content abuse): keywords other listings in the same town already have a
+// Boost post for are moved out of the planner list, unless the host targeted or ticked them. If that leaves too few
+// keywords for the batch, the taken ones go back at the end (the planner still sees this listing's own facts).
+async function areaTakenKeys(l: Row): Promise<Set<string>> {
+  const town = String(l.city || l.area || "").trim();
+  if (!town) return new Set();
+  const r = await sql`select distinct p.keyword from bookhomes.seo_pages p join bookhomes.listings x on x.id = p.listing_id
+    where p.listing_id <> ${l.id} and p.keyword is not null and p.status in ('draft', 'queued', 'published')
+      and lower(coalesce(x.city, x.area, '')) = lower(${town}) limit 2000`;
+  return new Set(r.map((x: Row) => dedupeKey(String(x.keyword))));
+}
+
 // Publishing Boost orders: plan the next batch when about a week of posts is left (or when the host has added detail).
 async function boostNextBatch() {
   const rows = await sql`select o.id, o.pages_target, o.batch_no, o.last_plan_at, s.updated_at as settings_at,
