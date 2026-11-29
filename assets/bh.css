@@ -784,3 +784,10 @@ details>p{margin-top:10px;color:var(--ink-2)}
 .ct-faq summary{font-weight:600;cursor:pointer}
 .ct-faq p{margin:8px 0 0}
 @media (max-width:600px){.page .acards.hcards{grid-template-columns:1fr}}
+/* BookHomes AI promo card (/hosts, /become-a-host) */
+.ai-promo{display:flex;gap:16px;align-items:center;border-radius:16px;padding:18px 20px;margin:24px 0;text-decoration:none;color:#fff;background:linear-gradient(120deg,#0f2a20,#1f4d3a 60%,#2c6a50)}
+.ai-promo .ic{width:34px;height:34px;color:#f3c58c}
+.ai-promo b{display:block;font-size:17px}
+.ai-promo small{display:block;color:#cfe0d6;font-size:14px;margin-top:2px}
+.ai-promo .go{margin-left:auto;font-weight:700;white-space:nowrap}
+@media (max-width:760px){.ai-promo{flex-wrap:wrap}.ai-promo .go{margin-left:0}}

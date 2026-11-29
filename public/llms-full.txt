@@ -329,6 +329,16 @@ Local guides from Book Homes. Each guide has a short quick answer at the top and
 - Sync Your Airbnb Calendar With Another Site (iCal Guide): https://bookhomes.co.uk/guides/sync-airbnb-calendar-with-another-site
 - Void Period Short Lets: A Guide for UK Landlords: https://bookhomes.co.uk/guides/void-period-short-lets-for-landlords
 
+### For hosts: AI search and visibility
+
+- AI Search for Holiday Lets Explained: https://bookhomes.co.uk/guides/ai-search-for-holiday-lets-explained
+- Google AI Overviews and Short Lets: What Hosts Need to Know: https://bookhomes.co.uk/guides/google-ai-overviews-and-short-lets
+- How to Get Your Airbnb Recommended by ChatGPT (2026): https://bookhomes.co.uk/guides/how-to-get-airbnb-recommended-by-chatgpt-2026
+- llms.txt for Small Accommodation Websites: Worth It?: https://bookhomes.co.uk/guides/llms-txt-for-small-accommodation-websites
+- Perplexity and Holiday Let Discovery: https://bookhomes.co.uk/guides/perplexity-and-holiday-let-discovery
+- Structured Data for Holiday Rentals (VacationRental Schema): https://bookhomes.co.uk/guides/structured-data-for-holiday-rentals-vacationrental-schema
+- Writing Listing Descriptions AI Assistants Understand: https://bookhomes.co.uk/guides/writing-listing-descriptions-ai-assistants-understand
+
 ### Neighbourhoods, food and more
 
 - Aintree Area Guide: Racecourse, Canal and Retail Park: https://bookhomes.co.uk/guides/aintree-area-guide
@@ -436,5 +446,6 @@ Local guides from Book Homes. Each guide has a short quick answer at the top and
 - FAQ: https://bookhomes.co.uk/zermatt-lodge#faq
 - Guest terms: https://bookhomes.co.uk/terms/guests
 - Host terms: https://bookhomes.co.uk/terms/hosts
+- BookHomes AI (AI visibility tool for short-let hosts on any platform): https://bookhomes.co.uk/ai and pricing https://bookhomes.co.uk/ai/pricing
 - Privacy: https://bookhomes.co.uk/privacy
 - Sitemap: https://bookhomes.co.uk/sitemap.xml

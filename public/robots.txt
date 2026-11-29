@@ -16,6 +16,7 @@ User-agent: Claude-SearchBot
 User-agent: Claude-User
 User-agent: PerplexityBot
 User-agent: Perplexity-User
+User-agent: Meta-WebIndexer
 User-agent: *
 Allow: /
 Disallow: /api/

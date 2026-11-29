@@ -195,6 +195,8 @@ def write_all(listings=None):
     write("stays/review/index.html", text_page("/stays/review", "Review your stay | Book Homes", "Review your stay.", REVIEW, robots="noindex, nofollow"))
     import bh_hosts  # /become-a-host and /hosts/* (host acquisition pages, 25 Nov 2026)
     host_urls = bh_hosts.write_all(listings)
+    import bh_ai  # /ai marketing pages for BookHomes AI (29 Nov 2026); the app at /ai/app is built separately
+    host_urls += bh_ai.write_all()
     write("terms/hosts/index.html", text_page("/terms/hosts", "Host terms (draft) | Book Homes", "Plain-English terms for hosts listing a home on Book Homes: listings, bookings, payouts, cancellations and fees. Draft.", TERMS_HOSTS))
     write("terms/guests/index.html", text_page("/terms/guests", "Guest terms (draft) | Book Homes", "Plain-English terms for guests booking a home on Book Homes: price, booking, cancellations, your stay, reviews and what to do if there is a problem. Draft.", TERMS_GUESTS))
     write("trips/index.html", trips_page())

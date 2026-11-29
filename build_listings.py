@@ -53,7 +53,7 @@ EMAIL = _SITE_CONTACT.get("email", "")
 # Top-level paths a listing can never take (also enforced in the bookhomes-host / bookhomes-admin functions).
 RESERVED = {"guides", "host", "admin", "stays", "api", "terms", "privacy", "become-a-host", "booking", "booked", "review",
             "assets", "kosher", "kosher-homes", "login", "search", "about", "contact", "help", "sitemap", "robots", "llms",
-            "listing", "listings", "data", "public", "saved", "stays-in", "areas", "contractors", "wishlists", "trips", "hosts", "index", "booking-confirmed", "booking-cancelled", "favicon"}
+            "listing", "listings", "data", "public", "saved", "stays-in", "areas", "contractors", "wishlists", "trips", "hosts", "ai", "index", "booking-confirmed", "booking-cancelled", "favicon"}
 
 HOME_TITLE = "Holiday Homes in Manchester & Liverpool | Book Homes"  # build() rewrites from live areas
 HOME_DESC = ("Whole holiday homes in Manchester, Prestwich and Liverpool, booked direct. Kosher-friendly, no booking fees. "
@@ -420,7 +420,7 @@ def menu_html():
     contact = ("<hr>" + contact) if contact else ""
     return (f'<div class="umenu"><button type="button" class="ubtn" id="umBtn" aria-haspopup="true" aria-expanded="false" aria-controls="umList" aria-label="Menu">'
             f'{icon("menu")}<span class="uav">{icon("user")}</span></button>'
-            f'<div class="umlist" id="umList" hidden><a href="/host"><b>Log in</b></a><a href="/become-a-host">List your property</a><hr>'
+            f'<div class="umlist" id="umList" hidden><a href="/host"><b>Log in</b></a><a href="/become-a-host">List your property</a><a href="/ai">BookHomes AI</a><hr>'
             f'<a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/saved">Saved homes</a><a href="/guides">Guides</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a>{contact}</div></div>')
 
 
@@ -428,7 +428,7 @@ def header(kind="page"):
     """Logo left, 'List your property' and the menu right. kind="page" | "listing" (hidden on phones; the photo carousel has its own buttons)."""
     return f"""<header class="hd hd-{kind}"><div class="wrap hd-row">
   <a class="logo" href="/" aria-label="Book Homes home">{LOGO}<span class="wm">Book<b>Homes</b></span></a>
-  <div class="hd-r"><a class="hostlink" href="/become-a-host">List your property</a>{menu_html()}</div>
+  <div class="hd-r"><a class="hostlink ailink" href="/ai">BookHomes AI</a><a class="hostlink" href="/become-a-host">List your property</a>{menu_html()}</div>
 </div></header>
 """
 
@@ -473,7 +473,7 @@ def footer():
     return f"""<footer class="ft"><div class="wrap">
   <div class="ft-cols{' ft-4' if wo_html else ''}">
     <div><h2 class="ft-wm">Book<b>Homes</b></h2><a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a><a href="/zermatt-lodge">Zermatt Lodge, Liverpool</a><a href="/guides">Liverpool guides</a></div>
-    <div><h2>Hosting</h2><a href="/hosts">Host with us</a><a href="/become-a-host">List your property</a><a href="/host">Host login</a><a href="/terms/hosts">Host terms</a></div>
+    <div><h2>Hosting</h2><a href="/hosts">Host with us</a><a href="/become-a-host">List your property</a><a href="/ai">BookHomes AI</a><a href="/host">Host login</a><a href="/terms/hosts">Host terms</a></div>
     <div><h2>Support</h2>{sup}<a href="/terms/guests">Guest terms</a><a href="/privacy">Privacy</a></div>
     {wo_html}
   </div>
@@ -799,7 +799,7 @@ def home_page(listings, guides, path="/", preset=None, title=HOME_TITLE, desc=HO
   <div class="wrap top-row">
     <a class="logo" href="/" aria-label="Book Homes home">{LOGO}<span class="wm">Book<b>Homes</b></span></a>
     <div class="top-mid">{pill}<button type="button" class="iconbtn fbtn-m" data-filters aria-label="Filters">{icon("sliders")}<span class="fcount" hidden></span></button></div>
-    <div class="hd-r"><a class="hostlink" href="/become-a-host">List your property</a>{menu_html().replace('id="umBtn"', 'id="umBtn2"').replace('id="umList"', 'id="umList2"').replace('aria-controls="umList"', 'aria-controls="umList2"')}</div>
+    <div class="hd-r"><a class="hostlink ailink" href="/ai">BookHomes AI</a><a class="hostlink" href="/become-a-host">List your property</a>{menu_html().replace('id="umBtn"', 'id="umBtn2"').replace('id="umList"', 'id="umList2"').replace('aria-controls="umList"', 'aria-controls="umList2"')}</div>
   </div>
   <div class="wrap top-search">{bar}</div>
   <div class="catbar"><div class="wrap catbar-in">

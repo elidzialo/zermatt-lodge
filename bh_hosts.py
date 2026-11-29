@@ -13,6 +13,7 @@ import json
 
 import build_listings as B
 import bh_areas
+import bh_ai
 from bh_icons import icon
 
 KOSHER = B.KOSHER_COMMISSION_TEXT
@@ -122,6 +123,7 @@ def become_a_host(listings):
     body = f"""<section class="hero2"><p class="eyebrow">For Airbnb hosts in the UK</p><h1 class="serif">List your Airbnb on Book Homes in 2 minutes</h1>
 <p>Paste your Airbnb link and we copy your listing into a draft: title, description, rooms, amenities and photos. Keep your Airbnb listing too: calendar sync closes booked dates on both sites.</p>
 <a class="btn" href="{SIGNUP}">Import my Airbnb listing</a> <a class="btn ghost" href="/host">Host login</a></section>
+{bh_ai.promo_card()}
 <h2>How it works</h2>
 {steps_html()}
 <div class="feat">{tiles}</div>
@@ -300,6 +302,7 @@ def hosts_index(listings):
 <p class="lead-p">A UK booking site for whole homes and private rooms. Keep your listings where they are and add Book Homes too: import from Airbnb in one click, keep your calendars in sync, and pay commission only when a guest books here.</p>
 <p class="hcta"><a class="btn" href="{SIGNUP}">List your home in 2 minutes</a></p>
 <h2>Which sounds like you?</h2><ul class="acards hcards">{cards}</ul>
+{bh_ai.promo_card()}
 <h2>How it works</h2>
 {steps_html()}
 <p>No sign-up or monthly fee. Commission is {STD} per booking ({KOSHER} for kosher hosts), plus Stripe's card fee from your share. Guests pay no booking fee. <a href="/become-a-host">How it works and what it costs</a>.</p>
