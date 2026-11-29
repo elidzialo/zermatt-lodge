@@ -248,6 +248,10 @@ open(_l, "w", encoding="utf-8").write(_txt)
 # Marketplace: "/" (all listings), /<slug> listing pages, kosher landing, host landing, legal pages (build_listings.py)
 urls += build_listings.build()
 
+# BookHomes AI: published host profiles (/ai/p/<slug>, rendered by api/ai-profile.js) go in the sitemap and llms.txt
+import bh_ai_site
+urls += bh_ai_site.build(build_listings.supabase_config(), DOMAIN)
+
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 # lastmod: each guide's own last_updated; other pages get the newest guide date (keeps the build deterministic)
 _lm = {f"{DOMAIN}/guides/{sl}": str(m.get("last_updated") or "") for sl, (m, _) in pages.items()}
@@ -268,6 +272,12 @@ for rel in [f"{INDEXNOW_KEY}.txt", "googled6ee9c134120fba4.html", "googlec5a5ee6
     src = os.path.join(ROOT, rel); dst = os.path.join(PUB, rel)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     (shutil.copytree if os.path.isdir(src) else shutil.copy2)(src, dst)
+# BookHomes AI app (/ai/app); the /ai marketing pages are copied with "ai" when that folder is in the list above
+if os.path.isdir(os.path.join(ROOT, "ai", "app")):
+    shutil.copytree(os.path.join(ROOT, "ai", "app"), os.path.join(PUB, "ai", "app"), dirs_exist_ok=True)
+    _ap = os.path.join(PUB, "ai", "app", "index.html")  # content-hash ?v= so the app updates at once (assets with ?v are cached a year)
+    _a = re.sub(r'/assets/(ai-app\.(?:js|css))\?v=[^"\']*', lambda m: f"/assets/{m.group(1)}?v={build_listings.asset_v(m.group(1))}", open(_ap, encoding="utf-8").read())
+    open(_ap, "w", encoding="utf-8").write(_a)
 # Listing pages live at the site root: listings/<slug>/index.html -> public/<slug>/index.html (/<slug>)
 for d in sorted(glob.glob(os.path.join(ROOT, "listings", "*"))):
     dst = os.path.join(PUB, os.path.basename(d))

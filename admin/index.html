@@ -459,6 +459,7 @@ button.stat:hover{border-color:#ccc;box-shadow:0 4px 14px rgba(0,0,0,.06)}
     <button type="button" role="tab" data-tab="mpbookings" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Bookings</button>
     <button type="button" role="tab" data-tab="mppayouts" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 7c0-2.2-1.8-4-4-4s-4 1.8-4 4v14"/><path d="M6 21h12M6 13h8"/></svg>Payouts<span class="newb hidden" id="mpPayN"></span></button>
     <button type="button" role="tab" data-tab="mpseo" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6M11 8v6"/></svg>SEO Boost<span class="newb hidden" id="mpSeoN"></span></button>
+    <button type="button" role="tab" data-tab="mpai" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI customers</button>
     <p class="grp">Insights</p>
     <a href="/admin/messages/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/></svg>Guest messages</a>
     <a href="/admin/feedback/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Feedback and bugs</a>
@@ -627,6 +628,7 @@ button.stat:hover{border-color:#ccc;box-shadow:0 4px 14px rgba(0,0,0,.06)}
       <div class="card"><h2>Users</h2><div class="tools"><input type="search" data-search="#mpUsers" placeholder="Search name or email" aria-label="Search name or email"></div><div id="mpUsers" class="list"></div></div>
     </section>
     <section data-panel="mpseo" class="hidden"><div id="seoAdmin"><div class="card"><p class="muted">Loading...</p></div></div></section>
+    <section data-panel="mpai" class="hidden"><div id="aiAdmin"><div class="card"><p class="muted">Loading...</p></div></div></section>
     <section data-panel="mpsettings" class="hidden">
       <div class="card"><h2>Commission</h2><div id="mpSetMsg"></div>
         <form id="mpCommission" novalidate><label class="f">Standard commission (% of each booking)<input type="number" id="mpPct" min="0" max="50" step="0.5"></label><button class="btn" type="submit">Save</button></form>
@@ -959,7 +961,7 @@ $("#signOutAll").addEventListener("click", function(){
 });
 
 /* ---------- tabs (sidebar) ---------- */
-var TITLES = {mpseo: ["SEO Boost", "Paid guide pages: orders, keywords, pages to approve, refunds"], mpover: ["Overview", "Everything across Book Homes"], mplistings: ["Listings", "Approve new homes and check edits"], mphosts: ["Hosts", "Who is connected to payouts, details, and account tools"],
+var TITLES = {mpseo: ["SEO Boost", "Paid guide pages: orders, keywords, pages to approve, refunds"], mpai: ["AI customers", "BookHomes AI accounts, plans, MRR and credits"], mpover: ["Overview", "Everything across Book Homes"], mplistings: ["Listings", "Approve new homes and check edits"], mphosts: ["Hosts", "Who is connected to payouts, details, and account tools"],
   mpbookings: ["Bookings", "Every booking on every home, including Zermatt Lodge"], mppayouts: ["Payouts", "What hosts are owed and what has been paid"], mpusers: ["Users", "Invite hosts and admins, change roles"],
   emails: ["Emails", "Every email the system sent, and any that failed"], mpsettings: ["Settings", "Commission, Stripe Connect and the change log"],
   dash: ["Zermatt Lodge today", "Arrivals, departures and sync health"], bookings: ["Direct bookings", "Zermatt Lodge bookings made on this website"], calendar: ["Calendar", "Zermatt Lodge: direct bookings, channel blocks and your blocks"],
@@ -1785,6 +1787,7 @@ function deleteHost(h){
 <script src="/assets/admin-bank.js?v=817b2340" defer></script>
 <script src="/assets/admin-ops.js?v=d114ecd5" defer></script>
 <script src="/assets/admin-seo.js?v=ef1c2fe6" defer></script>
+<script src="/assets/admin-ai.js?v=1" defer></script>
 <script src="/assets/bh-feedback.js?v=063b82dd" defer></script>
 </body>
 </html>
