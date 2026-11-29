@@ -179,7 +179,35 @@ onShow("mpover", function(){ loadDash(false); });
    ===================================================================================================== */
 var LS = {rows: null, f: "pending", q: "", sel: {}};
 var LST = {draft: ["half plain", "Draft"], pending: ["wait", "Waiting for approval"], approved: ["ok", "Live"], rejected: ["bad", "Changes asked"], paused: ["not", "Paused"], archived: ["del", "Deleted"]};
-var LF = [["pending", "Waiting"], ["", "All"], ["approved", "Live"], ["featured", "Featured"], ["edited", "Edited since approval"], ["paused", "Paused"], ["rejected", "Changes asked"], ["draft", "Drafts"], ["archived", "Deleted"]];
+var LF = [["pending", "Waiting"], ["", "All"], ["approved", "Live"], ["featured", "Featured"], ["edited", "Edited since approval"], ["paused", "Paused"], ["rejected", "Changes asked"], ["draft", "Drafts"], ["archived", "Deleted"], ["rank", "Ranking"]];
+/* Ranking view (29 Nov 2026, docs/RANKING.md): live listings in the order guests see them, with the score parts that explain why */
+var RK = {rows: null, busy: false};
+var RKP = [["conversion", "Booking rate"], ["bookings", "Bookings"], ["reviews", "Reviews"], ["quality", "Listing quality"], ["price", "Price"], ["response", "Replies"], ["calendar", "Calendar"]];
+function loadRank(refresh){
+  if (RK.busy) return; RK.busy = true;
+  return api({action: refresh ? "rank_refresh" : "rank_list"}).then(function(j){ RK.rows = j.rows || []; RK.busy = false; drawLs(); if (refresh) toast("Ranking recalculated"); })
+    .catch(function(e){ RK.busy = false; $("#aoLsList").innerHTML = '<div class="err">' + esc(e.message) + "</div>"; });
+}
+function rankHtml(){
+  if (!RK.rows) return '<p class="zero">Loading...</p>';
+  var q = LS.q, rows = RK.rows.filter(function(r){ return !q || ("#" + r.id + " " + [r.title, r.city, r.slug, r.host_name].join(" ")).toLowerCase().indexOf(q) >= 0; });
+  var at = RK.rows.length && RK.rows[0].computed_at ? tfmt(RK.rows[0].computed_at) : "-";
+  return '<p class="muted" style="font-size:13px;margin:4px 0 10px">Featured homes (your own host accounts, or featured here) come first, then by rank score = score + new boost + daily shuffle. Last worked out ' + esc(at) +
+    '. <button type="button" class="btn ghost sm" id="aoRkRefresh">Recalculate now</button> <a href="/how-we-rank" target="_blank" rel="noopener">Public explanation</a></p>' +
+    (rows.length ? rows.map(function(r){
+      var c = r.components || {}, pen = c.penalties || {};
+      var parts = RKP.map(function(p){ var x = c[p[0]] || {}; return '<span title="' + esc(x.info || "") + '">' + esc(p[1]) + " <b>" + esc(x.pts == null ? "-" : x.pts) + "</b>/" + esc(x.max || "") + "</span>"; }).join(" · ");
+      var pens = Object.keys(pen).map(function(k){ return esc(k.replace(/_/g, " ")) + " -" + esc(pen[k]); }).join(", ");
+      var why = RKP.map(function(p){ var x = c[p[0]] || {}; return x.info ? esc(p[1]) + ": " + esc(x.info) : ""; }).filter(Boolean).join("; ");
+      return '<div class="ao-row" data-id="' + esc(r.id) + '"><span style="font-weight:800;font-size:18px;min-width:34px;text-align:right">' + esc(r.position == null ? "-" : r.position) + "</span>" +
+        "<span><b>" + esc(r.title || "Untitled") + ' <span class="muted" style="font-weight:500">#' + esc(r.id) + "</span></b><small>" + esc([r.city, r.host_name].filter(Boolean).join(" · ")) +
+        (r.rental_type === "long" ? " · Long-term let" : "") + "</small><small>" + parts + "</small>" +
+        "<small>New boost +" + esc(c.new_boost || 0) + " · shuffle +" + esc(c.shuffle || 0) + (pens ? " · penalties: " + pens : "") + "</small>" +
+        '<small class="muted">' + why + "</small></span>" +
+        '<span class="rt"><b style="font-size:16px">' + esc(r.score == null ? "-" : (+r.score).toFixed(1)) + '</b><small>score</small><small>rank ' + esc(r.rank_score == null ? "-" : (+r.rank_score).toFixed(1)) + "</small>" +
+        (r.featured ? '<span class="ao-star">Featured' + (r.own ? " (own)" : "") + "</span>" : "") + (r.is_new ? '<span class="ao-star" style="color:var(--accent-ink)">New</span>' : "") + "</span></div>";
+    }).join("") : '<p class="zero">Nothing here.</p>');
+}
 function lsCard(){
   var sec = $('section[data-panel="mplistings"]'); if (!sec) return null;
   var c = $("#aoLs");
@@ -201,7 +229,8 @@ function lsCard(){
     $("#aoLsClear").addEventListener("click", function(){ LS.sel = {}; drawLs(); });
     $("#aoLsCsv").addEventListener("click", function(){ csvCall({action: "list_listings", limit: 500}, "bookhomes-listings-" + ukToday() + ".csv").catch(function(e){ toast(e.message); }); });
     c.addEventListener("click", function(e){
-      var ch = e.target.closest("#aoLsChips button"); if (ch){ LS.f = ch.getAttribute("data-v"); LS.sel = {}; drawLs(); return; }
+      var ch = e.target.closest("#aoLsChips button"); if (ch){ LS.f = ch.getAttribute("data-v"); LS.sel = {}; if (LS.f === "rank") RK.rows = null; drawLs(); return; }
+      if (e.target.closest("#aoRkRefresh")){ loadRank(true); return; }
       var bb = e.target.closest("[data-bulk]"); if (bb){ bulk(bb.getAttribute("data-bulk")); return; }
       if (e.target.matches("input[type=checkbox][data-sel]")){ var id = e.target.getAttribute("data-sel"); if (e.target.checked) LS.sel[id] = true; else delete LS.sel[id]; drawLs(); return; }
       var r = e.target.closest(".ao-row"); if (r && !e.target.closest("a,input,label")) openListing(+r.getAttribute("data-id"));
@@ -226,8 +255,15 @@ function lsShown(){
 }
 function drawLs(){
   if (!LS.rows || !lsCard()) return;
-  $("#aoLsChips").innerHTML = LF.map(function(f){ var n = LS.rows.filter(function(l){ return lsMatch(l, f[0]); }).length;
+  $("#aoLsChips").innerHTML = LF.map(function(f){ var n = f[0] === "rank" ? (RK.rows ? RK.rows.length : "") : LS.rows.filter(function(l){ return lsMatch(l, f[0]); }).length;
     return '<button type="button" data-v="' + f[0] + '" aria-pressed="' + (f[0] === LS.f) + '">' + esc(f[1]) + "<i>" + n + "</i></button>"; }).join("");
+  if (LS.f === "rank"){
+    $("#aoLsBar").classList.add("hidden"); $(".ao-all", lsCard()).classList.add("hidden");
+    $("#aoLsList").innerHTML = rankHtml();
+    if (!RK.rows) loadRank(false);
+    return;
+  }
+  $(".ao-all", lsCard()).classList.remove("hidden");
   var rows = lsShown(), nSel = Object.keys(LS.sel).length;
   $("#aoLsBar").classList.toggle("hidden", !nSel);
   $("#aoLsN").textContent = nSel + " selected";

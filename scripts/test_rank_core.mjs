@@ -150,6 +150,6 @@ assert.equal(Object.values(R.WEIGHTS).reduce((a, b) => a + b, 0), 100);
   const rs = R.rankAll([L(3), L(1, { featured: true }), L(2, { approved_days: 1 })], DAY);
   assert.deepEqual(rs.map((r) => r.position), [1, 2, 3]);
   for (const k of Object.keys(R.WEIGHTS)) { assert(rs[0].components[k].max === R.WEIGHTS[k]); assert.equal(typeof rs[0].components[k].info, "string"); }
-  assert(!JSON.stringify(rs).match(/[–—]/), "no en or em dashes in explanations");
+  assert(!JSON.stringify(rs).match(/[\u2013\u2014]/), "no en or em dashes in explanations");
 }
 console.log("rank core: all tests passed");

@@ -28,7 +28,7 @@ function card(l){
   var price = l.from_price ? '<span class="from">From</span> <b>£' + Math.round(l.from_price) + "</b> night" : "<b>Add dates</b> for prices";
   return '<article class="card" data-id="' + esc(l.id) + '"><div class="cph"><div class="track"><a class="sl" href="' + href + '">' +
     (ph.url ? '<img src="' + esc(ph.thumb || img(ph.url)) + '" alt="' + esc(ph.caption || l.title) + '" width="720" height="684" loading="lazy" decoding="async">' : "") +
-    '</a></div></div><a class="meta" href="' + href + '"><span class="l1"><b>' + esc(place) + '</b></span><span class="l2">' + esc(l.title) + '</span>' +
+    "</a></div>" + (l.featured ? '<span class="cbadge">Featured</span>' : l.is_new ? '<span class="cbadge new">New</span>' : "") + '</div><a class="meta" href="' + href + '"><span class="l1"><b>' + esc(place) + '</b></span><span class="l2">' + esc(l.title) + '</span>' +
     '<span class="l2">' + plural(l.bedrooms || 0, "bedroom") + " · " + plural(l.max_guests || 0, "guest") + '</span><span class="l2 l-d">No booking fees</span><span class="pr">' + price + "</span></a></article>";
 }
 fetch("/api/bh/listings?action=list", {headers: {"Accept": "application/json"}})

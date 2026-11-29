@@ -18,6 +18,7 @@ Optional per-listing extras (rooms, FAQ, external reviews...) live in data/listi
 House style: plain hyphens only, no fake reviews, no "was" prices, no street addresses.
 """
 import csv
+import datetime
 import glob
 import hashlib
 import html
@@ -580,6 +581,19 @@ def card_photos(l, extras):
     thumbs = {p.get("url"): p.get("thumb") for p in (l.get("photos") or []) if p.get("thumb")}
     return [{"url": p.get("url"), "caption": p.get("caption") or l["title"], **({"thumb": thumbs[p["url"]]} if thumbs.get(p.get("url")) else {})}
             for p in ph if p.get("url")][:5]
+
+
+def is_new_listing(l, today=None):
+    """Approved in the last 30 days (NEW_DAYS in bh_rank_core.ts): the "New" badge."""
+    a = l.get("approved_at")
+    if not a:
+        return False
+    try:
+        d = datetime.datetime.fromisoformat(str(a).replace("Z", "+00:00"))
+    except ValueError:
+        return bool(l.get("is_new"))
+    now = today or datetime.datetime.now(datetime.timezone.utc)
+    return 0 <= (now - d).total_seconds() < 30 * 86400
 
 
 def rank_key(l):
@@ -1505,6 +1519,7 @@ def build():
         l["tags"] = listing_tags(l)
         l["for"] = for_keys(l)
         l["card_photos"] = card_photos(l, extras)
+        l["is_new"] = is_new_listing(l)  # from approved_at, so a cached build never keeps "New" past 30 days
         if (extras.get(l["slug"]) or {}).get("hide_map"):
             l["lat"] = l["lng"] = None  # owner asked for no map pin or coordinates on the static pages (listing-extras.json)
             l["_hide_map"] = True
