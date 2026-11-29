@@ -16,6 +16,7 @@ import {
   aiKeywordPrompt, type AreaInfo, type BoostSettings, type KwCandidate, type KwScored, parseBing, parseDataForSeo, parseLines, parseSerpApi,
   scoreKeywords, seedsFor, siteCandidates, SOURCE_LABELS, type SourceNote,
 } from "./bh_boost_core.ts";
+import { diversify, eventCandidates, extraSeeds, seasonAdjust } from "./bh_boost_playbook.ts";
 
 export interface KeywordKeys {
   provider?: string; providerKey?: string; bing?: string; trends?: string;
@@ -36,7 +37,7 @@ async function getJson(fetcher: Fetch, url: string, init: RequestInit = {}): Pro
   return JSON.parse(t);
 }
 
-export async function research(l: J, s: BoostSettings, nearby: string[], area: AreaInfo | null, keys: KeywordKeys, fetcher: Fetch = fetch, opts: { delayMs?: number; claudeModel?: string } = {}): Promise<Research> {
+export async function research(l: J, s: BoostSettings, nearby: string[], area: AreaInfo | null, keys: KeywordKeys, fetcher: Fetch = fetch, opts: { delayMs?: number; claudeModel?: string; now?: Date } = {}): Promise<Research> {
   const seeds = seedsFor(l, s, nearby);
   const notes: SourceNote[] = [];
   const all: KwCandidate[] = [];
@@ -127,6 +128,11 @@ export async function research(l: J, s: BoostSettings, nearby: string[], area: A
   else note("ai", false, 0, "skipped: no AI key set");
   const site = siteCandidates(l, s, area);
   all.push(...site);
+  // Playbook (AGENT 1, bh_boost_playbook.ts): verified upcoming events for this area and season-aware extra needs.
+  const now = opts.now ?? new Date();
+  const ev = eventCandidates(area?.slug || String(l.city || l.area || ""), now);
+  all.push(...ev, ...extraSeeds(l, now).map((q) => ({ q, sources: ["site"] })));
+  notes.push({ id: "events", label: "Upcoming events (dated, sourced)", used: ev.length > 0, count: ev.length, note: ev.length ? "events inside their search window" : "no verified event in its search window" });
   note("site", true, site.length, "listing facts and BookHomes area data");
   if (!keys.providerKey || !["dataforseo", "serpapi"].includes(provider)) note("provider", false, 0, "skipped: no KEYWORDS_PROVIDER / KEYWORDS_API_KEY");
   if (provider !== "serpapi" || !keys.providerKey) note("trends", false, 0, keys.trends ? "skipped: the official Google Trends API is invite-only and not wired yet" : "skipped: no Trends access (works through SerpApi when set)");
@@ -134,8 +140,11 @@ export async function research(l: J, s: BoostSettings, nearby: string[], area: A
   note("search_console", false, 0, "not connected yet");
   if (s.targets.length) note("host", true, s.targets.length, "your target keywords");
 
-  const keywords = scoreKeywords(all, {
+  const scored = scoreKeywords(all, {
     area: String(l.area || l.city || ""), city, nearby, audiences: s.audiences, targets: s.targets, excludes: s.excludes, type: l.property_type,
-  });
+  }).map((k) => ({ ...k, score: Math.max(0, Math.min(100, k.score + Math.round(100 * seasonAdjust(k.q, now)))) }))
+    .sort((a, b) => b.score - a.score || a.q.localeCompare(b.q));
+  // One guest need per post: the planner sees at most 6 keywords per intent cluster first (Google: no pages per query variant).
+  const keywords = diversify(scored, 6);
   return { at: new Date().toISOString(), keywords, sources: notes, seeds };
 }
