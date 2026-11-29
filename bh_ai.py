@@ -2,15 +2,15 @@
 /ai/ai-search-for-holiday-lets, /ai/chatgpt-visibility-for-holiday-lets.
 
 Called by bh_pages.write_all(). Returns the sitemap URLs. The app itself lives at /ai/app and is built separately
-(never delete or write ai/app here). Checkout buttons: assets/bh-ai.js posts {plan} or {pack} to the
-bookhomes-ai-billing function and falls back to /ai/app?start=<plan>.
+(never delete or write ai/app here). Rebuilt 29 Nov 2026: BookHomes AI = Boost for BookHomes listings (docs/ai/BOOST.md).
+Prices come from BOOST_PACKAGES (supabase/functions/_shared/bh_boost_core.ts) via data/boost-packages.json.
 
 Copy rules (owner, 29 Nov 2026):
 - Never promise rankings, citations or bookings. We improve the signals AI engines and search use; results are not guaranteed.
 - No testimonials, customer counts, invented stats, "was" prices, urgency or scarcity. Example content is always labelled "Example".
 - Neutral about every platform (Airbnb, Booking.com, Vrbo, the AI engines): no disparaging, no logos or trademark styling.
 - We never log in to a host's Airbnb (or other) account and never message guests. Hosts paste a public link and approve everything.
-- Prices in GBP. VAT treatment not confirmed, so no VAT wording. Contact by email only (cs@zugati.co.uk), no phone numbers.
+- Prices in GBP. No VAT (Eli is not VAT registered). Contact by email only (cs@zugati.co.uk), no phone numbers.
 - Community safety rule (seo/next-posts.md) applies to any example copy: no community locations or details.
 - Every fact about Google, OpenAI, Perplexity, Anthropic, Microsoft or Meta is sourced and dated (SOURCES below).
 """
@@ -19,24 +19,41 @@ from bh_icons import icon
 
 CHECKED = "29 November 2026"
 APP = "/ai/app"
-FREE = APP + "?start=free"
 EMAIL = "cs@zugati.co.uk"
 ENGINES = ["ChatGPT", "Google AI Overviews", "Gemini", "Perplexity", "Claude", "Microsoft Copilot", "Meta AI"]
 
-PLANS = [
-    # key, name, price (GBP / month), unit, blurb, bullets
-    ("free", "Free", 0, "", "See where you stand.",
-     ["AI Visibility Score for 1 listing", "Your top fixes, in plain English", "No card needed"]),
-    ("pro", "Pro", 29, "per listing / month", "Fix it and keep it fixed.",
-     ["Everything in Free", "Weekly AI check across engines", "Optimised listing copy and AI answer pack",
-      "Public AI profile page with structured data", "Chat assistant", "100 credits a month for posts and ads"]),
-    ("autopilot", "Agent Autopilot", 99, "/ month add-on", "Let the agent do the weekly work.",
-     ["Add-on to Pro", "Agent plans and drafts your weekly tasks", "Refreshes copy and runs checks for you",
-      "Everything waits for your approval", "Uses your credits for posts and ads"]),
-]
-PACKS = [("200", 19), ("600", 49), ("1500", 99)]
-CREDITS = [("Social post (Facebook, Instagram and similar)", 1), ("Google Business Profile post", 1),
-           ("Meta ad set (copy and targeting ideas)", 3), ("Guide page about your area or stay", 5)]
+
+def _load_packages():
+    """Boost packages: live from bookhomes-seo (action=boost_packages), cached in data/boost-packages.json.
+    The one price config is BOOST_PACKAGES in supabase/functions/_shared/bh_boost_core.ts."""
+    import json
+    import os
+    import urllib.request
+    cache = os.path.join(B.ROOT, "data/boost-packages.json")
+    data = json.load(open(cache, encoding="utf-8"))
+    if os.environ.get("BH_LISTINGS_OFFLINE") != "1":
+        try:
+            req = urllib.request.Request("https://kddhkuwnkkjcnbjegsmc.supabase.co/functions/v1/bookhomes-seo?action=boost_packages",
+                                         headers={"Accept": "application/json", "User-Agent": "BookHomesBuild/1.0"})
+            with urllib.request.urlopen(req, timeout=10) as r:
+                live = json.loads(r.read().decode("utf-8")).get("packages")
+            if live and all("price_pence" in x for x in live):
+                if live != data["packages"]:
+                    data["packages"] = live
+                    json.dump(data, open(cache, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+        except Exception as e:  # offline or not deployed yet: use the cache
+            print(f"boost packages: live fetch failed ({e.__class__.__name__}); using data/boost-packages.json")
+    return data["packages"]
+
+
+PACKAGES = _load_packages()
+P30, P90 = PACKAGES[0], PACKAGES[1]
+
+
+def gbp(pence):
+    v = pence / 100
+    return f"£{v:.0f}" if v == int(v) else f"£{v:.2f}"
+
 
 SOURCES = {
     "g_ai": ("Google Search Central: AI features and your website (updated 10 December 2025)",
@@ -89,26 +106,18 @@ def crumbs_html(name):
     return f'<nav class="ai-crumbs" aria-label="Breadcrumb"><a href="/">Book Homes</a> › <a href="/ai">BookHomes AI</a> › <span>{esc(name)}</span></nav>'
 
 
-def plan_btn(key, label, ghost=False):
-    cls = "btn ghost" if ghost else "btn"
-    if key == "free":
-        return f'<a class="{cls}" href="{FREE}">{esc(label)}</a>'
-    return f'<a class="{cls}" href="{APP}?start={key}" data-plan="{key}">{esc(label)}</a>'
-
-
 def ctas(second=("See pricing", "/ai/pricing")):
     s = f'<a class="btn ghost" href="{second[1]}">{esc(second[0])}</a>' if second else ""
-    return f'<div class="ai-ctas"><a class="btn" href="{FREE}">Get your free AI score</a>{s}</div>'
+    return f'<div class="ai-ctas"><a class="btn" href="{APP}">Boost your listing</a>{s}</div>'
 
 
-def band(h="See how AI reads your listing", p="Paste your listing link. You get your AI Visibility Score and the first fixes in a few minutes. Free for one listing."):
+def band(h="List your home, then boost it", p="BookHomes AI writes guide and Q&A posts about your home and its area, published on bookhomes.co.uk and linking to your listing."):
     return (f'<section class="ai-sec"><div class="ai-w"><div class="ai-band"><h2>{esc(h)}</h2><p>{esc(p)}</p>'
             f'{ctas(("Pricing", "/ai/pricing"))}</div></div></section>')
 
 
 def page(path, title, desc, body, graph):
-    extra = (f'<link rel="stylesheet" href="/assets/bh-ai.css?v={B.asset_v("bh-ai.css")}">\n'
-             f'<script src="/assets/bh-ai.js?v={B.asset_v("bh-ai.js")}" defer></script>\n')
+    extra = f'<link rel="stylesheet" href="/assets/bh-ai.css?v={B.asset_v("bh-ai.css")}">\n'
     schema = {"@context": "https://schema.org", "@graph": graph}
     return (B.head(title, desc, path, schema=schema, extra=extra, body_class="ai", site_name="BookHomes AI")
             + B.header() + f'<main class="ai-main" id="content">{body}</main>\n' + B.footer() + B.end())
@@ -120,28 +129,21 @@ def webpage(path, name, desc, typ="WebPage"):
 
 
 # --------------------------------------------------------------------------- shared blocks
-def score_card():
-    """Example score ring. Clearly labelled as an example; not a real listing or a real result."""
-    score, r = 72, 52
-    full = 2 * 3.14159 * r
-    off = full * (1 - score / 100)
-    bars = [("Clear facts (rooms, beds, guests)", 90), ("Answers guests ask", 64), ("Area and nearby", 70), ("Found on the web", 55)]
-    bh = "".join(f'<div><span>{esc(n)}</span><span>{v}</span><i><b style="width:{v}%"></b></i></div>' for n, v in bars)
-    return f"""<div class="ai-score" role="img" aria-label="Example AI Visibility Score of {score} out of 100 for a made-up listing">
+def post_card():
+    """An example post, clearly labelled. Not a real listing or a real result."""
+    return f"""<div class="ai-score" role="img" aria-label="Example of a Boost post for a made-up home">
 <span class="ai-tag">Example</span>
-<div class="ai-ring"><div class="ai-ring-w"><svg viewBox="0 0 132 132" aria-hidden="true"><defs><linearGradient id="aiG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f4d3a"/><stop offset="1" stop-color="#e3a35a"/></linearGradient></defs>
-<circle class="tr" cx="66" cy="66" r="{r}"/><circle class="v" cx="66" cy="66" r="{r}" stroke-dasharray="{full:.1f}" stroke-dashoffset="{off:.1f}"/></svg>
-<span class="num">{score}<small>/100</small></span></div>
-<div><h3>AI Visibility Score</h3><p class="ai-small">A made-up 3-bedroom cottage, to show what the report looks like.</p></div></div>
-<div class="ai-bars">{bh}</div>
-<ul class="ai-fix"><li>{icon("check")}<span>Say how many beds are doubles, singles or sofa beds</span></li><li>{icon("check")}<span>Add parking, check-in time and step-free access</span></li><li>{icon("check")}<span>Answer the 10 questions guests ask AI most</span></li></ul>
+<div><h3>Parking and arrival at a 3-bedroom house in Whitby</h3><p class="ai-small">A Q&amp;A post on bookhomes.co.uk for a made-up home, to show the style.</p></div>
+<ul class="ai-fix"><li>{icon("check")}<span>Is there parking for a van? The host says the drive takes two cars or one van.</span></li>
+<li>{icon("check")}<span>How do I get in? Self check-in with a key safe from 3pm.</span></li>
+<li>{icon("check")}<span>Book this home: a clear link to the listing, with live prices.</span></li></ul>
 </div>"""
 
 
 STEPS = [
-    ("Add your listing link", "Paste the public link to your Airbnb, Booking.com, Vrbo or own-website listing. No logins to those sites, ever."),
-    ("Get your AI score and fixes", "We read your listing the way AI assistants and search engines do, score it out of 100 and list the fixes that matter most."),
-    ("BookHomes AI writes and publishes", "It drafts better copy, an answer pack and a public profile page for your home. You approve, then copy it to your listing or publish it."),
+    ("List your home on BookHomes", "Short stays and long-term lets. The basics take about 2 minutes, then finish the rest when you like."),
+    ("Pick a listing and press Boost", f"Choose Boost 30 ({gbp(P30['price_pence'])}) or Boost 3 months ({gbp(P90['price_pence'])}). Add keywords or tell BookHomes AI what you want, in plain words."),
+    ("Posts go live, about one a day", "BookHomes AI researches what guests search for and writes guide and Q&A posts from your facts. Book Homes checks them, then they go live and link to your listing."),
 ]
 
 
@@ -150,14 +152,12 @@ def steps_html():
 
 
 FEATURES = [
-    ("gauge", "AI Visibility Score", "One score out of 100 for how clearly AI engines can understand and recommend your home, with the reasons."),
-    ("search", "Weekly AI check", "Each week we ask guest-style questions across AI engines and show whether your home or website came up. What we saw, not a promise."),
-    ("book", "Optimised listing copy", "Clear, honest titles and descriptions with the facts AI assistants look for. Written for guests first."),
-    ("chat", "AI answer pack", "Short, factual answers to the questions guests ask: parking, beds, check-in, accessibility, what is nearby."),
-    ("link", "Public AI profile page", "A fast page about your home on bookhomes.co.uk with clean schema.org structured data and a link to where guests book."),
-    ("sparkle", "Posts and Meta ad copy", "Social posts, Google Business Profile posts and Meta ad sets drafted from your listing, using credits."),
-    ("users", "Chat assistant", "Ask questions about your listing, your score or a guest message, and get a draft back in seconds."),
-    ("bolt", "Agent Autopilot", "An agent that plans and drafts your weekly tasks, runs the checks and queues everything for your approval."),
+    ("search", "Keyword research for you", "Google suggestions, questions guests ask AI assistants and your own listing facts, scored and sorted. Tick the ones you want."),
+    ("book", "Guide and Q&A posts", "Each post answers real questions about your home and area: parking, getting there, who it suits, what is nearby."),
+    ("chat", "Tell it what you want", "A Prompt box: for example \"focus on Christmas family stays and parking for vans\". It is saved and used for every post."),
+    ("link", "Every post links to your listing", "Posts live on bookhomes.co.uk with clean structured data, and each one has a clear button to book or enquire."),
+    ("gauge", "Results you can see", "Views, clicks to your listing, enquiries and bookings for each post over the last 30 days. Cookie-free counting."),
+    ("check", "Facts only", "Posts are written only from your listing, your own words and our area guides. Anything we cannot back up is left out."),
 ]
 
 
@@ -165,222 +165,170 @@ def features_html():
     return '<ul class="ai-feat">' + "".join(f"<li>{icon(i)}<h3>{esc(t)}</h3><p>{esc(d)}</p></li>" for i, t, d in FEATURES) + "</ul>"
 
 
-WHO = [
-    ("/ai/for-airbnb-hosts", "Airbnb, Booking.com and Vrbo hosts", "One home or a few. Keep listing where you list now, and be easier for AI to recommend."),
-    ("/ai/for-property-managers", "Property managers", "Many listings, one dashboard. Scores, fixes and drafts for every home you manage."),
-    ("/ai/for-property-managers#serviced-accommodation", "Serviced accommodation operators", "Work stays, relocations and longer bookings, described so AI can match them to the right guest."),
-    ("/ai/for-airbnb-hosts#contractor-stays", "Contractor-stay hosts", "Van parking, separate beds, desks and wifi: the facts crews and bookers ask AI about."),
-]
-
-
-def who_html():
-    return '<div class="ai-who">' + "".join(f'<a href="{p}"><h3>{esc(t)}</h3><p>{esc(d)}</p><span class="more">Read more ›</span></a>' for p, t, d in WHO) + "</div>"
-
-
-def before_after():
-    return f"""<div class="ai-ba">
-<figure><figcaption>Example: before</figcaption><p>Gorgeous cosy cottage!! Perfect getaway, close to everything. Sleeps lots. Message me for details. Book now!</p></figure>
-<figure class="after"><figcaption>Example: after</figcaption><p>Three-bedroom stone cottage for up to 6 guests, a 10-minute walk from the village centre and train station. One king, one double and a twin room. Free parking for two cars on the drive, fast wifi with a desk, and self check-in from 3pm.</p>
-<ul><li>Facts first: guests, beds, parking, check-in</li><li>Distances you can check, no "close to everything"</li><li>No claims you cannot back up</li></ul></figure>
-</div>
-<p class="ai-small">Made-up listing to show the style. Your copy is written from your own listing and checked by you before you use it.</p>"""
-
-
 def pricing_cards():
     out = []
-    for key, name, price, unit, blurb, bullets in PLANS:
-        pr = "£0" if not price else f"£{price}"
-        lis = "".join(f"<li>{icon('check')}<span>{esc(b)}</span></li>" for b in bullets)
-        label = "Get your free AI score" if key == "free" else ("Start Pro" if key == "pro" else "Add Agent Autopilot")
-        out.append(f'<div class="ai-plan{" pop" if key == "pro" else ""}"><h3>{esc(name)}</h3><p class="ai-small">{esc(blurb)}</p>'
-                   f'<p class="pr">{pr} <small>{esc(unit)}</small></p><ul>{lis}</ul>{plan_btn(key, label, ghost=(key == "autopilot"))}</div>')
-    return '<div class="ai-plans">' + "".join(out) + '</div><p class="ai-small" style="margin-top:12px">Prices in GBP. Monthly plans, cancel anytime.</p>'
-
-
-def packs_html():
-    return '<div class="ai-packs">' + "".join(
-        f'<div class="ai-pack"><b>{n} credits</b><span class="muted">£{p}, one-off</span>'
-        f'<a class="btn ghost" href="{APP}?start=pack-{n}" data-pack="{n}">Buy {n} credits</a></div>' for n, p in PACKS) + "</div>"
-
-
-def credit_table():
-    rows = "".join(f"<tr><td>{esc(n)}</td><td>{c}</td></tr>" for n, c in CREDITS)
-    return f'<div class="tblwrap"><table class="ai-tbl"><tr><th>What the AI makes</th><th>Credits</th></tr>{rows}</table></div>'
+    for p in PACKAGES:
+        bul = [f"{p['posts']} guide and Q&A posts", p["blurb"], "Keyword research and the Prompt box", "Results for every post", "One-off payment, no subscription"]
+        lis = "".join(f"<li>{icon('check')}<span>{esc(b)}</span></li>" for b in bul)
+        save = f' <span class="ai-tag" style="position:static">Save {gbp(p["save_pence"])}</span>' if p.get("save_pence") else ""
+        out.append(f'<div class="ai-plan{" pop" if p["key"] == "boost90" else ""}"><h3>{esc(p["label"])}{save}</h3><p class="ai-small">{esc(p["blurb"])}</p>'
+                   f'<p class="pr">{gbp(p["price_pence"])} <small>one-off</small></p><ul>{lis}</ul><a class="btn{" ghost" if p["key"] == "boost30" else ""}" href="{APP}">Boost a listing</a></div>')
+    return ('<div class="ai-plans">' + "".join(out) + '</div><p class="ai-small" style="margin-top:12px">Prices in GBP. List your home on BookHomes first, then boost it. '
+            'Rankings are not guaranteed: search engines and AI assistants decide what they show.</p>')
 
 
 def promo_card():
     """Card linking to /ai, used on /hosts and /become-a-host (bh_hosts.py)."""
-    return (f'<a class="ai-promo" href="/ai">{icon("sparkle")}<span><b>New: BookHomes AI</b>'
-            f'<small>Get your listing found on Google and AI assistants like ChatGPT. Free AI score for any listing, on any site.</small></span>'
-            f'<span class="go">Get your score ›</span></a>')
+    return (f'<a class="ai-promo" href="/ai">{icon("sparkle")}<span><b>BookHomes AI Boost</b>'
+            f'<small>List your home, then let BookHomes AI write guide and Q&amp;A posts that link to it. From {gbp(P30["price_pence"])}, one-off.</small></span>'
+            f'<span class="go">See how it works ›</span></a>')
 
 
 def app_schema():
-    offers = [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "GBP", "description": "AI Visibility Score for 1 listing"},
-              {"@type": "Offer", "name": "Pro", "price": "29", "priceCurrency": "GBP", "description": "Per listing per month, 100 credits a month",
-               "priceSpecification": {"@type": "UnitPriceSpecification", "price": "29", "priceCurrency": "GBP", "unitText": "per listing per month",
-                                      "billingDuration": "P1M"}},
-              {"@type": "Offer", "name": "Agent Autopilot", "price": "99", "priceCurrency": "GBP", "description": "Monthly add-on to Pro",
-               "priceSpecification": {"@type": "UnitPriceSpecification", "price": "99", "priceCurrency": "GBP", "unitText": "per month",
-                                      "billingDuration": "P1M"}}]
-    offers += [{"@type": "Offer", "name": f"{n} credits", "price": str(p), "priceCurrency": "GBP", "description": "One-off credit pack"} for n, p in PACKS]
-    return {"@type": "SoftwareApplication", "@id": B.DOMAIN + "/ai#app", "name": "BookHomes AI", "url": B.DOMAIN + "/ai",
+    offers = [{"@type": "Offer", "name": p["label"], "price": f"{p['price_pence'] / 100:.0f}", "priceCurrency": "GBP", "description": p["blurb"] + ", one-off"} for p in PACKAGES]
+    return {"@type": "SoftwareApplication", "@id": B.DOMAIN + "/ai#app", "name": "BookHomes AI Boost", "url": B.DOMAIN + "/ai",
             "applicationCategory": "BusinessApplication", "operatingSystem": "Web browser",
-            "description": "AI visibility tool for short-let hosts: an AI Visibility Score, weekly checks across AI engines, optimised listing copy, an AI answer pack, a public profile page with structured data, posts and ad copy, and an approval-first agent.",
+            "description": "Boost for BookHomes listings: keyword research, then guide and Q&A posts about the home and its area published on bookhomes.co.uk and linking to the listing, with results per post.",
             "publisher": {"@type": "Organization", "name": "Book Homes", "url": B.DOMAIN + "/", "email": EMAIL},
             "offers": offers}
 
 
 # --------------------------------------------------------------------------- /ai
 FAQ_MAIN = [
-    ("Can you guarantee I rank on ChatGPT?",
-     "No, and nobody honestly can. AI engines decide for themselves what to show, and answers change from day to day. What we do is improve the signals they use: clear facts about your home, answers to the questions guests ask, a fast public page that search engines and AI crawlers can read, and consistent details across the web. Our weekly check shows what we saw, so you can judge for yourself."),
+    ("Can you guarantee my listing ranks on Google or ChatGPT?",
+     "No, and nobody honestly can. Search engines and AI assistants decide for themselves what to show, and answers change from day to day. Boost adds useful, accurate pages about your home and area that link to your listing, and shows you what they did."),
     ("Do I need to list on BookHomes?",
-     "No. BookHomes AI works for any short-let host on any site: Airbnb, Booking.com, Vrbo, your own website or a mix. Listing your home on the Book Homes marketplace is a separate, optional choice."),
-    ("Does it post for me?",
-     "It drafts, you approve. Posts, ad copy, listing copy and profile pages are drafts until you say yes. Nothing goes out in your name without your approval."),
-    ("Is it against Airbnb rules?",
-     "BookHomes AI never logs in to your Airbnb account, never messages your guests and never changes your listing. You paste your public listing link, we suggest improvements, and you stay in control of what you copy back. As with any tool, read the terms of the sites you list on."),
-    ("Which AI engines do you check?",
-     "Our weekly check asks guest-style questions across engines such as ChatGPT, Google AI Overviews and Gemini, Perplexity, Claude, Microsoft Copilot and Meta AI, where they can be checked. Results depend on the question, the day and where the guest is, so we show what we saw rather than a ranking."),
-    ("What are credits?",
-     "Credits pay for the things the AI makes for you beyond the core plan: a social post or Google Business Profile post is 1 credit, a Meta ad set is 3 and a guide page is 5. Pro includes 100 credits a month and you can buy packs of 200, 600 or 1,500."),
-    ("Can I cancel?",
-     "Yes. Pro and Agent Autopilot are monthly and you can cancel anytime."),
+     "Yes. Boost is for homes listed on BookHomes, because the posts link to your BookHomes listing. The first step takes about 2 minutes. Short stays and long-term lets both work."),
+    ("What is a post?",
+     "A guide or Q&A page on bookhomes.co.uk about your home and its area, for example parking and arrival, the area for families, or getting to a venue. Each one answers real questions guests search for and links to your listing."),
+    ("Where do the facts come from?",
+     "Only from your listing, what you tell us in the Prompt box, and BookHomes area guides. Posts never include your street address, made-up distances, prices or reviews. Book Homes checks posts before they go live, and you can remove any post at any time."),
+    ("What if there is not enough to write about?",
+     "Quality comes first. We only publish posts we can back with facts, and we do not make thin or near-duplicate pages. If we fall short, we ask you for a few more details in the Prompt tab and write the rest from those."),
+    ("Does it touch my Airbnb listing?",
+     "No. BookHomes AI never logs in to or changes Airbnb. As an optional extra, you can paste your own Airbnb text and get suggestions to copy yourself."),
+    ("Is it a subscription?",
+     f"No. Boost 30 is {gbp(P30['price_pence'])} and Boost 3 months is {gbp(P90['price_pence'])}, each a one-off payment."),
     ("Do you use my data to improve BookHomes AI?",
-     "Yes, unless you switch it off. We use your listing details and results (which drafts you approve or edit, and what our AI checks see) to improve the suggestions BookHomes AI makes for every host. Before we store anything we remove personal details: names, emails, phone numbers, street addresses and postcodes, guest details and payment details. You can switch this off at any time in Settings; we then stop collecting your data and remove it from our training set. Our privacy policy explains more."),
+     "Yes, unless you switch it off. We use your listing details and results, with personal details removed (names, emails, phone numbers, street addresses and postcodes, guest and payment details), to improve what BookHomes AI writes for every host. Switch this off at any time in Settings; we then stop collecting your data and remove it from our training set. Our privacy policy explains more."),
 ]
 
 
 def ai_home():
     path = "/ai"
-    desc = "BookHomes AI helps short-let hosts get found on Google and AI assistants like ChatGPT, Gemini and Perplexity. Free AI score for any listing, on any site."
+    desc = f"BookHomes AI Boost: list your home on BookHomes, then get guide and Q&A posts about it on bookhomes.co.uk that link to your listing. {gbp(P30['price_pence'])} one-off."
     engines = "".join(f"<li>{esc(e)}</li>" for e in ENGINES)
     body = f"""<section class="ai-hero"><div class="ai-w ai-hero-g">
 <div><span class="ai-kick">{icon("sparkle")}BookHomes AI</span>
-<h1>Get your holiday let found by AI</h1>
-<p class="ai-lead">Guests now ask ChatGPT, Google's AI answers and other assistants where to stay. BookHomes AI shows how they read your listing, fixes what is missing and writes the content that helps them recommend you.</p>
+<h1>Boost your BookHomes listing</h1>
+<p class="ai-lead">Pick a listing and press Boost. BookHomes AI researches what guests search for, then writes guide and Q&amp;A posts about your home and its area, published on bookhomes.co.uk and linking to your listing.</p>
 {ctas()}
-<p class="ai-small">For any short-let host, on any platform. No logins to your Airbnb or other accounts.</p>
-<ul class="ai-engines" aria-label="AI engines and search we check">{engines}</ul></div>
-{score_card()}
+<p class="ai-small">List your home first (about 2 minutes to start). Boost 30 is {gbp(P30['price_pence'])}, one-off.</p>
+<ul class="ai-engines" aria-label="Where guests search">{engines}</ul></div>
+{post_card()}
 </div></section>
-<section class="ai-sec"><div class="ai-w"><h2>How it works</h2><p class="ai-sub">Three steps. You stay in control at every one.</p>{steps_html()}</div></section>
-<section class="ai-sec alt"><div class="ai-w"><h2>What you get</h2><p class="ai-sub">Built for hosts, written in plain English, and honest about what AI search can and cannot do.</p>{features_html()}</div></section>
-<section class="ai-sec"><div class="ai-w"><h2>Facts first, so AI can understand you</h2><p class="ai-sub">AI assistants answer with facts: how many guests, which beds, parking, check-in, how far to the station. Listings that say these clearly are easier to match to a guest's question.</p>{before_after()}</div></section>
-<section class="ai-sec alt"><div class="ai-w"><h2>Who it's for</h2><p class="ai-sub">Any short-let host, on any site.</p>{who_html()}</div></section>
-<section class="ai-sec"><div class="ai-w"><h2>Simple pricing</h2><p class="ai-sub">Start free. Upgrade a listing when you want the fixes done for you. <a href="/ai/pricing">Full pricing and credits</a>.</p>{pricing_cards()}</div></section>
+<section class="ai-sec"><div class="ai-w"><h2>How it works</h2><p class="ai-sub">Three steps. One button.</p>{steps_html()}</div></section>
+<section class="ai-sec alt"><div class="ai-w"><h2>What you get</h2><p class="ai-sub">Plain English, facts first, and honest about what search can and cannot do.</p>{features_html()}</div></section>
+<section class="ai-sec"><div class="ai-w"><h2>Simple pricing</h2><p class="ai-sub">Two choices, both one-off. <a href="/ai/pricing">Pricing details</a>.</p>{pricing_cards()}</div></section>
 <section class="ai-sec alt"><div class="ai-w"><h2>Learn how AI search works for holiday lets</h2>
 <div class="ai-links"><a href="/ai/ai-search-for-holiday-lets">AI search for holiday lets</a><a href="/ai/chatgpt-visibility-for-holiday-lets">ChatGPT visibility for holiday lets</a>
 <a href="/guides/how-to-get-airbnb-recommended-by-chatgpt-2026">How to get your Airbnb recommended by ChatGPT</a><a href="/guides/writing-listing-descriptions-ai-assistants-understand">Writing listing descriptions AI assistants understand</a></div></div></section>
 <section class="ai-sec"><div class="ai-w"><h2>Questions</h2>{faq_html(FAQ_MAIN)}
 <p class="ai-small" style="margin-top:20px">Questions we have not answered? Email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p></div></section>
 {band()}"""
-    graph = [webpage(path, "BookHomes AI: get your holiday let found by AI", desc), app_schema(),
+    graph = [webpage(path, "BookHomes AI Boost", desc), app_schema(),
              {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Book Homes", "item": B.DOMAIN + "/"},
                                                              {"@type": "ListItem", "position": 2, "name": "BookHomes AI", "item": B.DOMAIN + "/ai"}]},
              faq_schema(FAQ_MAIN)]
-    return page(path, "BookHomes AI | Get Your Holiday Let Found by AI", desc, body, graph)
+    return page(path, "BookHomes AI Boost | Posts That Link to Your Listing", desc, body, graph)
 
 
 # --------------------------------------------------------------------------- /ai/pricing
 FAQ_PRICE = [
-    ("Is the free AI score really free?", "Yes. You can score one listing on the Free plan without a card."),
-    ("Why is Pro priced per listing?", "Each listing gets its own checks, copy, answer pack and profile page, so the work grows with the number of homes. Managers with many listings pay for the listings they switch on."),
-    ("What happens if I run out of credits?", "Your plan keeps working. You only need credits for extra things like posts, ad sets and guide pages, and you can buy a pack whenever you need more."),
-    ("Do I need Pro to use Agent Autopilot?", "Yes. Agent Autopilot is an add-on to Pro. It uses the same approvals: the agent drafts, you decide."),
-    ("Can I cancel anytime?", "Yes. Pro and Agent Autopilot are monthly. Cancel anytime and your plan stops at the end of the month you have paid for."),
-    ("Is my data used to train your AI?", "Optional, and on by default. With personal details removed, your listing details and results help improve BookHomes AI. It does not change your price, and you can switch it off at any time in Settings."),
+    ("What does Boost 3 months include?", f"90 posts, about 30 a month, for {gbp(P90['price_pence'])}. That is {gbp(P90['save_pence'])} less than buying Boost 30 three times."),
+    ("Can I boost more than one listing?", "Yes. Each listing gets its own Boost, keywords and Prompt."),
+    ("Can I change the keywords or Prompt later?", "Yes, at any time. Changes are saved and shape the posts that have not been written yet."),
+    ("Can I remove a post?", "Yes, any time, from the Results tab. A live post comes down with the next site update."),
+    ("Is VAT added?", "No. The price you see is the price you pay."),
     FAQ_MAIN[0],
 ]
 
 
 def ai_pricing():
     path = "/ai/pricing"
-    desc = "BookHomes AI pricing in GBP: Free AI score for 1 listing, Pro £29 a month per listing with 100 credits, Agent Autopilot £99 a month add-on, credit packs from £19."
+    desc = f"BookHomes AI Boost pricing: Boost 30 is {gbp(P30['price_pence'])} for 30 posts, Boost 3 months is {gbp(P90['price_pence'])} for 90 posts. One-off, for BookHomes listings."
     body = f"""<div class="ai-w">{crumbs_html("Pricing")}</div>
 <section class="ai-sec" style="padding-top:28px"><div class="ai-w"><span class="ai-kick">{icon("tag")}Pricing</span>
-<h1 style="max-width:20ch">Start free. Pay per listing when you want more.</h1>
-<p class="ai-lead">No setup fee. Monthly plans you can cancel anytime. Prices in GBP.</p>
+<h1 style="max-width:20ch">Two choices. Both one-off.</h1>
+<p class="ai-lead">List your home on BookHomes, then boost it. No subscription. Prices in GBP.</p>
 {pricing_cards()}
-<p class="ai-small" style="margin-top:6px">Every plan: we use listing details and results, with personal details removed, to improve BookHomes AI. You can switch this off in Settings at any time, on any plan. <a href="/privacy">Privacy policy</a>.</p></div></section>
-<section class="ai-sec alt"><div class="ai-w"><h2>Credit packs</h2><p class="ai-sub">Credits pay for the extra things the AI makes for you. Pro includes 100 credits every month. Need more? Buy a pack.</p>
-{packs_html()}
-<h2 style="margin-top:44px">What credits buy</h2>{credit_table()}
-<p class="ai-small" style="margin-top:12px">Google Business Profile posts need a Business Profile you are allowed to have. Google's rules say rental properties such as vacation homes are not eligible on their own, while sales or leasing offices are. See the source below.</p>
-{src_html(["g_gbp"])}</div></section>
-<section class="ai-sec"><div class="ai-w"><h2>Why we price it this way</h2><div class="ai-prose">
-<ul><li><b>Free to see the problem.</b> Most hosts have never seen how AI reads their listing. The score should cost nothing.</li>
-<li><b>Per listing for the work.</b> Checks, copy and profile pages are per home, so the price follows the number of homes.</li>
-<li><b>Credits for the extras.</b> Posts and ads vary a lot from host to host, so you pay for what you use.</li></ul>
-</div><h2 style="margin-top:44px">Questions</h2>{faq_html(FAQ_PRICE)}</div></section>
-{band("Score your listing for free", "One listing, no card. See your AI Visibility Score and your top fixes.")}"""
-    graph = [webpage(path, "BookHomes AI pricing", desc), app_schema(), crumbs_schema(("Pricing", path)), faq_schema(FAQ_PRICE)]
-    return page(path, "BookHomes AI Pricing | Free Score, Pro £29 per Listing", desc, body, graph)
+<p class="ai-small" style="margin-top:6px">We use listing details and results, with personal details removed, to improve BookHomes AI. You can switch this off in Settings at any time. <a href="/privacy">Privacy policy</a>.</p></div></section>
+<section class="ai-sec alt"><div class="ai-w"><h2>Questions</h2>{faq_html(FAQ_PRICE)}</div></section>
+{band("Boost your listing", "Pick a listing, choose a Boost, done.")}"""
+    graph = [webpage(path, "BookHomes AI Boost pricing", desc), app_schema(), crumbs_schema(("Pricing", path)), faq_schema(FAQ_PRICE)]
+    return page(path, f"BookHomes AI Boost Pricing | {gbp(P30['price_pence'])} for 30 Posts", desc, body, graph)
 
 
 # --------------------------------------------------------------------------- audience pages
 FAQ_HOSTS = [
-    FAQ_MAIN[3],
-    ("Will this change my Airbnb listing?", "Not by itself. BookHomes AI gives you improved text and answers. You choose what to paste into your Airbnb, Booking.com or Vrbo listing."),
-    ("I only have one home. Is it worth it?", "Start with the free score. If your listing already says everything clearly, the score will show it and you may not need more."),
+    FAQ_MAIN[1],
+    FAQ_MAIN[5],
+    ("I only have one home. Is it worth it?", f"Boost 30 ({gbp(P30['price_pence'])}) is a good start for one home. You can see views, clicks and enquiries for each post in the Results tab and decide from there."),
     FAQ_MAIN[0],
 ]
 
 
 def for_hosts():
     path = "/ai/for-airbnb-hosts"
-    desc = "BookHomes AI for Airbnb, Booking.com and Vrbo hosts: see how AI assistants read your listing, fix what is missing and get clear copy and answers. Free score."
+    desc = "BookHomes AI Boost for Airbnb, Booking.com and Vrbo hosts: list your home on BookHomes too, then get guide and Q&A posts that link to it."
     body = f"""<div class="ai-w">{crumbs_html("For Airbnb hosts")}</div>
 <section class="ai-hero" style="padding-top:24px"><div class="ai-w ai-hero-g"><div><span class="ai-kick">{icon("home")}For hosts</span>
-<h1>Help AI recommend your Airbnb</h1>
-<p class="ai-lead">Whether you list on Airbnb, Booking.com, Vrbo or all three, guests increasingly start with a question to an AI assistant. BookHomes AI makes sure the facts about your home are clear, complete and easy to find.</p>
-{ctas()}</div>{score_card()}</div></section>
-<section class="ai-sec"><div class="ai-w ai-prose"><h2>What changes for hosts</h2>
-<p>A guest who asks "a quiet 3-bedroom cottage near the coast with parking, for 6" gets an answer built from pages the assistant can read and trust. Listings that clearly state guests, beds, parking, check-in, accessibility and distances are easier to match to questions like that.</p>
-<p>You keep listing exactly where you list now. BookHomes AI does not replace any platform. It helps your listing, and the wider web around it, say the right things.</p>
-<h2>What BookHomes AI does for you</h2>
-<ul><li>Scores your listing out of 100 and explains the score.</li><li>Rewrites your title and description with facts first. You approve every word.</li>
-<li>Builds an answer pack: short answers to the questions guests ask.</li><li>Publishes a public profile page for your home with structured data, linking to where guests book.</li>
-<li>Checks weekly what AI engines say when asked guest-style questions.</li></ul>
+<h1>Already on Airbnb? Add BookHomes, then boost it</h1>
+<p class="ai-lead">Keep listing where you list now. Add your home to BookHomes, then Boost writes guide and Q&amp;A posts about it on bookhomes.co.uk, linking to your listing.</p>
+{ctas()}</div>{post_card()}</div></section>
+<section class="ai-sec"><div class="ai-w ai-prose"><h2>Why it helps</h2>
+<p>Guests ask Google and AI assistants specific questions: "a 3-bedroom house near the coast with parking, for 6". Pages that answer questions like that clearly, with facts, are easier for search engines and assistants to match. Boost writes those pages for your home and area.</p>
+<h2>What Boost does for you</h2>
+<ul><li>Researches what guests search for in your area.</li><li>Writes guide and Q&amp;A posts from your listing facts and your own words.</li>
+<li>Publishes them on bookhomes.co.uk, about one a day, each linking to your listing.</li><li>Shows views, clicks, enquiries and bookings for every post.</li>
+<li>Optional: suggestions for your Airbnb text, from text you paste in. We never log in to Airbnb.</li></ul>
 <h2 id="contractor-stays">Contractor and work stays</h2>
-<p>Bookers for work crews ask very specific questions: van parking, separate beds, a washer, a desk, how far to the site. BookHomes AI makes sure your listing answers them in plain words.</p>
+<p>Bookers for work crews ask about van parking, separate beds, a washer, a desk and weekly rates. Tick Contractors in the Boost tool and the posts answer those questions.</p>
 <h2>Questions</h2></div><div class="ai-w">{faq_html(FAQ_HOSTS)}</div></section>
 {band()}"""
-    graph = [webpage(path, "BookHomes AI for Airbnb hosts", desc), crumbs_schema(("For Airbnb hosts", path)), faq_schema(FAQ_HOSTS)]
-    return page(path, "BookHomes AI for Airbnb Hosts | Be Found by AI", desc, body, graph)
+    graph = [webpage(path, "BookHomes AI Boost for Airbnb hosts", desc), crumbs_schema(("For Airbnb hosts", path)), faq_schema(FAQ_HOSTS)]
+    return page(path, "BookHomes AI Boost for Airbnb Hosts", desc, body, graph)
 
 
 FAQ_PM = [
-    ("Can I manage many listings in one account?", "Yes. Pro is priced per listing, so you switch it on for the homes you want and see every score in one place."),
-    ("Do you connect to my channel manager?", "Not today. You paste public listing links. That keeps things simple and means we never need your channel manager or platform logins."),
-    ("Who approves the drafts?", "You, or whoever you choose on your team. Nothing is published without approval."),
+    ("Can I boost many listings?", "Yes. List each home on BookHomes, then boost the ones you want. Each listing has its own keywords, Prompt and results."),
+    ("Do you connect to my channel manager?", "Not for Boost. Your BookHomes listings already have the facts the posts need."),
+    ("Who checks the posts?", "Book Homes checks every post before it goes live, and you can remove any post at any time."),
     FAQ_MAIN[0],
 ]
 
 
 def for_pms():
     path = "/ai/for-property-managers"
-    desc = "BookHomes AI for property managers and serviced accommodation operators: AI scores, fixes, copy and weekly AI checks for every listing, priced per listing."
+    desc = "BookHomes AI Boost for property managers and serviced accommodation operators: guide and Q&A posts for each BookHomes listing, one-off per listing."
     body = f"""<div class="ai-w">{crumbs_html("For property managers")}</div>
 <section class="ai-sec" style="padding-top:28px"><div class="ai-w"><span class="ai-kick">{icon("grid")}For property managers</span>
-<h1 style="max-width:18ch">AI visibility for every home you manage</h1>
-<p class="ai-lead">Scores, fixes and drafts across your whole portfolio, priced per listing. Your team approves, BookHomes AI does the writing.</p>
+<h1 style="max-width:18ch">Boost every home you manage</h1>
+<p class="ai-lead">List your homes on BookHomes, then boost each one. Keyword research, posts and results per listing, with one-off prices.</p>
 {ctas()}</div></section>
 <section class="ai-sec alt"><div class="ai-w ai-prose"><h2>Built for portfolios</h2>
-<ul><li><b>One view of every listing.</b> See which homes AI engines understand well and which need work.</li>
-<li><b>Consistent facts everywhere.</b> The same beds, guests and rules on every site and on your own website.</li>
-<li><b>Owner-ready reporting.</b> Show owners what you changed and what the weekly AI check saw.</li>
-<li><b>Agent Autopilot.</b> An agent drafts the weekly tasks for each home and queues them for approval.</li></ul>
+<ul><li><b>One place.</b> Pick any listing in the host portal and press Boost.</li>
+<li><b>Different guests per home.</b> Families, contractors, groups, kosher-keeping guests or long-term lets: tick who each home suits.</li>
+<li><b>Owner-ready results.</b> Views, clicks to the listing, enquiries and bookings per post.</li></ul>
 <h2 id="serviced-accommodation">Serviced accommodation operators</h2>
-<p>Corporate, relocation and insurance stays depend on details: invoices, longer-stay terms, workspace, parking and laundry. BookHomes AI writes them clearly so assistants can match your homes to the right bookers.</p>
+<p>Corporate, relocation and insurance stays depend on details: invoices, longer-stay terms, workspace, parking and laundry. Use the Prompt box to tell BookHomes AI what to focus on.</p>
 <h2>Your own website</h2>
 <p>If you run a direct booking site, your public pages matter as much as your listings. Google says AI features in Search are built on its core ranking systems and that normal SEO best practice still applies, so clear, crawlable, helpful pages come first.</p>
 {src_html(["g_opt"])}
 <h2>Questions</h2></div><div class="ai-w">{faq_html(FAQ_PM)}</div></section>
-{band("Score one listing free", "Start with one home. Switch on Pro for the rest when you are ready.")}"""
-    graph = [webpage(path, "BookHomes AI for property managers", desc), crumbs_schema(("For property managers", path)), faq_schema(FAQ_PM)]
-    return page(path, "BookHomes AI for Property Managers | AI Visibility", desc, body, graph)
+{band("Boost your first listing", "Start with one home. Boost the rest when you are ready.")}"""
+    graph = [webpage(path, "BookHomes AI Boost for property managers", desc), crumbs_schema(("For property managers", path)), faq_schema(FAQ_PM)]
+    return page(path, "BookHomes AI Boost for Property Managers", desc, body, graph)
 
 
 # --------------------------------------------------------------------------- explainers
@@ -413,7 +361,7 @@ def ai_search():
 <li><b>Crawler access.</b> If you have your own site, check robots.txt does not block the search crawlers you want.</li></ol>
 <h2>What hosts cannot control</h2>
 <p>Which listing an assistant picks for a given question, on a given day, in a given place. Anyone who guarantees a ranking or a recommendation is guessing. We do not.</p>
-<div class="ai-note">BookHomes AI improves the signals above and shows you, each week, what AI engines said when asked guest-style questions. It does not guarantee rankings or bookings.</div>
+<div class="ai-note">BookHomes AI Boost adds clear, factual pages about your BookHomes listing and its area, and shows you what they did. It does not guarantee rankings or bookings.</div>
 <h2>Read more</h2>
 <div class="ai-links"><a href="/guides/ai-search-for-holiday-lets-explained">AI search for holiday lets explained (full guide)</a><a href="/guides/google-ai-overviews-and-short-lets">Google AI Overviews and short lets</a>
 <a href="/guides/structured-data-for-holiday-rentals-vacationrental-schema">Structured data for holiday rentals</a><a href="/guides/perplexity-and-holiday-let-discovery">Perplexity and holiday let discovery</a></div>
@@ -450,7 +398,7 @@ def chatgpt():
 <li>Make sure your important pages are plain, fast and readable without logging in.</li>
 <li>State the facts guests ask about: guests, beds, parking, check-in, accessibility, distances.</li>
 <li>Keep details the same on every site you list on.</li>
-<li>Ask ChatGPT the questions your guests would ask, and note what it says. BookHomes AI does this for you each week.</li></ol>
+<li>Ask ChatGPT the questions your guests would ask, and note what it says.</li></ol>
 <div class="ai-note">No one can guarantee ChatGPT will recommend a particular home. ChatGPT writes answers from what it finds and what it judges useful. We work on the parts you can control.</div>
 <h2>Read more</h2>
 <div class="ai-links"><a href="/guides/how-to-get-airbnb-recommended-by-chatgpt-2026">How to get your Airbnb recommended by ChatGPT in 2026</a><a href="/guides/writing-listing-descriptions-ai-assistants-understand">Writing listing descriptions AI assistants understand</a>

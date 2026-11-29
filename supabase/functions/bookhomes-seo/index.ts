@@ -1,4 +1,7 @@
-// POST /functions/v1/bookhomes-seo   { action, ... }   SEO Boost (paid host feature, 25 Nov 2026). verify_jwt off: own auth per action.
+// POST /functions/v1/bookhomes-seo   { action, ... }   SEO Boost (25 Nov 2026) and BookHomes Boost (29 Nov 2026). verify_jwt off: own auth per action.
+// BookHomes Boost (docs/ai/BOOST.md): boost_packages, track (public); boost_status, boost_save, boost_research, boost_checkout,
+//   boost_confirm, boost_results, boost_airbnb (host; admins with 2-step can view and edit any listing, buy only for their own).
+//   Mini / Max are no longer sold (existing orders keep running).
 //   public:  packages, public_pages (published pages for the site build, no auth, never addresses)
 //   host:    host_status, host_order, host_checkout, host_confirm, host_edit_item, host_remove_item, host_remove_page, host_submit
 //   admin:   admin_list, admin_order, admin_approve, admin_send_back, admin_edit_item, admin_remove_item, admin_remove_page,
@@ -9,13 +12,18 @@
 // (metadata.bh_kind = seo_boost) and this worker double-checks open sessions. Claude: ANTHROPIC_API_KEY (else "needs_setup").
 // Source: github.com/elidzialo/zermatt-lodge supabase/functions/bookhomes-seo (deployed pinned by commit).
 import { adminClient, optionalEnv, siteUrl, stripeClient } from "../_shared/util.ts";
-import { audit, getSetting, getUser, handle, HttpError, int, jsonRes, readBody, requireAdmin, returnBase, setSetting, sql, str, UUID_RE } from "../_shared/bh.ts";
+import { audit, getSetting, getUser, handle, HttpError, int, isAdminEmail, jsonRes, rateLimit, readBody, requireAdmin, returnBase, setSetting, sql, str, UUID_RE } from "../_shared/bh.ts";
 import { sendLogged, sendToAdmins } from "../_shared/mailer.ts";
 import { adminNotice } from "../_shared/bh_emails.ts";
 import {
   AUDIENCES, autocomplete, buildFacts, checkEdit, claude, clean, costUsd, extractJson, type Fact, keywordSeeds, mergeSettings,
   planPrompt, type SeoSettings, topicSlug, validatePage, writePrompt,
 } from "../_shared/bh_seo_core.ts";
+import {
+  airbnbPrompt, type AreaInfo, areaFacts, BATCH, BOOST_AUDIENCES, BOOST_PACKAGES, boostPlanPrompt, type BoostSettings, cleanSettings, dedupeKey,
+  hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES,
+} from "../_shared/bh_boost_core.ts";
+import { research } from "../_shared/bh_keywords.ts";
 
 const ACTIVE = ["paid", "needs_setup", "researching", "planning", "writing", "host_review", "admin_review", "publishing", "published", "failed"];
 const money = (p: number) => "£" + (p / 100).toFixed(2).replace(/\.00$/, "");
@@ -31,6 +39,8 @@ async function listingState(listingId: number, s: SeoSettings) {
   const hasMax = orders.some((o: { package: string }) => o.package !== "mini");
   const cap = s.max_pages_per_listing;
   const offers: { package: string; pages: number; price_pence: number; label: string }[] = [];
+  // deno-lint-ignore no-explicit-any
+  if ((s as any).legacy_sale !== true) return { allocated, cap, offers };  // Mini / Max retired 29 Nov 2026 (BookHomes Boost)
   if (allocated === 0) {
     offers.push({ package: "mini", pages: Math.min(s.mini.pages, cap), price_pence: s.mini.price_pence, label: "Mini" });
     offers.push({ package: "max", pages: Math.min(s.max.pages, cap), price_pence: s.max.price_pence, label: "Max" });
@@ -91,6 +101,8 @@ async function checkout(req: Request, b: Record<string, unknown>): Promise<Respo
   const user = await getUser(req, false);
   const s = await settings();
   if (!s.enabled) throw new HttpError(409, "SEO Boost is paused right now.");
+  // deno-lint-ignore no-explicit-any
+  if ((s as any).legacy_sale !== true) throw new HttpError(409, "SEO Boost Mini and Max are no longer sold. Use Boost instead.");
   const listingId = bigint(b.listing_id);
   if (!listingId) throw new HttpError(400, "Choose a listing");
   const l = await hostListing(user.id, listingId);
@@ -173,11 +185,11 @@ async function removeItem(itemId: number | null, removed: boolean, scope: { user
 }
 async function removePage(pageId: number | null, removed: boolean, scope: { userId?: string; admin?: boolean }) {
   if (!pageId) throw new HttpError(400, "Invalid page");
-  const r = await sql`select p.order_id, p.status as pstatus, o.status, h.user_id from bookhomes.seo_pages p join bookhomes.seo_orders o on o.id = p.order_id
+  const r = await sql`select p.order_id, p.status as pstatus, o.status, o.package, h.user_id from bookhomes.seo_pages p join bookhomes.seo_orders o on o.id = p.order_id
                        join bookhomes.hosts h on h.id = o.host_id where p.id = ${pageId}`;
   if (!r.length || (!scope.admin && r[0].user_id !== scope.userId)) throw new HttpError(404, "Not found");
-  if (!scope.admin && r[0].status !== "host_review") throw new HttpError(409, "These pages are with Book Homes now, so they can't be changed here.");
-  const next = removed ? (r[0].pstatus === "published" ? "unpublished" : "removed") : (r[0].pstatus === "unpublished" ? "published" : r[0].status === "publishing" ? "queued" : "draft");
+  if (!scope.admin && r[0].status !== "host_review" && !(isBoost(r[0].package) && removed)) throw new HttpError(409, "These pages are with Book Homes now, so they can't be changed here.");
+  const next = removed ? (r[0].pstatus === "published" ? "unpublished" : "removed") : (r[0].pstatus === "unpublished" ? "published" : r[0].pstatus === "queued" || r[0].status === "publishing" ? "queued" : "draft");
   await sql`update bookhomes.seo_pages set status = ${next}, published_at = case when ${next} = 'published' then coalesce(published_at, now()) else published_at end, updated_at = now() where id = ${pageId}`;
   return r[0].order_id as string;
 }
@@ -191,11 +203,13 @@ async function hostEmail(orderId: string): Promise<{ email: string; name: string
 async function sendReceipt(o: { id: string; package: string; pages_target: number; price_pence: number; paid_at: string }) {
   const h = await hostEmail(o.id);
   if (!h?.email) return;
-  const label = o.package === "mini" ? "Mini" : o.package === "max" ? "Max" : "Upgrade to Max";
-  const email = adminNotice(`Your SEO Boost receipt - ${h.title}`.slice(0, 120), [
-    `Thanks${h.name ? " " + h.name.split(" ")[0] : ""}. We have received your payment of ${money(o.price_pence)} for SEO Boost ${label} (${o.pages_target} guide pages) for ${h.title}.`,
+  const bp = BOOST_PACKAGES[o.package];
+  const label = bp ? bp.label : o.package === "mini" ? "SEO Boost Mini" : o.package === "max" ? "SEO Boost Max" : "SEO Boost upgrade to Max";
+  const email = adminNotice(`Your ${bp ? "Boost" : "SEO Boost"} receipt - ${h.title}`.slice(0, 120), [
+    `Thanks${h.name ? " " + h.name.split(" ")[0] : ""}. We have received your payment of ${money(o.price_pence)} for ${label} (${o.pages_target} ${bp ? "posts" : "guide pages"}) for ${h.title}.`,
     `Order reference: ${o.id.slice(0, 8).toUpperCase()}. Paid on ${new Date(o.paid_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Stripe sends a separate card receipt.`,
-    "We research what guests search for in your area and write question-and-answer pages from the facts you gave us. You will get an email to check them before anything goes live, usually within a day.",
+    bp ? `We research what guests search for, then write guide and Q&A posts from your facts. Book Homes checks them, then about one goes live each day over ${bp.days} days.`
+      : "We research what guests search for in your area and write question-and-answer pages from the facts you gave us. You will get an email to check them before anything goes live, usually within a day.",
     "Rankings are not guaranteed: search engines decide what they show.",
   ], siteUrl(), "/host/");
   await sendLogged(adminClient(), { toRole: "guest", to: h.email, template: "bh_seo_receipt", email });
@@ -223,6 +237,8 @@ async function addUsage(orderId: string, u: { input_tokens: number; output_token
 
 // deno-lint-ignore no-explicit-any
 async function step(o: any, s: SeoSettings, key: string | undefined): Promise<string> {
+  const bst = await boostStep(o, s, key);
+  if (bst !== null) return bst;
   const l = (await sql`select * from bookhomes.listings where id = ${o.listing_id}`)[0];
   if (!l) throw new Error("listing missing");
   if (o.status === "paid" || o.status === "needs_setup") {
@@ -306,6 +322,7 @@ async function work(req: Request): Promise<Response> {
   if (!row.length || !given || given !== row[0].v) throw new HttpError(401, "Not allowed");
   const t0 = Date.now(), done: string[] = [];
   await reconcile();
+  await boostNextBatch().catch((e) => console.error("boost next batch", (e as Error).message));
   for (const o of await sql`select id, package, pages_target, price_pence, paid_at from bookhomes.seo_orders where paid_at is not null and receipt_sent_at is null limit 5`) {
     await sql`update bookhomes.seo_orders set receipt_sent_at = now() where id = ${o.id}`;
     await sendReceipt(o);
@@ -348,6 +365,346 @@ async function publicPages(): Promise<Response> {
     200, { "Cache-Control": "public, max-age=300" });
 }
 
+// ============================================================================= BookHomes Boost (29 Nov 2026, docs/ai/BOOST.md)
+// Host:  boost_status, boost_save, boost_research, boost_checkout, boost_confirm, boost_results, boost_airbnb
+// Public: boost_packages, track (cookie-free post events from /api/boost)
+const BOOSTABLE = "approved";
+// deno-lint-ignore no-explicit-any
+type Row = any;
+async function isAdminUser(u: { email: string; aal: string }): Promise<boolean> { return u.aal === "aal2" && await isAdminEmail(u.email); }
+async function boostListing(user: { id: string; email: string; aal: string }, listingId: number | null, opts: { own?: boolean } = {}): Promise<Row> {
+  if (!listingId) throw new HttpError(400, "Choose a listing");
+  const r = await sql`select l.*, h.user_id as owner_id, p.email as owner_email from bookhomes.listings l join bookhomes.hosts h on h.id = l.host_id
+                       join bookhomes.profiles p on p.user_id = h.user_id where l.id = ${listingId} and l.deleted_at is null`;
+  if (!r.length) throw new HttpError(404, "Listing not found");
+  if (r[0].owner_id !== user.id && (opts.own || !(await isAdminUser(user)))) throw new HttpError(404, "Listing not found");
+  return r[0];
+}
+function rentalType(l: Row): "long" | "short" { return l.business && typeof l.business === "object" && l.business.rental_type === "long" ? "long" : "short"; }
+async function boostSettingsRow(listingId: number) {
+  const r = await sql`select settings, research, researched_at, updated_at from bookhomes.boost_settings where listing_id = ${listingId}`;
+  return r[0] ?? { settings: {}, research: null, researched_at: null, updated_at: null };
+}
+let AREAS: AreaInfo[] | null = null;
+async function areas(): Promise<AreaInfo[]> {
+  if (AREAS) return AREAS;
+  try {
+    const r = await fetch("https://raw.githubusercontent.com/elidzialo/zermatt-lodge/main/data/focus-areas.json");
+    AREAS = r.ok ? ((await r.json()).areas || []) : [];
+  } catch { AREAS = []; }
+  return AREAS!;
+}
+function nearbyOf(l: Row, s: BoostSettings): string[] {
+  const out: string[] = [];
+  const prev = l._answers?.nearby;
+  for (const n of Array.isArray(prev) ? prev : []) if (n?.name) out.push(clean(n.name, 60));
+  for (const m of s.prompt.matchAll(/\bnear (?:the )?([A-Z][\w']+(?: [A-Z][\w']+){0,3})/g)) out.push(m[1]);
+  return [...new Set(out)].slice(0, 8);
+}
+function longLetFacts(l: Row, start: number): Fact[] {
+  if (rentalType(l) !== "long") return [];
+  const let_ = (l.business?.let || {}) as Row, f: Fact[] = []; let n = start;
+  const add = (label: string, t: string) => f.push({ id: "F" + (n++), label, text: clean(t, 500), source: "listing" });
+  add("Long-term let", "This home is a long-term let, rented by the month. Viewings and enquiries go through Book Homes.");
+  if (let_.rent_pcm) add("Rent", `Rent is £${let_.rent_pcm} pcm (per calendar month).`);
+  if (let_.deposit) add("Deposit", `Deposit £${let_.deposit}.`);
+  if (let_.furnished) add("Furnished", `Furnishing: ${String(let_.furnished).replace("part", "part furnished")}.`);
+  if (let_.available_from) add("Available from", `Available from ${let_.available_from}.`);
+  if (let_.min_term_months) add("Minimum term", `Minimum term ${let_.min_term_months} months.`);
+  if (let_.bills) add("Bills", `Bills: ${let_.bills}.`);
+  if (let_.epc_rating) add("EPC", `EPC rating ${let_.epc_rating}.`);
+  return f;
+}
+async function boostFacts(l: Row, s: BoostSettings, answers: Row): Promise<Fact[]> {
+  const facts = buildFacts(l, { ...(answers || {}), guests: s.audiences.map((a) => BOOST_AUDIENCES[a].seo) });
+  const more = [...longLetFacts(l, facts.length + 1)];
+  more.push(...areaFacts(matchArea(await areas(), l), facts.length + more.length + 1));
+  more.push(...promptFact(s, facts.length + more.length + 1));
+  return [...facts, ...more];
+}
+function kwKeys() {
+  return { provider: optionalEnv("KEYWORDS_PROVIDER"), providerKey: optionalEnv("KEYWORDS_API_KEY"), bing: optionalEnv("BING_WEBMASTER_API_KEY"),
+    trends: optionalEnv("GOOGLE_TRENDS_API_KEY"), anthropic: optionalEnv("ANTHROPIC_API_KEY"), openai: optionalEnv("OPENAI_API_KEY"),
+    gemini: optionalEnv("GEMINI_API_KEY"), perplexity: optionalEnv("PERPLEXITY_API_KEY") };
+}
+async function prevAnswers(listingId: number): Promise<Row> {
+  const r = await sql`select answers from bookhomes.seo_orders where listing_id = ${listingId} and answers <> '{}'::jsonb order by created_at desc limit 1`;
+  return r[0]?.answers ?? {};
+}
+async function runResearch(l: Row, s: BoostSettings) {
+  l._answers = await prevAnswers(l.id);
+  const area = matchArea(await areas(), l);
+  const r = await research(l, s, nearbyOf(l, s), area, kwKeys(), fetch, { claudeModel: (await settings()).model });
+  await sql`insert into bookhomes.boost_settings (listing_id, research, researched_at) values (${l.id}, ${sql.json(r)}, now())
+            on conflict (listing_id) do update set research = excluded.research, researched_at = now()`;
+  return r;
+}
+function orderSummary(o: Row) {
+  return { id: o.id, package: o.package, posts: o.pages_target, status: o.status, paid_at: o.paid_at, created_at: o.created_at, drip_start: o.drip_start,
+    period_days: o.period_days, written: o.written ?? 0, live: o.live ?? 0 };
+}
+async function boostStatus(req: Request, b: Record<string, unknown>) {
+  const user = await getUser(req, false);
+  const admin = await isAdminUser(user);
+  const all = admin && b.all === true;
+  const ls = all
+    ? await sql`select l.id, l.title, l.slug, l.status, l.area, l.city, l.business->>'rental_type' as rental_type, h.user_id = ${user.id} as own, p.email as owner_email
+                from bookhomes.listings l join bookhomes.hosts h on h.id = l.host_id join bookhomes.profiles p on p.user_id = h.user_id
+                where l.deleted_at is null and l.status <> 'archived' order by (h.user_id = ${user.id}) desc, l.id`
+    : await sql`select l.id, l.title, l.slug, l.status, l.area, l.city, l.business->>'rental_type' as rental_type, true as own
+                from bookhomes.listings l join bookhomes.hosts h on h.id = l.host_id
+                where h.user_id = ${user.id} and l.deleted_at is null and l.status <> 'archived' order by l.id`;
+  const ids = ls.map((l: Row) => l.id);
+  const orders = ids.length ? await sql`select o.id, o.listing_id, o.package, o.pages_target, o.status, o.paid_at, o.created_at, o.drip_start, o.period_days,
+        (select count(*)::int from bookhomes.seo_pages p where p.order_id = o.id and p.status not in ('removed', 'unpublished')) as written,
+        (select count(*)::int from bookhomes.seo_pages p where p.order_id = o.id and p.status = 'published') as live
+      from bookhomes.seo_orders o where o.listing_id = any(${ids}) and o.status not in ('checkout', 'expired') order by o.created_at desc` : [];
+  const st = ids.length ? await sql`select listing_id, settings, updated_at from bookhomes.boost_settings where listing_id = any(${ids})` : [];
+  const byL = new Map<number, Row[]>(); for (const o of orders) { const k = Number(o.listing_id); if (!byL.has(k)) byL.set(k, []); byL.get(k)!.push(orderSummary(o)); }
+  const stBy = new Map<number, Row>(st.map((x: Row) => [Number(x.listing_id), x]));
+  return jsonRes({
+    packages: publicPackages(), audiences: Object.fromEntries(Object.entries(BOOST_AUDIENCES).map(([k, v]) => [k, v.label])), tones: TONES,
+    writer_ready: !!optionalEnv("ANTHROPIC_API_KEY"), is_admin: admin, all,
+    listings: ls.map((l: Row) => ({ id: Number(l.id), title: l.title, slug: l.slug, status: l.status, area: l.area || l.city, rental_type: l.rental_type === "long" ? "long" : "short",
+      own: l.own !== false, owner_email: all ? l.owner_email : undefined, boostable: l.status === BOOSTABLE,
+      orders: byL.get(Number(l.id)) ?? [], settings: cleanSettings(stBy.get(Number(l.id))?.settings), saved_at: stBy.get(Number(l.id))?.updated_at ?? null })),
+  });
+}
+async function boostSave(req: Request, b: Record<string, unknown>) {
+  const user = await getUser(req, false);
+  const l = await boostListing(user, bigint(b.listing_id));
+  await rateLimit("boost_save", user.id, 120, 3600);
+  const s = cleanSettings(b.settings);
+  await sql`insert into bookhomes.boost_settings (listing_id, settings, updated_by, updated_at) values (${l.id}, ${sql.json(s)}, ${user.id}, now())
+            on conflict (listing_id) do update set settings = excluded.settings, updated_by = excluded.updated_by, updated_at = now()`;
+  return jsonRes({ ok: true, settings: s, saved_at: new Date().toISOString() });
+}
+async function boostResearch(req: Request, b: Record<string, unknown>) {
+  const user = await getUser(req, false);
+  const l = await boostListing(user, bigint(b.listing_id));
+  const row = await boostSettingsRow(l.id);
+  if (!b.force && row.research && row.researched_at && Date.now() - Date.parse(row.researched_at) < 6 * 3600e3) return jsonRes({ research: row.research, cached: true });
+  await rateLimit("boost_research", user.id, 10, 86400, "You have run keyword research a lot today. Please try again tomorrow.");
+  return jsonRes({ research: await runResearch(l, cleanSettings(b.settings ?? row.settings)), cached: false });
+}
+async function boostCheckout(req: Request, b: Record<string, unknown>) {
+  const user = await getUser(req, false);
+  const l = await boostListing(user, bigint(b.listing_id), { own: true });
+  if (l.status !== BOOSTABLE) throw new HttpError(409, "Publish your listing first, then you can boost it.");
+  const pkg = BOOST_PACKAGES[String(b.package || "")];
+  if (!pkg) throw new HttpError(400, "Choose Boost 30 or Boost 3 months");
+  await rateLimit("boost_checkout", user.id, 12, 3600);
+  const open = await sql`select id from bookhomes.seo_orders where listing_id = ${l.id} and package in ('boost30', 'boost90')
+                          and status in ('paid', 'needs_setup', 'researching', 'planning', 'writing', 'host_review', 'admin_review', 'publishing')`;
+  if (open.length) throw new HttpError(409, "This listing already has a Boost running. You can buy another when it finishes.");
+  const used = (await sql`select count(*)::int n from bookhomes.seo_pages where listing_id = ${l.id} and status <> 'removed'`)[0].n;
+  if (used + pkg.posts > MAX_POSTS_PER_LISTING) throw new HttpError(409, `This listing already has ${used} posts, close to the most one listing can have (${MAX_POSTS_PER_LISTING}).`);
+  const s = cleanSettings(b.settings ?? (await boostSettingsRow(l.id)).settings);
+  await sql`insert into bookhomes.boost_settings (listing_id, settings, updated_by, updated_at) values (${l.id}, ${sql.json(s)}, ${user.id}, now())
+            on conflict (listing_id) do update set settings = excluded.settings, updated_by = excluded.updated_by, updated_at = now()`;
+  const stripe = stripeClient();
+  for (const o of await sql`select id, stripe_session_id from bookhomes.seo_orders where listing_id = ${l.id} and status = 'checkout'`) {
+    try { if (o.stripe_session_id) await stripe.checkout.sessions.expire(o.stripe_session_id); }
+    catch (_e) {
+      const sess = o.stripe_session_id ? await stripe.checkout.sessions.retrieve(o.stripe_session_id).catch(() => null) : null;
+      if (sess?.payment_status === "paid") { await settlePaid(o.id, sess.id, typeof sess.payment_intent === "string" ? sess.payment_intent : null); throw new HttpError(409, "A payment for this listing has just gone through. Refresh the page."); }
+    }
+    await sql`update bookhomes.seo_orders set status = 'expired', updated_at = now() where id = ${o.id} and status = 'checkout'`;
+  }
+  const order = (await sql`insert into bookhomes.seo_orders (listing_id, host_id, user_id, package, pages_target, price_pence, answers, model, period_days, boost)
+                           values (${l.id}, ${l.host_id}, ${user.id}, ${pkg.key}, ${pkg.posts}, ${pkg.price_pence}, ${sql.json(await prevAnswers(l.id))}, ${(await settings()).model}, ${pkg.days}, ${sql.json(s)})
+                           returning id`)[0];
+  const base = returnBase(req);
+  const back = String(b.return_to || "") === "ai" ? "/ai/app" : "/host/";
+  const meta = { app: "bookhomes_boost", bh_kind: "seo_boost", seo_order_id: order.id, listing_id: String(l.id), package: pkg.key, user_id: user.id };
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment", line_items: [{ price: pkg.stripe_price, quantity: 1 }], customer_email: user.email, client_reference_id: user.id,
+      metadata: meta, payment_intent_data: { metadata: meta, description: `${pkg.label} - ${String(l.title).slice(0, 80)}` },
+      success_url: `${base}${back}?boost=paid&order=${order.id}&session_id={CHECKOUT_SESSION_ID}#boost=${l.id}`,
+      cancel_url: `${base}${back}?boost=cancelled#boost=${l.id}`,
+      expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
+      custom_text: { submit: { message: "One-off payment. Posts are written from your facts and published on bookhomes.co.uk. Rankings are not guaranteed." } },
+    }, { idempotencyKey: `bh-boost-${order.id}` });
+    await sql`update bookhomes.seo_orders set stripe_session_id = ${session.id}, updated_at = now() where id = ${order.id}`;
+    await audit(user, "boost_checkout", "seo_order", order.id, { listing_id: l.id, package: pkg.key, price_pence: pkg.price_pence });
+    return jsonRes({ url: session.url, order_id: order.id });
+  } catch (e) {
+    await sql`update bookhomes.seo_orders set status = 'expired', last_error = 'stripe_error', updated_at = now() where id = ${order.id}`;
+    console.error("boost checkout failed", (e as Error).message);
+    throw new HttpError(502, "The payment page could not be opened. You have not been charged. Please try again.");
+  }
+}
+const SRC = (ref: string) => /google\./.test(ref) ? "google" : /bing\.|duckduckgo|yahoo/.test(ref) ? "bing"
+  : /chatgpt|openai|perplexity|gemini|claude|copilot|meta\.ai/.test(ref) ? "ai" : /facebook|instagram|t\.co|twitter|x\.com|tiktok|linkedin|whatsapp/.test(ref) ? "social"
+  : /bookhomes\.co\.uk/.test(ref) ? "bookhomes" : ref ? "other" : "direct";
+const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|monitor/i;
+async function track(req: Request, b: Record<string, unknown>) {
+  if (BOT.test(req.headers.get("user-agent") ?? "")) return jsonRes({ ok: true });
+  const ev = String(b.e || ""), page = bigint(b.p);
+  if (!["view", "click", "enquiry", "booking"].includes(ev) || !page) return jsonRes({ ok: false }, 400);
+  const r = await sql`select listing_id from bookhomes.seo_pages where id = ${page} and status = 'published'`;
+  if (!r.length) return jsonRes({ ok: false }, 404);
+  const ref = String(b.r || "").toLowerCase().slice(0, 120);
+  await sql`insert into bookhomes.boost_events (page_id, listing_id, event, source) values (${page}, ${r[0].listing_id}, ${ev}, ${SRC(ref)})`;
+  return jsonRes({ ok: true });
+}
+async function boostResults(req: Request, b: Record<string, unknown>) {
+  const user = await getUser(req, false);
+  const l = await boostListing(user, bigint(b.listing_id));
+  const posts = await sql`select p.id, p.title, p.topic_slug, p.status, p.published_at, p.keyword,
+      count(e.*) filter (where e.event = 'view')::int as views, count(e.*) filter (where e.event = 'click')::int as clicks,
+      count(e.*) filter (where e.event = 'enquiry')::int as enquiries, count(e.*) filter (where e.event = 'booking')::int as bookings
+    from bookhomes.seo_pages p left join bookhomes.boost_events e on e.page_id = p.id and e.created_at > now() - interval '30 days'
+    where p.listing_id = ${l.id} and p.status in ('published', 'queued', 'draft', 'unpublished')
+    group by p.id order by p.status = 'published' desc, views desc, p.published_at desc nulls last, p.position limit 200`;
+  const days = await sql`select to_char(d, 'YYYY-MM-DD') as day,
+      (select count(*)::int from bookhomes.boost_events e where e.listing_id = ${l.id} and e.event = 'view' and e.created_at >= d and e.created_at < d + interval '1 day') as views,
+      (select count(*)::int from bookhomes.boost_events e where e.listing_id = ${l.id} and e.event = 'click' and e.created_at >= d and e.created_at < d + interval '1 day') as clicks
+    from generate_series(date_trunc('day', now()) - interval '29 days', date_trunc('day', now()), interval '1 day') d order by d`;
+  const sources = await sql`select source, count(*)::int n from bookhomes.boost_events where listing_id = ${l.id} and event = 'view' and created_at > now() - interval '30 days' group by 1 order by 2 desc`;
+  const t = (k: string) => posts.reduce((n: number, p: Row) => n + (p[k] || 0), 0);
+  return jsonRes({
+    listing: { id: Number(l.id), title: l.title, slug: l.slug },
+    totals: { posts_live: posts.filter((p: Row) => p.status === "published").length, views: t("views"), clicks: t("clicks"), enquiries: t("enquiries"), bookings: t("bookings") },
+    days, sources, posts: posts.map((p: Row) => ({ ...p, id: Number(p.id), url: p.status === "published" && l.slug ? `/${l.slug}/guide/${p.topic_slug}` : null })),
+    queries: [], queries_note: "Top search queries appear here once Google Search Console or Bing Webmaster Tools is connected.",
+    note: "Counts come from our own cookie-free tracking on the posts (no personal data). Enquiries and bookings count when a guest came from a post in the same visit.",
+  });
+}
+async function boostAirbnb(req: Request, b: Record<string, unknown>) {
+  const user = await getUser(req, false);
+  const l = await boostListing(user, bigint(b.listing_id));
+  const text = clean(b.text, 6000);
+  if (text.length < 80) throw new HttpError(400, "Paste your Airbnb title and description (at least a few sentences). We never log in to Airbnb.");
+  await rateLimit("boost_airbnb", user.id, 5, 86400, "You can get Airbnb suggestions 5 times a day. Please try again tomorrow.");
+  const key = optionalEnv("ANTHROPIC_API_KEY");
+  if (!key) return jsonRes({ needs_setup: true, message: "The AI writer switches on soon." });
+  const s = await settings();
+  const facts = await boostFacts(l, cleanSettings((await boostSettingsRow(l.id)).settings), await prevAnswers(l.id));
+  const p = airbnbPrompt(text, facts);
+  const r = await claude(key, s.model, p.system, p.user, 1500);
+  // deno-lint-ignore no-explicit-any
+  const j: any = extractJson(r.text);
+  const ok = (x: unknown, n: number) => { const t = clean(x, n); return t && !/guarantee|number one|#1|five[- ]star|best[- ]rated/i.test(t) ? t : ""; };
+  return jsonRes({ title: ok(j.title, 60), summary: ok(j.summary, 900), tips: (Array.isArray(j.tips) ? j.tips : []).map((x: unknown) => ok(x, 200)).filter(Boolean).slice(0, 8),
+    missing: (Array.isArray(j.missing) ? j.missing : []).map((x: unknown) => ok(x, 160)).filter(Boolean).slice(0, 8), note: "Suggestions only: copy what you like into Airbnb yourself. We never log in to or change your Airbnb listing." });
+}
+
+// Worker: one Boost step. Returns null when the order is not a Boost order (the old SEO Boost step handles it).
+async function boostStep(o: Row, s: SeoSettings, key: string | undefined): Promise<string | null> {
+  if (!isBoost(o.package)) return null;
+  const l = (await sql`select * from bookhomes.listings where id = ${o.listing_id}`)[0];
+  if (!l) throw new Error("listing missing");
+  const bs = cleanSettings((await boostSettingsRow(o.listing_id)).settings ?? o.boost);
+  if (o.status === "paid" || o.status === "needs_setup") {
+    if (!key) {
+      if (o.status !== "needs_setup") {
+        await sql`update bookhomes.seo_orders set status = 'needs_setup', last_error = 'ANTHROPIC_API_KEY is not set', updated_at = now() where id = ${o.id}`;
+        await sendToAdmins(adminClient(), "bh_seo_needs_setup", adminNotice("Boost order waiting: AI key missing", [`A paid Boost order for ${l.title} is waiting because the ANTHROPIC_API_KEY secret is not set in Supabase.`], siteUrl(), "/admin/"));
+      }
+      return "needs_setup";
+    }
+    await sql`update bookhomes.seo_orders set status = 'researching', facts = ${sql.json(await boostFacts(l, bs, o.answers))}, last_error = null, updated_at = now() where id = ${o.id}`;
+    return "facts";
+  }
+  if (o.status === "researching") {
+    const r = await runResearch(l, bs);
+    const picked = new Set(bs.picked);
+    const kws = r.keywords.map((k) => ({ q: k.q, seed: k.sources.join("+"), score: k.score + (picked.has(k.q) ? 15 : 0) })).sort((a, b) => b.score - a.score);
+    await sql`update bookhomes.seo_orders set keywords = ${sql.json({ source: "engine", note: r.sources.filter((x) => x.used).map((x) => x.label).join(", "), seeds: r.seeds, suggestions: kws, sources: r.sources })},
+                keyword_source = 'mixed', facts = ${sql.json(await boostFacts(l, bs, o.answers))}, status = 'planning', updated_at = now() where id = ${o.id}`;
+    return "research";
+  }
+  if (!key) { await sql`update bookhomes.seo_orders set status = 'needs_setup', last_error = 'ANTHROPIC_API_KEY is not set', updated_at = now() where id = ${o.id}`; return "needs_setup"; }
+  const facts = (o.facts || []) as Fact[];
+  const written = (await sql`select count(*)::int n from bookhomes.seo_pages where order_id = ${o.id} and status <> 'removed'`)[0].n;
+  if (o.status === "planning") {
+    const existing = (await sql`select title, keyword from bookhomes.seo_pages where listing_id = ${o.listing_id} and status <> 'removed'`).map((r: Row) => `${r.title}${r.keyword ? " (" + r.keyword + ")" : ""}`);
+    const used = new Set((await sql`select lower(keyword) k from bookhomes.seo_pages where listing_id = ${o.listing_id} and keyword is not null`).map((r: Row) => r.k));
+    const kw = (o.keywords?.suggestions || []).map((x: { q: string }) => x.q).filter((q: string) => !used.has(q));
+    const posts = Math.min(BATCH, o.pages_target - written);
+    if (posts <= 0) { await sql`update bookhomes.seo_orders set status = 'publishing', updated_at = now() where id = ${o.id}`; return "done"; }
+    const p = boostPlanPrompt({ listingTitle: l.title, area: l.area || l.city, city: l.city || l.area, type: rentalType(l) === "long" ? `${l.property_type || "home"} to rent by the month` : l.property_type || "home",
+      facts, keywords: kw, existing, posts, settings: bs });
+    const r = await claude(key, s.model, p.system, p.user, Math.min(16000, 1500 + posts * 480));
+    await addUsage(o.id, r.usage, s);
+    // deno-lint-ignore no-explicit-any
+    const plan: any = extractJson(r.text);
+    const seen = new Set<string>();
+    const pages = (Array.isArray(plan.pages) ? plan.pages : []).filter((pg: Row) => {
+      const k = dedupeKey(String(pg.keyword || pg.title || ""));
+      if (!Array.isArray(pg.questions) || pg.questions.length < 3 || !k || seen.has(k) || hitsExclude(`${pg.title} ${pg.keyword}`, bs)) return false;
+      seen.add(k); return true;
+    }).slice(0, posts);
+    if (!pages.length) throw new Error("plan had no usable posts");
+    await sql`update bookhomes.seo_orders set plan = ${sql.json({ pages })}, status = 'writing', step_index = 0, last_plan_at = now(), updated_at = now() where id = ${o.id}`;
+    return "plan";
+  }
+  if (o.status === "writing") {
+    const pages = o.plan?.pages || [];
+    const i = o.step_index as number;
+    if (i < pages.length) {
+      const pg = pages[i];
+      const wp = writePrompt({ listingTitle: l.title, area: l.area || l.city, city: l.city || l.area, facts, page: pg });
+      const extra = pg.kind === "qa" ? "\nThis is a Q&A post: the first item answers the main question fully (120 to 200 words); then 2 or 3 close follow-ups." : "";
+      const r = await claude(key, s.model, wp.system, wp.user + extra + toneLine(bs), 3500);
+      await addUsage(o.id, r.usage, s);
+      const v = validatePage(extractJson(r.text), facts);
+      v.items = v.items.filter((it) => !hitsExclude(`${it.q} ${it.a}`, bs));
+      // no near-duplicate questions across this listing's posts
+      const have = new Set((await sql`select lower(i.question) q from bookhomes.seo_items i join bookhomes.seo_pages p on p.id = i.page_id where p.listing_id = ${o.listing_id} and not i.removed`).map((x: Row) => dedupeKey(x.q)));
+      v.items = v.items.filter((it) => !have.has(dedupeKey(it.q)));
+      if (v.items.length >= 3 && v.title && !hitsExclude(v.title, bs)) {
+        const taken = new Set<string>((await sql`select topic_slug from bookhomes.seo_pages where listing_id = ${o.listing_id}`).map((x: { topic_slug: string }) => x.topic_slug));
+        const slug = topicSlug(pg.slug || v.title, taken);
+        await sql.begin(async (tx: typeof sql) => {
+          const page = (await tx`insert into bookhomes.seo_pages (order_id, listing_id, topic_slug, title, meta_description, intro, keyword, position)
+                                 values (${o.id}, ${o.listing_id}, ${slug}, ${v.title}, ${v.meta || null}, ${v.intro || null}, ${clean(pg.keyword, 120) || null}, ${o.batch_no * BATCH + i}) returning id`)[0];
+          let n = 0;
+          for (const it of v.items) {
+            await tx`insert into bookhomes.seo_items (page_id, order_id, position, question, answer, keyword, fact_ids, on_listing)
+                     values (${page.id}, ${o.id}, ${n++}, ${it.q}, ${it.a}, ${clean(pg.keyword, 120) || null}, ${it.facts}, ${n === 1 && written + i < 4})`;
+          }
+        });
+      }
+      if (v.dropped.length) await audit(null, "seo_dropped", "seo_order", o.id, { page: pg.title, dropped: v.dropped });
+      await sql`update bookhomes.seo_orders set step_index = step_index + 1, attempts = 0, updated_at = now() where id = ${o.id}`;
+      return "page";
+    }
+    const batchMade = (await sql`select count(*)::int as n from bookhomes.seo_pages where order_id = ${o.id} and status = 'draft'`)[0].n;
+    if (!batchMade && !written) throw new Error("no post passed the checks");
+    await sql`update bookhomes.seo_orders set status = ${batchMade ? "admin_review" : "publishing"}, updated_at = now() where id = ${o.id}`;
+    const h = await hostEmail(o.id);
+    if (batchMade) {
+      await sendToAdmins(adminClient(), "bh_seo_review", adminNotice("Boost posts to approve", [`${h?.title ?? "A listing"}: ${batchMade} new Boost posts are waiting for approval in Admin > SEO Boost.`], siteUrl(), "/admin/"));
+      if (h?.email && o.batch_no === 0) await sendLogged(adminClient(), { toRole: "guest", to: h.email, template: "bh_seo_ready", email: adminNotice(`Your Boost posts are written - ${h.title}`.slice(0, 120), [
+        `We have written ${batchMade} post${batchMade === 1 ? "" : "s"} for ${h.title}. Book Homes checks them, then about one goes live each day.`,
+        batchMade < Math.min(BATCH, o.pages_target) ? "We only keep posts we can back with real facts. Add more detail in the Prompt tab (nearby places, parking, check-in, who it suits) and we will write the rest." : "You can read them, and remove any you do not want, in your host portal under Boost.",
+        "Rankings are not guaranteed: search engines decide what they show.",
+      ], siteUrl(), `/host/#boost=${o.listing_id}`) });
+    }
+    return "done";
+  }
+  return "idle";
+}
+// Publishing Boost orders: plan the next batch when about a week of posts is left (or when the host has added detail).
+async function boostNextBatch() {
+  const rows = await sql`select o.id, o.pages_target, o.batch_no, o.last_plan_at, s.updated_at as settings_at,
+      (select count(*)::int from bookhomes.seo_pages p where p.order_id = o.id and p.status <> 'removed') as written,
+      (select count(*)::int from bookhomes.seo_pages p where p.order_id = o.id and p.status = 'queued') as queued
+    from bookhomes.seo_orders o left join bookhomes.boost_settings s on s.listing_id = o.listing_id
+    where o.package in ('boost30', 'boost90') and o.status = 'publishing' limit 20`;
+  for (const r of rows) {
+    if (r.written >= r.pages_target || r.queued > 7) continue;
+    const batches = Math.ceil(r.pages_target / BATCH);
+    const more = r.batch_no + 1 < batches || (r.batch_no < batches + 1 && r.settings_at && r.last_plan_at && Date.parse(r.settings_at) > Date.parse(r.last_plan_at));
+    if (!more) continue;
+    await sql`update bookhomes.seo_orders set status = 'researching', batch_no = batch_no + 1, plan = null, step_index = 0, updated_at = now() where id = ${r.id} and status = 'publishing'`;
+    await audit(null, "boost_next_batch", "seo_order", r.id, { batch: r.batch_no + 1, written: r.written });
+  }
+}
+
 // ----------------------------------------------------------------------------- router
 Deno.serve(handle(async (req) => {
   const url = new URL(req.url);
@@ -355,6 +712,15 @@ Deno.serve(handle(async (req) => {
   const action = String(url.searchParams.get("action") || b.action || "");
   switch (action) {
     case "work": return await work(req);
+    case "boost_packages": return jsonRes({ packages: publicPackages(), audiences: Object.fromEntries(Object.entries(BOOST_AUDIENCES).map(([k, v]) => [k, v.label])), tones: TONES }, 200, { "Cache-Control": "public, max-age=300" });
+    case "track": return await track(req, b);
+    case "boost_status": return await boostStatus(req, b);
+    case "boost_save": return await boostSave(req, b);
+    case "boost_research": return await boostResearch(req, b);
+    case "boost_checkout": return await boostCheckout(req, b);
+    case "boost_confirm": return await confirm(req, b);
+    case "boost_results": return await boostResults(req, b);
+    case "boost_airbnb": return await boostAirbnb(req, b);
     case "public_pages": return await publicPages();
     case "packages": {
       const s = await settings();
@@ -436,7 +802,8 @@ Deno.serve(handle(async (req) => {
       if (action === "admin_approve") {
         if (!["admin_review", "host_review"].includes(o.status)) throw new HttpError(409, `Order is ${o.status}`);
         await sql`update bookhomes.seo_pages set status = 'queued', updated_at = now() where order_id = ${id} and status = 'draft'`;
-        await sql`update bookhomes.seo_orders set status = 'publishing', approved_at = now(), approved_by = ${admin.email}, updated_at = now() where id = ${id}`;
+        await sql`update bookhomes.seo_orders set status = 'publishing', approved_at = coalesce(approved_at, now()), approved_by = ${admin.email},
+                    drip_start = case when package in ('boost30', 'boost90') then coalesce(drip_start, now()) else drip_start end, updated_at = now() where id = ${id}`;
         out.published_now = (await sql`select bookhomes.seo_publish_due(${id}::uuid) as n`)[0].n;
         const h = await hostEmail(id);
         if (h?.email) await sendLogged(adminClient(), { toRole: "guest", to: h.email, template: "bh_seo_approved", email: adminNotice(`Your guide pages are approved - ${h.title}`.slice(0, 120), [
@@ -453,7 +820,7 @@ Deno.serve(handle(async (req) => {
         out.note = note;
       } else if (action === "admin_retry") {
         if (!["failed", "needs_setup"].includes(o.status)) throw new HttpError(409, `Order is ${o.status}`);
-        const back = o.plan ? "writing" : o.keywords ? "planning" : o.facts ? "researching" : "paid";
+        const back = o.plan ? "writing" : o.keywords ? "planning" : o.facts ? "researching" : "paid"; // Boost: same steps, current batch
         await sql`update bookhomes.seo_orders set status = ${back}, attempts = 0, last_error = null, locked_until = null, updated_at = now() where id = ${id}`;
         out.status = back;
       } else if (action === "admin_publish_now") {

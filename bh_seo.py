@@ -1,4 +1,6 @@
-"""SEO Boost guide pages (paid host feature, 25 Nov 2026), called by build_listings.build().
+"""SEO Boost guide pages and BookHomes Boost posts (25 / 29 Nov 2026), called by build_listings.build().
+Each page carries data-boost-post (the seo_pages id) so assets/bh-track.js can count views and clicks to the listing
+(cookie-free, no personal data; docs/ai/BOOST.md).
 
 Published pages come from the bookhomes-seo Edge Function (action=public_pages: only pages an admin approved and the daily
 drip has released, listings that are live, never street addresses). Last good copy: data/seo-pages.json (offline builds).
@@ -129,7 +131,7 @@ def write_pages(l, seo, bl):
         more = ('<section class="more"><h2>More about this home and area</h2><ul class="lguides">' +
                 "".join(f'<li><a href="{esc(_url(l, x))}">{bl.icon("book")}<span>{esc(x["title"])}</span></a></li>' for x in others) +
                 "</ul></section>") if others else ""
-        body = f"""<main class="sg" id="main">
+        body = f"""<main class="sg" id="main" data-boost-post="{esc(p.get('id') or '')}" data-listing-url="{esc(l['url'])}">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="{esc(l['url'])}">{esc(name)}</a> / {esc(p['title'])}</nav>
 <h1>{esc(p['title'])}</h1>
 {f'<p class="lead">{esc(p["intro"])}</p>' if p.get("intro") else ""}

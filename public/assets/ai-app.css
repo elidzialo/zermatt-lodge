@@ -109,3 +109,8 @@ label.f small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
 .tog span{display:block;min-width:0}.tog b{display:block;font-size:15px}.tog small{display:block;font-size:13.5px;color:#555;margin-top:4px;line-height:1.45}
 .draft textarea.edt{width:100%;min-height:220px;font:inherit;font-size:14px;line-height:1.45;box-sizing:border-box}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Boost (29 Nov 2026): listing list on /ai/app */
+.bl{list-style:none;margin:6px 0 16px;padding:0;border:1px solid var(--line-2);border-radius:14px}
+.bl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line-2);min-width:0}
+.bl li:first-child{border-top:0}.bl b{display:block;font-size:15px;overflow-wrap:anywhere}.bl small{display:block;color:var(--muted);font-size:13px}
+.bl span{min-width:0}.bl .linkbtn{flex:0 0 auto}

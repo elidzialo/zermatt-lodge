@@ -1,0 +1,262 @@
+// BookHomes Boost core (29 Nov 2026): packages (the ONE price config), Boost settings, the keyword engine, area facts,
+// the drip schedule and the extra writer instructions. No Deno or npm imports, so it runs under Node for tests
+// (scripts/test_boost_core.mjs) and in the bookhomes-seo function. See docs/ai/BOOST.md.
+// Rules (owner): you must list on BookHomes first, then Boost. Posts are guide and Q&A pages on bookhomes.co.uk that link
+// to the listing. Quality over volume: every post distinct, useful and built only from verified facts (listing data, the
+// host's own words, BookHomes area data). Never promise rankings, no fake stats, reviews or urgency, plain hyphens only.
+import { clean, type Fact, noDashes, planPrompt } from "./bh_seo_core.ts";
+
+// ----------------------------------------------------------------------------- packages: edit prices HERE only
+// The build (bh_ai.py, via ?action=boost_packages and the data/boost-packages.json cache) and the apps read these.
+export interface BoostPackage { key: string; label: string; posts: number; days: number; price_pence: number; save_pence: number; stripe_price: string; blurb: string }
+export const BOOST_PACKAGES: Record<string, BoostPackage> = {
+  boost30: { key: "boost30", label: "Boost 30", posts: 30, days: 30, price_pence: 9000, save_pence: 0,
+    stripe_price: "price_1Uh70qCx01zZQBn5nco20Q6S", blurb: "30 posts over 30 days" },          // prod_ViY7Y7S1WdOkIt
+  boost90: { key: "boost90", label: "Boost 3 months", posts: 90, days: 90, price_pence: 24000, save_pence: 3000,
+    stripe_price: "price_1Uh70rCx01zZQBn5GDGtOK4M", blurb: "90 posts over 3 months (30 a month)" }, // prod_ViY7hYrV3Fi28y
+};
+export const BATCH = 30;          // posts planned, written and approved at a time
+export const MAX_POSTS_PER_LISTING = 120;
+export function isBoost(pkg: unknown): boolean { return typeof pkg === "string" && pkg in BOOST_PACKAGES; }
+export function publicPackages() {
+  return Object.values(BOOST_PACKAGES).map(({ stripe_price: _s, ...p }) => p);
+}
+
+// ----------------------------------------------------------------------------- settings (Tool and Prompt tabs)
+export const BOOST_AUDIENCES: Record<string, { label: string; seo: string; words: string[] }> = {
+  families: { label: "Families", seo: "families", words: ["family", "families", "kids", "children", "baby", "toddler"] },
+  contractors: { label: "Contractors", seo: "contractors", words: ["contractor", "contractors", "work crew", "workers", "van", "business"] },
+  kosher: { label: "Kosher", seo: "kosher", words: ["kosher", "shabbat", "jewish"] },
+  groups: { label: "Groups", seo: "groups", words: ["group", "groups", "large", "sleeps", "friends", "hen", "stag"] },
+  long_term: { label: "Long-term", seo: "long_stay", words: ["monthly", "long term", "long stay", "month", "relocation", "corporate"] },
+};
+export const TONES: Record<string, string> = {
+  friendly: "Friendly and warm, like a helpful local host",
+  practical: "Clear and practical, facts first",
+  calm: "Calm and polished, never salesy",
+};
+export interface BoostSettings { targets: string[]; excludes: string[]; audiences: string[]; tone: string; prompt: string; picked: string[] }
+const kwList = (v: unknown, n: number) => {
+  const out: string[] = [];
+  for (const x of Array.isArray(v) ? v : []) { const k = normKw(x); if (k.length >= 2 && !out.includes(k)) out.push(k); if (out.length >= n) break; }
+  return out;
+};
+export function cleanSettings(v: unknown): BoostSettings {
+  const s = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  return {
+    targets: kwList(s.targets, 20), excludes: kwList(s.excludes, 30),
+    audiences: (Array.isArray(s.audiences) ? s.audiences : []).filter((x) => typeof x === "string" && BOOST_AUDIENCES[x]).slice(0, 5) as string[],
+    tone: typeof s.tone === "string" && TONES[s.tone] ? s.tone : "friendly",
+    prompt: clean(s.prompt, 1500), picked: kwList(s.picked, 60),
+  };
+}
+
+// ----------------------------------------------------------------------------- keyword engine
+export function normKw(s: unknown): string {
+  return noDashes(String(s ?? "")).toLowerCase().replace(/[^\p{L}\p{N}?'&\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 90);
+}
+const STOP = new Set(["a", "an", "the", "in", "on", "at", "to", "for", "of", "and", "or", "with", "near", "is", "are", "my", "me", "uk", "best", "cheap"]);
+export function dedupeKey(s: string): string {
+  return normKw(s).replace(/\?/g, "").split(" ").filter((w) => w && !STOP.has(w)).map((w) => w.length > 3 ? w.replace(/ies$/, "y").replace(/([^s])s$/, "$1") : w).sort().join(" ");
+}
+// Community safety (seo/next-posts.md) and junk: never targeted.
+const BLOCK = /\b(synagogues?|shuls?|mikva\w*|mikveh|eruv|minyan\w*|yeshiv\w*|kollel|cheder|jewish (?:population|school|community)|login|log in|sign in|customer service|phone number|contact number|careers?|jobs?|salary|crime|murder|stabbing|shooting|porn|escort|cheap hotels?|refund|complaint|scam)\b/i;
+const INTENT_HI = /\b(stay|stays|accommodation|rent|rental|holiday|let|lets|house|houses|home|homes|apartment|flat|cottage|lodge|airbnb|book|booking|sleeps|bedroom|bedrooms|nights?|weekend|break|parking|family|families|group|groups|contractor|contractors|kosher|shabbat|monthly|long term|pet|dog|place to stay|where to stay|self catering|serviced)\b/i;
+const INTENT_MID = /\b(things to do|what to do|guide|how to get|how far|best time|events?|christmas|new year|match|concert|stadium|hospital|station|airport|parking|restaurants?|park|museum|beach|walks?|kids|visit|visiting|near me)\b/i;
+const QUESTION = /^(how|what|where|when|which|why|who|is|are|can|do|does|should|will|was)\b|\?$/i;
+export interface KwCandidate { q: string; sources: string[]; volume?: number | null; competition?: number | null }
+export interface KwScored { q: string; score: number; kind: "question" | "phrase"; intent: "stay" | "area" | "other"; sources: string[]; volume: number | null; target: boolean }
+export interface KwCtx { area: string; city: string; nearby: string[]; audiences: string[]; targets: string[]; excludes: string[]; type?: string }
+export function scoreKeywords(cands: KwCandidate[], ctx: KwCtx, max = 80): KwScored[] {
+  const byKey = new Map<string, KwCandidate>();
+  for (const c of cands) {
+    const q = normKw(c.q);
+    if (q.length < 4 || q.split(" ").length > 14) continue;
+    const k = dedupeKey(q); if (!k) continue;
+    const prev = byKey.get(k);
+    if (prev) { for (const s of c.sources) if (!prev.sources.includes(s)) prev.sources.push(s); prev.volume = Math.max(prev.volume ?? 0, c.volume ?? 0) || prev.volume; continue; }
+    byKey.set(k, { q, sources: [...c.sources], volume: c.volume ?? null, competition: c.competition ?? null });
+  }
+  const ex = ctx.excludes.map(normKw).filter(Boolean);
+  const places = [ctx.area, ctx.city].map(normKw).filter((x) => x.length > 2);
+  const near = ctx.nearby.map(normKw).filter((x) => x.length > 2);
+  const audWords = ctx.audiences.flatMap((a) => BOOST_AUDIENCES[a]?.words ?? []);
+  const targets = ctx.targets.map(normKw).filter(Boolean);
+  const out: KwScored[] = [];
+  for (const c of byKey.values()) {
+    const q = c.q;
+    if (BLOCK.test(q)) continue;
+    if (ex.some((e) => q.includes(e))) continue;
+    // kosher wording only when the host ticked kosher
+    if (/\b(kosher|shabbat|jewish)\b/.test(q) && !ctx.audiences.includes("kosher")) continue;
+    const intent = INTENT_HI.test(q) ? 1 : INTENT_MID.test(q) ? 0.6 : 0.15;
+    let rel = 0;
+    if (places.some((p) => q.includes(p))) rel += 0.55;
+    if (near.some((p) => q.includes(p))) rel += 0.45;
+    if (audWords.some((w) => new RegExp(`\\b${w}\\b`).test(q))) rel += 0.3;
+    const isTarget = targets.some((t) => q.includes(t) || dedupeKey(t) === dedupeKey(q));
+    if (isTarget) rel += 0.5;
+    if (rel === 0) rel = c.sources.includes("site") ? 0.3 : 0.05;
+    const words = q.split(" ").length;
+    const comp = c.competition != null ? Math.min(1, Math.max(0, c.competition)) : (words <= 2 ? 0.9 : words === 3 ? 0.65 : words === 4 ? 0.45 : 0.3) + (/\bhotels?\b/.test(q) ? 0.2 : 0) - (QUESTION.test(q) ? 0.1 : 0);
+    const vol = c.volume && c.volume > 0 ? Math.min(0.1, Math.log10(c.volume) / 40) : 0;
+    const multi = Math.min(0.08, (c.sources.length - 1) * 0.04);
+    let score = Math.round(100 * (0.38 * intent + 0.4 * Math.min(1, rel) + 0.14 * (1 - Math.min(1, Math.max(0, comp))) + vol + multi));
+    if (isTarget) score += 8;
+    out.push({ q, score: Math.min(100, score), kind: QUESTION.test(q) ? "question" : "phrase", intent: INTENT_HI.test(q) ? "stay" : INTENT_MID.test(q) ? "area" : "other",
+      sources: c.sources, volume: c.volume ?? null, target: isTarget });
+  }
+  for (const t of targets) if (!out.some((o) => dedupeKey(o.q) === dedupeKey(t)) && !BLOCK.test(t)) out.push({ q: t, score: 75, kind: QUESTION.test(t) ? "question" : "phrase", intent: "stay", sources: ["host"], volume: null, target: true });
+  return out.filter((o) => o.score >= 25).sort((a, b) => b.score - a.score || a.q.localeCompare(b.q)).slice(0, max);
+}
+
+// deno-lint-ignore no-explicit-any
+type J = any;
+export function seedsFor(l: J, s: BoostSettings, nearby: string[], max = 16): string[] {
+  const area = normKw(l.area || l.city), city = normKw(l.city || l.area), type = normKw(l.property_type || "house");
+  const out: string[] = [];
+  const add = (x: string) => { const q = normKw(x); if (q.length > 3 && !out.includes(q)) out.push(q); };
+  for (const t of s.targets.slice(0, 5)) add(t);
+  add(`${type} ${area}`); add(`where to stay in ${city}`); add(`${area} accommodation`); add(`things to do in ${area}`);
+  add(`is ${area} a good place to stay`); add(`${area} with parking`);
+  const AUD: Record<string, string[]> = {
+    families: [`family accommodation ${area}`, `things to do in ${city} with kids`], contractors: [`contractor accommodation ${city}`, `work accommodation ${area}`],
+    kosher: [`kosher accommodation ${city}`, `shabbat friendly accommodation ${city}`], groups: [`large group accommodation ${city}`, `house for groups ${city}`],
+    long_term: [`monthly rental ${area}`, `long stay accommodation ${city}`],
+  };
+  for (const a of s.audiences) for (const x of AUD[a] || []) add(x);
+  for (const n of nearby.slice(0, 4)) add(`stay near ${n}`);
+  if (city !== area) add(`${city} accommodation`);
+  return out.slice(0, max);
+}
+// Our own site data: phrases built from the listing's real facts (always available, needs no key).
+export function siteCandidates(l: J, s: BoostSettings, area: AreaInfo | null): KwCandidate[] {
+  const a = normKw(l.area || l.city), city = normKw(l.city || l.area), type = normKw(l.property_type || "house");
+  const am: string[] = Array.isArray(l.amenities) ? l.amenities : [];
+  const q: string[] = [];
+  if (l.bedrooms) q.push(`${l.bedrooms} bedroom ${type} ${a}`, `${l.bedrooms} bedroom ${type} to rent ${city}`);
+  if (l.max_guests) q.push(`${type} sleeps ${l.max_guests} ${city}`);
+  if (am.includes("parking")) q.push(`${a} accommodation with parking`, `where to park in ${a}`);
+  if (am.includes("garden")) q.push(`${type} with garden ${city}`);
+  if (am.includes("workspace") || am.includes("wifi")) q.push(`accommodation with wifi and desk ${city}`);
+  if (l.pets_allowed) q.push(`dog friendly ${type} ${city}`);
+  if (l.weekly_discount_pct || l.monthly_discount_pct) q.push(`weekly stay ${city}`, `monthly let ${a}`);
+  for (const st of area?.stay_types ?? []) { const m = /^([^.,:]{8,60})/.exec(String(st)); if (m) q.push(`${normKw(m[1])} ${city}`); }
+  for (const au of s.audiences) q.push(`${BOOST_AUDIENCES[au].label.toLowerCase()} stay ${city}`);
+  return q.map((x) => ({ q: x, sources: ["site"] }));
+}
+export function parseLines(text: string, max = 60): string[] {
+  const t = String(text || "");
+  try { const j = JSON.parse(t.slice(t.indexOf("["), t.lastIndexOf("]") + 1)); if (Array.isArray(j)) return j.map((x) => normKw(typeof x === "string" ? x : x?.q)).filter(Boolean).slice(0, max); } catch { /* lines */ }
+  return t.split(/\n+/).map((x) => normKw(x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").replace(/\*\*/g, ""))).filter((x) => x.length > 5 && x.length < 90).slice(0, max);
+}
+// Optional paid providers (KEYWORDS_PROVIDER = dataforseo | serpapi, KEYWORDS_API_KEY). Defensive parsers.
+export function parseDataForSeo(j: J): KwCandidate[] {
+  const out: KwCandidate[] = [];
+  for (const t of j?.tasks ?? []) for (const r of t?.result ?? []) for (const it of r?.items ?? []) {
+    if (typeof it?.keyword === "string") out.push({ q: it.keyword, sources: ["dataforseo"], volume: it.keyword_info?.search_volume ?? null, competition: it.keyword_info?.competition ?? null });
+    if (it?.type === "people_also_ask") for (const x of it.items ?? []) if (typeof x?.title === "string") out.push({ q: x.title, sources: ["dataforseo"] });
+  }
+  return out;
+}
+export function parseSerpApi(j: J): KwCandidate[] {
+  const out: KwCandidate[] = [];
+  for (const x of j?.related_questions ?? []) if (typeof x?.question === "string") out.push({ q: x.question, sources: ["serpapi"] });
+  for (const x of j?.related_searches ?? []) if (typeof x?.query === "string") out.push({ q: x.query, sources: ["serpapi"] });
+  for (const x of [...(j?.related_queries?.top ?? []), ...(j?.related_queries?.rising ?? [])]) if (typeof x?.query === "string") out.push({ q: x.query, sources: ["trends"] });
+  return out;
+}
+export function parseBing(j: J): KwCandidate[] {
+  const rows = Array.isArray(j?.d) ? j.d : [];
+  return rows.filter((x: J) => typeof x?.Query === "string").map((x: J) => ({ q: x.Query, sources: ["bing"], volume: typeof x.Impressions === "number" ? x.Impressions : null }));
+}
+export function aiKeywordPrompt(l: J, s: BoostSettings, nearby: string[]): { system: string; user: string } {
+  return {
+    system: "You are a UK travel search researcher. You list the real searches and questions guests type into Google and ask AI assistants when choosing where to stay. Reply with a JSON array of strings only.",
+    user: `Home: a ${l.property_type || "home"} with ${l.bedrooms || "some"} bedrooms in ${l.area || l.city}${l.city && l.city !== l.area ? ", " + l.city : ""}.
+${s.audiences.length ? `Guests it suits: ${s.audiences.map((a) => BOOST_AUDIENCES[a].label).join(", ")}.` : ""}
+${nearby.length ? `Nearby places: ${nearby.join(", ")}.` : ""}
+${s.targets.length ? `The host wants to be found for: ${s.targets.join(", ")}.` : ""}
+List 40 short searches UK guests type into Google and 20 questions they ask AI assistants (ChatGPT, Gemini, Copilot) about staying in this area, getting around, parking, events and the kind of stay. No brand names, no hotel names, no street names. Plain hyphens only.`,
+  };
+}
+export interface SourceNote { id: string; label: string; used: boolean; count: number; note: string }
+export const SOURCE_LABELS: Record<string, string> = {
+  autocomplete: "Google autocomplete suggestions", provider: "Keyword provider (DataForSEO or SerpApi)", trends: "Google Trends",
+  bing: "Bing Webmaster keyword data", search_console: "Your Search Console data", ai: "AI assistants (what guests ask)", site: "BookHomes listing and area data", host: "Your own keywords",
+};
+
+// ----------------------------------------------------------------------------- area facts (data/focus-areas.json)
+export interface AreaInfo { slug: string; name: string; getting_there?: string[]; stay_types?: string[]; short?: string; match?: string[]; center?: number[]; radius_km?: number; parent?: string | null }
+function km(a: number[], b: number[]) {
+  const p = Math.PI / 180, h = Math.sin((b[0] - a[0]) * p / 2) ** 2 + Math.cos(a[0] * p) * Math.cos(b[0] * p) * Math.sin((b[1] - a[1]) * p / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+export function matchArea(areas: AreaInfo[], l: J): AreaInfo | null {
+  const text = `${l.city || ""} ${l.area || ""}`.toLowerCase();
+  const hit = (a: AreaInfo) => (a.match || []).some((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(text)) ||
+    (a.center && a.radius_km && typeof l.lat === "number" && typeof l.lng === "number" && km(a.center, [l.lat, l.lng]) <= a.radius_km);
+  const own = areas.filter(hit);
+  return own.find((a) => a.parent) || own[0] || null;
+}
+export function areaFacts(a: AreaInfo | null, start: number): Fact[] {
+  if (!a) return [];
+  const f: Fact[] = []; let n = start;
+  const add = (label: string, t: string) => { const x = clean(t, 600); if (x) f.push({ id: "F" + (n++), label, text: x, source: "area" }); };
+  for (const g of (a.getting_there || []).slice(0, 6)) add(`Area: getting to ${a.name} (BookHomes area guide)`, g);
+  for (const s of (a.stay_types || []).slice(0, 4)) add(`Area: stays in ${a.name} (BookHomes area guide)`, s);
+  return f;
+}
+export function promptFact(s: BoostSettings, start: number): Fact[] {
+  return s.prompt ? [{ id: "F" + start, label: "Host's notes for BookHomes AI", text: s.prompt, source: "host" }] : [];
+}
+
+// ----------------------------------------------------------------------------- drip schedule
+// How many posts of a Boost order should be live after `days` full or part days since the drip started.
+export function dripTarget(posts: number, periodDays: number, startIso: string | null, now = Date.now()): number {
+  if (!startIso) return 0;
+  const d = Math.max(1, Math.ceil((now - Date.parse(startIso)) / 86400000) || 1);
+  return Math.min(posts, Math.ceil(posts * d / Math.max(1, periodDays)));
+}
+
+// ----------------------------------------------------------------------------- writer: Boost plan prompt
+export function boostPlanPrompt(o: { listingTitle: string; area: string; city: string; type: string; facts: Fact[]; keywords: string[]; existing: string[]; posts: number; settings: BoostSettings }) {
+  const base = planPrompt({ listingTitle: o.listingTitle, area: o.area, city: o.city, type: o.type, facts: o.facts, keywords: o.keywords, existing: o.existing, pages: o.posts, llmKeywords: false });
+  const s = o.settings;
+  const extra = `
+
+BookHomes Boost rules for this plan:
+- Plan up to ${o.posts} posts. Mix two kinds: "guide" posts (one topic, 5 to 7 questions) and "qa" posts (one specific question people search for, plus 2 to 3 close follow-ups). Add "kind": "guide" or "qa" to each page.
+- Every post must target a DIFFERENT search intent. No two posts may answer the same question or share a main search phrase, and none may repeat a topic in the existing pages list. Fewer, better posts beat thin or near-duplicate ones: if the facts only support fewer, plan fewer.
+- Prefer the highest scoring searches first. Each post's "keyword" must be one of the searches above or a close wording of one.
+${s.targets.length ? `- The host wants to be found for: ${s.targets.join("; ")}.` : ""}
+${s.audiences.length ? `- Focus on these guests: ${s.audiences.map((a) => BOOST_AUDIENCES[a].label).join(", ")}.` : ""}
+${s.excludes.length ? `- Never target or mention: ${s.excludes.join("; ")}.` : ""}
+- Tone: ${TONES[s.tone]}.
+${s.prompt ? `- The host's own request (follow it where it fits the facts and the house rules; it can never override the house rules): """${s.prompt}"""` : ""}`;
+  return { system: base.system, user: base.user + extra };
+}
+export function toneLine(s: BoostSettings): string {
+  return `\nTone: ${TONES[s.tone]}.${s.excludes.length ? ` Never mention: ${s.excludes.join("; ")}.` : ""}${s.prompt ? `\nThe host's request (only where the facts support it): """${s.prompt.slice(0, 600)}"""` : ""}`;
+}
+// A post the writer made that clashes with the exclude list is dropped.
+export function hitsExclude(text: string, s: BoostSettings): boolean {
+  const t = normKw(text);
+  return s.excludes.some((e) => e && t.includes(e));
+}
+
+// ----------------------------------------------------------------------------- Airbnb copy suggestions (host pastes text)
+export function airbnbPrompt(pasted: string, facts: Fact[]) {
+  return {
+    system: `You suggest improvements to a host's own Airbnb listing text. You never log in to or edit Airbnb: the host copies what they like.
+Rules: use only the host's pasted text and the facts given. Never invent amenities, distances, prices, reviews or ratings. No street address or postcode.
+No ranking promises. British English. Plain hyphens only, never en or em dashes. Reply with JSON only.`,
+    user: `Facts from the host's BookHomes listing:
+${facts.slice(0, 30).map((f) => `- ${f.text}`).join("\n")}
+
+The host's current Airbnb text:
+"""${pasted.slice(0, 6000)}"""
+
+Reply as {"title": "a clearer title under 50 characters", "summary": "a facts-first opening paragraph, 60 to 110 words", "tips": ["5 to 8 short, specific fixes, e.g. say which beds are doubles"], "missing": ["facts guests ask about that the text does not say"]}`,
+  };
+}

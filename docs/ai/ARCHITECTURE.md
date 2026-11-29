@@ -1,5 +1,7 @@
 # BookHomes AI: app, backend and billing (MVP, 29 Nov 2026)
 
+> 29 Nov 2026: BookHomes AI is now **Boost for BookHomes listings**. See `docs/ai/BOOST.md` (current). Pro, Autopilot and credit packs are retired from sale; the parts below describe the older app and backend that remain for existing accounts (data notice, opt-out, sign-in).
+
 BookHomes AI helps ANY short-let host (Airbnb, Booking.com, Vrbo, own website) help their listing get found on Google
 and AI assistants (ChatGPT, Gemini, Perplexity, Claude, Meta AI, Copilot). We never promise or guarantee rankings.
 Marketing pages (/ai, /ai/pricing, guides) are built by `bh_ai.py`; this document covers the app, backend and billing.

@@ -6,7 +6,7 @@
 //   - no street address or postcode, no ranking guarantees, plain hyphens only
 //   - kosher / Jewish content: no shul, mikvah, eruv, minyan, school or community locations, times or numbers
 
-export interface Fact { id: string; label: string; text: string; source: "listing" | "host" }
+export interface Fact { id: string; label: string; text: string; source: "listing" | "host" | "area" }
 export interface Pkg { price_pence: number; pages: number }
 export interface SeoSettings {
   enabled: boolean; mini: Pkg; max: Pkg; max_pages_per_listing: number; pages_per_day: number[];
