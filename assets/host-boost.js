@@ -23,6 +23,7 @@ function api(body){
 var AS = false; try { AS = !!sessionStorage.getItem("bh_as"); } catch (e) {}
 var ST = null, LOADING = null, LAST = 0, ALL = false, RETURN_TO = "host";
 var CUR = null, TAB = "tool", PKG = "boost30", SAVE_T = 0, RES = {}, RESULTS = {};
+var CODE = "";  // promo code typed in "Have a code?" (e.g. FREEAI), applied at checkout
 
 var EXAMPLES = [
   "Focus on Christmas and New Year family stays, and mention parking for vans.",
@@ -45,6 +46,7 @@ var CSS = "#boostToday{margin:0 0 18px}" +
   ".bb-tabs button{border:0;background:none;padding:10px 12px;font:inherit;font-weight:600;font-size:15px;color:var(--muted,#6a6a6a);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}" +
   ".bb-tabs button[aria-selected=true]{color:var(--ink,#222);border-bottom-color:var(--brand,#1f4d3a)}" +
   ".bb-bd{padding:16px 20px;flex:1}.bb-ft{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line-2,#ebebeb);padding:12px 20px;border-radius:0 0 20px 20px}" +
+  ".bb-code{margin:0 0 8px;text-align:center}.bb-code .bb-add input{text-transform:uppercase;letter-spacing:.04em}.bb-add[hidden]{display:none}" +
   ".bb-ft .btn{width:100%}.bb-ft small{display:block;text-align:center;color:var(--muted,#6a6a6a);font-size:12.5px;margin-top:6px}" +
   ".bb-h{font-size:15.5px;font-weight:700;margin:18px 0 6px}.bb-h:first-child{margin-top:0}.bb-h small{font-weight:400;color:var(--muted,#6a6a6a)}" +
   ".bb-pk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bb-p{border:1.5px solid var(--line-2,#e3e3e3);border-radius:14px;padding:12px 14px;cursor:pointer;position:relative;display:block}" +
@@ -199,7 +201,9 @@ function foot(l, r){
   if (r){ f.innerHTML = '<button type="button" class="btn" data-bbclose>Done</button><small>Changes save by themselves and shape the next posts.</small>'; return; }
   if (!l.own){ f.innerHTML = '<button type="button" class="btn" data-bbclose>Done</button><small>Only the listing owner can buy a Boost. Settings you change are saved.</small>'; return; }
   var p = pkg(PKG);
-  f.innerHTML = '<button type="button" class="btn" id="bbBuy">Boost for ' + money(p.price_pence) + "</button><small>" + esc(p.blurb) + ". One-off payment, no subscription. Rankings are not guaranteed.</small>";
+  f.innerHTML = '<div class="bb-code">' + (CODE ? "" : '<button type="button" class="bb-linkbtn" data-code>Have a code?</button>') +
+    '<div class="bb-add"' + (CODE ? "" : " hidden") + '><input type="text" id="bbCode" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Promo code" value="' + esc(CODE) + '"></div></div>' +
+    '<button type="button" class="btn" id="bbBuy">' + (CODE ? "Boost with code" : "Boost for " + money(p.price_pence)) + "</button><small>" + esc(p.blurb) + ". One-off payment, no subscription. Rankings are not guaranteed.</small>";
 }
 function pkg(k){ return (ST.packages || []).filter(function(p){ return p.key === k; })[0] || ST.packages[0]; }
 function chips(name, list){
@@ -298,6 +302,7 @@ function onKey(e){ if (e.key === "Enter" && e.target.id && /^bbIn_/.test(e.targe
 function onInput(e){
   var l = L(CUR); if (!l) return;
   if (e.target.id === "bbPrompt"){ l.settings.prompt = e.target.value; saveSoon(); }
+  if (e.target.id === "bbCode"){ CODE = e.target.value.trim().toUpperCase().slice(0, 40); var bb = $("#bbBuy"), pp = pkg(PKG); if (bb && !bb.disabled) bb.textContent = CODE ? "Boost with code" : "Boost for " + money(pp.price_pence); }
 }
 function onChange(e){
   var t = e.target, l = L(CUR);
@@ -337,12 +342,14 @@ function onClick(e){
   var rp = b.getAttribute("data-rmpost");
   if (rp){ if (!confirm("Remove this post? If it is live, it comes down with the next site update.")) return;
     api({action: "host_remove_page", page_id: +rp, removed: true}).then(function(){ loadResults(l); }, function(e3){ alert(e3.message); }); return; }
+  if (b.hasAttribute("data-code")){ var cw = b.parentNode.querySelector(".bb-add"); cw.hidden = false; b.remove(); $("#bbCode").focus(); return; }
   if (b.id === "bbBuy"){
     if (AS) { alert("You are viewing as admin: the host has to buy this."); return; }
     var p2 = pkg(PKG); b.disabled = true; b.textContent = "Opening secure payment...";
     clearTimeout(SAVE_T); SAVE_T = 0;
-    api({action: "boost_checkout", listing_id: l.id, package: p2.key, settings: l.settings, return_to: RETURN_TO}).then(function(j){ location.href = j.url; },
-      function(e4){ b.disabled = false; b.textContent = "Boost for " + money(p2.price_pence); var f = $("#bbFt"); f.insertAdjacentHTML("afterbegin", '<div class="msg err" style="margin-bottom:8px">' + esc(e4.message) + "</div>"); });
+    var q2 = {action: "boost_checkout", listing_id: l.id, package: p2.key, settings: l.settings, return_to: RETURN_TO}; if (CODE) q2.code = CODE;
+    api(q2).then(function(j){ location.href = j.url; },
+      function(e4){ b.disabled = false; b.textContent = CODE ? "Boost with code" : "Boost for " + money(p2.price_pence); var old = $("#bbFt .msg.err"); if (old) old.remove(); var f = $("#bbFt"); f.insertAdjacentHTML("afterbegin", '<div class="msg err" style="margin-bottom:8px">' + esc(e4.message) + "</div>"); });
   }
 }
 
@@ -356,7 +363,7 @@ function fromUrl(){
   if (q.get("boost") === "paid" && q.get("order")){
     var id = q.get("order"); history.replaceState(null, "", location.pathname + location.hash);
     return api({action: "boost_confirm", order_id: id}).catch(function(){}).then(function(){ return load(true); }).then(function(){ open(h && +h[1], "results").then(function(){
-      var bd = $("#bbBd"); if (bd) bd.insertAdjacentHTML("afterbegin", '<div class="msg ok">Payment received, thank you. BookHomes AI is researching keywords and writing your first posts. Book Homes checks them, then about one goes live each day.</div>'); }); });
+      var bd = $("#bbBd"); if (bd) bd.insertAdjacentHTML("afterbegin", '<div class="msg ok">Thank you, your Boost is confirmed. BookHomes AI is researching keywords and writing your first posts. Book Homes checks them, then about one goes live each day.</div>'); }); });
   }
   if (q.get("boost") === "cancelled"){ history.replaceState(null, "", location.pathname + location.hash); }
   if (h) return open(h[1] ? +h[1] : null);

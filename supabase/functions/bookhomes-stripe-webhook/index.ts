@@ -46,10 +46,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
       case "checkout.session.async_payment_succeeded": {
         const s = event.data.object as Stripe.Checkout.Session;
         if (s.metadata?.bh_booking_id) await settlePaidSession(stripe, s, account);
-        else if (!account && s.metadata?.bh_kind === "seo_boost" && s.payment_status === "paid" && s.metadata.seo_order_id) {
-          // SEO Boost (bookhomes-seo): platform charge; the generation worker picks the order up and sends the receipt
+        else if (!account && s.metadata?.bh_kind === "seo_boost" && (s.payment_status === "paid" || s.payment_status === "no_payment_required") && s.metadata.seo_order_id) {
+          // SEO Boost (bookhomes-seo): platform charge, or free with a 100% promo code (FREEAI: amount_total 0, no_payment_required);
+          // the generation worker picks the order up and sends the receipt. The code used is kept in seo_orders.boost.payment.
           const pi = typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id ?? null;
-          await sql`update bookhomes.seo_orders set status = 'paid', paid_at = coalesce(paid_at, now()), stripe_payment_intent = coalesce(${pi}, stripe_payment_intent), updated_at = now()
+          const d = (s.discounts || []).find((x) => x?.promotion_code);
+          const promoId = d ? (typeof d.promotion_code === "string" ? d.promotion_code : d.promotion_code?.id ?? null) : null;
+          let promoCode: string | null = s.metadata.promo_code || null;
+          if (promoId && !promoCode) { try { promoCode = (await stripe.promotionCodes.retrieve(promoId)).code ?? null; } catch { /* keep the id */ } }
+          const pay = { amount_total: s.amount_total ?? null, payment_status: s.payment_status, promo_code: promoCode, promo_id: promoId };
+          await sql`update bookhomes.seo_orders set status = 'paid', paid_at = coalesce(paid_at, now()), stripe_payment_intent = coalesce(${pi}, stripe_payment_intent),
+                       boost = coalesce(boost, '{}'::jsonb) || jsonb_build_object('payment', ${sql.json(pay)}::jsonb), updated_at = now()
                      where id = ${s.metadata.seo_order_id}::uuid and stripe_session_id = ${s.id} and status in ('checkout', 'expired')`;
         }
         break;

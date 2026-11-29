@@ -5,15 +5,23 @@ Short stays and long-term lets both count; drafts and listings waiting for appro
 
 ## Status (read first)
 
-- Code is on branch `wt-boost`. The database migration `supabase/migrations/20261129150000_bookhomes_boost.sql`
-  was CANCELLED by the client when applied on 29 Nov 2026, so nothing that needs it was deployed:
-  `bookhomes-seo`, `bookhomes-ai-billing`, the site (main) and the Stripe archive of the old products all wait.
-- Stripe live products ARE created (account acct_1TOiZcCx01zZQBn5, metadata app=bookhomes_boost):
+- LIVE since 29 Nov 2026: migration `20261129150000_bookhomes_boost.sql` applied (16:33), `wt-boost` merged to main,
+  `bookhomes-seo`, `bookhomes-ai-billing` and `bookhomes-stripe-webhook` redeployed, old Pro / Autopilot / credit-pack
+  Stripe products archived.
+- Stripe live products (account acct_1TOiZcCx01zZQBn5, metadata app=bookhomes_boost):
   Boost 30 `prod_ViY7Y7S1WdOkIt` / `price_1Uh70qCx01zZQBn5nco20Q6S` (£90), Boost 3 months `prod_ViY7hYrV3Fi28y` /
-  `price_1Uh70rCx01zZQBn5GDGtOK4M` (£240). Nobody can buy them until the code is deployed.
-- To go live: apply the migration (additive), merge `wt-boost` to main, redeploy `bookhomes-seo` and
-  `bookhomes-ai-billing` (stubs pinned to the merged commit, verify_jwt off as before), then archive the 5 old
-  BookHomes AI products (Pro, Autopilot, 3 credit packs; no subscriptions exist) and check Vercel is READY.
+  `price_1Uh70rCx01zZQBn5GDGtOK4M` (£240).
+
+## Promo code FREEAI (Eli, 29 Nov 2026: "Code to get boost free is FREEAI")
+
+Stripe coupon "FREEAI - free Boost" (100% off, once, only the two Boost products, metadata app=bookhomes_boost) and
+promotion code `FREEAI` (active, no expiry, no limit: every batch still needs admin approval). The Boost screen has
+"Have a code?": `boost_checkout` takes `code`, looks it up (active promotion codes only) and applies it with
+`discounts`; without a code the Stripe page shows its own code box (`allow_promotion_codes`). A free checkout ends with
+amount_total 0 and payment_status `no_payment_required`; `boost_confirm`, the worker's reconcile and the webhook treat a
+completed session like that exactly like a paid one. The code, amount and promotion code id are kept on the order in
+`seo_orders.boost.payment` ({amount_total, payment_status, promo_code, promo_id}); the receipt then says "nothing to pay".
+To stop the code: deactivate the promotion code in Stripe (no deploy needed).
 
 ## What the host sees
 

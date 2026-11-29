@@ -90,10 +90,32 @@ function publicOrder(o: Record<string, unknown>) {
 }
 
 // ----------------------------------------------------------------------------- payments
-async function settlePaid(orderId: string, sessionId: string, pi: string | null): Promise<boolean> {
-  const r = await sql`update bookhomes.seo_orders set status = 'paid', paid_at = coalesce(paid_at, now()), stripe_payment_intent = coalesce(${pi}, stripe_payment_intent), updated_at = now()
+// A session counts as settled when it is paid, or when a 100% promo code (e.g. FREEAI) made it free: amount_total 0 and
+// payment_status 'no_payment_required' on a completed session. Both activate the order the same way.
+// deno-lint-ignore no-explicit-any
+function sessionSettled(sess: any): boolean {
+  if (!sess) return false;
+  return sess.payment_status === "paid" || (sess.payment_status === "no_payment_required" && sess.status === "complete");
+}
+// deno-lint-ignore no-explicit-any
+async function sessionPromo(sess: any): Promise<{ promo_code: string | null; promo_id: string | null }> {
+  // deno-lint-ignore no-explicit-any
+  const d = (sess?.discounts || []).find((x: any) => x?.promotion_code);
+  const id = d ? (typeof d.promotion_code === "string" ? d.promotion_code : d.promotion_code?.id ?? null) : null;
+  let code = typeof sess?.metadata?.promo_code === "string" && sess.metadata.promo_code ? sess.metadata.promo_code : null;
+  if (id && !code) { try { code = (await stripeClient().promotionCodes.retrieve(id)).code ?? null; } catch (_e) { /* keep the id */ } }
+  return { promo_code: code, promo_id: id };
+}
+// deno-lint-ignore no-explicit-any
+async function settlePaid(orderId: string, sessionOrId: any, piArg?: string | null): Promise<boolean> {
+  const sess = typeof sessionOrId === "string" ? null : sessionOrId;
+  const sessionId: string = sess ? sess.id : sessionOrId;
+  const pi = sess ? (typeof sess.payment_intent === "string" ? sess.payment_intent : sess.payment_intent?.id ?? null) : (piArg ?? null);
+  const pay = sess ? { amount_total: typeof sess.amount_total === "number" ? sess.amount_total : null, payment_status: sess.payment_status ?? null, ...(await sessionPromo(sess)) } : {};
+  const r = await sql`update bookhomes.seo_orders set status = 'paid', paid_at = coalesce(paid_at, now()), stripe_payment_intent = coalesce(${pi}, stripe_payment_intent),
+                       boost = case when ${sess !== null} then coalesce(boost, '{}'::jsonb) || jsonb_build_object('payment', ${sql.json(pay)}::jsonb) else boost end, updated_at = now()
                        where id = ${orderId} and stripe_session_id = ${sessionId} and status in ('checkout', 'expired') returning id`;
-  if (r.length) await audit(null, "seo_paid", "seo_order", orderId, { session: sessionId });
+  if (r.length) await audit(null, "seo_paid", "seo_order", orderId, { session: sessionId, ...pay });
   return r.length > 0;
 }
 
@@ -120,7 +142,7 @@ async function checkout(req: Request, b: Record<string, unknown>): Promise<Respo
     try { if (o.stripe_session_id) await stripe.checkout.sessions.expire(o.stripe_session_id); }
     catch (_e) {
       const sess = o.stripe_session_id ? await stripe.checkout.sessions.retrieve(o.stripe_session_id).catch(() => null) : null;
-      if (sess?.payment_status === "paid") { await settlePaid(o.id, sess.id, typeof sess.payment_intent === "string" ? sess.payment_intent : null); throw new HttpError(409, "A payment for this listing has just gone through. Refresh the page."); }
+      if (sessionSettled(sess)) { await settlePaid(o.id, sess); throw new HttpError(409, "A payment for this listing has just gone through. Refresh the page."); }
     }
     await sql`update bookhomes.seo_orders set status = 'expired', updated_at = now() where id = ${o.id} and status = 'checkout'`;
   }
@@ -155,7 +177,7 @@ async function confirm(req: Request, b: Record<string, unknown>): Promise<Respon
   const o = await hostOrder(user.id, b.order_id);
   if (o.status === "checkout" && o.stripe_session_id) {
     const sess = await stripeClient().checkout.sessions.retrieve(o.stripe_session_id);
-    if (sess.payment_status === "paid") await settlePaid(o.id, sess.id, typeof sess.payment_intent === "string" ? sess.payment_intent : null);
+    if (sessionSettled(sess)) await settlePaid(o.id, sess);
   }
   const r = await sql`select status from bookhomes.seo_orders where id = ${o.id}`;
   return jsonRes({ status: r[0].status });
@@ -200,14 +222,21 @@ async function hostEmail(orderId: string): Promise<{ email: string; name: string
                        join bookhomes.hosts h on h.id = o.host_id join bookhomes.profiles p on p.user_id = h.user_id where o.id = ${orderId}`;
   return r[0] ?? null;
 }
-async function sendReceipt(o: { id: string; package: string; pages_target: number; price_pence: number; paid_at: string }) {
+// deno-lint-ignore no-explicit-any
+async function sendReceipt(o: { id: string; package: string; pages_target: number; price_pence: number; paid_at: string; boost?: any }) {
   const h = await hostEmail(o.id);
   if (!h?.email) return;
   const bp = BOOST_PACKAGES[o.package];
   const label = bp ? bp.label : o.package === "mini" ? "SEO Boost Mini" : o.package === "max" ? "SEO Boost Max" : "SEO Boost upgrade to Max";
   const email = adminNotice(`Your ${bp ? "Boost" : "SEO Boost"} receipt - ${h.title}`.slice(0, 120), [
-    `Thanks${h.name ? " " + h.name.split(" ")[0] : ""}. We have received your payment of ${money(o.price_pence)} for ${label} (${o.pages_target} ${bp ? "posts" : "guide pages"}) for ${h.title}.`,
-    `Order reference: ${o.id.slice(0, 8).toUpperCase()}. Paid on ${new Date(o.paid_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Stripe sends a separate card receipt.`,
+    ...(() => {
+      const pay = o.boost?.payment ?? {}, paid = typeof pay.amount_total === "number" ? pay.amount_total : o.price_pence;
+      const on = new Date(o.paid_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+      const hi = `Thanks${h.name ? " " + h.name.split(" ")[0] : ""}.`, what = `${label} (${o.pages_target} ${bp ? "posts" : "guide pages"}) for ${h.title}`;
+      return paid === 0
+        ? [`${hi} Your ${what} is confirmed${pay.promo_code ? ` with code ${pay.promo_code}` : ""}. There is nothing to pay.`, `Order reference: ${o.id.slice(0, 8).toUpperCase()}. Confirmed on ${on}.`]
+        : [`${hi} We have received your payment of ${money(paid)} for ${what}.`, `Order reference: ${o.id.slice(0, 8).toUpperCase()}. Paid on ${on}. Stripe sends a separate card receipt.`];
+    })(),
     bp ? `We research what guests search for, then write guide and Q&A posts from your facts. Book Homes checks them, then about one goes live each day over ${bp.days} days.`
       : "We research what guests search for in your area and write question-and-answer pages from the facts you gave us. You will get an email to check them before anything goes live, usually within a day.",
     "Rankings are not guaranteed: search engines decide what they show.",
@@ -223,7 +252,7 @@ async function reconcile() {
   for (const o of open) {
     try {
       const sess = await stripe.checkout.sessions.retrieve(o.stripe_session_id);
-      if (sess.payment_status === "paid") await settlePaid(o.id, sess.id, typeof sess.payment_intent === "string" ? sess.payment_intent : null);
+      if (sessionSettled(sess)) await settlePaid(o.id, sess);
       else if (sess.status === "expired") await sql`update bookhomes.seo_orders set status = 'expired', updated_at = now() where id = ${o.id} and status = 'checkout'`;
     } catch (e) { console.error("seo reconcile", o.id, (e as Error).message); }
   }
@@ -323,7 +352,7 @@ async function work(req: Request): Promise<Response> {
   const t0 = Date.now(), done: string[] = [];
   await reconcile();
   await boostNextBatch().catch((e) => console.error("boost next batch", (e as Error).message));
-  for (const o of await sql`select id, package, pages_target, price_pence, paid_at from bookhomes.seo_orders where paid_at is not null and receipt_sent_at is null limit 5`) {
+  for (const o of await sql`select id, package, pages_target, price_pence, paid_at, boost from bookhomes.seo_orders where paid_at is not null and receipt_sent_at is null limit 5`) {
     await sql`update bookhomes.seo_orders set receipt_sent_at = now() where id = ${o.id}`;
     await sendReceipt(o);
   }
@@ -499,6 +528,16 @@ async function boostCheckout(req: Request, b: Record<string, unknown>) {
   if (open.length) throw new HttpError(409, "This listing already has a Boost running. You can buy another when it finishes.");
   const used = (await sql`select count(*)::int n from bookhomes.seo_pages where listing_id = ${l.id} and status <> 'removed'`)[0].n;
   if (used + pkg.posts > MAX_POSTS_PER_LISTING) throw new HttpError(409, `This listing already has ${used} posts, close to the most one listing can have (${MAX_POSTS_PER_LISTING}).`);
+  // Promo code (e.g. FREEAI): typed in the Boost screen and applied here; without one, Stripe Checkout shows its own code box.
+  const code = String(b.code ?? "").trim().toUpperCase();
+  let promo: { id: string; code: string } | null = null;
+  if (code) {
+    if (!/^[A-Z0-9_-]{2,40}$/.test(code)) throw new HttpError(400, "That code is not valid.");
+    const found = await stripeClient().promotionCodes.list({ code, active: true, limit: 1 });
+    const pc = found.data[0];
+    if (!pc) throw new HttpError(400, "That code is not valid or has ended.");
+    promo = { id: pc.id, code: pc.code };
+  }
   const s = cleanSettings(b.settings ?? (await boostSettingsRow(l.id)).settings);
   await sql`insert into bookhomes.boost_settings (listing_id, settings, updated_by, updated_at) values (${l.id}, ${sql.json(s)}, ${user.id}, now())
             on conflict (listing_id) do update set settings = excluded.settings, updated_by = excluded.updated_by, updated_at = now()`;
@@ -507,19 +546,21 @@ async function boostCheckout(req: Request, b: Record<string, unknown>) {
     try { if (o.stripe_session_id) await stripe.checkout.sessions.expire(o.stripe_session_id); }
     catch (_e) {
       const sess = o.stripe_session_id ? await stripe.checkout.sessions.retrieve(o.stripe_session_id).catch(() => null) : null;
-      if (sess?.payment_status === "paid") { await settlePaid(o.id, sess.id, typeof sess.payment_intent === "string" ? sess.payment_intent : null); throw new HttpError(409, "A payment for this listing has just gone through. Refresh the page."); }
+      if (sessionSettled(sess)) { await settlePaid(o.id, sess); throw new HttpError(409, "A payment for this listing has just gone through. Refresh the page."); }
     }
     await sql`update bookhomes.seo_orders set status = 'expired', updated_at = now() where id = ${o.id} and status = 'checkout'`;
   }
   const order = (await sql`insert into bookhomes.seo_orders (listing_id, host_id, user_id, package, pages_target, price_pence, answers, model, period_days, boost)
-                           values (${l.id}, ${l.host_id}, ${user.id}, ${pkg.key}, ${pkg.posts}, ${pkg.price_pence}, ${sql.json(await prevAnswers(l.id))}, ${(await settings()).model}, ${pkg.days}, ${sql.json(s)})
+                           values (${l.id}, ${l.host_id}, ${user.id}, ${pkg.key}, ${pkg.posts}, ${pkg.price_pence}, ${sql.json(await prevAnswers(l.id))}, ${(await settings()).model}, ${pkg.days}, ${sql.json(promo ? { ...s, promo_code: promo.code } : s)})
                            returning id`)[0];
   const base = returnBase(req);
   const back = String(b.return_to || "") === "ai" ? "/ai/app" : "/host/";
-  const meta = { app: "bookhomes_boost", bh_kind: "seo_boost", seo_order_id: order.id, listing_id: String(l.id), package: pkg.key, user_id: user.id };
+  const meta: Record<string, string> = { app: "bookhomes_boost", bh_kind: "seo_boost", seo_order_id: order.id, listing_id: String(l.id), package: pkg.key, user_id: user.id };
+  if (promo) meta.promo_code = promo.code;
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "payment", line_items: [{ price: pkg.stripe_price, quantity: 1 }], customer_email: user.email, client_reference_id: user.id,
+      ...(promo ? { discounts: [{ promotion_code: promo.id }] } : { allow_promotion_codes: true }),
       metadata: meta, payment_intent_data: { metadata: meta, description: `${pkg.label} - ${String(l.title).slice(0, 80)}` },
       success_url: `${base}${back}?boost=paid&order=${order.id}&session_id={CHECKOUT_SESSION_ID}#boost=${l.id}`,
       cancel_url: `${base}${back}?boost=cancelled#boost=${l.id}`,
@@ -527,8 +568,8 @@ async function boostCheckout(req: Request, b: Record<string, unknown>) {
       custom_text: { submit: { message: "One-off payment. Posts are written from your facts and published on bookhomes.co.uk. Rankings are not guaranteed." } },
     }, { idempotencyKey: `bh-boost-${order.id}` });
     await sql`update bookhomes.seo_orders set stripe_session_id = ${session.id}, updated_at = now() where id = ${order.id}`;
-    await audit(user, "boost_checkout", "seo_order", order.id, { listing_id: l.id, package: pkg.key, price_pence: pkg.price_pence });
-    return jsonRes({ url: session.url, order_id: order.id });
+    await audit(user, "boost_checkout", "seo_order", order.id, { listing_id: l.id, package: pkg.key, price_pence: pkg.price_pence, promo_code: promo?.code ?? null, amount_total: session.amount_total });
+    return jsonRes({ url: session.url, order_id: order.id, amount_total: session.amount_total });
   } catch (e) {
     await sql`update bookhomes.seo_orders set status = 'expired', last_error = 'stripe_error', updated_at = now() where id = ${order.id}`;
     console.error("boost checkout failed", (e as Error).message);
@@ -732,7 +773,7 @@ Deno.serve(handle(async (req) => {
       const s = await settings();
       const ls = await sql`select l.id, l.title, l.slug, l.status from bookhomes.listings l join bookhomes.hosts h on h.id = l.host_id
                             where h.user_id = ${user.id} and l.deleted_at is null and l.status <> 'archived' order by l.id`;
-      const orders = await sql`select o.id, o.listing_id, o.package, o.pages_target, o.price_pence, o.status, o.paid_at, o.created_at, o.host_submitted_at, o.approved_at,
+      const orders = await sql`select o.id, o.listing_id, o.package, o.pages_target, o.price_pence, o.status, o.paid_at, o.boost->'payment'->>'promo_code' as promo_code, (o.boost->'payment'->>'amount_total')::int as amount_paid_pence, o.created_at, o.host_submitted_at, o.approved_at,
                                  (select count(*)::int from bookhomes.seo_pages p where p.order_id = o.id and p.status not in ('removed', 'unpublished')) as pages,
                                  (select count(*)::int from bookhomes.seo_pages p where p.order_id = o.id and p.status = 'published') as live
                                 from bookhomes.seo_orders o join bookhomes.hosts h on h.id = o.host_id
@@ -773,7 +814,7 @@ Deno.serve(handle(async (req) => {
     case "admin_list": {
       await requireAdmin(req);
       const rows = await sql`select o.id, o.listing_id, l.title as listing_title, l.slug, p.email as host_email, o.package, o.pages_target, o.price_pence, o.status,
-                               o.keyword_source, o.cost_usd, o.tokens_in, o.tokens_out, o.last_error, o.paid_at, o.created_at, o.updated_at, o.refunded_at,
+                               o.keyword_source, o.boost->'payment' as payment, o.cost_usd, o.tokens_in, o.tokens_out, o.last_error, o.paid_at, o.created_at, o.updated_at, o.refunded_at,
                                (select count(*)::int from bookhomes.seo_pages x where x.order_id = o.id and x.status not in ('removed', 'unpublished')) as pages,
                                (select count(*)::int from bookhomes.seo_pages x where x.order_id = o.id and x.status = 'published') as live,
                                (select count(*)::int from bookhomes.seo_items i where i.order_id = o.id and not i.removed) as items
