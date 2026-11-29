@@ -13,3 +13,7 @@ Shipped:
 - Cross-listing dedupe before planning (`crossListingFilter`, tested in scripts/test_boost_core.mjs).
 - Results: per-day enquiries and bookings, one grouped query instead of 60 subqueries; CSV download (formula-safe cells).
 - Tracking: one view per post per tab; `utm_source` (chatgpt.com, perplexity, copilot) used when there is no referrer.
+
+Deployed: commit aae0c5e (Vercel production READY); `bookhomes-seo` v4 pinned to aae0c5e (verify_jwt off as before),
+`boost_packages` returns 200 and the 2-minute worker returns ok. No migrations. Next: monthly host email summary, admin
+Boost orders and revenue view, `track` abuse guard.
