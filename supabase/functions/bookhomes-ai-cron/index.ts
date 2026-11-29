@@ -5,11 +5,14 @@
 //   2. weekly AI visibility check for Pro listings (only with at least one engine key)
 //   3. Agent Autopilot (weekly, per listing): drafts a social post, a Google Business Profile post, a Meta ad set and a
 //      guide page, plus a visibility report. Everything is saved as a draft for the host to approve; nothing is posted.
+//   4. training data (docs/ai/DATA.md): check outcomes are recorded after each check; nightly the learned examples are
+//      re-ranked and withdrawn rows older than 30 days are purged; the fine-tune scaffold runs only with FINETUNE_API_KEY.
 // Source: github.com/elidzialo/zermatt-lodge supabase/functions/bookhomes-ai-cron (deployed pinned by commit).
 import { adminClient, stripeClient } from "../_shared/util.ts";
 import { handle, HttpError, jsonRes, sql } from "../_shared/bh.ts";
 import { sendLogged } from "../_shared/mailer.ts";
 import { adminNotice } from "../_shared/bh_emails.ts";
+import { finetuneTick, nightly, recordCheck } from "../_shared/bh_ai_collect.ts";
 import { aiSettings, applySubscription, engines, generate, rescore, runCheck, SITE, weeklyReport, writerKey } from "../_shared/bh_ai.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -41,7 +44,7 @@ Deno.serve(handle(async (req) => {
                            order by l.last_check_at nulls first limit 3`;
     for (const l of due) {
       if (Date.now() - t0 > 60000) break;
-      try { await runCheck(l, s); done.push("check"); } catch (e) { console.error("ai weekly check", l.id, (e as Error).message); }
+      try { const r = await runCheck(l, s); await recordCheck(l, r.run_id); done.push("check"); } catch (e) { console.error("ai weekly check", l.id, (e as Error).message); }
     }
   }
 
@@ -70,6 +73,11 @@ Deno.serve(handle(async (req) => {
       ], SITE, "/ai/app") });
     } catch (e) { console.warn("autopilot email failed", (e as Error).message); }
     done.push("autopilot");
+  }
+  // 4. training data: learned examples + purge (once a day), fine-tune scaffold (does nothing without its secrets)
+  if (Date.now() - t0 < 110000) {
+    try { done.push(...await nightly()); } catch (e) { console.error("ai data nightly", (e as Error).message); }
+    try { done.push(...await finetuneTick()); } catch (e) { console.error("ai finetune tick", (e as Error).message); }
   }
   return jsonRes({ ok: true, steps: done, ms: Date.now() - t0 });
 }));

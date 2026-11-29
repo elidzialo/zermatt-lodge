@@ -2,6 +2,7 @@
 // Shared by bookhomes-ai, bookhomes-ai-billing and bookhomes-ai-cron. Pure logic lives in bh_ai_core.ts.
 import { optionalEnv } from "./base.ts";
 import { type AuthUser, getSetting, HttpError, sql } from "./bh.ts";
+import { fewShot } from "./bh_ai_collect.ts";
 import {
   askChatGPT, askClaude, askGemini, askPerplexity, checkOutput, claudeWrite, COSTS, detectMention, extractJsonLoose, factsFor,
   FREE_LISTINGS, guestQuestions, PLANS, promptFor, scoreListing, STRIPE_PRICES, visibilityReport,
@@ -136,6 +137,7 @@ export async function generate(acct: J, l: J, type: string, source: "user" | "au
   try {
     const facts = factsFor(l);
     const p = promptFor(type, l, facts);
+    p.user += await fewShot(type, l); // learned examples: anonymised winning texts for similar homes (style only; facts still from this listing)
     const r = await claudeWrite(key, s.writer_model, p);
     const content = checkOutput(type, extractJsonLoose(r.text), facts);
     const row = (await sql`insert into bookhomes.ai_outputs (listing_id, user_id, type, content, source, credits_used, model, tokens_in, tokens_out)

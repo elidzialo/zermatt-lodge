@@ -16,6 +16,7 @@ Marketing pages (/ai, /ai/pricing, guides) are built by `bh_ai.py`; this documen
 | Worker | `supabase/functions/bookhomes-ai-cron`, pg_cron `bookhomes-ai-cron` hourly at :23 | Daily subscription re-sync from Stripe (gives monthly Pro credits), weekly AI checks for Pro listings, weekly Agent Autopilot drafts + visibility report. Auth: `x-cron-secret` (same as SEO Boost). |
 | Shared | `_shared/bh_ai_core.ts` (pure, tested by `scripts/test_ai_core.mjs`), `_shared/bh_ai.ts` (Deno, DB + Stripe) | Prices, costs, score, guest questions, mention detection, facts, prompts, output checks (grounded answers via SEO Boost `checkItem` / `validatePage`, no rank promises, no long dashes, no phone numbers, no addresses), engine callers, JSON-LD. |
 | Admin | `assets/admin-ai.js`, tab "AI customers" in `/admin` | Accounts, plan, listings, MRR (list price), credits balance and used, last check, which AI keys are on. |
+| Training data | `_shared/bh_ai_data.ts` (pure scrubber, features, export; tested by `scripts/test_ai_scrub.mjs`), `_shared/bh_ai_collect.ts` | Notice + opt-out, collection hooks, learned few-shot examples, admin export, fine-tune scaffold. See `docs/ai/DATA.md`. |
 | Host portal | `host/index.html` | "BookHomes AI" tab (desktop), Menu row and Today card -> `/ai/app?from=host`. The app lists the host's Book Homes listings to add in one tap (Zermatt Lodge is only ever "a 4-bedroom house in Liverpool"). |
 
 Edge functions are deployed as one-line stubs that import `index.ts` from raw.githubusercontent.com at a pinned commit

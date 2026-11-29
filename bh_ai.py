@@ -247,6 +247,8 @@ FAQ_MAIN = [
      "Credits pay for the things the AI makes for you beyond the core plan: a social post or Google Business Profile post is 1 credit, a Meta ad set is 3 and a guide page is 5. Pro includes 100 credits a month and you can buy packs of 200, 600 or 1,500."),
     ("Can I cancel?",
      "Yes. Pro and Agent Autopilot are monthly and you can cancel anytime."),
+    ("Do you use my data to improve BookHomes AI?",
+     "Yes, unless you switch it off. We use your listing details and results (which drafts you approve or edit, and what our AI checks see) to improve the suggestions BookHomes AI makes for every host. Before we store anything we remove personal details: names, emails, phone numbers, street addresses and postcodes, guest details and payment details. You can switch this off at any time in Settings; we then stop collecting your data and remove it from our training set. Our privacy policy explains more."),
 ]
 
 
@@ -288,6 +290,7 @@ FAQ_PRICE = [
     ("What happens if I run out of credits?", "Your plan keeps working. You only need credits for extra things like posts, ad sets and guide pages, and you can buy a pack whenever you need more."),
     ("Do I need Pro to use Agent Autopilot?", "Yes. Agent Autopilot is an add-on to Pro. It uses the same approvals: the agent drafts, you decide."),
     ("Can I cancel anytime?", "Yes. Pro and Agent Autopilot are monthly. Cancel anytime and your plan stops at the end of the month you have paid for."),
+    ("Is my data used to train your AI?", "Optional, and on by default. With personal details removed, your listing details and results help improve BookHomes AI. It does not change your price, and you can switch it off at any time in Settings."),
     FAQ_MAIN[0],
 ]
 
@@ -299,7 +302,8 @@ def ai_pricing():
 <section class="ai-sec" style="padding-top:28px"><div class="ai-w"><span class="ai-kick">{icon("tag")}Pricing</span>
 <h1 style="max-width:20ch">Start free. Pay per listing when you want more.</h1>
 <p class="ai-lead">No setup fee. Monthly plans you can cancel anytime. Prices in GBP.</p>
-{pricing_cards()}</div></section>
+{pricing_cards()}
+<p class="ai-small" style="margin-top:6px">Every plan: we use listing details and results, with personal details removed, to improve BookHomes AI. You can switch this off in Settings at any time, on any plan. <a href="/privacy">Privacy policy</a>.</p></div></section>
 <section class="ai-sec alt"><div class="ai-w"><h2>Credit packs</h2><p class="ai-sub">Credits pay for the extra things the AI makes for you. Pro includes 100 credits every month. Need more? Buy a pack.</p>
 {packs_html()}
 <h2 style="margin-top:44px">What credits buy</h2>{credit_table()}

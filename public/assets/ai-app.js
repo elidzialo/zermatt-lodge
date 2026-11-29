@@ -65,6 +65,7 @@ $("#auForm").addEventListener("submit", function(e){
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return msg("#auMsg", "Please enter your email.");
   if (pw.length < (SIGNUP ? 10 : 1)) return msg("#auMsg", SIGNUP ? "Use at least 10 characters for your password." : "Please enter your password.");
   b.disabled = true;
+  if (SIGNUP) noteFlag();
   var p = SIGNUP ? sb.auth.signUp({email: em, password: pw, options: {emailRedirectTo: REDIRECT, data: {app: "bookhomes_ai"}}})
                  : sb.auth.signInWithPassword({email: em, password: pw});
   p.then(function(r){
@@ -73,7 +74,9 @@ $("#auForm").addEventListener("submit", function(e){
     if (SIGNUP && !r.data.session) msg("#auMsg", "Nearly there: we've sent a link to " + em + ". Open it to confirm your email (check spam too).", "ok");
   }, function(err){ b.disabled = false; msg("#auMsg", niceErr(err)); });
 });
+function noteFlag(){ try { localStorage.setItem("bhai_notice", "signup"); } catch (e) {} } // the sign-up form showed the data notice
 $("#gBtn").addEventListener("click", function(){
+  if (SIGNUP) noteFlag();
   sb.auth.signInWithOAuth({provider: "google", options: {redirectTo: REDIRECT + (NEXT ? "?next=" + encodeURIComponent(NEXT) : "")}}).then(function(r){
     if (r.error) msg("#auMsg", /not enabled|unsupported provider/i.test(r.error.message) ? "Google sign-in is not switched on here yet. Please use email." : niceErr(r.error));
   });
@@ -109,7 +112,7 @@ function route(session){
 function boot(){
   if (!ME) view("Load");
   return ai({action: "me"}).then(function(j){
-    ME = fixIds(j); view("Dash");
+    ME = fixIds(j); view("Dash"); notice();
     var sid = Q.get("session_id");
     if (Q.get("checkout") === "success" && sid){
       history.replaceState(null, "", location.pathname);
@@ -120,6 +123,19 @@ function boot(){
     if (NEXT){ var n = NEXT; NEXT = ""; try { sessionStorage.removeItem("bhai_next"); } catch (e) {} return go(n); }
     draw();
   }, function(e){ view("Dash"); $("#body").innerHTML = '<div class="ai-card"><div class="msg err">' + esc(niceErr(e)) + '</div><button class="btn" type="button" onclick="location.reload()">Try again</button></div>'; });
+}
+/* ---------------- data notice + settings (docs/ai/DATA.md). Older API without "data": nothing shows. ---------------- */
+function notice(){
+  var dd = ME.data; if (!dd || !dd.needs_notice) return;
+  var src = ""; try { src = localStorage.getItem("bhai_notice") || ""; localStorage.removeItem("bhai_notice"); } catch (e) {}
+  if (src !== "signup") $("#banner").innerHTML = '<div class="ai-card note" role="status"><p>' + esc(dd.notice_text) + ' <a href="/privacy">How we use data</a>.</p><div class="acts"><a class="btn ghost xs" href="#settings">Settings</a><button type="button" class="btn xs" data-noteok>OK</button></div></div>';
+  ai({action: "data_notice_seen", source: src === "signup" ? "signup" : "banner"}).then(function(){ dd.needs_notice = false; }, function(){});
+}
+function drawSettings(){
+  var box = $("#settings"), dd = ME.data; if (!box) return;
+  if (!dd){ show(box, false); return; }
+  show(box, true);
+  box.innerHTML = '<h2 id="setH">Settings</h2><label class="tog"><input type="checkbox" id="useData"' + (dd.use_data ? " checked" : "") + '><span><b>Use my data to improve BookHomes AI</b><small>We use your listing details and results, with personal details (names, emails, phone numbers, addresses, guest and payment details) removed, to train and improve BookHomes AI. Switch this off at any time: we stop collecting and remove your data from our training set.' + (dd.use_data ? "" : " Off since " + d(dd.opt_out_at) + ".") + ' <a href="/privacy">Privacy policy</a></small></span></label>';
 }
 function fixIds(j){ (j.listings || []).forEach(function(l){ l.id = +l.id; }); (j.bookhomes_listings || []).forEach(function(l){ l.id = +l.id; }); return j; } // bigint ids arrive as strings
 function go(next){
@@ -143,7 +159,7 @@ function draw(){
   if (!CUR && ls.length){ var h = /#l=(\d+)/.exec(location.hash); CUR = h && ls.some(function(l){ return l.id === +h[1]; }) ? +h[1] : ls[0].id; }
   $("#lsel").innerHTML = ls.map(function(l){ return '<button type="button" data-l="' + l.id + '" aria-current="' + (l.id === CUR ? "true" : "false") + '">' + esc(l.name) + (l.score != null ? " · " + l.score : "") + "</button>"; }).join("") +
     (ls.length ? '<button type="button" data-add>+ Add listing</button>' : "");
-  drawBilling();
+  drawBilling(); drawSettings();
   if (!ls.length){ $("#body").innerHTML = addForm(); wireAdd(); return; }
   loadListing(CUR);
 }
@@ -211,9 +227,12 @@ function contentText(o){
   }
   return JSON.stringify(c, null, 2);
 }
+var EDITABLE = ["copy", "social", "meta_ads", "gbp_post"]; // qa_pack and guide feed the public profile, so they are approve-only
+function textOf(o){ return o.final_text || contentText(o); }
 function draftHtml(o){
-  return '<div class="draft" data-o="' + o.id + '"><div class="h"><span>' + esc(TYPE[o.type] || o.type) + ' <small class="muted">' + d(o.created_at) + (o.source === "autopilot" ? " · Autopilot" : "") + '</small></span><span class="st ' + o.status + '">' + (o.status === "approved" ? "Approved" : "Draft") + "</span></div>" +
-    "<pre>" + esc(contentText(o)) + '</pre><div class="acts">' + (o.status !== "approved" ? '<button type="button" class="btn xs" data-appr="' + o.id + '">Approve</button>' : "") +
+  var canEdit = ME.data && o.status !== "approved" && EDITABLE.indexOf(o.type) >= 0;
+  return '<div class="draft" data-o="' + o.id + '"><div class="h"><span>' + esc(TYPE[o.type] || o.type) + ' <small class="muted">' + d(o.created_at) + (o.source === "autopilot" ? " · Autopilot" : "") + '</small></span><span class="st ' + o.status + '">' + (o.status === "approved" ? (o.edited ? "Approved (your edit)" : "Approved") : "Draft") + "</span></div>" +
+    "<pre>" + esc(textOf(o)) + '</pre><div class="acts">' + (o.status !== "approved" ? '<button type="button" class="btn xs" data-appr="' + o.id + '">Approve</button>' : "") + (canEdit ? '<button type="button" class="btn ghost xs" data-edito="' + o.id + '">Edit</button>' : "") +
     '<button type="button" class="btn ghost xs" data-copyo="' + o.id + '">Copy</button><button type="button" class="btn ghost xs" data-arch="' + o.id + '">Delete</button></div></div>';
 }
 function copy(t){ (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast("Copied"); }, function(){ var x = document.createElement("textarea"); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); toast("Copied"); } catch (e) {} x.remove(); }); }
@@ -242,7 +261,13 @@ document.addEventListener("click", function(e){
   }
   var ap = t.getAttribute("data-appr") || t.getAttribute("data-arch");
   if (ap){ ai({action: "approve", output_id: +ap, status: t.hasAttribute("data-appr") ? "approved" : "archived"}).then(function(){ toast(t.hasAttribute("data-appr") ? "Approved" : "Deleted"); loadListing(CUR); reMe(); }, function(err){ toast(niceErr(err)); }); return; }
-  var co = t.getAttribute("data-copyo"); if (co){ var o = DET.outputs.filter(function(x){ return x.id === +co; })[0]; if (o) copy(contentText(o)); return; }
+  var co = t.getAttribute("data-copyo"); if (co){ var o = DET.outputs.filter(function(x){ return x.id === +co; })[0]; if (o) copy(textOf(o)); return; }
+  var eo = t.getAttribute("data-edito"); if (eo){ var od = DET.outputs.filter(function(x){ return x.id === +eo; })[0], box = t.closest(".draft"); if (!od || !box) return;
+    box.querySelector("pre").outerHTML = '<label class="f"><span class="sr">Edit this draft</span><textarea class="edt" maxlength="20000">' + esc(textOf(od)) + "</textarea></label>";
+    box.querySelector(".acts").innerHTML = '<button type="button" class="btn xs" data-saveo="' + od.id + '">Save and approve</button><button type="button" class="btn ghost xs" data-l="' + CUR + '">Cancel</button>'; box.querySelector("textarea").focus(); return; }
+  var so = t.getAttribute("data-saveo"); if (so){ var tx = t.closest(".draft").querySelector("textarea").value; t.disabled = true;
+    ai({action: "approve", output_id: +so, status: "approved", edited_text: tx}).then(function(){ toast("Saved and approved"); loadListing(CUR); reMe(); }, function(err){ t.disabled = false; toast(niceErr(err)); }); return; }
+  if (t.hasAttribute("data-noteok")){ $("#banner").innerHTML = ""; return; }
   if (t.hasAttribute("data-copy")){ copy(t.getAttribute("data-copy")); return; }
   if (t.hasAttribute("data-pub")){
     if (!$("#pfOk").checked) return toast("Please tick to confirm the details are accurate.");
@@ -255,6 +280,14 @@ document.addEventListener("click", function(e){
   if (t.hasAttribute("data-setq")){ var q = +$("#qty2").value; if (!confirm("Change Pro to cover " + q + " listing" + (q === 1 ? "" : "s") + " (" + money(q * ME.config.plans.pro.price_pence) + " a month)? Stripe adjusts your next bill.")) return;
     bill({action: "set_quantity", quantity: q}).then(function(){ toast("Plan updated"); reMe(); }, function(err){ toast(niceErr(err)); }); return; }
   if (t.hasAttribute("data-bh")){ addSave({bh_listing_id: +t.getAttribute("data-bh")}); return; }
+});
+document.addEventListener("change", function(e){
+  if (e.target.id !== "useData") return;
+  var on = e.target.checked, t = e.target;
+  if (!on && !confirm("Stop using your data to improve BookHomes AI? We'll stop collecting it and remove what we hold from our training set. Your listings, drafts and checks are not affected.")){ t.checked = true; return; }
+  t.disabled = true;
+  ai({action: "data_set", use_data: on}).then(function(j){ ME.data.use_data = j.use_data; ME.data.opt_out_at = j.opt_out_at; drawSettings(); toast(on ? "Thanks: your data helps improve BookHomes AI" : "Done: we no longer use your data" + (j.withdrawn ? " and removed " + j.withdrawn + " item" + (j.withdrawn === 1 ? "" : "s") : "")); },
+    function(err){ t.disabled = false; t.checked = !on; toast(niceErr(err)); });
 });
 document.addEventListener("submit", function(e){
   if (e.target.id !== "chatF") return;

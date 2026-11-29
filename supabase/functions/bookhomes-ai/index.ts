@@ -1,7 +1,8 @@
 // POST /functions/v1/bookhomes-ai   { action, ... }   BookHomes AI app API (29 Nov 2026). verify_jwt off: own auth per action.
 //   public: public_profile (?slug, for /api/ai-profile), public_profiles (list for the site build: sitemap + llms.txt), config
 //   user:   me, import_link, add_listing, update_listing, archive_listing, listing, score, run_check, generate, approve, chat, profile
-//   admin:  admin_list (admin email + 2-step)
+//   data:   data_prefs, data_notice_seen, data_set (training data notice + opt-out, see docs/ai/DATA.md)
+//   admin:  admin_list, admin_data_stats, admin_data_export (admin email + 2-step)
 // Works for ANY short-let host (Airbnb, Booking.com, Vrbo, own site). Same Supabase Auth accounts as /host.
 // No ANTHROPIC_API_KEY: score, listings, profile and billing still work; Generate and chat answer "switches on soon" (no credits used).
 // AI checks use whichever of OPENAI_API_KEY, GEMINI_API_KEY, PERPLEXITY_API_KEY, ANTHROPIC_API_KEY exist.
@@ -11,6 +12,8 @@ import { fetchPage, parseAirbnb, roomId } from "../_shared/bh_airbnb.ts";
 import {
   ALL_ENGINES, aiSettings, checkHistory, engines, ensureAccount, generate, isPro, listingLimit, ownListing, rescore, runCheck, SITE, WRITER_SOON, writerKey,
 } from "../_shared/bh_ai.ts";
+import { dataPrefs, dataStats, EDITABLE, exportRows, noticeShown, recordCheck, recordDecision, recordListing, setUseData } from "../_shared/bh_ai_collect.ts";
+import { NOTICE_TEXT, NOTICE_VERSION } from "../_shared/bh_ai_data.ts";
 import { AUDIENCE, chatSystem, claudeWrite, cleanListing, COSTS, factsFor, PACKS, PLANS, profileJsonLd, scoreListing, slugFor, tidy } from "../_shared/bh_ai_core.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -40,6 +43,7 @@ async function me(req: Request) {
   const ledger = await sql`select delta, balance_after, reason, created_at from bookhomes.ai_credits_ledger where user_id = ${user.id} order by created_at desc limit 20`;
   return jsonRes({
     account: { email: acct.email, plan: acct.plan, pro_quantity: acct.pro_quantity, autopilot: acct.autopilot, credits: acct.credits, listing_limit: listingLimit(acct), has_customer: !!acct.stripe_customer_id },
+    data: { ...(await dataPrefs(user.id)), notice_text: NOTICE_TEXT },
     listings, subscriptions: subs, ledger,
     bookhomes_listings: bh.filter((x: J) => !taken.has(Number(x.id))).map((x: J) => ({ id: x.id, title: x.title, area: x.area || x.city, status: x.status })),
     config: await config(),
@@ -92,6 +96,7 @@ async function addListing(req: Request, b: J) {
   const row = (await sql`insert into bookhomes.ai_listings (user_id, bh_listing_id, platform, url, name, area, type, bedrooms, details)
                           values (${user.id}, ${bhId}, ${c.platform}, ${c.url}, ${c.name}, ${c.area}, ${c.type}, ${c.bedrooms}, ${sql.json(c.details)}) returning *`)[0];
   const score = await rescore(row);
+  await recordListing(user.id, row, null, score);
   return jsonRes({ ok: true, listing: { ...row, score: score.score }, score });
 }
 
@@ -104,6 +109,7 @@ async function updateListing(req: Request, b: J) {
   const row = (await sql`update bookhomes.ai_listings set name = ${c.name}, area = ${c.area}, type = ${c.type}, bedrooms = ${c.bedrooms}, url = ${c.url},
                            platform = ${platform}, details = ${sql.json(c.details)}, updated_at = now() where id = ${l.id} returning *`)[0];
   const score = await rescore(row);
+  await recordListing(user.id, row, l, score);
   return jsonRes({ ok: true, listing: row, score });
 }
 
@@ -111,7 +117,7 @@ async function listingDetail(req: Request, b: J) {
   const user = await getUser(req, false);
   const l = await ownListing(user.id, b.id);
   const score = l.score_detail ?? scoreListing(l);
-  const outputs = await sql`select id, type, content, status, source, credits_used, created_at, approved_at from bookhomes.ai_outputs
+  const outputs = await sql`select id, type, content, final_text, edited, status, source, credits_used, created_at, approved_at from bookhomes.ai_outputs
                              where listing_id = ${l.id} and status <> 'archived' order by created_at desc limit 60`;
   const chat = await sql`select role, content, created_at from bookhomes.ai_chat_messages where user_id = ${user.id} and listing_id = ${l.id} order by created_at desc limit 30`;
   return jsonRes({ listing: l, score, checks: await checkHistory(l.id), outputs, chat: chat.reverse() });
@@ -126,6 +132,7 @@ async function runCheckAction(req: Request, b: J) {
   if (!engines(s).length) return jsonRes({ needs_setup: true, message: "AI checks switch on soon. We'll run your first check as soon as they do." });
   await rateLimit("ai_check", String(l.id), 2, 20 * 3600, "This listing was checked recently. You can run a check twice a day; the weekly check runs on its own.");
   const r = await runCheck(l, s);
+  await recordCheck(l, r.run_id);
   return jsonRes({ ok: true, ...r, checks: await checkHistory(l.id) });
 }
 
@@ -146,12 +153,24 @@ async function approve(req: Request, b: J) {
   const user = await getUser(req, false);
   const id = int(b.output_id, 1, 1e12);
   const status = ["approved", "archived", "draft"].includes(b.status) ? b.status : "approved";
-  const r = await sql`update bookhomes.ai_outputs set status = ${status}, approved_at = case when ${status} = 'approved' then now() else null end, updated_at = now()
-                      where id = ${id} and user_id = ${user.id} returning id, listing_id, type, status`;
-  if (!r.length) throw new HttpError(404, "Draft not found");
+  const cur = (await sql`select id, listing_id, type, content, source, created_at from bookhomes.ai_outputs where id = ${id} and user_id = ${user.id}`)[0];
+  if (!cur) throw new HttpError(404, "Draft not found");
+  // optional customer edit before approving (text types only; qa_pack and guide feed the public profile as structured items)
+  let finalText: string | null = null;
+  if (status === "approved" && typeof b.edited_text === "string" && EDITABLE.includes(cur.type)) {
+    const t = String(b.edited_text).replace(/\r/g, "").replace(/[\u2013\u2014]/g, "-").trim().slice(0, 20000);
+    finalText = t.length >= 10 ? t : null;
+  }
+  const r = await sql`update bookhomes.ai_outputs set status = ${status}, approved_at = case when ${status} = 'approved' then now() else null end,
+                        final_text = case when ${finalText}::text is not null then ${finalText}::text else final_text end,
+                        edited = case when ${finalText}::text is not null then true else edited end, updated_at = now()
+                      where id = ${id} and user_id = ${user.id} returning id, listing_id, type, status, content, final_text, edited, source, created_at`;
+  const o = r[0];
+  const l = await ownListing(user.id, o.listing_id).catch(() => null);
+  if (l && (status === "approved" || status === "archived")) await recordDecision(user.id, o, l, status === "archived" ? "deleted" : o.edited && o.final_text ? "edited" : "approved");
   let score = null;
-  if (r[0].type === "qa_pack") score = await rescore(await ownListing(user.id, r[0].listing_id));
-  return jsonRes({ ok: true, output: r[0], score });
+  if (o.type === "qa_pack" && l) score = await rescore(l);
+  return jsonRes({ ok: true, output: { id: o.id, listing_id: o.listing_id, type: o.type, status: o.status, final_text: o.final_text, edited: o.edited }, score });
 }
 
 async function chat(req: Request, b: J) {
@@ -249,6 +268,16 @@ async function adminList(req: Request) {
     mrr_pence: accounts.reduce((n: number, a: J) => n + a.mrr_pence, 0), credits_used: accounts.reduce((n: number, a: J) => n + a.credits_used, 0) }, config: await config() });
 }
 
+async function adminDataExport(req: Request, b: J) {
+  await requireAdmin(req);
+  const { lines, scanned } = await exportRows({ task_type: b.task_type ? str(b.task_type, 40) : undefined, provenance: Array.isArray(b.provenance) ? b.provenance.map(String) : undefined,
+    since: b.since ? str(b.since, 30) : undefined, until: b.until ? str(b.until, 30) : undefined, area: b.area ? str(b.area, 60) : undefined,
+    include_claude_outputs: b.include_claude_outputs === true, format: b.format === "raw" ? "raw" : "chat", limit: Number(b.limit) || undefined });
+  const day = new Date().toISOString().slice(0, 10);
+  return jsonRes({ count: lines.length, scanned, include_claude_outputs: b.include_claude_outputs === true, filename: `bookhomes-ai-${b.format === "raw" ? "raw" : "chat"}-${day}.jsonl`,
+    jsonl: lines.join("\n") + (lines.length ? "\n" : "") });
+}
+
 Deno.serve(handle(async (req) => {
   const url = new URL(req.url);
   const b = req.method === "POST" ? await readBody(req, 30000) : {};
@@ -278,6 +307,18 @@ Deno.serve(handle(async (req) => {
     case "chat": return await chat(req, b);
     case "profile": return await profile(req, b);
     case "admin_list": return await adminList(req);
+    case "admin_data_stats": await requireAdmin(req); return jsonRes(await dataStats());
+    case "admin_data_export": return await adminDataExport(req, b);
+    case "data_prefs": { const user = await getUser(req, false); await ensureAccount(user); return jsonRes({ ...(await dataPrefs(user.id)), notice_text: NOTICE_TEXT }); }
+    case "data_notice_seen": { const user = await getUser(req, false); await ensureAccount(user); await noticeShown(user.id, String(b.source || "banner")); return jsonRes({ ok: true, notice_version: NOTICE_VERSION }); }
+    case "data_set": {
+      const user = await getUser(req, false);
+      await ensureAccount(user);
+      if (typeof b.use_data !== "boolean") throw new HttpError(400, "Choose on or off");
+      await rateLimit("ai_data_set", user.id, 20, 3600);
+      const r = await setUseData(user.id, b.use_data);
+      return jsonRes({ ok: true, ...r, ...(await dataPrefs(user.id)) });
+    }
     default: throw new HttpError(400, "Unknown action");
   }
 }));

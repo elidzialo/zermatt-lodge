@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <link rel="stylesheet" href="/assets/bh.css">
-<link rel="stylesheet" href="/assets/ai-app.css?v=1">
+<link rel="stylesheet" href="/assets/ai-app.css?v=2">
 <link rel="preconnect" href="https://kddhkuwnkkjcnbjegsmc.supabase.co" crossorigin>
 </head>
 <body class="ai">
@@ -36,6 +36,7 @@
     <button class="btn block" type="submit" id="auBtn">Create free account</button>
   </form>
   <button type="button" class="linkbtn" id="forgot">Forgot password?</button>
+  <p class="fine data-note" id="dataNote">We use your listing details and results, with personal details removed, to train and improve BookHomes AI. You can switch this off in Settings. <a href="/privacy">How we use data</a>.</p>
   <p class="fine">Already a Book Homes host? Use the same login. By continuing you agree to our <a href="/terms/hosts">host terms</a> and <a href="/privacy">privacy policy</a>.</p>
 </div></div>
 
@@ -50,6 +51,7 @@
     <div class="acct" id="acct"></div>
     <nav class="lsel" id="lsel" aria-label="Your listings"></nav>
     <div id="body"></div>
+    <section class="ai-card hidden" id="settings" aria-labelledby="setH"></section>
     <section class="ai-card" id="billing" aria-labelledby="billH"></section>
   </div>
 </div>
@@ -62,6 +64,6 @@
 <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js" crossorigin></script>
-<script src="/assets/ai-app.js?v=1"></script>
+<script src="/assets/ai-app.js?v=2"></script>
 </body>
 </html>
