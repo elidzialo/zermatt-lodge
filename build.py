@@ -277,7 +277,7 @@ for rel in [f"{INDEXNOW_KEY}.txt", "googled6ee9c134120fba4.html", "googlec5a5ee6
 if os.path.isdir(os.path.join(ROOT, "ai", "app")):
     shutil.copytree(os.path.join(ROOT, "ai", "app"), os.path.join(PUB, "ai", "app"), dirs_exist_ok=True)
     _ap = os.path.join(PUB, "ai", "app", "index.html")  # content-hash ?v= so the app updates at once (assets with ?v are cached a year)
-    _a = re.sub(r'/assets/(ai-app\.(?:js|css))\?v=[^"\']*', lambda m: f"/assets/{m.group(1)}?v={build_listings.asset_v(m.group(1))}", open(_ap, encoding="utf-8").read())
+    _a = re.sub(r'/assets/((?:ai-app|host-boost)\.(?:js|css))\?v=[^"\']*', lambda m: f"/assets/{m.group(1)}?v={build_listings.asset_v(m.group(1))}", open(_ap, encoding="utf-8").read())
     open(_ap, "w", encoding="utf-8").write(_a)
 # Listing pages live at the site root: listings/<slug>/index.html -> public/<slug>/index.html (/<slug>)
 for d in sorted(glob.glob(os.path.join(ROOT, "listings", "*"))):

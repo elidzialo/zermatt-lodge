@@ -1,0 +1,90 @@
+# BookHomes AI Boost (29 Nov 2026): how it works
+
+Owner rule (Eli): BookHomes AI = Boost for BookHomes listings. You list your home on BookHomes first, then boost it.
+Short stays and long-term lets both count; drafts and listings waiting for approval cannot be boosted until they are live.
+
+## Status (read first)
+
+- Code is on branch `wt-boost`. The database migration `supabase/migrations/20261129150000_bookhomes_boost.sql`
+  was CANCELLED by the client when applied on 29 Nov 2026, so nothing that needs it was deployed:
+  `bookhomes-seo`, `bookhomes-ai-billing`, the site (main) and the Stripe archive of the old products all wait.
+- Stripe live products ARE created (account acct_1TOiZcCx01zZQBn5, metadata app=bookhomes_boost):
+  Boost 30 `prod_ViY7Y7S1WdOkIt` / `price_1Uh70qCx01zZQBn5nco20Q6S` (£90), Boost 3 months `prod_ViY7hYrV3Fi28y` /
+  `price_1Uh70rCx01zZQBn5GDGtOK4M` (£240). Nobody can buy them until the code is deployed.
+- To go live: apply the migration (additive), merge `wt-boost` to main, redeploy `bookhomes-seo` and
+  `bookhomes-ai-billing` (stubs pinned to the merged commit, verify_jwt off as before), then archive the 5 old
+  BookHomes AI products (Pro, Autopilot, 3 credit packs; no subscriptions exist) and check Vercel is READY.
+
+## What the host sees
+
+Host portal (`assets/host-boost.js`, no changes to host.js): "Boost with AI" on every live listing card (#lcards),
+in the listing editor (under #edStatus), a Today card, the "BookHomes AI" tab and Menu row (all open `#boost`), and
+links `#boost=<listing id>`. `/ai/app` (`assets/ai-app.js`) signs in with the same accounts, lists the host's listings
+with one "Boost with AI" button and opens the same Boost screen; no listings = "List your home first (2 minutes)"
+(-> `/host/#wizard=new`). The training-data notice and the Settings opt-out are kept (bookhomes-ai `me`, `data_set`).
+
+Boost screen: listing picker on top (admins with 2-step: "All listings"), three tabs, one primary button:
+- Tool: package (Boost 30 £90, 30 posts over 30 days / Boost 3 months £240, 90 posts, "Save £30"), target
+  keywords, exclude keywords (chips), guests (families, contractors, kosher, groups, long-term), tone, suggested
+  keywords with a tick to include (keyword engine below; says which sources it used). Primary: "Boost for £X".
+- Prompt: "Tell BookHomes AI what you want", 4 example prompts to tap, saved per listing and used by the writer
+  (as instructions AND as a host fact). Optional: paste your own Airbnb text for suggestions (never logs in to Airbnb).
+- Results (30 days): views, clicks to the listing, enquiries, bookings, a 30-day chart, per post, with Remove.
+Settings save by themselves (`boost_save`, debounced). Checkout: Stripe Checkout (one-off, no VAT) and back to
+`?boost=paid&order=<id>#boost=<listing>`; the app calls `boost_confirm` (retrieves the session server-side).
+
+## Backend (`supabase/functions/bookhomes-seo`, reuses the SEO Boost pipeline)
+
+Actions: `boost_packages` (public), `track` (public, via `/api/boost`), `boost_status`, `boost_save`,
+`boost_research` (cached 6 h, 10 a day), `boost_checkout`, `boost_confirm`, `boost_results`, `boost_airbnb` (5 a day).
+Admins with 2-step can read and edit any listing; only the owner can buy.
+
+Orders are `bookhomes.seo_orders` rows with package `boost30` / `boost90` (`period_days` 30 / 90). Worker
+(`?action=work`, pg_cron every 2 min) per batch of 30: paid -> facts -> researching (keyword engine) -> planning
+(`boostPlanPrompt`: guide or Q&A posts, every post a different intent, no repeats of existing pages, the host's
+targets, guests, excludes, tone and prompt) -> writing (one Claude call per post; `validatePage` keeps only answers
+that cite real facts; exclude hits and near-duplicate questions are dropped) -> `admin_review` (admins emailed; Admin >
+SEO Boost > Approve). Approve sets `drip_start`; `bookhomes.seo_publish_due()` (05:40 UTC) keeps live posts on schedule
+(posts x days since start / period, at most 3 a day to catch up, first one at approval), then the "SEO Boost publish"
+GitHub Action (06:10 UTC) builds `/<listing>/guide/<topic>`. When about a week of posts is left the worker plans the
+next batch (`boostNextBatch`); if a batch came out short, it plans again after the host adds detail in Tool/Prompt.
+
+Facts = listing data (`buildFacts`), long-term let facts (rent pcm, deposit, term...), BookHomes area guide facts
+(`data/focus-areas.json`, fetched from the repo), and the host's prompt. Nothing else may be stated.
+
+## Keyword engine (`_shared/bh_keywords.ts` + `_shared/bh_boost_core.ts`)
+
+Works with zero optional keys: Google autocomplete (UK) + our listing/area data + Claude (if ANTHROPIC_API_KEY;
+also Claude web search for "people also ask" style questions). Optional secrets, each used only when set:
+`KEYWORDS_PROVIDER` = `dataforseo` | `serpapi` with `KEYWORDS_API_KEY` (DataForSEO "login:password": UK volume and
+competition + PAA; SerpApi: PAA, related searches, Google Trends related queries), `BING_WEBMASTER_API_KEY`
+(GetRelatedKeywords), `OPENAI_API_KEY` / `GEMINI_API_KEY` / `PERPLEXITY_API_KEY` (asked what guests search for).
+`GOOGLE_TRENDS_API_KEY`: the official Trends API is invite-only, noted and skipped. Search Console: "not connected yet".
+Scoring: intent (stay words high, area words medium) 38%, relevance (area, nearby, chosen guests, targets) 40%, low
+competition 14%, plus volume and multi-source bonuses; deduped by word set; excludes, community-safety terms
+(seo/next-posts.md), junk and kosher terms (unless Kosher is ticked) are dropped.
+
+## Tracking (`assets/bh-track.js`, table `bookhomes.boost_events`)
+
+Cookie-free, no personal data: no IP, no visitor id. Post pages have `main[data-boost-post]`; the browser sends
+`view`, `click` (link to the listing), then `enquiry` (reserve click or viewing request) or `booking` (booked page)
+in the same tab within 2 hours, using only the post id in sessionStorage. Honours Do Not Track / GPC. Referrer is
+reduced to google / bing / ai / social / bookhomes / other / direct.
+
+## Prices (the one config)
+
+`BOOST_PACKAGES` in `supabase/functions/_shared/bh_boost_core.ts` (price, posts, days, Stripe price). The build reads
+them from `?action=boost_packages` and caches `data/boost-packages.json` (a test checks they match).
+Changing a price: create a new Stripe Price, edit BOOST_PACKAGES and the cache, redeploy.
+
+## Retired (29 Nov 2026)
+
+Pro £29/month, Agent Autopilot and credit packs (`bookhomes-ai-billing` refuses new checkouts with 410 `RETIRED`;
+verify, portal and webhook stay), old SEO Boost Mini £30 / Max £150 (refused unless `seo_boost.legacy_sale` is true;
+existing orders keep running). Old BookHomes AI accounts still sign in.
+
+## Rules for the daily agents
+
+No em or en dashes. No phone numbers. Contact cs@zugati.co.uk. Never promise rankings. No fake stats, reviews or
+urgency. Zermatt Lodge is only ever "a 4-bedroom house in Liverpool". Never log in to or edit Airbnb. Approve batches
+in Admin > SEO Boost only after reading them. Tests: `node --experimental-strip-types scripts/test_boost_core.mjs`.

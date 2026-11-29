@@ -1,4 +1,5 @@
 // POST /functions/v1/bookhomes-ai-billing   BookHomes AI billing (29 Nov 2026). verify_jwt off: own auth per action.
+// RETIRED for new sales on 29 Nov 2026 (see RETIRED below and docs/ai/BOOST.md).
 //   {plan: "pro"|"autopilot", quantity?}  or  {pack: "credits_200"|"credits_600"|"credits_1500"}   -> {url}
 //       Signed in: a Stripe Checkout URL (live, platform account). Not signed in: {url: "/ai/app?next=..."} so the visitor
 //       signs up first and the app continues to checkout. The marketing pages (/ai, /ai/pricing) call this.
@@ -32,7 +33,11 @@ function appBase(req: Request) {
   return /bookhomes\.co\.uk$|vercel\.app$/.test(new URL(b).hostname) ? b : SITE;
 }
 
+// 29 Nov 2026: Pro, Agent Autopilot and credit packs are no longer sold (BookHomes AI is now Boost, bought in bookhomes-seo
+// boost_checkout). verify, portal, set_quantity and the webhook stay for anything bought before.
+const RETIRED = true;
 async function checkout(req: Request, b: J): Promise<Response> {
+  if (RETIRED) throw new HttpError(410, "BookHomes AI is now Boost for BookHomes listings. Open /ai/app to boost your listing.", "RETIRED");
   const plan = b.plan === "pro" || b.plan === "autopilot" ? b.plan : null;
   const pk = /^\d+$/.test(String(b.pack ?? "")) ? `credits_${b.pack}` : String(b.pack ?? ""); // the /ai pages send {pack: "200"}
   const pack = PACKS[pk] ? pk : null;

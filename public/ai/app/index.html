@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1f4d3a">
-<title>BookHomes AI | Help your listing get found</title>
-<meta name="description" content="BookHomes AI: your AI Visibility Score, weekly AI checks and ready-to-use copy to help your short-let listing get found on Google and AI assistants.">
+<title>BookHomes AI | Boost your BookHomes listing</title>
+<meta name="description" content="BookHomes AI Boost: guide and Q&amp;A posts about your BookHomes listing and its area, published on bookhomes.co.uk and linking to your listing.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <link rel="stylesheet" href="/assets/bh.css">
-<link rel="stylesheet" href="/assets/ai-app.css?v=7fa7db86">
+<link rel="stylesheet" href="/assets/ai-app.css?v=c05badec">
 <link rel="preconnect" href="https://kddhkuwnkkjcnbjegsmc.supabase.co" crossorigin>
 </head>
 <body class="ai">
@@ -24,8 +24,8 @@
 <div id="vLoad" class="ai-box"><p class="muted">Loading...</p></div>
 
 <div id="vAuth" class="ai-box hidden"><div class="ai-card">
-  <h1 id="auH">Help your listing get found</h1>
-  <p class="lead" id="auLead">Free AI Visibility Score for your Airbnb, Booking.com, Vrbo or own-site listing. Then weekly AI checks and ready-to-use copy with Pro.</p>
+  <h1 id="auH">Boost your BookHomes listing</h1>
+  <p class="lead" id="auLead">List your home on BookHomes, then BookHomes AI writes guide and Q&amp;A posts that help guests find it. Boost 30 is £90, one-off.</p>
   <div class="seg" role="tablist" aria-label="Sign in or create an account"><button type="button" role="tab" id="tSignup" aria-selected="true">Create account</button><button type="button" role="tab" id="tLogin" aria-selected="false">Log in</button></div>
   <div id="auMsg" role="status" aria-live="polite"></div>
   <button type="button" class="gbtn" id="gBtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
@@ -33,7 +33,7 @@
   <form id="auForm" novalidate>
     <label class="f">Email<input type="email" id="auEmail" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required></label>
     <label class="f">Password<input type="password" id="auPw" autocomplete="new-password" minlength="10" required><small id="pwHint">At least 10 characters.</small></label>
-    <button class="btn block" type="submit" id="auBtn">Create free account</button>
+    <button class="btn block" type="submit" id="auBtn">Create account</button>
   </form>
   <button type="button" class="linkbtn" id="forgot">Forgot password?</button>
   <p class="fine data-note" id="dataNote">We use your listing details and results, with personal details removed, to train and improve BookHomes AI. You can switch this off in Settings. <a href="/privacy">How we use data</a>.</p>
@@ -48,11 +48,8 @@
 <div id="vDash" class="hidden">
   <div class="ai-wrap">
     <div id="banner"></div>
-    <div class="acct" id="acct"></div>
-    <nav class="lsel" id="lsel" aria-label="Your listings"></nav>
-    <div id="body"></div>
+    <div id="body" style="margin-top:16px"></div>
     <section class="ai-card hidden" id="settings" aria-labelledby="setH"></section>
-    <section class="ai-card" id="billing" aria-labelledby="billH"></section>
   </div>
 </div>
 </main>
@@ -64,6 +61,7 @@
 <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js" crossorigin></script>
-<script src="/assets/ai-app.js?v=75636ede"></script>
+<script src="/assets/host-boost.js?v=1dfbed81"></script>
+<script src="/assets/ai-app.js?v=a7dc7129"></script>
 </body>
 </html>

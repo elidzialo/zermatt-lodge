@@ -1,0 +1,7 @@
+{
+ "_readme": "Cache of BOOST_PACKAGES in supabase/functions/_shared/bh_boost_core.ts (the one price config), refreshed by build.py from bookhomes-seo?action=boost_packages. Do not edit by hand: change bh_boost_core.ts.",
+ "packages": [
+  {"key": "boost30", "label": "Boost 30", "posts": 30, "days": 30, "price_pence": 9000, "save_pence": 0, "blurb": "30 posts over 30 days"},
+  {"key": "boost90", "label": "Boost 3 months", "posts": 90, "days": 90, "price_pence": 24000, "save_pence": 3000, "blurb": "90 posts over 3 months (30 a month)"}
+ ]
+}

@@ -110,8 +110,40 @@
     var t = e.target && e.target.closest ? e.target.closest("#spGo, #reserveBtn, #mbookBtn") : null;
     if (!t) return;
     if (t.id === "spGo") searched();
-    else track("reserve_click", { listing: slug, where: t.id === "mbookBtn" ? "mobile_bar" : "booking_box" });
+    else { track("reserve_click", { listing: slug, where: t.id === "mbookBtn" ? "mobile_bar" : "booking_box" }); if (window.bhBoost) window.bhBoost("enquiry"); }
   }, true);
+
+  // ---- BookHomes Boost posts (docs/ai/BOOST.md): cookie-free counts per post with no personal data (no visitor id,
+  // no IP): a view on a post page (main[data-boost-post]), a click from the post to its listing, then an enquiry
+  // (reserve / viewing request) or a booking in the same tab within 2 hours. The post id is kept in sessionStorage only.
+  var BOOST = "/api/boost";
+  function boostSend(e, p) {
+    if (off || !p) return;
+    var r = ""; try { r = document.referrer ? new URL(document.referrer).hostname : ""; } catch (x) {}
+    var body = JSON.stringify({ e: e, p: +p, r: r });
+    try { if (!(nav.sendBeacon && nav.sendBeacon(BOOST, body))) fetch(BOOST, { method: "POST", body: body, keepalive: true, credentials: "omit" }); } catch (x) {}
+  }
+  function boostFrom() {
+    try { var v = JSON.parse(sessionStorage.getItem("bh_boost") || "null"); return v && Date.now() - v.t < 7200e3 ? v : null; } catch (x) { return null; }
+  }
+  window.bhBoost = function (e) {
+    var v = boostFrom(); if (!v) return;
+    var k = "bh_boost_" + e; try { if (sessionStorage.getItem(k) === String(v.p)) return; sessionStorage.setItem(k, String(v.p)); } catch (x) {}
+    boostSend(e, v.p);
+  };
+  var bpost = document.querySelector && document.querySelector("main[data-boost-post]");
+  if (bpost) {
+    var bp = bpost.getAttribute("data-boost-post"), lurl = bpost.getAttribute("data-listing-url") || "";
+    if (document.readyState === "complete") boostSend("view", bp); else window.addEventListener("load", function () { boostSend("view", bp); }, { once: true });
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a || !lurl || a.getAttribute("href").split(/[?#]/)[0] !== lurl) return;
+      try { sessionStorage.setItem("bh_boost", JSON.stringify({ p: +bp, t: Date.now() })); sessionStorage.removeItem("bh_boost_enquiry"); sessionStorage.removeItem("bh_boost_booking"); } catch (x) {}
+      boostSend("click", bp);
+    }, true);
+  }
+  document.addEventListener("submit", function (e) { if (e.target && e.target.id === "letForm") window.bhBoost("enquiry"); }, true);
+  if (/^\/booking-confirmed/.test(loc.pathname)) window.bhBoost("booking");
 
   // checkout start: the booking widget POSTs to a create-checkout endpoint before redirecting to Stripe
   if (window.fetch) {

@@ -14,6 +14,7 @@ function check(){
     .then(function(r){ return r.json(); })
     .then(function(j){
       if (j.status === "paid"){
+        try { if (window.bhBoost) window.bhBoost("booking"); } catch (e) {}
         var h = j.host || {}, wa = String(h.whatsapp || h.phone || "").replace(/[^\d]/g, "");
         box.innerHTML = "<h1>You're booked!</h1><p>" + esc(j.listing_title) + ", reference <b>" + esc(j.reference) + "</b>. A confirmation email is on its way.</p>" +
           "<ul class='hl' style='margin:20px 0'><li><div><b>Check-in</b><span>" + d(j.check_in) + ", from " + esc(j.check_in_time) + "</span></div></li>" +
