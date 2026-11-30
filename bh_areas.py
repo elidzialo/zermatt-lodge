@@ -133,9 +133,15 @@ def indexable(a, listings):
     return len(listings_in(a, listings)) >= a["min"]
 
 
+_LIVE = {}  # slug -> live home count from the last status() call; area_served() lists live areas first
+
+
 def status(listings):
     """[(area, live_count, indexable)] in priority order."""
-    return [(a, len(listings_in(a, listings)), indexable(a, listings)) for a in AREAS]
+    rows = [(a, len(listings_in(a, listings)), indexable(a, listings)) for a in AREAS]
+    _LIVE.clear()
+    _LIVE.update({a["slug"]: n for a, n, _ in rows})
+    return rows
 
 
 def live_names(listings):
@@ -154,7 +160,7 @@ def join(names):
 def area_served():
     """Organization / WebSite areaServed (cities and neighbourhoods Book Homes serves)."""
     out = []
-    for a in AREAS:
+    for a in sorted(AREAS, key=lambda a: _LIVE.get(a["slug"], 0) == 0):  # stable: live areas first, priority order kept
         node = {"@type": "City" if not a.get("parent") else "Place", "name": a["name"]}
         if a.get("parent"):
             node["containedInPlace"] = {"@type": "City", "name": BY_SLUG[a["parent"]]["name"]}

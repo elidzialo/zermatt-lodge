@@ -1548,9 +1548,9 @@ def build():
     gen_stay_js()
     import bh_areas
     bh_areas.extend(all_listings)  # a hub for every town (and city centre) with homes, even if it isn't a focus area yet
-    live = [a["name"] for a, n, _ in bh_areas.status(listings) if n][:3]
+    live = [a["name"] for a, n, _ in bh_areas.status(listings) if n][:4]
     soon = bh_areas.taking_names(listings)
-    home_desc = cut_words(f"Whole holiday homes in {bh_areas.join(live)}, booked direct. Kosher-friendly, no booking fees."
+    home_desc = cut_words(f"Holiday homes in {bh_areas.join(live)}, booked direct, no booking fees. Kosher-friendly."
                           + (f" Now taking hosts in {bh_areas.join(soon)}." if soon else ""), 155) if live else HOME_DESC
     home_intro = (f'<p class="lead-p">Book whole homes direct with the host. Homes live now in {esc(bh_areas.join(bh_areas.live_names(listings)))}'
                   + (f', and we are now taking hosts in {esc(bh_areas.join(soon))}' if soon else "") + '. Total prices, no booking fees.</p>') if live else ""
