@@ -452,7 +452,7 @@ def menu_html():
     return (f'<div class="umenu"><button type="button" class="ubtn" id="umBtn" aria-haspopup="true" aria-expanded="false" aria-controls="umList" aria-label="Menu">'
             f'{icon("menu")}<span class="uav">{icon("user")}</span></button>'
             f'<div class="umlist" id="umList" hidden><a href="/host"><b>Log in</b></a><a href="/become-a-host">List your property</a><a href="/ai">BookHomes AI</a><hr>'
-            f'<a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/saved">Saved homes</a><a href="/guides">Guides</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a><a href="/long-term-lets">Long-term lets</a>{contact}</div></div>')
+            f'<a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/saved">Saved homes</a><a href="/guides">Guides</a><a href="/blog">Blog</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a><a href="/long-term-lets">Long-term lets</a>{contact}</div></div>')
 
 
 def header(kind="page"):
@@ -503,7 +503,7 @@ def footer():
     sup = (f'<a href="tel:{tel}">{esc(PHONE)}</a>' if PHONE else "") + (f'<a href="mailto:{esc(EMAIL)}">{esc(EMAIL)}</a>' if EMAIL else "")
     return f"""<footer class="ft"><div class="wrap">
   <div class="ft-cols{' ft-4' if wo_html else ''}">
-    <div><h2 class="ft-wm">Book<b>Homes</b></h2><a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a><a href="/long-term-lets">Long-term lets</a><a href="/zermatt-lodge">Zermatt Lodge, Liverpool</a><a href="/guides">Liverpool guides</a></div>
+    <div><h2 class="ft-wm">Book<b>Homes</b></h2><a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a><a href="/long-term-lets">Long-term lets</a><a href="/zermatt-lodge">Zermatt Lodge, Liverpool</a><a href="/guides">Liverpool guides</a><a href="/blog">Blog</a></div>
     <div><h2>Hosting</h2><a href="/hosts">Host with us</a><a href="/become-a-host">List your property</a><a href="/hosts/landlords-long-term">Landlords: long-term lets</a><a href="/ai">BookHomes AI</a><a href="/host">Host login</a><a href="/terms/hosts">Host terms</a></div>
     <div><h2>Support</h2>{sup}<a href="/terms/guests">Guest terms</a><a href="/privacy">Privacy</a><a href="/how-we-rank">How we rank homes</a></div>
     {wo_html}
