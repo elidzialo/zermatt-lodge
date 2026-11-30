@@ -18,6 +18,8 @@ ships them. Never quote a study's numbers on the site as if they were ours.
 
 Searches this run: 8 (Search Central news, Manchester Marathon, Manchester Christmas Markets, Liverpool term dates, AI Mode travel, spam policy and AI pages, Liverpool events 2027, AI citations in travel). Google Trends still not readable from here.
 
+Deployed: commit 77c0bb2 (Vercel production READY); `bookhomes-seo` v5 pinned to 77c0bb2 (verify_jwt off as before), `boost_packages` returns 200. No migrations.
+
 ## 29 Nov 2026 (run 1)
 
 | # | Source (date on page) | Finding | What we change |
