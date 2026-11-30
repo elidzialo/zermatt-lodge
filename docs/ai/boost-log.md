@@ -37,3 +37,22 @@ Shipped:
 Deployed: e52fd8c (Vercel production READY); `bookhomes-seo` v6 pinned to e52fd8c (verify_jwt off as before):
 `boost_packages` 200, `track` on an unknown post 404 after the cap check, worker 200 at 11:22. No migrations.
 Next: monthly host email summary, event posts after the event (noindex or refresh), host post preview/edit.
+
+## 2026-11-30 17:20 UTC
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 05:40, ai-cron 24); net responses 667 x 200, one DNS
+timeout (16:15, transient) and my own 404 test from the last run; edge function logs only 2xx plus expected 404s (unknown
+listing slugs); no function errors; Vercel production READY. "SEO Boost publish" Action last ran 29 Nov 15:28 (success);
+today's late-started run had not appeared yet at 17:20 (GitHub schedule delay, as before). Still no Boost orders.
+
+Shipped:
+- Monthly Boost summary email to paying hosts (`boostSummaries` in the worker, `summaryDue` / `summaryLines` in
+  bh_boost_core.ts): every 30 days from the drip start while the Boost runs, counts only, top 3 posts, one tip,
+  "rankings are not guaranteed", cs@zugati.co.uk. Claimed with compare-and-set on `seo_orders.boost.summary_n` before
+  sending (never twice), max 3 per run, email_log + audit. Off switch: setting `boost_summary_emails` = false.
+- `refSource`: referrer buckets on whole host labels (gemini.google.com is ai, microsoft.com no longer "social" via t.co).
+- Tests for both in scripts/test_boost_core.mjs. No migrations.
+
+Deployed: fc224e4 (Vercel production READY); `bookhomes-seo` v8 pinned to fc224e4 (verify_jwt off as before):
+`boost_packages` 200, worker 200 at 17:24. Next: event posts after the event (noindex or refresh), host post
+preview/edit, "How this guide was made" line on posts.
