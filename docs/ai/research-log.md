@@ -15,6 +15,8 @@ ships them. Never quote a study's numbers on the site as if they were ours.
 | 28 | Skiddle news, On the Waterfront 2027 (read as a summary, ticket seller) | Pier Head, Jamie Webster Fri 18 June 2027, Cream Classical Sat 19 June 2027. | Added as `check` only (never used for posts until confirmed on an organiser page). |
 | 29 | Wimbledon, Dates for future Championships (wimbledon.com) | Page dates did not render for our reader. | Not added. Retry next run; London hosts would benefit. |
 
+Deployed: commit 5f59f9d (Vercel production READY); `bookhomes-seo` v7 pinned to 5f59f9d (verify_jwt off as before), `boost_packages` returns 200. No migrations.
+
 Searches this run: 9 (Search Central news, November core update, Google traffic referrers, AI content fact-checking, ChatGPT search news, Bing AI Performance, On the Waterfront 2027, Gateshead events 2027, Wimbledon 2027). Bing: nothing new since the June 2026 AI Performance update. Google Trends still not readable here.
 
 ## 30 Nov 2026 (run 2)
