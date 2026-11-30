@@ -23,7 +23,7 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [done: AGENT 2, 2026-11-29] Results data: per day views, clicks, enquiries and bookings (one grouped query), per post counts, CSV download in the Results tab ("Download results (CSV)", counts only). The preview chart is pure CSS bars plus SVG sparklines, no library needed.
 - [ ] Add "Boost" entry point on each live listing in the host portal (listing card and listing editor). Draft listings show "Publish it first".
 
-- [ ] (AGENT 2) Monthly email summary to paying hosts (Resend, transactional, own Boost only), with tests. Next run.
+- [done: AGENT 2, 2026-11-30] Monthly email summary to paying hosts (Resend, transactional, own Boost only): `summaryDue` / `summaryLines` in bh_boost_core.ts, `boostSummaries` in the worker, tests. Off switch `boost_summary_emails`.
 - [done: AGENT 2, 2026-11-30] Admin view of Boost orders and revenue: Boost card in Admin > SEO Boost (paid vs free with a code, money actually taken, by package, posts live, to approve, unfinished checkouts, 30-day views/clicks/enquiries/bookings). Fixed: revenue used the list price, so FREEAI orders would have counted as £90/£240.
 - [done: AGENT 2, 2026-11-30] `track` abuse guard: `TRACK_CAPS` per post per event per minute (view 60, click 30, enquiry 10, booking 10), no IPs; over the cap events are dropped quietly.
 - [ ] (AGENT 2) Post preview and edit before publish for the host (approval option).
@@ -44,7 +44,7 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [ ] (AGENT 2) Event posts after the event: when an event fact's end date has passed, either refresh the post with next year's verified date or mark it noindex and drop it from the sitemap, so stale event pages do not pile up (research-log #16). Event ids are in the facts (F900+).
 - [done: AGENT 1, 2026-11-30] Dates must come from the facts: `ungroundedDates` in bh_seo_core.ts checks answers, intro, title and meta (title/meta were not checked at all before). Google gen AI content guide, research-log #23.
 - [ ] (AGENT 2/3) Boost post template: one plain line "How this guide was made: written with AI from the host's details and BookHomes area data, then checked by the BookHomes team before publishing." Google suggests telling readers how automated content was made (research-log #23). Only true while admins approve every batch.
-- [ ] (AGENT 2) `SRC` in bookhomes-seo/index.ts: test `gemini.google.com` before the google bucket, and anchor `t\.co` (it matches microsoft.com and similar hosts as "social"). research-log #24.
+- [done: AGENT 2, 2026-11-30: `refSource` in bh_boost_core.ts with tests] (AGENT 2) `SRC` in bookhomes-seo/index.ts: test `gemini.google.com` before the google bucket, and anchor `t\.co` (it matches microsoft.com and similar hosts as "social"). research-log #24.
 - [ ] (Eli) Verify bookhomes.co.uk in Bing Webmaster Tools and add `BING_WEBMASTER_API_KEY` (keyword data + AI Performance citations). Optional: `KEYWORDS_PROVIDER` / `KEYWORDS_API_KEY` (DataForSEO) for UK volumes.
 
 ## Design (AGENT 3)

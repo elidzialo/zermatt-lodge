@@ -118,4 +118,31 @@ assert(r1.keywords.some((k) => /park near anfield/.test(k.q)));
   assert.deepEqual(sm.results_30d, { views: 12, clicks: 3, enquiries: 0, bookings: 0 });
   assert.equal(K.boostAdminSummary([]).revenue_pence, 0);
 }
+// referrer buckets (refSource): whole host labels only
+{
+  const R = K.refSource;
+  assert.equal(R(""), "direct"); assert.equal(R("www.google.co.uk"), "google"); assert.equal(R("google.com"), "google");
+  assert.equal(R("gemini.google.com"), "ai"); assert.equal(R("chatgpt.com"), "ai"); assert.equal(R("chatgpt"), "ai"); assert.equal(R("www.perplexity.ai"), "ai");
+  assert.equal(R("copilot.microsoft.com"), "ai"); assert.equal(R("www.microsoft.com"), "other"); assert.equal(R("t.co"), "social"); assert.equal(R("lm.facebook.com"), "social");
+  assert.equal(R("bing.com"), "bing"); assert.equal(R("duckduckgo.com"), "bing"); assert.equal(R("uk.search.yahoo.com"), "bing");
+  assert.equal(R("bookhomes.co.uk"), "bookhomes"); assert.equal(R("notbookhomes.co.uk"), "other"); assert.equal(R("https://x.com/a"), "social");
+  assert.equal(R("googleadservices-fake.example"), "other");
+}
+// monthly summary: due every 30 days from drip start, within the period, never for cancelled/refunded
+{
+  const D = 86400000, start = "2026-12-01T00:00:00Z", t0 = Date.parse(start);
+  const due = (o, d) => K.summaryDue({ drip_start: start, period_days: 30, status: "publishing", sent: 0, ...o }, t0 + d * D);
+  assert.equal(due({}, 29.9), 0); assert.equal(due({}, 30), 1); assert.equal(due({ sent: 1 }, 61), 0);
+  assert.equal(due({ period_days: 90 }, 31), 1); assert.equal(due({ period_days: 90, sent: 1 }, 59), 0); assert.equal(due({ period_days: 90, sent: 1 }, 60), 2);
+  assert.equal(due({ period_days: 90, sent: 2 }, 95), 3); assert.equal(due({ period_days: 90, sent: 3 }, 200), 0);
+  assert.equal(due({ status: "refunded" }, 40), 0); assert.equal(due({ status: "cancelled" }, 40), 0); assert.equal(due({ drip_start: null }, 40), 0);
+  assert.equal(due({ sent: null }, 31), 1);
+  const lines = K.summaryLines({ name: "Sam Lee", listingTitle: "Garden flat", n: 1, total: 3, postsLive: 30, postsTarget: 90, periodDays: 90 },
+    { views: 1, clicks: 0, enquiries: 0, bookings: 0 }, [{ title: "Parking near the flat", url: "/garden-flat/guide/parking", views: 1, clicks: 0, enquiries: 0, bookings: 0 }, { title: "Zero", url: null, views: 0, clicks: 0, enquiries: 0, bookings: 0 }], "https://bookhomes.co.uk");
+  const all = lines.join("\n");
+  assert(/^Hi Sam,/.test(lines[0]) && /month 1 of 3/.test(lines[0])); assert(/1 view, 0 clicks/.test(all)); assert(/bookhomes\.co\.uk\/garden-flat\/guide\/parking/.test(all));
+  assert(!/Zero/.test(all)); assert(/once a month/.test(all)); assert(/not guaranteed/.test(all)); assert(!/[\u2013\u2014]/.test(all)); assert(!/\b0\d{9,10}\b/.test(all));
+  const last = K.summaryLines({ name: "", listingTitle: "X", n: 1, total: 1, postsLive: 3, postsTarget: 30, periodDays: 30 }, { views: 0, clicks: 0, enquiries: 0, bookings: 0 }, [], "https://bookhomes.co.uk");
+  assert(/^Hi, /.test(last[0])); assert(/last summary/.test(last.join(" "))); assert(/No views yet/.test(last.join(" ")));
+}
 console.log("boost core: all tests passed", r0.keywords.length, r1.keywords.length);

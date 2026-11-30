@@ -77,7 +77,16 @@ competition 14%, plus volume and multi-source bonuses; deduped by word set; excl
 Cookie-free, no personal data: no IP, no visitor id. Post pages have `main[data-boost-post]`; the browser sends
 `view`, `click` (link to the listing), then `enquiry` (reserve click or viewing request) or `booking` (booked page)
 in the same tab within 2 hours, using only the post id in sessionStorage. Honours Do Not Track / GPC. Referrer is
-reduced to google / bing / ai / social / bookhomes / other / direct.
+reduced to google / bing / ai / social / bookhomes / other / direct (`refSource` in bh_boost_core.ts, whole host labels:
+gemini.google.com is ai, microsoft.com is not t.co).
+
+## Monthly summary email (`boostSummaries` in the worker)
+
+Transactional, to the paying host about their own Boost only: every 30 days from the drip start while the Boost runs
+(Boost 30: day 30; Boost 3 months: days 30, 60, 90; `summaryDue`). Posts live, 30-day views, clicks, enquiries, bookings,
+top 3 posts, one tip, "rankings are not guaranteed". Claimed before sending with a compare-and-set on
+`seo_orders.boost.summary_n` (never twice), at most 3 per worker run, logged in email_log (`bh_boost_summary`) and audit.
+Off switch: `bookhomes.settings` key `boost_summary_emails` = false.
 
 ## Prices (the one config)
 

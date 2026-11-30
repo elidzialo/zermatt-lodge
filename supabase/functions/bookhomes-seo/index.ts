@@ -22,6 +22,7 @@ import {
 import {
   airbnbPrompt, type AreaInfo, areaFacts, BATCH, BOOST_AUDIENCES, BOOST_PACKAGES, boostPlanPrompt, type BoostSettings, cleanSettings, dedupeKey,
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
+  refSource, summaryDue, summaryLines, type SummaryPost,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
 import { eventFacts } from "../_shared/bh_boost_playbook.ts";
@@ -353,6 +354,7 @@ async function work(req: Request): Promise<Response> {
   const t0 = Date.now(), done: string[] = [];
   await reconcile();
   await boostNextBatch().catch((e) => console.error("boost next batch", (e as Error).message));
+  await boostSummaries().catch((e) => console.error("boost summaries", (e as Error).message));
   for (const o of await sql`select id, package, pages_target, price_pence, paid_at, boost from bookhomes.seo_orders where paid_at is not null and receipt_sent_at is null limit 5`) {
     await sql`update bookhomes.seo_orders set receipt_sent_at = now() where id = ${o.id}`;
     await sendReceipt(o);
@@ -580,9 +582,6 @@ async function boostCheckout(req: Request, b: Record<string, unknown>) {
     throw new HttpError(502, "The payment page could not be opened. You have not been charged. Please try again.");
   }
 }
-const SRC = (ref: string) => /google\./.test(ref) ? "google" : /bing\.|duckduckgo|yahoo/.test(ref) ? "bing"
-  : /chatgpt|openai|perplexity|gemini|claude|copilot|meta\.ai/.test(ref) ? "ai" : /facebook|instagram|t\.co|twitter|x\.com|tiktok|linkedin|whatsapp/.test(ref) ? "social"
-  : /bookhomes\.co\.uk/.test(ref) ? "bookhomes" : ref ? "other" : "direct";
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|monitor/i;
 async function track(req: Request, b: Record<string, unknown>) {
   if (BOT.test(req.headers.get("user-agent") ?? "")) return jsonRes({ ok: true });
@@ -594,7 +593,7 @@ async function track(req: Request, b: Record<string, unknown>) {
   const r = await sql`select listing_id from bookhomes.seo_pages where id = ${page} and status = 'published'`;
   if (!r.length) return jsonRes({ ok: false }, 404);
   const ref = String(b.r || "").toLowerCase().slice(0, 120);
-  await sql`insert into bookhomes.boost_events (page_id, listing_id, event, source) values (${page}, ${r[0].listing_id}, ${ev}, ${SRC(ref)})`;
+  await sql`insert into bookhomes.boost_events (page_id, listing_id, event, source) values (${page}, ${r[0].listing_id}, ${ev}, ${refSource(ref)})`;
   return jsonRes({ ok: true });
 }
 async function boostResults(req: Request, b: Record<string, unknown>) {
@@ -752,6 +751,39 @@ async function areaTakenKeys(l: Row): Promise<Set<string>> {
 }
 
 // Publishing Boost orders: plan the next batch when about a week of posts is left (or when the host has added detail).
+// Monthly Boost summary to the paying host (transactional, own Boost only): every 30 days from the drip start while the
+// Boost runs (summaryDue). Claimed with a compare-and-set on seo_orders.boost.summary_n before sending, so a slow or
+// overlapping worker run never sends the same month twice. Off switch: bookhomes.settings key boost_summary_emails = false.
+async function boostSummaries() {
+  if ((await getSetting("boost_summary_emails", true)) === false) return;
+  const rows = await sql`select id, listing_id, pages_target, period_days, status, drip_start, coalesce((boost->>'summary_n')::int, 0) as sent
+    from bookhomes.seo_orders where package in ('boost30', 'boost90') and drip_start is not null and drip_start < now() - interval '30 days'
+      and status not in ('cancelled', 'refunded', 'expired', 'checkout') order by drip_start limit 50`;
+  let n = 0;
+  for (const o of rows) {
+    if (n >= 3) break;
+    const k = summaryDue({ drip_start: new Date(o.drip_start).toISOString(), period_days: o.period_days, status: o.status, sent: o.sent });
+    if (!k) continue;
+    const claimed = await sql`update bookhomes.seo_orders set boost = coalesce(boost, '{}'::jsonb) || jsonb_build_object('summary_n', ${k}::int, 'summary_at', now())
+      where id = ${o.id} and coalesce((boost->>'summary_n')::int, 0) = ${o.sent} returning id`;
+    if (!claimed.length) continue;
+    n++;
+    const h = await hostEmail(o.id);
+    if (!h?.email) continue;
+    const posts = await sql`select p.title, p.topic_slug, p.status,
+        count(e.*) filter (where e.event = 'view')::int as views, count(e.*) filter (where e.event = 'click')::int as clicks,
+        count(e.*) filter (where e.event = 'enquiry')::int as enquiries, count(e.*) filter (where e.event = 'booking')::int as bookings
+      from bookhomes.seo_pages p left join bookhomes.boost_events e on e.page_id = p.id and e.created_at > now() - interval '30 days'
+      where p.listing_id = ${o.listing_id} and p.status = 'published' group by p.id order by views desc, clicks desc limit 200`;
+    const t = (f: string) => posts.reduce((m: number, p: Row) => m + (p[f] || 0), 0);
+    const top: SummaryPost[] = posts.slice(0, 3).map((p: Row) => ({ title: p.title, url: h.slug ? `/${h.slug}/guide/${p.topic_slug}` : null, views: p.views, clicks: p.clicks, enquiries: p.enquiries, bookings: p.bookings }));
+    const lines = summaryLines({ name: h.name, listingTitle: h.title, n: k, total: Math.floor(Math.max(30, o.period_days || 30) / 30), postsLive: posts.length, postsTarget: o.pages_target, periodDays: o.period_days || 30 },
+      { views: t("views"), clicks: t("clicks"), enquiries: t("enquiries"), bookings: t("bookings") }, top, siteUrl());
+    const status = await sendLogged(adminClient(), { toRole: "guest", to: h.email, template: "bh_boost_summary", email: adminNotice(`Your Boost summary - ${h.title}`.slice(0, 120), lines, siteUrl(), `/host/#boost=${o.listing_id}`) });
+    await audit(null, "boost_summary", "seo_order", o.id, { month: k, status });
+  }
+}
+
 async function boostNextBatch() {
   const rows = await sql`select o.id, o.pages_target, o.batch_no, o.last_plan_at, s.updated_at as settings_at,
       (select count(*)::int from bookhomes.seo_pages p where p.order_id = o.id and p.status <> 'removed') as written,

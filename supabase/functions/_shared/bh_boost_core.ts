@@ -297,3 +297,54 @@ export function boostAdminSummary(rows: any[], res30: Record<string, number> = {
     results_30d: { views: +res30.views || 0, clicks: +res30.clicks || 0, enquiries: +res30.enquiries || 0, bookings: +res30.bookings || 0 },
   };
 }
+
+// ----------------------------------------------------------------------------- tracking: referrer bucket
+// `ref` is a referrer hostname or a utm_source (bh-track.js). Matched on whole host labels, so microsoft.com is not
+// "t.co" and gemini.google.com is "ai", not "google".
+export function refSource(ref: string): string {
+  const r = String(ref || "").toLowerCase().trim().replace(/^https?:\/\//, "").split(/[/?#:]/)[0].replace(/^www\./, "");
+  if (!r) return "direct";
+  const host = (d: string) => r === d || r.endsWith("." + d);
+  if (["chatgpt.com", "chat.openai.com", "openai.com", "perplexity.ai", "gemini.google.com", "bard.google.com", "claude.ai", "copilot.microsoft.com", "meta.ai"].some(host)
+    || /^(chatgpt|openai|perplexity|gemini|claude|copilot|meta\.ai)$/.test(r)) return "ai";
+  if (/(^|\.)google\.[a-z.]+$/.test(r) || r === "google") return "google";
+  if (["bing.com", "duckduckgo.com", "yahoo.com", "search.yahoo.com", "ecosia.org"].some(host) || /(^|\.)yahoo\.[a-z.]+$/.test(r) || /^(bing|duckduckgo|yahoo|ecosia)$/.test(r)) return "bing";
+  if (["facebook.com", "fb.com", "instagram.com", "t.co", "twitter.com", "x.com", "tiktok.com", "linkedin.com", "lnkd.in", "whatsapp.com", "wa.me", "pinterest.com", "reddit.com", "threads.net"].some(host)
+    || /^(facebook|instagram|twitter|tiktok|linkedin|whatsapp|pinterest|reddit|threads)$/.test(r)) return "social";
+  if (host("bookhomes.co.uk")) return "bookhomes";
+  return "other";
+}
+
+// ----------------------------------------------------------------------------- monthly summary email to the host
+// One email every 30 days from the drip start while the Boost runs (Boost 30: day 30; Boost 3 months: days 30, 60, 90).
+// `sent` is how many summaries this order has had (seo_orders.boost.summary_n). Returns the number to send next, or 0.
+export function summaryDue(o: { drip_start: string | null; period_days: number | null; status: string; sent?: number | null }, now = Date.now()): number {
+  if (!o.drip_start || ["cancelled", "refunded", "expired", "checkout"].includes(o.status)) return 0;
+  const n = (Math.max(0, +(o.sent ?? 0) || 0)) + 1, period = Math.max(30, +(o.period_days ?? 30) || 30);
+  if (n * 30 > period) return 0;
+  return now >= Date.parse(o.drip_start) + n * 30 * 86400000 ? n : 0;
+}
+export interface SummaryPost { title: string; url: string | null; views: number; clicks: number; enquiries: number; bookings: number }
+// Plain lines for adminNotice(). Counts only, no visitor data, no promises.
+export function summaryLines(o: { name: string; listingTitle: string; n: number; total: number; postsLive: number; postsTarget: number; periodDays: number },
+  t: { views: number; clicks: number; enquiries: number; bookings: number }, top: SummaryPost[], site: string): string[] {
+  const pl = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
+  const last = o.n >= o.total;
+  const out = [
+    `Hi${o.name ? " " + o.name.split(" ")[0] : ""}, here is your Boost summary for ${o.listingTitle} (month ${o.n} of ${o.total}).`,
+    `Posts live: ${o.postsLive} of ${o.postsTarget}.`,
+    `Last 30 days: ${pl(t.views, "view", "views")}, ${pl(t.clicks, "click", "clicks")} to your listing, ${pl(t.enquiries, "enquiry", "enquiries")}, ${pl(t.bookings, "booking", "bookings")}.`,
+  ];
+  const best = top.filter((p) => p.views > 0).slice(0, 3);
+  if (best.length) {
+    out.push("Most read posts:");
+    for (const p of best) out.push(`- ${p.title}: ${pl(p.views, "view", "views")}, ${pl(p.clicks, "click", "clicks")}${p.url ? ` (${site}${p.url})` : ""}`);
+  } else if (o.postsLive) {
+    out.push("No views yet. New pages often take a few weeks to be found by search engines.");
+  }
+  out.push(t.views && !t.clicks ? "Tip: add more detail in Tool or Prompt (parking, check-in, what is nearby) so posts can answer more questions." : "You can change keywords, guests and instructions any time in Boost > Tool and Prompt.");
+  out.push(last ? "This is the last summary for this Boost. Your posts stay live on BookHomes." : "You get this once a month while your Boost runs.");
+  out.push("Counts come from our own cookie-free tracking (no personal data). Rankings are not guaranteed: search engines decide what they show.");
+  out.push("Questions: cs@zugati.co.uk");
+  return out;
+}
