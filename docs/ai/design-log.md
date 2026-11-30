@@ -42,3 +42,16 @@ Weakest three, now improved:
 - Tap targets: "Have a code?" and "Download results (CSV)" now 44px tall. `host-boost.js?v=2` in host/index.html and ai/app/index.html so browsers pick up the change.
 
 Next: post titles in Results are inline links (fine), maybe a 7/30-day switch later only if hosts ask; /ai audience pages (for-airbnb-hosts, for-property-managers) could reuse the product shot.
+
+## 2026-11-30 (fourth run, about 21:50 UTC)
+
+Screenshot all Boost screens (stubbed API, example data: Tool, Tool while running, Prompt, Results, Results waiting, Results empty, not live, no listings, error, loading, results loading, checkout return) and all six /ai pages at 390 and 1440. No sideways scroll, no JS or console errors before or after. /ai pages already good (hero product shot is on the audience pages too), so this run stayed in the Boost screen.
+
+Weakest three, now improved (markup in render functions and CSS only; no logic, API, price or Stripe changes):
+- Prompt tab: was a bare textarea, four dashed boxes that looked like empty placeholders, and a plain grey note. Now: one-line explainer under the label (linked with aria-describedby), the textarea in a card with "Saves by itself / Saved." and a live "0 / 1500" counter, "Ideas to start from" as solid 48px rows with a + mark, the honesty line in a small shield note, and the optional Airbnb helper as a tidy collapsible card with its privacy line visible before opening.
+- Pay bar (Tool and Prompt, before purchase): was about 170px tall on a phone (button, two lines of fine print, then a separate centred "Have a code?"), leaving about half the screen for content. Now button plus one row: fine print on the left, "Have a code?" (44px) on the right; about 110px. Same honest text ("One-off, no subscription. No ranking promises."). Code field still opens under it with focus.
+- Running status and loading: the grey "Boost 30: Writing posts" box became a calm green status strip with a dot. "Loading..." and "Loading results..." text became skeletons shaped like the coming screen (role=status text for screen readers, still under reduced motion).
+- Tap targets: close button 44px (was 40), "Get suggestions" 44px (was 36).
+
+Checks: prompt counter updates on typing and on tapping an idea, saves, code link opens and focuses the field, Airbnb card opens, no target under 44px in the sheet. `host-boost.js?v=3` in host/index.html and ai/app/index.html.
+Next: Tool tab is long on phones (package, 2 keyword lists, guests, tone, suggestions); consider folding "Exclude keywords" and "Tone" into a "More options" card if hosts find it busy.

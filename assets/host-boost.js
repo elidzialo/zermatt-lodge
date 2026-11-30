@@ -102,6 +102,25 @@ var CSS = "#boostToday{margin:0 0 18px}" +
   ".bb-sg:hover{border-color:#9a9a9a}.bb-sg:focus-within{outline:2px solid var(--brand,#1f4d3a);outline-offset:2px}.bb-sg .tx{min-width:0;overflow-wrap:anywhere}.bb-sg em{font-style:normal;font-size:11px;font-weight:700;color:var(--brand,#1f4d3a);background:#fff;border:1px solid #cfe0d6;border-radius:999px;padding:1px 7px;flex:0 0 auto}" +
   ".bb-more{margin:2px 0 0}.bb-more summary{list-style:none;display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:14.5px;color:var(--brand,#1f4d3a);cursor:pointer}.bb-more summary::-webkit-details-marker{display:none}.bb-more[open] summary{display:none}" +
   ".bb-code .bb-linkbtn,.bb-linkbtn[data-csv]{min-height:44px}" +
+  /* design pass 3 (AGENT 3, 30 Nov 2026 evening): Prompt tab, compact pay bar, status strip, loading skeletons */
+  ".bb-lead{color:var(--muted,#6a6a6a);font-size:14.5px;line-height:1.5;margin:-2px 0 10px}" +
+  ".bb-tw{border:1px solid #cfcfcf;border-radius:14px;background:#fff;transition:border-color .15s,box-shadow .15s}.bb-tw:focus-within{border-color:var(--brand,#1f4d3a);box-shadow:0 0 0 3px var(--brand-tint,#e9f1ec)}" +
+  ".bb-tw .bb-ta{border:0;border-radius:14px 14px 0 0;min-height:140px;resize:vertical;display:block;outline:none;background:transparent}" +
+  ".bb-tw .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 12px 8px;border-top:1px solid #f0f0f0;font-size:12.5px;color:var(--muted,#6a6a6a)}.bb-tw .ft .bb-st{min-height:0;font-size:12.5px;margin:0}" +
+  ".bb-ideas{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.bb-ideas button{display:flex;gap:12px;align-items:center;width:100%;min-height:48px;text-align:left;border:1px solid var(--line-2,#e3e3e3);background:#fff;border-radius:12px;padding:10px 12px;font:inherit;font-size:14.5px;line-height:1.4;color:var(--ink,#222);cursor:pointer}" +
+  ".bb-ideas button:hover{border-color:#9a9a9a}.bb-ideas button:focus-visible{outline:2px solid var(--brand,#1f4d3a);outline-offset:2px}.bb-ideas .pl{flex:0 0 26px;height:26px;border-radius:50%;background:var(--brand-tint,#e9f1ec);color:var(--brand,#1f4d3a);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}" +
+  ".bb-guard{display:flex;gap:10px;align-items:flex-start;background:var(--soft,#f7f7f5);border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:13.5px;line-height:1.5;color:#444}.bb-guard svg{flex:0 0 18px;margin-top:1px;color:var(--brand,#1f4d3a)}" +
+  ".bb-opt{border:1px solid var(--line-2,#ebebeb);border-radius:14px;margin:16px 0 0;padding:0 14px}.bb-opt summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;cursor:pointer;font-weight:600;font-size:15px}.bb-opt summary::-webkit-details-marker{display:none}" +
+  ".bb-opt summary small{display:block;font-weight:400;color:var(--muted,#6a6a6a);font-size:13px}.bb-opt summary::after{content:'';flex:0 0 10px;width:10px;height:10px;border-right:2px solid #777;border-bottom:2px solid #777;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}.bb-opt[open] summary::after{transform:rotate(-135deg);margin-top:4px}.bb-opt[open]{padding-bottom:14px}" +
+  ".bb-buy{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;margin-top:6px}.bb-ft .bb-buy small{margin:0;text-align:left;flex:1 1 auto;line-height:1.4}.bb-ft .bb-buy .bb-linkbtn{flex:0 0 auto;min-height:44px;padding:0 2px;font-size:14px}" +
+  ".bb-ft .bb-code{margin:0}.bb-ft .bb-code .bb-add{margin:4px 0 2px}" +
+  ".bb-run{position:relative;border:0;background:var(--brand-tint,#e9f1ec);color:var(--brand,#1f4d3a);border-radius:12px;padding:11px 14px 11px 34px;font-size:14px;line-height:1.45}.bb-run b{color:var(--brand,#1f4d3a)}" +
+  ".bb-run::before{content:'';position:absolute;left:14px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--brand,#1f4d3a);box-shadow:0 0 0 4px rgba(31,77,58,.15)}" +
+  ".bb-sk{display:grid;gap:12px;padding:4px 0}.bb-sk i{display:block;height:14px;border-radius:8px;background:linear-gradient(90deg,#f0f0ee 25%,#f7f7f5 50%,#f0f0ee 75%);background-size:200% 100%;animation:bbsk 1.2s ease-in-out infinite}" +
+  ".bb-sk .b{height:64px;border-radius:14px}.bb-sk .c{height:150px;border-radius:14px}.bb-sk .s{width:55%}.bb-sk .r{display:grid;grid-template-columns:1fr 1fr;gap:10px}" +
+  "@keyframes bbsk{0%{background-position:100% 0}100%{background-position:-100% 0}}@media(prefers-reduced-motion:reduce){.bb-sk i{animation:none}}" +
+  ".bb-x{width:44px;height:44px;right:10px;top:10px}.bb-opt [data-air]{min-height:44px}" +
+  ".bb-vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
   "@media(max-width:600px){.bb-m{padding:0}.bb-box{border-radius:0;min-height:100vh}.bb-ft{border-radius:0}.bb-tiles{grid-template-columns:1fr 1fr}.bb-posts .hm{display:none}.bb-tiles2{grid-template-columns:1fr 1fr}.bb-src>div{grid-template-columns:96px 1fr 32px}}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
@@ -183,7 +202,7 @@ function close(){
   if (/^#boost/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
 }
 function open(id, tab){
-  modal(); $("#bbBd").innerHTML = '<p class="bb-fine">Loading...</p>'; $("#bbFt").innerHTML = ""; $("#bbHd").innerHTML = "<h2>Boost with AI</h2>";
+  modal(); $("#bbBd").innerHTML = skel("tool"); $("#bbFt").innerHTML = ""; $("#bbHd").innerHTML = "<h2>Boost with AI</h2>";
   return load(!ST).then(function(){
     var ls = ST.listings;
     var l = (id && L(id)) || ls.filter(function(x){ return x.boostable && x.own; })[0] || ls[0];
@@ -191,6 +210,13 @@ function open(id, tab){
     CUR = l.id; TAB = tab || (running(l) || lastBoost(l) ? "results" : "tool"); PKG = PKG || "boost30";
     draw();
   }).catch(function(e){ $("#bbBd").innerHTML = '<div class="msg err">' + esc(e.message) + "</div>"; });
+}
+// Loading placeholder shaped like the screen that is coming (no layout jump), announced once to screen readers.
+function skel(kind){
+  var r = kind === "results";
+  return '<div class="bb-sk" aria-busy="true"><span class="bb-vh" role="status">' + (r ? "Loading results" : "Loading") + "</span>" +
+    (r ? '<i class="b"></i><div class="r"><i class="b"></i><i class="b"></i></div><i class="c"></i><i></i><i class="s"></i>'
+       : '<i class="s"></i><div class="r"><i class="b"></i><i class="b"></i></div><i class="s"></i><i></i><i class="s"></i><i></i>') + "</div>";
 }
 var IC = {
   home: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
@@ -230,7 +256,7 @@ function draw(){
   var top = r ? '<div class="bb-run"><b>' + esc(r.package === "boost90" ? "Boost 3 months" : "Boost 30") + ":</b> " + esc(STATUS[r.status] || r.status) + (r.live ? " · " + r.live + " of " + r.posts + " posts live" : "") + "</div>" : "";
   if (TAB === "tool") $("#bbBd").innerHTML = top + toolHtml(l, !!r);
   else if (TAB === "prompt") $("#bbBd").innerHTML = top + promptHtml(l);
-  else { $("#bbBd").innerHTML = top + '<div id="bbRes"><p class="bb-fine">Loading results...</p></div>'; loadResults(l); }
+  else { $("#bbBd").innerHTML = top + '<div id="bbRes">' + skel("results") + "</div>"; loadResults(l); }
   foot(l, r);
   if (TAB === "tool" && !RES[l.id]) research(l, false);
 }
@@ -243,9 +269,9 @@ function foot(l, r){
   if (r){ f.innerHTML = '<button type="button" class="btn" data-bbclose>Done</button><small>Changes save by themselves and shape the next posts.</small>'; return; }
   if (!l.own){ f.innerHTML = '<button type="button" class="btn" data-bbclose>Done</button><small>Only the listing owner can buy a Boost. Settings you change are saved.</small>'; return; }
   var p = pkg(PKG);
-  f.innerHTML = '<button type="button" class="btn" id="bbBuy">' + (CODE ? "Boost with code" : "Boost for " + money(p.price_pence)) + "</button><small>" + esc(p.blurb) + ". One-off payment, no subscription. Rankings are not guaranteed.</small>" +
-    '<div class="bb-code">' + (CODE ? "" : '<button type="button" class="bb-linkbtn" data-code>Have a code?</button>') +
-    '<div class="bb-add"' + (CODE ? "" : " hidden") + '><input type="text" id="bbCode" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Promo code" value="' + esc(CODE) + '"></div></div>';
+  f.innerHTML = '<button type="button" class="btn" id="bbBuy">' + (CODE ? "Boost with code" : "Boost for " + money(p.price_pence)) + "</button>" +
+    '<div class="bb-buy"><small>' + esc(p.blurb) + ". One-off, no subscription. No ranking promises.</small>" + (CODE ? "" : '<button type="button" class="bb-linkbtn" data-code>Have a code?</button>') + "</div>" +
+    '<div class="bb-code"><div class="bb-add"' + (CODE ? "" : " hidden") + '><input type="text" id="bbCode" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Promo code" value="' + esc(CODE) + '"></div></div>';
 }
 function pkg(k){ return (ST.packages || []).filter(function(p){ return p.key === k; })[0] || ST.packages[0]; }
 function chips(name, list){
@@ -285,14 +311,18 @@ function kwHtml(l){
     '<p class="bb-fine">Sources used: ' + esc(used.join(", ") || "none") + '. <button type="button" class="bb-linkbtn" data-research="1">Refresh</button></p>';
 }
 function promptHtml(l){
+  var n = (l.settings.prompt || "").length;
   return '<p class="bb-h"><label for="bbPrompt">Tell BookHomes AI what you want</label></p>' +
-    '<textarea class="bb-ta" id="bbPrompt" maxlength="1500" placeholder="e.g. focus on Christmas family stays and parking for vans">' + esc(l.settings.prompt) + "</textarea>" +
-    '<p class="bb-st" id="bbSaved" aria-live="polite">' + (l.saved_at ? "Saved." : "") + "</p>" +
-    '<p class="bb-fine">Tap an example to use it:</p><div class="bb-ex">' + EXAMPLES.map(function(x, i){ return '<button type="button" data-ex="' + i + '">' + esc(x) + "</button>"; }).join("") + "</div>" +
-    '<p class="bb-fine">BookHomes AI follows this where your listing facts support it. It never makes things up, and never promises rankings.</p>' +
-    '<details style="margin-top:18px"><summary class="bb-h" style="cursor:pointer">Optional: improve your Airbnb text</summary>' +
-    '<p class="bb-fine">Paste your own Airbnb title and description. We suggest a clearer version for you to copy. We never log in to or change your Airbnb listing.</p>' +
-    '<textarea class="bb-ta" id="bbAir" maxlength="6000" placeholder="Paste your Airbnb title and description"></textarea>' +
+    '<p class="bb-lead" id="bbPromptHelp">In your own words: who you want to reach and what to mention. Every post follows it where your listing facts back it up.</p>' +
+    '<div class="bb-tw"><textarea class="bb-ta" id="bbPrompt" maxlength="1500" aria-describedby="bbPromptHelp" placeholder="e.g. focus on Christmas family stays and parking for vans">' + esc(l.settings.prompt) + "</textarea>" +
+    '<div class="ft"><p class="bb-st' + (l.saved_at ? " ok" : "") + '" id="bbSaved" aria-live="polite">' + (l.saved_at ? "Saved." : "Saves by itself.") + '</p><span id="bbCount" aria-hidden="true">' + n + " / 1500</span></div></div>" +
+    '<p class="bb-h" style="margin-top:20px">Ideas to start from <small>(tap to add)</small></p><ul class="bb-ideas">' + EXAMPLES.map(function(x, i){
+      return '<li><button type="button" data-ex="' + i + '"><span class="pl" aria-hidden="true">+</span><span>' + esc(x) + "</span></button></li>"; }).join("") + "</ul>" +
+    '<div class="bb-guard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>' +
+    "<span>BookHomes AI never makes things up and never promises rankings. If something you ask for is not in your listing, it is left out.</span></div>" +
+    '<details class="bb-opt"><summary><span>Improve your Airbnb text<small>Optional. We never log in to or change your Airbnb listing.</small></span></summary>' +
+    '<p class="bb-fine" style="margin-top:0">Paste your own Airbnb title and description. We suggest a clearer version for you to copy.</p>' +
+    '<textarea class="bb-ta" id="bbAir" maxlength="6000" aria-label="Your Airbnb title and description" placeholder="Paste your Airbnb title and description"></textarea>' +
     '<button type="button" class="btn ghost sm" data-air style="margin-top:8px">Get suggestions</button><div id="bbAirOut" class="bb-msg"></div></details>';
 }
 
@@ -385,7 +415,7 @@ function redrawTool(){ var l = L(CUR); if (!l || TAB !== "tool") return; var y =
 function onKey(e){ if (e.key === "Enter" && e.target.id && /^bbIn_/.test(e.target.id)){ e.preventDefault(); addKw(e.target.id.slice(5)); } if (e.key === "Escape") close(); }
 function onInput(e){
   var l = L(CUR); if (!l) return;
-  if (e.target.id === "bbPrompt"){ l.settings.prompt = e.target.value; saveSoon(); }
+  if (e.target.id === "bbPrompt"){ l.settings.prompt = e.target.value; var bc = $("#bbCount"); if (bc) bc.textContent = e.target.value.length + " / 1500"; saveSoon(); }
   if (e.target.id === "bbCode"){ CODE = e.target.value.trim().toUpperCase().slice(0, 40); var bb = $("#bbBuy"), pp = pkg(PKG); if (bb && !bb.disabled) bb.textContent = CODE ? "Boost with code" : "Boost for " + money(pp.price_pence); }
 }
 function onChange(e){
@@ -411,7 +441,7 @@ function onClick(e){
   var add = b.getAttribute("data-addkw"); if (add) return addKw(add);
   var rm = b.getAttribute("data-rm"); if (rm){ var p = rm.split(":"); l.settings[p[0]].splice(+p[1], 1); redrawTool(); saveSoon(); return; }
   if (b.hasAttribute("data-research")){ flush(); research(l, b.getAttribute("data-research") === "1"); return; }
-  var ex = b.getAttribute("data-ex"); if (ex != null){ var ta = $("#bbPrompt"); var v = EXAMPLES[+ex]; ta.value = ta.value.trim() ? ta.value.trim() + " " + v : v; l.settings.prompt = ta.value; saveSoon(); ta.focus(); return; }
+  var ex = b.getAttribute("data-ex"); if (ex != null){ var ta = $("#bbPrompt"); var v = EXAMPLES[+ex]; ta.value = ta.value.trim() ? ta.value.trim() + " " + v : v; l.settings.prompt = ta.value; var bc2 = $("#bbCount"); if (bc2) bc2.textContent = ta.value.length + " / 1500"; saveSoon(); ta.focus(); return; }
   if (b.hasAttribute("data-air")){
     var tx = ($("#bbAir") || {}).value || "", out = $("#bbAirOut");
     b.disabled = true; out.innerHTML = '<p class="bb-fine">Reading your text...</p>';
@@ -430,7 +460,7 @@ function onClick(e){
   var rp = b.getAttribute("data-rmpost");
   if (rp){ if (!confirm("Remove this post? If it is live, it comes down with the next site update.")) return;
     api({action: "host_remove_page", page_id: +rp, removed: true}).then(function(){ loadResults(l); }, function(e3){ alert(e3.message); }); return; }
-  if (b.hasAttribute("data-code")){ var cw = b.parentNode.querySelector(".bb-add"); cw.hidden = false; b.remove(); $("#bbCode").focus(); return; }
+  if (b.hasAttribute("data-code")){ var cw = $("#bbFt .bb-add"); cw.hidden = false; b.remove(); $("#bbCode").focus(); return; }
   if (b.id === "bbBuy"){
     if (AS) { alert("You are viewing as admin: the host has to buy this."); return; }
     var p2 = pkg(PKG); b.disabled = true; b.textContent = "Opening secure payment...";
