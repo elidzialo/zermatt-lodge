@@ -1,5 +1,6 @@
 ---
 title: "A Liverpool Weekend by Car: Where to Drive, Where to Park, When to Take the Train"
+seo_title: "A Liverpool Weekend by Car: Driving, Parking and Trains"
 meta_description: "Driving to Liverpool for the weekend? Leave the car for the coast and Knowsley Safari, take the train into the city centre, and know the car parks for Albert Dock, Crosby and match days."
 slug: liverpool-weekend-itinerary-by-car
 h1: "Liverpool Weekend by Car: Avoiding City Parking"

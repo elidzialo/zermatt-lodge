@@ -1,5 +1,6 @@
 ---
 title: "Football in Manchester This Winter: Etihad and Old Trafford Home Games, Dec 2026 to Feb 2027"
+seo_title: "Manchester Football Weekend Stays: Winter 2026-27"
 meta_description: "Manchester City and Manchester United home games from December 2026 to February 2027, the trams to the Etihad and Old Trafford, and whole homes for groups of fans."
 slug: manchester-football-winter-2026-27-stay
 h1: "Football in Manchester This Winter: Home Games, Trams and Where to Stay"

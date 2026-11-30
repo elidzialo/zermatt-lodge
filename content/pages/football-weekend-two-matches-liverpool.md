@@ -1,5 +1,6 @@
 ---
 title: "Two Matches in One Trip: Liverpool and Everton Double-Headers, Winter 2026-27"
+seo_title: "Football Weekend in Liverpool: Two Games in One Trip"
 meta_description: "Want to see Liverpool and Everton on one trip? The best Anfield and Hill Dickinson Stadium double-headers from December 2026 to February 2027, plus where to stay."
 slug: football-weekend-two-matches-liverpool
 h1: "Two Matches, One Trip: Merseyside Double-Headers This Winter"

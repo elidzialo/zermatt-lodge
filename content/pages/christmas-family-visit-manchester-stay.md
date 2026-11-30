@@ -1,5 +1,6 @@
 ---
 title: "Visiting Family in Manchester at Christmas: Where to Stay and How to Get Around"
+seo_title: "Visiting Family in Manchester at Christmas: Where to Stay"
 meta_description: "Coming home to Greater Manchester for Christmas 2026? How Christmas Day and New Year transport worked last year, what's open, parking, and why a whole house near your relatives can beat squeezing in."
 slug: christmas-family-visit-manchester-stay
 h1: "Visiting Family in Manchester at Christmas"

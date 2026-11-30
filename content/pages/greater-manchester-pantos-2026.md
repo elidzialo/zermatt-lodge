@@ -1,5 +1,6 @@
 ---
 title: "Pantos Around Greater Manchester 2026: Dates for Manchester, Salford, Stockport and Bolton"
+seo_title: "Pantos in Greater Manchester 2026: Dates and Venues"
 meta_description: "Christmas 2026 pantomimes and family shows across Greater Manchester: Opera House, The Lowry, Stockport Plaza, Octagon Bolton, Albert Halls and smaller theatres, with dates and family homes nearby."
 slug: greater-manchester-pantos-2026
 h1: "Pantos Around Greater Manchester, Christmas 2026"

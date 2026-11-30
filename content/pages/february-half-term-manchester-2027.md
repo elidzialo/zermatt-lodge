@@ -1,5 +1,6 @@
 ---
 title: "February Half Term 2027 in Manchester: Dates, Free Festival and Family Days Out"
+seo_title: "February Half Term 2027 in Manchester: Dates and Ideas"
 meta_description: "February half term 2027 in Manchester: school dates, the free Super Duper Family Festival on 17 to 20 February, indoor and outdoor days out across Greater Manchester, and family homes to stay in."
 slug: february-half-term-manchester-2027
 h1: "February Half Term 2027 in Manchester"

@@ -101,6 +101,18 @@ def fetch_listings():
         return data
 
 
+FULL_POSTCODE = re.compile(r"\b[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}\b")
+
+
+def redact_addresses(l):
+    """Display only (host data is untouched): drop any line of the description or house rules that holds a full UK
+    postcode, since that line is a street address. Optimiser, 30 Nov 2026."""
+    for k in ("description", "house_rules"):
+        t = l.get(k)
+        if t and FULL_POSTCODE.search(t):
+            l[k] = "\n".join(x for x in t.split("\n") if not FULL_POSTCODE.search(x)).strip()
+
+
 PRIVATE_KOSHER_KEYS = ("shul_name", "eruv", "kosher_shops", "mikvah")  # community safety: never published
 
 
@@ -1516,6 +1528,7 @@ def build():
     for l in listings:
         l["id"] = int(l["id"])
         bh_town.clean(l)  # town only: a street, building name or postcode is never shown or tagged (29 Nov 2026)
+        redact_addresses(l)  # same rule for host text: a line with a full postcode (a street address) is left off the page
         l["tags"] = listing_tags(l)
         l["for"] = for_keys(l)
         l["card_photos"] = card_photos(l, extras)

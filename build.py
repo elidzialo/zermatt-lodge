@@ -179,7 +179,7 @@ for slug, (meta, body) in pages.items():
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q["q"], "acceptedAnswer": {"@type": "Answer", "text": q["a"]}} for q in faqs]}]}
     if not faqs:
         schema["@graph"] = schema["@graph"][:2]
-    out = (TPL.replace("{{TITLE}}", esc(meta["title"]))
+    out = (TPL.replace("{{TITLE}}", esc(meta.get("seo_title") or meta["title"]))  # seo_title: optional short <title> (<= 60 chars)
               .replace("{{META_DESCRIPTION}}", esc(meta["meta_description"]))
               .replace("{{CANONICAL}}", canon)
               .replace("{{H1}}", esc(meta["h1"]))
@@ -248,6 +248,8 @@ _txt = re.sub(r"\[All [0-9+]+ guides by topic\]", f"[All {len(pages)} guides by 
 open(_l, "w", encoding="utf-8").write(_txt)
 
 # Marketplace: "/" (all listings), /<slug> listing pages, kosher landing, host landing, legal pages (build_listings.py)
+import subprocess, sys as _sys
+subprocess.run([_sys.executable, os.path.join(ROOT, "scripts/listing_quality.py")], check=False)  # host portal tips (assets/listing-tips.json)
 urls += build_listings.build()
 
 # BookHomes AI: published host profiles (/ai/p/<slug>, rendered by api/ai-profile.js) go in the sitemap and llms.txt

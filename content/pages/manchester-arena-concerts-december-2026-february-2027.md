@@ -1,5 +1,6 @@
 ---
 title: "Co-op Live and AO Arena Concerts, December 2026 to February 2027: Travel and Stays"
+seo_title: "Co-op Live and AO Arena Concerts: Travel and Stays"
 meta_description: "Going to a Co-op Live or AO Arena show this winter? Confirmed dates from Mariah Carey to Donny Osmond, Disney On Ice, trams, parking and taxis, and whole homes for groups in north Manchester."
 slug: manchester-arena-concerts-december-2026-february-2027
 h1: "Manchester Arena Shows This Winter: Dates, Travel and Where to Stay"

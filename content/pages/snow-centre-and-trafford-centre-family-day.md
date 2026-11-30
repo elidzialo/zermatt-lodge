@@ -1,5 +1,6 @@
 ---
 title: "The Snow Centre Manchester (Formerly Chill Factore) and the Trafford Centre: A Family Day Out"
+seo_title: "Snow Centre Manchester and Trafford Centre Family Day Out"
 meta_description: "Planning a day at The Snow Centre Manchester, the former Chill Factore, and the Trafford Centre: opening hours, free parking, the Metrolink Trafford Park line, what to wear and homes to stay in."
 slug: snow-centre-and-trafford-centre-family-day
 h1: "The Snow Centre Manchester and the Trafford Centre: A Family Day Out"

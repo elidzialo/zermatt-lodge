@@ -1,5 +1,6 @@
 ---
 title: "Long-Stay Accommodation in Manchester: Monthly Homes for Relocation, Repairs and Work"
+seo_title: "Long Stay Accommodation in Manchester: Monthly Homes"
 meta_description: "Long-stay accommodation in Manchester, Salford and Prestwich: furnished whole homes by the week or month for relocations, insurance claims, renovations and long contracts."
 slug: long-stay-accommodation-manchester
 h1: "Long-Stay Accommodation in Manchester: Furnished Homes by the Week or Month"

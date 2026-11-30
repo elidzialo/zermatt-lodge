@@ -1,5 +1,6 @@
 ---
 title: "Accommodation Near Manchester Hospitals: North Manchester General, the Christie and the Children's Hospital"
+seo_title: "Accommodation Near North Manchester General and the Christie"
 meta_description: "Staying near a Manchester hospital: North Manchester General in Crumpsall, Royal Manchester Children's Hospital on Oxford Road, the Christie in Withington and Salford Royal, with parking and travel tips."
 slug: manchester-hospital-visitor-accommodation
 h1: "Accommodation Near Manchester Hospitals: A Guide for Patients' Families"

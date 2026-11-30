@@ -1,5 +1,6 @@
 ---
 title: "Getting Around Greater Manchester: Bee Network Buses, Metrolink Trams and Fares"
+seo_title: "Bee Network Bus and Tram Fares: Getting Around Manchester"
 meta_description: "A visitor's guide to getting around Greater Manchester on the Bee Network: the £2 bus hopper fare, child fares, Metrolink trams and zones, what changes in 2027, and tips for families and groups."
 slug: getting-around-greater-manchester-bee-network
 h1: "Getting Around Greater Manchester on the Bee Network"

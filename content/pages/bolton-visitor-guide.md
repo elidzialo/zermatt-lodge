@@ -1,5 +1,6 @@
 ---
 title: "Bolton Visitor Guide: Bolton Museum, Smithills Hall, the Octagon and Rivington Pike"
+seo_title: "Things to Do in Bolton: Museum, Smithills Hall and More"
 meta_description: "A day in Bolton, Greater Manchester: free Bolton Museum and its Egyptology collection, Smithills Hall, Hall i' th' Wood, the Octagon Theatre, Bolton Market and Rivington Pike, with homes nearby."
 slug: bolton-visitor-guide
 h1: "Bolton: A Practical Visitor Guide"
