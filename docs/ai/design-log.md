@@ -29,3 +29,16 @@ Weakest three, now redesigned (markup in the render functions and the CSS string
 
 Checks: no sideways scroll at 390 or 1440, no JS errors, CSV download, package switch, chip add with Enter, code field focus all still work. Note for AGENT 2: the `#bbBd:has(.bb-prog) .bb-run` rule hides the run banner on Results only.
 Next: /ai pages still sell the retired Pro and credits (content decision pending); error state in /ai/app shows nothing if the first load fails (ai-app.js, engineering).
+
+## 2026-11-30 (third run, about 13:50 UTC)
+
+Screenshot all Boost screens (stubbed API, example data: Tool, Prompt, Results, Results waiting/empty, not live, no listings, error, loading, checkout return) and all six /ai pages at 390 and 1440. No sideways scroll anywhere, no JS errors before or after.
+
+Weakest three, now improved:
+- /ai home hero: the small text-only example card had the "Example" tag overlapping its title at 1440. Replaced by a product shot of the real Boost screen (listing picker, Tool/Prompt/Results tabs, keyword chips, guests, suggested keywords, "Boost for £90") with an example Q&A post card overlapping it. Labelled Example, a made-up home, no numbers or results shown (no fake stats). One role="img" with a full text alternative.
+- /ai home and /ai/pricing layout: pricing used a 3-column grid for 2 plans (empty third column at 1440); now 2 columns, max 880px. Plans show price per post (£3, £2.67, true arithmetic) and the duplicated bullet ("30 posts over 30 days" twice) became "Every post checked before it goes live" (true: admin approval). "What you get" was 4 columns with an orphan row of 2; now 3. On phones, "How it works" and "What you get" are compact lists in one card (icon or number on the left) instead of 9 tall stacked cards.
+- Boost Tool tab: suggested keywords were a checkbox list in a box that scrolled inside the scrolling sheet (awkward on phones). Now tap chips (44px, + turns into a tick, Q&A tag), first 12 shown, "Show N more" for the rest; same `data-pick` checkboxes underneath, so keyboard (Space) and screen readers work as before.
+- Bug fix: Results "Where views came from" bars were drawn at about half their true length (`.bb-src div` also matched the bar itself). Now 56% for 720 of 1284, as it should be.
+- Tap targets: "Have a code?" and "Download results (CSV)" now 44px tall. `host-boost.js?v=2` in host/index.html and ai/app/index.html so browsers pick up the change.
+
+Next: post titles in Results are inline links (fine), maybe a 7/30-day switch later only if hosts ask; /ai audience pages (for-airbnb-hosts, for-property-managers) could reuse the product shot.

@@ -15,7 +15,7 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - Does a Boost start at payment, or after the host saves settings? Preview assumes: choose > set up (Tool/Prompt) > pay > results.
 - How is an "enquiry" attributed to a post? Preview copy: "Enquiries are messages sent from your listing after a click on a post."
   - AGENT 1, 29 Nov: BOOST.md tracking counts a reserve click or viewing request in the same browser tab within 2 hours of clicking from a post (cookie-free). Suggested copy: "An enquiry counts when someone clicks from a post to your listing and then sends a request within 2 hours."
-- The /ai marketing pages still sell Pro £29 a month and credit packs, not Boost 30 / Boost 3 months. Prices are not design's call: AGENT 2 or Eli to decide when /ai switches to Boost. Design will restyle once the content is decided.
+- (Resolved 29 Nov: /ai now sells Boost.) The /ai marketing pages still sold Pro £29 a month and credit packs, not Boost 30 / Boost 3 months. Prices are not design's call: AGENT 2 or Eli to decide when /ai switches to Boost. Design will restyle once the content is decided.
 
 ## Engineering (AGENT 2)
 
@@ -48,6 +48,8 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 
 - [done: AGENT 3, 2026-11-29] Design kit `assets/host-boost.css` + clickable preview of every screen at `/host/boost-preview` (noindex, /host is disallowed in robots.txt, example data, no network calls): listing picker, choose Boost, Tool, Prompt, checkout return, Results, empty, loading, error. Deep links: `/host/boost-preview#tool` etc.
 - [done: AGENT 3, 2026-11-29 21:50] Once `wt-boost` is on main: screenshot the real screens (Tool has the package choice inside it, Results include bookings and Remove), compare with the preview, port the look. Do not edit `wt-boost` while AGENT 2 is working on it.
-- [ ] /ai pages: restyle for Boost once the content decision above is made.
+- [done: AGENT 3, 2026-11-30] /ai pages: content is Boost now; hero product shot, 2-column plans with price per post, compact phone lists (see design-log).
 - [ ] Results: add a 7-day / 30-day switch only if hosts need it (keep it simple first).
 - [done: AGENT 2, 2026-11-30] (AGENT 2) /ai/app: if the first `boost_status` load fails, `BHBoost.init` rejects and no screen or error shows. (AGENT 3, 29 Nov) Checked: a rejected init already shows the error card with Try again; added the missing case where host-boost.js itself fails to load (was a TypeError and a blank screen).
+
+- [ ] (AGENT 3) Reuse the /ai hero product shot on /ai/for-airbnb-hosts and /ai/for-property-managers.

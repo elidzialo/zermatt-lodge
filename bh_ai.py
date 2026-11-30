@@ -130,13 +130,28 @@ def webpage(path, name, desc, typ="WebPage"):
 
 # --------------------------------------------------------------------------- shared blocks
 def post_card():
-    """An example post, clearly labelled. Not a real listing or a real result."""
-    return f"""<div class="ai-score" role="img" aria-label="Example of a Boost post for a made-up home">
-<span class="ai-tag">Example</span>
-<div><h3>Parking and arrival at a 3-bedroom house in Whitby</h3><p class="ai-small">A Q&amp;A post on bookhomes.co.uk for a made-up home, to show the style.</p></div>
-<ul class="ai-fix"><li>{icon("check")}<span>Is there parking for a van? The host says the drive takes two cars or one van.</span></li>
-<li>{icon("check")}<span>How do I get in? Self check-in with a key safe from 3pm.</span></li>
-<li>{icon("check")}<span>Book this home: a clear link to the listing, with live prices.</span></li></ul>
+    """Hero product shot: the Boost screen and one post, for a made-up home. Clearly labelled, no numbers or results."""
+    return f"""<div class="ai-mock" role="img" aria-label="Example of the Boost screen for a made-up 3-bedroom house in Whitby: target keywords, guests to focus on, suggested keywords and a Boost for {gbp(P30['price_pence'])} button, next to an example Q&amp;A post about parking and arrival.">
+<div class="ai-mock-win" aria-hidden="true">
+<div class="ai-mock-top"><i></i><i></i><i></i><span>Boost with AI</span><b class="ai-tag">Example</b></div>
+<div class="ai-mock-in">
+<div class="ai-mock-sel">3-bedroom house in Whitby</div>
+<div class="ai-mock-tabs"><b>Tool</b><span>Prompt</span><span>Results</span></div>
+<p class="ai-mock-h">Target keywords</p>
+<div class="ai-mock-chips"><span>family house whitby <s>&times;</s></span><span>whitby with parking <s>&times;</s></span></div>
+<p class="ai-mock-h">Guests to focus on</p>
+<div class="ai-mock-chips"><span class="on">Families</span><span>Groups</span><span>Contractors</span></div>
+<p class="ai-mock-h ai-mock-hide">Suggested keywords</p>
+<div class="ai-mock-chips ai-mock-hide"><span class="on"><u>{icon("check")}</u>whitby cottage for 6</span><span><u>{icon("plus")}</u>is there parking in whitby</span></div>
+<div class="ai-mock-btn">Boost for {gbp(P30['price_pence'])}</div>
+</div></div>
+<div class="ai-mock-post" aria-hidden="true">
+<p class="ai-mock-k">Q&amp;A post on bookhomes.co.uk</p>
+<h3>Parking and arrival at a 3-bedroom house in Whitby</h3>
+<ul><li>{icon("check")}<span>Is there parking for a van? The drive takes two cars or one van.</span></li>
+<li>{icon("check")}<span>How do I get in? Self check-in from 3pm.</span></li></ul>
+<span class="ai-mock-cta">Book this home</span>
+</div>
 </div>"""
 
 
@@ -168,11 +183,11 @@ def features_html():
 def pricing_cards():
     out = []
     for p in PACKAGES:
-        bul = [f"{p['posts']} guide and Q&A posts", p["blurb"], "Keyword research and the Prompt box", "Results for every post", "One-off payment, no subscription"]
+        bul = [f"{p['posts']} guide and Q&A posts, about one a day", "Keyword research and the Prompt box", "Every post checked before it goes live", "Results for every post", "One-off payment, no subscription"]
         lis = "".join(f"<li>{icon('check')}<span>{esc(b)}</span></li>" for b in bul)
         save = f' <span class="ai-tag" style="position:static">Save {gbp(p["save_pence"])}</span>' if p.get("save_pence") else ""
         out.append(f'<div class="ai-plan{" pop" if p["key"] == "boost90" else ""}"><h3>{esc(p["label"])}{save}</h3><p class="ai-small">{esc(p["blurb"])}</p>'
-                   f'<p class="pr">{gbp(p["price_pence"])} <small>one-off</small></p><ul>{lis}</ul><a class="btn{" ghost" if p["key"] == "boost30" else ""}" href="{APP}">Boost a listing</a></div>')
+                   f'<p class="pr">{gbp(p["price_pence"])} <small>one-off</small></p><p class="ai-pp">{gbp(round(p["price_pence"] / p["posts"]))} a post</p><ul>{lis}</ul><a class="btn{" ghost" if p["key"] == "boost30" else ""}" href="{APP}">Boost a listing</a></div>')
     return ('<div class="ai-plans">' + "".join(out) + '</div><p class="ai-small" style="margin-top:12px">Prices in GBP. List your home on BookHomes first, then boost it. '
             'Rankings are not guaranteed: search engines and AI assistants decide what they show.</p>')
 

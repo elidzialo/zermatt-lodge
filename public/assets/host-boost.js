@@ -92,10 +92,17 @@ var CSS = "#boostToday{margin:0 0 18px}" +
   ".bb-pl .mt{font-size:13px;color:var(--muted,#6a6a6a);margin:4px 0 6px}.bb-pl .bb-bar{height:6px}.bb-pl .bb-bar i{background:#7fa894}" +
   ".bb-pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#f2f2f2;color:#555;margin-left:6px;vertical-align:1px}.bb-pill.live{background:var(--brand-tint,#e9f1ec);color:var(--brand,#1f4d3a)}" +
   ".bb-rm{border:0;background:none;color:var(--muted,#6a6a6a);font:inherit;font-size:13px;padding:0 4px;min-height:44px;min-width:44px;margin:-12px -4px -12px 0;cursor:pointer;flex:0 0 auto}.bb-rm:hover{color:#b42318;text-decoration:underline}" +
-  ".bb-src{display:grid;gap:6px;margin:6px 0}.bb-src div{display:grid;grid-template-columns:110px 1fr 36px;gap:8px;align-items:center;font-size:13.5px}.bb-src div b{text-align:right;font-weight:600}" +
+  ".bb-src{display:grid;gap:6px;margin:6px 0}.bb-src>div{display:grid;grid-template-columns:110px 1fr 36px;gap:8px;align-items:center;font-size:13.5px}.bb-src>div b{text-align:right;font-weight:600}" +
   ".bb-qs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bb-qs span{background:#f5f5f5;border-radius:999px;padding:5px 10px;font-size:13.5px}" +
   ".bb-h:focus-visible,.bb-linkbtn:focus-visible,.bb-rm:focus-visible,.bb-tabs button:focus-visible{outline:2px solid var(--brand,#1f4d3a);outline-offset:2px;border-radius:6px}" +
-  "@media(max-width:600px){.bb-m{padding:0}.bb-box{border-radius:0;min-height:100vh}.bb-ft{border-radius:0}.bb-tiles{grid-template-columns:1fr 1fr}.bb-posts .hm{display:none}.bb-tiles2{grid-template-columns:1fr 1fr}.bb-src div{grid-template-columns:96px 1fr 32px}}";
+  /* design pass 2 (AGENT 3, 30 Nov 2026): suggested keywords as tap chips (no box that scrolls inside the sheet) */
+  ".bb-sug{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.bb-sg{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;border:1px solid #d6d6d6;border-radius:999px;padding:6px 14px 6px 10px;font-size:14.5px;line-height:1.3;cursor:pointer;background:#fff;transition:background .15s,border-color .15s}" +
+  ".bb-sg input{position:absolute;opacity:0;pointer-events:none}.bb-sg .bx{flex:0 0 20px;width:20px;height:20px;border-radius:50%;border:1.5px solid #bdbdbd;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;line-height:1}" +
+  ".bb-sg .bx::before{content:'+';color:#8a8a8a;font-size:16px;font-weight:600}.bb-sg.on{border-color:var(--brand,#1f4d3a);background:var(--brand-tint,#e9f1ec)}.bb-sg.on .bx{background:var(--brand,#1f4d3a);border-color:var(--brand,#1f4d3a)}.bb-sg.on .bx::before{content:'\\2713';color:#fff;font-size:12px}" +
+  ".bb-sg:hover{border-color:#9a9a9a}.bb-sg:focus-within{outline:2px solid var(--brand,#1f4d3a);outline-offset:2px}.bb-sg .tx{min-width:0;overflow-wrap:anywhere}.bb-sg em{font-style:normal;font-size:11px;font-weight:700;color:var(--brand,#1f4d3a);background:#fff;border:1px solid #cfe0d6;border-radius:999px;padding:1px 7px;flex:0 0 auto}" +
+  ".bb-more{margin:2px 0 0}.bb-more summary{list-style:none;display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:14.5px;color:var(--brand,#1f4d3a);cursor:pointer}.bb-more summary::-webkit-details-marker{display:none}.bb-more[open] summary{display:none}" +
+  ".bb-code .bb-linkbtn,.bb-linkbtn[data-csv]{min-height:44px}" +
+  "@media(max-width:600px){.bb-m{padding:0}.bb-box{border-radius:0;min-height:100vh}.bb-ft{border-radius:0}.bb-tiles{grid-template-columns:1fr 1fr}.bb-posts .hm{display:none}.bb-tiles2{grid-template-columns:1fr 1fr}.bb-src>div{grid-template-columns:96px 1fr 32px}}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
 var STATUS = {
@@ -258,7 +265,7 @@ function toolHtml(l, isRunning){
     return '<label class="' + (on ? "on" : "") + '"><input type="checkbox" data-aud="' + k + '"' + (on ? " checked" : "") + ">" + esc(aud[k]) + "</label>"; }).join("") + "</div>";
   h += '<p class="bb-h">Tone</p><div class="bb-tog">' + Object.keys(tones).map(function(k){ var on = s.tone === k;
     return '<label class="' + (on ? "on" : "") + '" title="' + esc(tones[k]) + '"><input type="radio" name="bbTone" value="' + k + '"' + (on ? " checked" : "") + ">" + esc(tones[k].split(",")[0]) + "</label>"; }).join("") + "</div>";
-  h += '<p class="bb-h">Suggested keywords <small>(tick the ones to use)</small></p><div id="bbKw">' + kwHtml(l) + "</div>";
+  h += '<p class="bb-h">Suggested keywords <small>(tap the ones to use)</small></p><div id="bbKw">' + kwHtml(l) + "</div>";
   h += '<p class="bb-st" id="bbSaved" aria-live="polite"></p>';
   return h;
 }
@@ -269,8 +276,11 @@ function kwHtml(l){
   var picked = l.settings.picked;
   var list = (r.keywords || []).slice(0, 40);
   var used = (r.sources || []).filter(function(x){ return x.used; }).map(function(x){ return x.label; });
-  return (list.length ? '<ul class="bb-kw">' + list.map(function(k){ var on = picked.indexOf(k.q) >= 0;
-    return '<li><label><input type="checkbox" data-pick="' + esc(k.q) + '"' + (on ? " checked" : "") + '><span class="q">' + esc(k.q) + '</span>' + (k.kind === "question" ? '<span class="tg">Q&amp;A</span>' : "") + "</label></li>"; }).join("") + "</ul>"
+  var chip = function(k){ var on = picked.indexOf(k.q) >= 0;
+    return '<label class="bb-sg' + (on ? " on" : "") + '"><input type="checkbox" data-pick="' + esc(k.q) + '"' + (on ? " checked" : "") + '><span class="bx" aria-hidden="true"></span><span class="tx">' + esc(k.q) + "</span>" + (k.kind === "question" ? '<em>Q&amp;A</em>' : "") + "</label>"; };
+  var first = list.slice(0, 12), rest = list.slice(12);
+  return (list.length ? '<div class="bb-sug">' + first.map(chip).join("") + "</div>" +
+      (rest.length ? '<details class="bb-more"><summary>Show ' + rest.length + ' more</summary><div class="bb-sug">' + rest.map(chip).join("") + "</div></details>" : "")
     : '<p class="bb-fine">No suggestions yet.</p>') +
     '<p class="bb-fine">Sources used: ' + esc(used.join(", ") || "none") + '. <button type="button" class="bb-linkbtn" data-research="1">Refresh</button></p>';
 }
@@ -386,7 +396,7 @@ function onChange(e){
   if (t.name === "bbPkg"){ PKG = t.value; $$(".bb-p").forEach(function(x){ x.classList.toggle("on", !!$("input:checked", x)); }); foot(l, running(l)); return; }
   if (t.name === "bbTone"){ l.settings.tone = t.value; $$('[name="bbTone"]').forEach(function(x){ x.parentNode.classList.toggle("on", x.checked); }); saveSoon(); return; }
   if (t.hasAttribute("data-aud")){ var k = t.getAttribute("data-aud"), a = l.settings.audiences, i = a.indexOf(k); if (t.checked && i < 0) a.push(k); if (!t.checked && i >= 0) a.splice(i, 1); t.parentNode.classList.toggle("on", t.checked); saveSoon(); return; }
-  if (t.hasAttribute("data-pick")){ var q = t.getAttribute("data-pick"), p = l.settings.picked, j = p.indexOf(q); if (t.checked && j < 0) p.push(q); if (!t.checked && j >= 0) p.splice(j, 1); saveSoon(); }
+  if (t.hasAttribute("data-pick")){ var q = t.getAttribute("data-pick"), p = l.settings.picked, j = p.indexOf(q); if (t.checked && j < 0) p.push(q); if (!t.checked && j >= 0) p.splice(j, 1); if (t.parentNode.classList.contains("bb-sg")) t.parentNode.classList.toggle("on", t.checked); saveSoon(); }
 }
 function onClick(e){
   var m = $("#bbM");
