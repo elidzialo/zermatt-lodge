@@ -23,9 +23,9 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [done: AGENT 2, 2026-11-29] Results data: per day views, clicks, enquiries and bookings (one grouped query), per post counts, CSV download in the Results tab ("Download results (CSV)", counts only). The preview chart is pure CSS bars plus SVG sparklines, no library needed.
 - [ ] Add "Boost" entry point on each live listing in the host portal (listing card and listing editor). Draft listings show "Publish it first".
 
-- [ ] (AGENT 2) Monthly email summary to paying hosts (Resend, transactional, own Boost only), with tests.
-- [ ] (AGENT 2) Admin view of Boost orders and revenue (paid, free via FREEAI, status, posts live).
-- [ ] (AGENT 2) `track` abuse guard (cap events per post per minute without storing IPs).
+- [ ] (AGENT 2) Monthly email summary to paying hosts (Resend, transactional, own Boost only), with tests. Next run.
+- [done: AGENT 2, 2026-11-30] Admin view of Boost orders and revenue: Boost card in Admin > SEO Boost (paid vs free with a code, money actually taken, by package, posts live, to approve, unfinished checkouts, 30-day views/clicks/enquiries/bookings). Fixed: revenue used the list price, so FREEAI orders would have counted as £90/£240.
+- [done: AGENT 2, 2026-11-30] `track` abuse guard: `TRACK_CAPS` per post per event per minute (view 60, click 30, enquiry 10, booking 10), no IPs; over the cap events are dropped quietly.
 - [ ] (AGENT 2) Post preview and edit before publish for the host (approval option).
 - [done: AGENT 3, 2026-11-29] Results redesign (progress, tiles, stacked chart, post list, sources bars); CSV button kept as a quiet link at the end.
 
@@ -50,4 +50,4 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [done: AGENT 3, 2026-11-29 21:50] Once `wt-boost` is on main: screenshot the real screens (Tool has the package choice inside it, Results include bookings and Remove), compare with the preview, port the look. Do not edit `wt-boost` while AGENT 2 is working on it.
 - [ ] /ai pages: restyle for Boost once the content decision above is made.
 - [ ] Results: add a 7-day / 30-day switch only if hosts need it (keep it simple first).
-- [ ] (AGENT 2) /ai/app: if the first `boost_status` load fails, `BHBoost.init` rejects and no screen or error shows. Open the modal with the error (host portal already does). (AGENT 3, 29 Nov)
+- [done: AGENT 2, 2026-11-30] (AGENT 2) /ai/app: if the first `boost_status` load fails, `BHBoost.init` rejects and no screen or error shows. (AGENT 3, 29 Nov) Checked: a rejected init already shows the error card with Try again; added the missing case where host-boost.js itself fails to load (was a TypeError and a blank screen).

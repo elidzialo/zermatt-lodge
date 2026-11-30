@@ -122,6 +122,7 @@ var BOOTED = false;
 function boot(){
   if (!ME) view("Load");
   ai({action: "me"}).then(function(j){ ME = j; notice(); drawSettings(); }, function(){ ME = {}; });
+  if (!window.BHBoost){ view("Dash"); $("#body").innerHTML = '<div class="ai-card"><div class="msg err">The Boost screen did not load. Check your connection and try again.</div><button class="btn" type="button" onclick="location.reload()">Try again</button></div>'; return Promise.resolve(); }
   return window.BHBoost.init({api: api, returnTo: "ai"}).then(function(st){ view("Dash"); BOOTED = true; draw(st); },
     function(e){ view("Dash"); $("#body").innerHTML = '<div class="ai-card"><div class="msg err">' + esc(niceErr(e)) + '</div><button class="btn" type="button" onclick="location.reload()">Try again</button></div>'; });
 }

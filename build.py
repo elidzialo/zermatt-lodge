@@ -298,8 +298,8 @@ if os.path.exists(_hp):
     _h = open(_hp, encoding="utf-8").read()
     _h = re.sub(r'/assets/((?:host[\w-]*|bh-ui|bh-feedback|bh-town)\.(?:js|css))\?v=[^"\']*', lambda m: f"/assets/{m.group(1)}?v={build_listings.asset_v(m.group(1))}", _h)
     open(_hp, "w", encoding="utf-8").write(_h)
-_ad = os.path.join(PUB, "admin", "index.html")  # admin: the town table (bh-town.js) gets a content-hash ?v= too
+_ad = os.path.join(PUB, "admin", "index.html")  # admin: bh-town.js and the admin-*.js panels get a content-hash ?v= too
 if os.path.exists(_ad):
     _h = open(_ad, encoding="utf-8").read()
-    open(_ad, "w", encoding="utf-8").write(re.sub(r'/assets/(bh-town\.js)\?v=[^"\']*', lambda m: f"/assets/{m.group(1)}?v={build_listings.asset_v(m.group(1))}", _h))
+    open(_ad, "w", encoding="utf-8").write(re.sub(r'/assets/(bh-town\.js|admin-[\w-]+\.js)\?v=[^"\']*', lambda m: f"/assets/{m.group(1)}?v={build_listings.asset_v(m.group(1))}", _h))
 print("public/ ready")

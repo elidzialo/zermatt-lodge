@@ -100,4 +100,22 @@ assert(r1.keywords.some((k) => /park near anfield/.test(k.q)));
   const short = K.crossListingFilter(kws, taken, bs, 3);
   assert.equal(short.length, kws.length, "too few left: taken ones come back"); assert.equal(short[short.length - 1], "where to stay grand national", "taken ones last");
 }
+// tracking caps and the admin Boost summary (FREEAI orders count 0, not the list price)
+{
+  assert(["view", "click", "enquiry", "booking"].every((e) => K.TRACK_CAPS[e] > 0));
+  const rows = [
+    { package: "boost30", status: "admin_review", paid_at: "x", amount_paid_pence: 9000, price_pence: 9000, live: 0, cost_usd: 0.5 },
+    { package: "boost90", status: "paid", paid_at: "x", amount_paid_pence: 0, price_pence: 24000, live: 3, cost_usd: 1.25 },
+    { package: "boost30", status: "checkout", paid_at: null, amount_paid_pence: 0, price_pence: 9000, live: 0 },
+    { package: "boost30", status: "refunded", paid_at: "x", amount_paid_pence: 0, price_pence: 9000, live: 0 },
+    { package: "mini", status: "paid", paid_at: "x", amount_paid_pence: 3000, price_pence: 3000, live: 2 },
+  ];
+  const sm = K.boostAdminSummary(rows, { views: "12", clicks: 3 });
+  assert.equal(sm.orders, 2); assert.equal(sm.free, 1); assert.equal(sm.paying, 1);
+  assert.equal(sm.revenue_pence, 9000, "free order adds 0, refunded and legacy excluded");
+  assert.equal(sm.posts_live, 3); assert.equal(sm.to_approve, 1); assert.equal(sm.awaiting_payment, 1);
+  assert.equal(sm.ai_cost_usd, 1.75); assert.deepEqual(sm.by_package.boost90, { orders: 1, revenue_pence: 0 });
+  assert.deepEqual(sm.results_30d, { views: 12, clicks: 3, enquiries: 0, bookings: 0 });
+  assert.equal(K.boostAdminSummary([]).revenue_pence, 0);
+}
 console.log("boost core: all tests passed", r0.keywords.length, r1.keywords.length);

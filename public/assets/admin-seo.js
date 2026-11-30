@@ -38,12 +38,13 @@ function draw(){
   var todo = os.filter(function(o){ return o.status === "admin_review"; }).length;
   var n = $("#mpSeoN"); if (n){ n.textContent = todo || ""; n.classList.toggle("hidden", !todo); }
   var paid = os.filter(function(o){ return o.paid_at && o.status !== "refunded"; });
-  var rev = paid.reduce(function(a, o){ return a + o.price_pence; }, 0), cost = paid.reduce(function(a, o){ return a + (+o.cost_usd || 0); }, 0);
+  var rev = paid.reduce(function(a, o){ return a + (o.amount_paid_pence != null ? +o.amount_paid_pence : o.price_pence); }, 0), cost = paid.reduce(function(a, o){ return a + (+o.cost_usd || 0); }, 0);
   box.innerHTML = (D.key_set ? "" : '<div class="card"><div class="msg err"><b>ANTHROPIC_API_KEY is not set.</b> Paid orders wait as "Needs AI key" until it is added in Supabase > Edge Functions > Secrets, then they start on their own within 2 minutes.</div></div>') +
+    boostCard(D.boost) +
     '<div class="card"><h2>SEO Boost orders</h2><p class="muted">' + paid.length + " paid, " + money(rev) + " taken, AI cost about $" + cost.toFixed(2) + ". " + todo + " to approve.</p>" +
     (os.length ? '<table class="sa-t"><thead><tr><th>Listing</th><th>Package</th><th>Status</th><th class="hm">Pages</th><th class="hm">Keywords</th><th class="hm">AI cost</th><th class="hm">Created</th></tr></thead><tbody>' +
       os.map(function(o){
-        return '<tr data-o="' + esc(o.id) + '"><td><b>' + esc(o.listing_title) + '</b><br><span class="sa-f">' + esc(o.host_email) + "</span></td><td>" + esc(o.package) + " " + money(o.price_pence) + "</td><td>" + badge(o.status) +
+        return '<tr data-o="' + esc(o.id) + '"><td><b>' + esc(o.listing_title) + '</b><br><span class="sa-f">' + esc(o.host_email) + "</span></td><td>" + esc(o.package) + " " + (o.paid_at && o.promo_code ? money(o.amount_paid_pence) + ' <span class="sa-f">(' + esc(o.promo_code) + ")</span>" : money(o.price_pence)) + "</td><td>" + badge(o.status) +
           (o.last_error ? '<br><span class="sa-f">' + esc(o.last_error.slice(0, 80)) + "</span>" : "") + '</td><td class="hm">' + o.live + " live / " + o.pages + " of " + o.pages_target + " (" + o.items + ' Q&As)</td><td class="hm">' + esc(o.keyword_source || "-") +
           '</td><td class="hm">$' + (+o.cost_usd || 0).toFixed(3) + '</td><td class="hm">' + tfmt(o.created_at) + "</td></tr>";
       }).join("") + "</tbody></table>" : '<p class="muted">No orders yet.</p>') + "</div>" +
@@ -58,6 +59,15 @@ function draw(){
     '<label>$ per million output tokens<input type="number" step="0.01" min="0" name="pout" value="' + s.usd_per_mtok_out + '"></label>' +
     '<label><input type="checkbox" name="enabled"' + (s.enabled ? " checked" : "") + ' style="width:auto"> Selling on (hosts see the card)</label>' +
     '<div><button class="btn" type="submit">Save</button></div></form><p class="muted">Upgrade Mini to Max costs the Max price minus what the host paid for Mini. Pages go live 2 or 3 a day (05:40 UK, built at 06:10).</p></div>';
+}
+// Boost 30 / Boost 3 months at a glance: money actually taken (FREEAI orders count 0), posts live, 30-day results.
+function boostCard(b){
+  if (!b) return "";
+  var pk = b.by_package || {}, line = function(k, name){ var x = pk[k]; return x ? name + ": " + x.orders + " (" + money(x.revenue_pence) + ")" : name + ": 0"; };
+  var r = b.results_30d || {};
+  return '<div class="card"><h2>Boost</h2><p class="muted">' + b.orders + " active or finished (" + b.paying + " paid, " + b.free + " free with a code), " + money(b.revenue_pence) + " taken, AI cost about $" + (+b.ai_cost_usd || 0).toFixed(2) + ". " +
+    line("boost30", "Boost 30") + ", " + line("boost90", "Boost 3 months") + ". " + b.posts_live + " posts live, " + b.to_approve + " to approve, " + b.awaiting_payment + " checkouts not finished.</p>" +
+    '<p class="muted">Last 30 days on Boost posts: ' + (r.views || 0) + " views, " + (r.clicks || 0) + " clicks to listings, " + (r.enquiries || 0) + " enquiries, " + (r.bookings || 0) + " bookings.</p></div>";
 }
 function saveSettings(f){
   var v = function(n){ return f.elements[n].value; };

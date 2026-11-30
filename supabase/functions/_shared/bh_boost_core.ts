@@ -269,3 +269,31 @@ export function crossListingFilter(kws: string[], taken: Set<string>, bs: BoostS
   const free = kws.filter((q) => own.has(dedupeKey(q)) || !taken.has(dedupeKey(q)));
   return free.length >= posts * 2 ? free : [...free, ...kws.filter((q) => !free.includes(q))];
 }
+
+// Tracking abuse guard (bookhomes-seo `track`): most events one post can record per minute, per event type. Generous for
+// real traffic (a post with 60 real views a minute is very unlikely), tight enough that a loop cannot fill Results.
+export const TRACK_CAPS: Record<string, number> = { view: 60, click: 30, enquiry: 10, booking: 10 };
+
+// Admin > SEO Boost summary for Boost orders. Money taken uses amount_paid_pence (0 for a FREEAI order), never the
+// list price. `rows` are admin_list rows; `res30` is the 30-day event totals on Boost posts.
+// deno-lint-ignore no-explicit-any
+export function boostAdminSummary(rows: any[], res30: Record<string, number> = {}) {
+  const boost = rows.filter((o) => isBoost(o.package));
+  const paid = boost.filter((o) => o.paid_at && o.status !== "refunded" && o.status !== "cancelled");
+  const free = paid.filter((o) => (+o.amount_paid_pence || 0) === 0);
+  const byPkg: Record<string, { orders: number; revenue_pence: number }> = {};
+  for (const o of paid) {
+    const k = String(o.package), b = byPkg[k] ??= { orders: 0, revenue_pence: 0 };
+    b.orders++; b.revenue_pence += +o.amount_paid_pence || 0;
+  }
+  return {
+    orders: paid.length, free: free.length, paying: paid.length - free.length,
+    revenue_pence: paid.reduce((n, o) => n + (+o.amount_paid_pence || 0), 0),
+    ai_cost_usd: Math.round(paid.reduce((n, o) => n + (+o.cost_usd || 0), 0) * 1000) / 1000,
+    posts_live: paid.reduce((n, o) => n + (+o.live || 0), 0),
+    to_approve: boost.filter((o) => o.status === "admin_review").length,
+    awaiting_payment: boost.filter((o) => !o.paid_at && o.status === "checkout").length,
+    by_package: byPkg,
+    results_30d: { views: +res30.views || 0, clicks: +res30.clicks || 0, enquiries: +res30.enquiries || 0, bookings: +res30.bookings || 0 },
+  };
+}

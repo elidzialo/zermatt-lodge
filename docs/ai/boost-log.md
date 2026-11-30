@@ -17,3 +17,19 @@ Shipped:
 Deployed: commit aae0c5e (Vercel production READY); `bookhomes-seo` v4 pinned to aae0c5e (verify_jwt off as before),
 `boost_packages` returns 200 and the 2-minute worker returns ok. No migrations. Next: monthly host email summary, admin
 Boost orders and revenue view, `track` abuse guard.
+
+## 2026-11-30 11:20 UTC
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 05:40, ai-cron 24); net responses 665 x 200, 1 null;
+edge function logs only 2xx plus expected 4xx (sign in, 404 on unknown pages, 410 retired); Vercel production READY at
+1b4558e, no runtime errors. "SEO Boost publish" Action succeeds daily but GitHub starts the 06:10 schedule late (15:00 to
+17:00 UTC), so new posts reach the site in the afternoon; not a failure. Still no Boost orders (only the old cancelled Mini).
+
+Shipped:
+- Admin > SEO Boost: Boost card (paid vs free with a code, money actually taken, by package, posts live, to approve,
+  unfinished checkouts, 30-day results on Boost posts). Bug fixed: revenue summed the list price, so FREEAI orders would
+  have shown as £90/£240 taken; rows now show the amount paid and the code.
+- `track`: per post, per event, per minute caps (`TRACK_CAPS`), no IPs; capped events are dropped with 200.
+- /ai/app: clear error and Try again if host-boost.js fails to load (was a blank screen).
+- build.py: admin-*.js panels get a content-hash ?v= (admin-seo.js was pinned to an old hash and cached for a year).
+- Tests: `boostAdminSummary` and caps in scripts/test_boost_core.mjs.

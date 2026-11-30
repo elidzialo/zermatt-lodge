@@ -21,7 +21,7 @@ import {
 } from "../_shared/bh_seo_core.ts";
 import {
   airbnbPrompt, type AreaInfo, areaFacts, BATCH, BOOST_AUDIENCES, BOOST_PACKAGES, boostPlanPrompt, type BoostSettings, cleanSettings, dedupeKey,
-  crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES,
+  crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
 import { eventFacts } from "../_shared/bh_boost_playbook.ts";
@@ -588,6 +588,9 @@ async function track(req: Request, b: Record<string, unknown>) {
   if (BOT.test(req.headers.get("user-agent") ?? "")) return jsonRes({ ok: true });
   const ev = String(b.e || ""), page = bigint(b.p);
   if (!["view", "click", "enquiry", "booking"].includes(ev) || !page) return jsonRes({ ok: false }, 400);
+  // Abuse guard without IPs or visitor ids: cap each post's events per minute (TRACK_CAPS). Over the cap the event is
+  // dropped quietly (200), so a script hammering one post cannot inflate a host's Results.
+  try { await rateLimit("boost_track", `${page}:${ev}`, TRACK_CAPS[ev], 60); } catch { return jsonRes({ ok: true, capped: true }); }
   const r = await sql`select listing_id from bookhomes.seo_pages where id = ${page} and status = 'published'`;
   if (!r.length) return jsonRes({ ok: false }, 404);
   const ref = String(b.r || "").toLowerCase().slice(0, 120);
@@ -833,14 +836,20 @@ Deno.serve(handle(async (req) => {
     case "admin_list": {
       await requireAdmin(req);
       const rows = await sql`select o.id, o.listing_id, l.title as listing_title, l.slug, p.email as host_email, o.package, o.pages_target, o.price_pence, o.status,
-                               o.keyword_source, o.boost->'payment' as payment, o.cost_usd, o.tokens_in, o.tokens_out, o.last_error, o.paid_at, o.created_at, o.updated_at, o.refunded_at,
+                               o.keyword_source, o.boost->'payment' as payment, o.boost->'payment'->>'promo_code' as promo_code,
+                               case when o.paid_at is null or o.status = 'refunded' then 0 else coalesce((o.boost->'payment'->>'amount_total')::int, o.price_pence) end as amount_paid_pence, o.cost_usd, o.tokens_in, o.tokens_out, o.last_error, o.paid_at, o.created_at, o.updated_at, o.refunded_at,
                                (select count(*)::int from bookhomes.seo_pages x where x.order_id = o.id and x.status not in ('removed', 'unpublished')) as pages,
                                (select count(*)::int from bookhomes.seo_pages x where x.order_id = o.id and x.status = 'published') as live,
                                (select count(*)::int from bookhomes.seo_items i where i.order_id = o.id and not i.removed) as items
                               from bookhomes.seo_orders o join bookhomes.listings l on l.id = o.listing_id join bookhomes.hosts h on h.id = o.host_id
                               join bookhomes.profiles p on p.user_id = h.user_id
                               where o.status <> 'expired' or o.created_at > now() - interval '7 days' order by o.created_at desc limit 300`;
-      return jsonRes({ orders: rows, settings: await settings(), key_set: !!optionalEnv("ANTHROPIC_API_KEY") });
+      // Boost summary: money actually taken (a FREEAI order counts 0, not its list price) and 30-day results on Boost posts.
+      const res30 = (await sql`select count(*) filter (where e.event = 'view')::int as views, count(*) filter (where e.event = 'click')::int as clicks,
+          count(*) filter (where e.event = 'enquiry')::int as enquiries, count(*) filter (where e.event = 'booking')::int as bookings
+        from bookhomes.boost_events e join bookhomes.seo_pages p on p.id = e.page_id join bookhomes.seo_orders o on o.id = p.order_id
+        where o.package like 'boost%' and e.created_at > now() - interval '30 days'`)[0] ?? {};
+      return jsonRes({ orders: rows, boost: boostAdminSummary(rows, res30), settings: await settings(), key_set: !!optionalEnv("ANTHROPIC_API_KEY") });
     }
     case "admin_order": {
       await requireAdmin(req);
