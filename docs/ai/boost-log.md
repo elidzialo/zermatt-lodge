@@ -33,3 +33,7 @@ Shipped:
 - /ai/app: clear error and Try again if host-boost.js fails to load (was a blank screen).
 - build.py: admin-*.js panels get a content-hash ?v= (admin-seo.js was pinned to an old hash and cached for a year).
 - Tests: `boostAdminSummary` and caps in scripts/test_boost_core.mjs.
+
+Deployed: e52fd8c (Vercel production READY); `bookhomes-seo` v6 pinned to e52fd8c (verify_jwt off as before):
+`boost_packages` 200, `track` on an unknown post 404 after the cap check, worker 200 at 11:22. No migrations.
+Next: monthly host email summary, event posts after the event (noindex or refresh), host post preview/edit.
