@@ -1,0 +1,41 @@
+{
+  "note": "Date grounding (AGENT 1, 30 Nov 2026). Google's generative AI content guide (updated 1 Oct 2026) says AI text must be fact-checked by hand, including metadata and structured data, because models predict words rather than retrieve facts. The rubric now fails any answer that states a date without citing a dated fact (event facts F900+). Fictional example listings.",
+  "posts": [
+    {
+      "id": "good-liverpool-iscf",
+      "expect": "good",
+      "ctx": { "places": ["Pier Head", "Albert Dock", "Liverpool city centre"], "factIds": ["F1", "F2", "F3", "F4", "F5", "F900"], "listingUrl": "/example-liverpool-flat" },
+      "post": {
+        "title": "Staying in Liverpool for the Inclusive Sport and Culture Festival",
+        "keyword": "inclusive sport and culture festival liverpool",
+        "kind": "guide",
+        "meta": "A ground floor 2-bedroom flat in Liverpool with step-free entry and parking. What festival visitors ask before booking.",
+        "intro": "This guide answers what visitors to the Inclusive Sport and Culture Festival ask before booking this ground floor flat in Liverpool. Everything comes from the host's listing and the festival's own page, so check dates and the live price on the listing before you plan.",
+        "items": [
+          { "q": "When is the festival and where does it happen?", "a": "The festival runs from 2 May to 8 May 2027 in Liverpool city centre, with events at the arena and exhibition centre, Salthouse and Albert Dock and the Pier Head. Dates can change, so check the organiser's website before you travel. The flat is in the city centre, and the host says the walk to the Albert Dock takes about 15 minutes on level pavements, which makes it a practical base for the whole week.", "facts": ["F900", "F2"] },
+          { "q": "Is the flat step-free?", "a": "Yes. The host lists step-free entry from the street, a ground floor bedroom and a walk-in shower with a seat, so a guest who uses a wheelchair does not need to manage stairs. Doorways are listed as wide enough for a standard wheelchair. If you need a particular measurement, ask the host through the listing before you book, because every chair is different and the host can measure for you.", "facts": ["F1", "F3"] },
+          { "q": "Can we park outside?", "a": "There is 1 private parking space at the back of the building, about 10 metres from the door on a flat path. A second car would need a city centre car park, so plan ahead during festival week when the waterfront gets busy. Drop-off right outside the door is allowed for a few minutes while you unload, according to the host.", "facts": ["F4"] },
+          { "q": "How do we check in?", "a": "Check-in is from 3pm with a key safe at a reachable height beside the door, so you can arrive after a long drive without waiting for anyone. The host sends the code on the morning of arrival. Check-out is at 10am. If you arrive late after an evening session, the key safe still works, and the host answers messages until 10pm.", "facts": ["F5"] }
+        ],
+        "links": ["/example-liverpool-flat"]
+      }
+    },
+    {
+      "id": "bad-invented-event-date",
+      "expect": "bad",
+      "ctx": { "places": ["Aintree", "Liverpool"], "factIds": ["F1", "F2", "F3", "F4"], "listingUrl": "/example-house" },
+      "post": {
+        "title": "Grand National stay in Liverpool near Aintree",
+        "keyword": "grand national stay liverpool",
+        "kind": "qa",
+        "meta": "A 3-bedroom house in Liverpool about 20 minutes from Aintree, with a driveway for 2 cars.",
+        "intro": "Racegoers ask where to stay for the Grand National. This 3-bedroom house in Liverpool is about 20 minutes from Aintree by car, with a driveway for 2 cars, and you can check dates and the live price on the listing.",
+        "items": [
+          { "q": "When is the Grand National and how far is the house from Aintree?", "a": "The Grand National is on 12 April 2027 at Aintree Racecourse, and the house is about 20 minutes away by car according to the host. There is a driveway for 2 cars, so a group can drive together and leave the cars at the house while you take a taxi to the course and back. Check dates and the live price on the listing.", "facts": ["F1", "F2"] },
+          { "q": "How many people does the house sleep?", "a": "It sleeps 6 in 3 bedrooms: a double, a twin and a room with bunk beds, plus 2 bathrooms, so a group of racegoers can get ready at the same time without queueing. Check-in is from 4pm the day before, which suits an early start on race day morning. The host lists a washing machine and a dishwasher for longer stays.", "facts": ["F3", "F4"] }
+        ],
+        "links": ["/example-house"]
+      }
+    }
+  ]
+}

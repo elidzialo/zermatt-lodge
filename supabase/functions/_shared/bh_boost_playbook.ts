@@ -25,18 +25,18 @@ export function norm(s: unknown): string {
 export const CLUSTERS: { id: string; label: string; re: RegExp }[] = [
   { id: "kosher", label: "Kosher and Shabbat stays", re: /\b(kosher|shabbat|shabbos|pesach|passover|simcha|frum|orthodox jewish)\b/ },
   { id: "events", label: "Events, festive breaks, matches and concerts", re: /\b(grand national|aintree races?|racecourse|race day|ladies day|marathon|half marathon|great north run|tour de france|match|matches|fixture|derby|anfield|stadium|concerts?|gig|festival|graduation|biennial|sound city|christmas|xmas|festive|christmas markets?|fireworks|bonfire|new year'?s eve|nye|eurovision|open golf|the open)\b/ },
-  { id: "contractor", label: "Work, contractor and business stays", re: /\b(contractors?|work crews?|crew|tradesm[ae]n|tradespeople|workers?|engineers?|working (?:at|on|near) (?:a |the )?site|business (?:trip|travel|stay|accommodation)|work (?:accommodation|stays?|trips?)|corporate|site work|van parking|vans?|locum|agency staff|nhs staff|nurses?|shutdown|turnaround|invoice|vat receipt)\b/ },
-  { id: "long_stay", label: "Monthly and long stays", re: /\b(monthly|per month|month(?:s)? stay|long (?:term|stay)|long-term|extended stay|\d{1,2} months?|(?:two|three|four|six) months?|work placement|placement|furnished (?:rental|flat|house|apartment)|relocat\w*|moving to|house hunting|insurance (?:claim|stay)|alternative accommodation|temporary (?:accommodation|housing)|furnished let|lets? to rent|rent(?:al)? (?:a )?(?:house|flat)|student)\b/ },
+  { id: "contractor", label: "Work, contractor and business stays", re: /\b(contractors?|work crews?|crew|tradesm[ae]n|tradespeople|workers?|engineers?|working (?:at|on|near) (?:a |the )?site|business (?:trip|travel|stay|accommodation)|work (?:accommodation|stays?|trips?)|corporate(?! (?:lets?|housing|rentals?))|site work|van parking|vans?|locum|agency staff|nhs staff|nurses?|shutdown|turnaround|invoice|vat receipt)\b/ },
+  { id: "long_stay", label: "Monthly and long stays", re: /\b(monthly|per month|month(?:s)? stay|long (?:term|stay)|long-term|extended stay|\d{1,2} months?|(?:two|three|four|six) months?|work placement|placement|furnished (?:rental|flat|house|apartment)|relocat\w*|moving to|house hunting|insurance (?:claim|stay)|alternative accommodation|temporary (?:accommodation|housing)|furnished let|corporate (?:lets?|housing|rentals?)|lets? to rent|rent(?:al)? (?:a )?(?:house|flat)|student)\b/ },
   { id: "medical", label: "Hospital and care visits", re: /\b(hospital|hospitals|clinic|patients?|visiting (?:a )?(?:relative|patient)|alder hey|royal infirmary|christie)\b/ },
   { id: "groups", label: "Groups and large houses", re: /\b(groups?|large (?:house|home|property)|big (?:house|home)|sleeps (?:[89]|1\d|2\d)|hen|stag|reunion|friends|multi generation\w*|party house|\d{1,2} (?:people|guests|adults))\b/ },
-  { id: "budget_value", label: "Prices, value and booking direct", re: /\b(price|prices|cost|costs|how much|cheap|cheaper|budget|afford\w*|value|deals?|discount|book direct|booking direct|no fees|service fee|airbnb alternative|vs airbnb|deposit|cancellation|refund policy)\b/ },
+  { id: "budget_value", label: "Prices, value and booking direct", re: /\b(price|prices|cost|costs|how much|cheap|cheaper|cheapest|budget|afford\w*|value|deals?|discount|book direct|booking direct|no fees|(?:booking|service|cleaning) fees?|without (?:booking )?fees|airbnb alternative|vs airbnb|deposit|cancellation|refund policy)\b/ },
   { id: "families", label: "Families with children", re: /\b(famil(?:y|ies)|kids?|children|child friendly|baby|babies|toddlers?|cots?|high chair|half term|school holidays?|soft play)\b/ },
   { id: "pets", label: "Dog and pet friendly", re: /\b(dogs?|dog friendly|pets?|pet friendly|puppy)\b/ },
   { id: "accessible", label: "Accessible stays", re: /\b(accessible|accessibility|wheelchair|step free|step-free|ground floor bedroom|disabled|mobility)\b/ },
   { id: "parking_arrival", label: "Parking, arrival and check-in", re: /\b(parking|park(?:ing)? (?:near|in|at)|where to park|driveway|ev charg\w*|electric car|check in|check-in|check out|check-out|self check|key ?safe|arrive|arrival|late arrival|luggage)\b/ },
   { id: "getting_around", label: "Getting there and around", re: /\b(how to get|getting (?:to|there|around)|train|trains|station|bus|buses|tram|metro|merseyrail|metrolink|tube|underground|airport|heathrow|gatwick|stansted|elizabeth line|taxi|uber|drive from|how far|distance|minutes from|transport)\b/ },
-  { id: "area_choice", label: "Choosing the area", re: /\b(where to stay|best area|best areas|which area|area to stay|areas? of|neighbourhoods?|is .{2,30} (?:safe|nice|a good place)|safe area|quiet area|good place to stay|near the city centre)\b/ },
-  { id: "things_to_do", label: "Things to do and eat", re: /\b(things to do|what to do|day out|days out|attractions?|museums?|galleries|beach|beaches|walks?|walking|parks?|restaurants?|places to eat|food|pubs?|bars?|nightlife|shopping|tour|tours|sightseeing|itinerary|weekend in|day trip|rainy day)\b/ },
+  { id: "area_choice", label: "Choosing the area", re: /\b(where to stay|best area|best areas|which area|(?:which|what|best) parts? of|area to stay|areas? of|neighbourhoods?|is .{2,30} (?:safe|nice|a good place)|safe area|quiet area|good place to stay|near the city centre)\b/ },
+  { id: "things_to_do", label: "Things to do and eat", re: /\b(things to do|things to see|what to do|what'?s on|whats on|brunch|breakfast|cafes?|quayside|day out|days out|attractions?|museums?|galleries|beach|beaches|walks?|walking|parks?|restaurants?|places to eat|food|pubs?|bars?|nightlife|shopping|tour|tours|sightseeing|itinerary|weekend in|day trip|rainy day)\b/ },
   { id: "the_home", label: "The home itself", re: /\b(bedrooms?|bed|beds|bathrooms?|en suite|garden|hot tub|wifi|wi-fi|workspace|desk|kitchen|washing machine|self catering|self-catering|whole house|cottage|apartment|flat|house|home|lodge|holiday let|holiday home|accommodation|stay|stays|airbnb|serviced)\b/ },
 ];
 // Never targeted (mirrors BLOCK in bh_boost_core.ts on wt-boost: community safety rule in seo/next-posts.md, plus junk).
@@ -123,6 +123,13 @@ export const EVENTS: BoostEvent[] = [
     venue: "Albert Square, Cathedral Gardens and other city centre sites (Albert Square and Cathedral Gardens stay open until 3 January 2027)",
     lead_days: 75, status: "verified", source: "https://www.visitmanchester.com/whats-on/whats-on-this-christmas-in-manchester/", checked: "2026-11-30",
     searches: ["where to stay for manchester christmas markets", "manchester christmas markets weekend self catering", "stay near manchester christmas markets with kids"] },
+  { id: "inclusive-sport-culture-festival-2027", name: "Inclusive Sport and Culture Festival", areas: ["liverpool"], start: "2027-05-02", end: "2027-05-08",
+    venue: "Liverpool city centre: M&S Bank Arena and Exhibition Centre Liverpool, Salthouse and Albert Docks, Pier Head",
+    lead_days: 120, status: "verified", source: "https://cultureliverpool.co.uk/events/inclusive-sport-culture-festival/", checked: "2026-11-30",
+    searches: ["inclusive sport and culture festival liverpool accommodation", "accessible accommodation liverpool for the inclusive sport festival", "where to stay in liverpool for the inclusive sport and culture festival"] },
+  { id: "on-the-waterfront-2027", name: "On the Waterfront", areas: ["liverpool"], start: "2027-06-18", end: "2027-06-19", venue: "Pier Head, Liverpool",
+    lead_days: 120, status: "check", source: "https://www.skiddle.com/news/all/Jamie-Webster-announced-as-first-On-the-Waterfront-headliner-for-2027/62186/", checked: "2026-11-30",
+    searches: ["on the waterfront liverpool 2027 where to stay", "pier head concert liverpool accommodation"] },
   { id: "london-marathon-2027", name: "TCS London Marathon (two-day Double, one year only)", areas: ["london"], start: "2027-04-24", end: "2027-04-25", venue: "Greenwich to The Mall",
     lead_days: 150, status: "verified", source: "https://www.londonmarathonevents.co.uk/london-marathon/2027-tcs-london-marathon-double-faqs", checked: "2026-11-29",
     searches: ["london marathon 2027 accommodation", "where to stay for the london marathon", "london marathon weekend stay"] },
@@ -190,12 +197,15 @@ export function writerNotes(): string { return WRITER_NOTES; }
 // ----------------------------------------------------------------------------- post rubric (deterministic, used by evals)
 export interface PostItem { q: string; a: string; facts?: string[] }
 export interface Post { title: string; meta?: string; intro?: string; keyword?: string; kind?: string; items: PostItem[]; links?: string[] }
-export interface PostCtx { places: string[]; factIds: string[]; listingUrl?: string }
+// datedFactIds: facts that carry a date (event facts F900+ by default, plus any listing fact such as "available from").
+export interface PostCtx { places: string[]; factIds: string[]; listingUrl?: string; datedFactIds?: string[] }
 const FLUFF = /\b(look no further|are you looking for|nestled|hidden gem|boasts?|perfect for everyone|second to none|unforgettable|breathtaking|world[- ]class|in today'?s (?:world|fast)|whether you'?re)\b/i;
 const URGENCY = /\b(book now|don'?t miss|limited time|only \d+ left|selling fast|hurry|before it'?s gone|act fast)\b/i;
 const PROMISE = /\b(guarantee\w*|rank(?:s|ed|ing)? (?:first|top|#1|number one)|top of google|number one|#1|best[- ]rated|five[- ]star|5[- ]star|award[- ]winning)\b/i;
 const PHONE = /(\+44\s?\d|\b0\d{3,4}\s?\d{3}\s?\d{3,4}\b|\b07\d{3}\s?\d{6}\b)/;
 const LONG_DASH = /[\u2012-\u2015]/;
+const MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december";
+const DATE_RE = new RegExp(`\\b(?:\\d{1,2}(?:st|nd|rd|th)? (?:${MONTHS})|(?:${MONTHS}) \\d{1,2}(?:st|nd|rd|th)?\\b|(?:${MONTHS}) 20\\d\\d)\\b`, "i");
 const NIGHT_PRICE = /£\s?\d[\d,]*(?:\.\d+)?\s*(?:a|per|\/)\s*night/i;
 const wc = (s: string) => String(s || "").trim().split(/\s+/).filter(Boolean).length;
 export interface PostScore { score: number; fails: string[]; notes: string[]; parts: Record<string, number> }
@@ -214,6 +224,11 @@ export function scorePost(p: Post, ctx: PostCtx): PostScore {
   const kwHits = kw ? body.split(kw).length - 1 : 0;
   if (rep(p.title) >= 3 || rep(p.meta || "") >= 3 || (kw && kwHits > Math.max(1, wc(body) / 60))) fails.push("keyword stuffing");
   if (new Set(p.items.map((i) => norm(i.q).replace(/\?/g, ""))).size < p.items.length) fails.push("duplicate question");
+  // Dates must come from a dated fact (Google, Using generative AI content, Oct 2026: models predict words, they do not
+  // retrieve facts, so every stated date is checked). An answer that names a day and month, or a month and year, must cite
+  // a dated fact. Catches invented event dates and "open until" claims.
+  const dated = new Set(ctx.datedFactIds ?? ctx.factIds.filter((f) => /^F9\d\d$/.test(f)));
+  if (p.items.some((i) => DATE_RE.test(i.a) && !(i.facts || []).some((f) => dated.has(f)))) fails.push("date not from a dated fact");
   // structure (30)
   let s = 0;
   const n = p.items.length;

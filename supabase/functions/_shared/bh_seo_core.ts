@@ -208,6 +208,27 @@ export function ungroundedNumbers(answer: string, facts: string): string[] {
   const have = new Set(numberUnits(facts));
   return numberUnits(answer).filter((x) => !have.has(x));
 }
+// Dates (Boost AGENT 1, 30 Nov 2026). Google's generative AI content guide (updated 1 Oct 2026): models "predict a likely
+// sequence of words", so every date must be checked. A day and month ("8 April", "April 8th") or a month and year
+// ("April 2027") in the answer must also appear in the facts, so invented event dates are dropped. Weekday names and
+// seasons ("Easter", "summer") are not dates and pass.
+const MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december";
+const DATE_DM = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)? (${MONTHS})\\b|\\b(${MONTHS}) (\\d{1,2})(?:st|nd|rd|th)?\\b(?!,? ?\\d{3})|\\b(${MONTHS}),? (20\\d\\d)\\b`, "gi");
+function dateKeys(s: string): string[] {
+  const out: string[] = [];
+  for (const m of String(s).matchAll(DATE_DM)) {
+    if (m[1]) out.push(`${+m[1]} ${m[2].toLowerCase()}`);
+    else if (m[3]) out.push(`${+m[4]} ${m[3].toLowerCase()}`);
+    else out.push(`${m[5].toLowerCase()} ${m[6]}`);
+  }
+  return out;
+}
+export function ungroundedDates(answer: string, facts: string): string[] {
+  const have = new Set(dateKeys(facts));
+  // a fact "8 April 2027" also grounds "April 2027"
+  for (const m of String(facts).matchAll(new RegExp(`\\b(?:\\d{1,2}(?:st|nd|rd|th)? )?(${MONTHS}),? (20\\d\\d)\\b`, "gi"))) have.add(`${m[1].toLowerCase()} ${m[2]}`);
+  return [...new Set(dateKeys(answer).filter((x) => !have.has(x)))];
+}
 export interface CheckOpts { facts: Fact[]; requireFacts: boolean; minWords?: number; maxWords?: number }
 // Returns the reason an answer can't be published, or "" when it passes.
 export function checkItem(q: string, a: string, ids: string[], o: CheckOpts): string {
@@ -226,6 +247,8 @@ export function checkItem(q: string, a: string, ids: string[], o: CheckOpts): st
     if (!ids.length || ids.some((x) => !valid.has(x))) return "does not cite a real fact";
     const bad = ungroundedNumbers(a, factsText(o.facts));
     if (bad.length) return `number not in the facts: ${bad.slice(0, 3).join(", ")}`;
+    const badDates = ungroundedDates(a, factsText(o.facts));
+    if (badDates.length) return `date not in the facts: ${badDates.slice(0, 3).join(", ")}`;
   }
   return "";
 }
@@ -314,8 +337,13 @@ export function validatePage(raw: any, facts: Fact[]): { title: string; meta: st
     const why = checkItem(q, a, ids, { facts, requireFacts: true });
     if (why) dropped.push({ q, why }); else if (items.length < 6) items.push({ q, a, facts: [...new Set(ids)] as string[] });
   }
-  const introBad = intro && (hasAddress(intro) || CLAIMS.test(intro) || COMMUNITY.test(intro.replace(SAFE_PHRASE, "")) || ungroundedNumbers(intro, factsText(facts)).length);
-  return { title: clean(raw?.title, 110), meta: clean(raw?.meta_description, 160), intro: introBad ? "" : intro, items, dropped };
+  const ft = factsText(facts);
+  // Google's generative AI content guide (1 Oct 2026): the review "also applies to metadata like title elements, meta
+  // description elements, structured data". Title, meta and intro get the same claim, address, number and date checks; a
+  // bad meta or intro is left empty, a bad title drops the page (callers need a title).
+  const bad = (x: string) => !!x && (hasAddress(x) || CLAIMS.test(x) || COMMUNITY.test(x.replace(SAFE_PHRASE, "")) || ungroundedNumbers(x, ft).length > 0 || ungroundedDates(x, ft).length > 0);
+  const title = clean(raw?.title, 110), meta = clean(raw?.meta_description, 160);
+  return { title: bad(title) ? "" : title, meta: bad(meta) ? "" : meta, intro: bad(intro) ? "" : intro, items, dropped };
 }
 
 // Host/admin edits: same safety checks, but the host is the source, so no fact citation needed.

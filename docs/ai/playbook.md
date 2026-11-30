@@ -52,6 +52,8 @@ targets get a bonus. Then the playbook:
 - End with an honest next step to the listing. No urgency, no "book now".
 - No filler ("look no further", "nestled", "hidden gem", "boasts"). No en or em dashes. No phone numbers. No street addresses.
 - Zermatt Lodge is only ever "a 4-bedroom house in Liverpool".
+- Dates only from a fact (event facts or a dated listing fact). The validator drops any answer, and blanks any meta or intro,
+  with a day and month or month and year that is not in the facts; a title like that drops the page. Seasons and weekdays are fine.
 
 Status: WRITER_NOTES are ready but NOT yet added to the live writer prompts. They ship only after a model-run eval
 (sample posts written with and without them) scores at least as well. See scoreboard.

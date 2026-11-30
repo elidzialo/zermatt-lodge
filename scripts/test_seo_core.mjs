@@ -54,4 +54,16 @@ const taken = new Set(["parking"]); assert.equal(C.topicSlug("Parking", taken), 
 const s = C.mergeSettings({ mini: { price_pence: 2500 } }); assert.equal(s.mini.price_pence, 2500); assert.equal(s.max.pages, 30);
 const pp = C.planPrompt({ listingTitle: "Z", area: "A", city: "C", type: "house", facts, keywords: [], existing: [], pages: 5, llmKeywords: true });
 assert(/candidate_queries/.test(pp.user) && !/[–—]/.test(pp.system + pp.user));
+// Dates must come from the facts (AGENT 1, 30 Nov 2026)
+{
+  const ef = [...facts, { id: "F900", label: "Event", text: "Randox Grand National Festival: 8 April 2027 to 10 April 2027, Aintree Racecourse." }];
+  assert.deepEqual(C.ungroundedDates("The Grand National runs from 8 April to 10 April 2027.", C.factsText(ef)), []);
+  assert.deepEqual(C.ungroundedDates("It is in April 2027, and on April 8th too.", C.factsText(ef)), []);
+  assert.deepEqual(C.ungroundedDates("The race is on 12 April 2027.", C.factsText(ef)), ["12 april"]);
+  assert.deepEqual(C.ungroundedDates("Come at Easter or in the summer, any Saturday.", C.factsText(ef)), []);
+  assert.match(C.checkItem("When is it?", longA("The Grand National is on 12th April."), ["F900"], { facts: ef, requireFacts: true }), /date not in the facts/);
+  assert.equal(C.checkItem("When is it?", longA("The Grand National runs from 8 April 2027, check the organiser."), ["F900"], { facts: ef, requireFacts: true }), "");
+  const vp = C.validatePage({ title: "The number one house in Liverpool", meta_description: "Open from 3 January 2027.", intro: "A guide.", items: [] }, ef);
+  assert.equal(vp.title, ""); assert.equal(vp.meta, ""); assert.equal(vp.intro, "A guide.");
+}
 console.log("bh_seo_core: all tests passed");
