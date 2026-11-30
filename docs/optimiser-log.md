@@ -33,3 +33,6 @@ Backlog:
 - Remaining 29 guide titles of 71 to 76 characters: add seo_title.
 - Listing pages: show "Calendar synced" trust note only when a sync exists (needs a public flag).
 - Duplicate listing canonicals once Eli decides.
+- Manchester-area guides (e.g. Bolton) still say "Liverpool guides" in the visible breadcrumb, byline and "Related Liverpool guides", and the side card pushes Zermatt Lodge; should pick region-aware wording and a nearby home.
+
+Deployed b0dfcc7: Vercel READY; live spot-check of a new Prestwich listing page (200, index, canonical, VacationRental) and the Bolton guide (new title) OK.
