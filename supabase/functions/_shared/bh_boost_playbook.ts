@@ -25,10 +25,10 @@ export function norm(s: unknown): string {
 export const CLUSTERS: { id: string; label: string; re: RegExp }[] = [
   { id: "kosher", label: "Kosher and Shabbat stays", re: /\b(kosher|shabbat|shabbos|pesach|passover|simcha|frum|orthodox jewish)\b/ },
   { id: "events", label: "Events, festive breaks, matches and concerts", re: /\b(grand national|aintree races?|racecourse|race day|ladies day|marathon|half marathon|great north run|tour de france|match|matches|fixture|derby|anfield|stadium|concerts?|gig|festival|graduation|biennial|sound city|christmas|xmas|festive|christmas markets?|fireworks|bonfire|new year'?s eve|nye|eurovision|open golf|the open)\b/ },
-  { id: "contractor", label: "Work, contractor and business stays", re: /\b(contractors?|work crews?|crew|tradesm[ae]n|tradespeople|workers?|business (?:trip|travel|stay|accommodation)|work (?:accommodation|stays?|trips?)|corporate|site work|van parking|vans?|locum|agency staff|nhs staff|nurses?|shutdown|turnaround|invoice|vat receipt)\b/ },
-  { id: "long_stay", label: "Monthly and long stays", re: /\b(monthly|per month|month(?:s)? stay|long (?:term|stay)|long-term|extended stay|relocat\w*|moving to|house hunting|insurance (?:claim|stay)|alternative accommodation|temporary (?:accommodation|housing)|furnished let|lets? to rent|rent(?:al)? (?:a )?(?:house|flat)|student)\b/ },
+  { id: "contractor", label: "Work, contractor and business stays", re: /\b(contractors?|work crews?|crew|tradesm[ae]n|tradespeople|workers?|engineers?|working (?:at|on|near) (?:a |the )?site|business (?:trip|travel|stay|accommodation)|work (?:accommodation|stays?|trips?)|corporate|site work|van parking|vans?|locum|agency staff|nhs staff|nurses?|shutdown|turnaround|invoice|vat receipt)\b/ },
+  { id: "long_stay", label: "Monthly and long stays", re: /\b(monthly|per month|month(?:s)? stay|long (?:term|stay)|long-term|extended stay|\d{1,2} months?|(?:two|three|four|six) months?|work placement|placement|furnished (?:rental|flat|house|apartment)|relocat\w*|moving to|house hunting|insurance (?:claim|stay)|alternative accommodation|temporary (?:accommodation|housing)|furnished let|lets? to rent|rent(?:al)? (?:a )?(?:house|flat)|student)\b/ },
   { id: "medical", label: "Hospital and care visits", re: /\b(hospital|hospitals|clinic|patients?|visiting (?:a )?(?:relative|patient)|alder hey|royal infirmary|christie)\b/ },
-  { id: "groups", label: "Groups and large houses", re: /\b(groups?|large (?:house|home|property)|big (?:house|home)|sleeps (?:[89]|1\d|2\d)|hen|stag|reunion|friends|multi generation\w*|party house|\d{1,2} (?:people|guests))\b/ },
+  { id: "groups", label: "Groups and large houses", re: /\b(groups?|large (?:house|home|property)|big (?:house|home)|sleeps (?:[89]|1\d|2\d)|hen|stag|reunion|friends|multi generation\w*|party house|\d{1,2} (?:people|guests|adults))\b/ },
   { id: "budget_value", label: "Prices, value and booking direct", re: /\b(price|prices|cost|costs|how much|cheap|cheaper|budget|afford\w*|value|deals?|discount|book direct|booking direct|no fees|service fee|airbnb alternative|vs airbnb|deposit|cancellation|refund policy)\b/ },
   { id: "families", label: "Families with children", re: /\b(famil(?:y|ies)|kids?|children|child friendly|baby|babies|toddlers?|cots?|high chair|half term|school holidays?|soft play)\b/ },
   { id: "pets", label: "Dog and pet friendly", re: /\b(dogs?|dog friendly|pets?|pet friendly|puppy)\b/ },
@@ -117,8 +117,12 @@ export const EVENTS: BoostEvent[] = [
     lead_days: 90, status: "verified", source: "https://www.e-flux.com/announcements/6787883/the-age-of-magical-thinking", checked: "2026-11-18",
     searches: ["liverpool biennial 2027", "stay in liverpool for the biennial"] },
   { id: "manchester-marathon-2027", name: "adidas Manchester Marathon", areas: ["manchester"], start: "2027-04-18", end: "2027-04-18", venue: "Manchester and Trafford",
-    lead_days: 150, status: "check", source: "https://the5krunner.com/2026/08/27/manchester-marathon-2027/", checked: "2026-11-29",
+    lead_days: 150, status: "verified", source: "https://www.manchestermarathon.co.uk/news/how-to-get-a-place-in-the-2027-adidas-manchester-marathon/", checked: "2026-11-30",
     searches: ["manchester marathon accommodation", "where to stay for the manchester marathon", "manchester marathon 2027 hotels alternative"] },
+  { id: "manchester-christmas-markets-2026", name: "Manchester Christmas Markets", areas: ["manchester"], start: "2026-11-06", end: "2026-12-22",
+    venue: "Albert Square, Cathedral Gardens and other city centre sites (Albert Square and Cathedral Gardens stay open until 3 January 2027)",
+    lead_days: 75, status: "verified", source: "https://www.visitmanchester.com/whats-on/whats-on-this-christmas-in-manchester/", checked: "2026-11-30",
+    searches: ["where to stay for manchester christmas markets", "manchester christmas markets weekend self catering", "stay near manchester christmas markets with kids"] },
   { id: "london-marathon-2027", name: "TCS London Marathon (two-day Double, one year only)", areas: ["london"], start: "2027-04-24", end: "2027-04-25", venue: "Greenwich to The Mall",
     lead_days: 150, status: "verified", source: "https://www.londonmarathonevents.co.uk/london-marathon/2027-tcs-london-marathon-double-faqs", checked: "2026-11-29",
     searches: ["london marathon 2027 accommodation", "where to stay for the london marathon", "london marathon weekend stay"] },
@@ -129,12 +133,15 @@ export const EVENTS: BoostEvent[] = [
 // focus-area parents (data/focus-areas.json): a child area also gets the parent's events.
 export const AREA_PARENT: Record<string, string> = { salford: "manchester", prestwich: "manchester", "golders-green": "london", "stamford-hill": "london" };
 const DAY = 86400000;
+// Posts are reviewed by an admin and then drip out about one a day, so an event that ends within MIN_DAYS_LEFT days is not
+// offered: the post would go live after (or on the last day of) the event, which helps nobody.
+export const MIN_DAYS_LEFT = 14;
 export function eventsFor(area: string, now = new Date(), opts: { includeCheck?: boolean } = {}): BoostEvent[] {
   const a = norm(area).replace(/\s+/g, "-"), parent = AREA_PARENT[a];
   const t = now.getTime();
   return EVENTS.filter((e) => (e.areas.includes(a) || (parent && e.areas.includes(parent))) &&
     (opts.includeCheck || e.status === "verified") &&
-    Date.parse(e.end + "T23:59:59Z") >= t && Date.parse(e.start + "T00:00:00Z") - e.lead_days * DAY <= t)
+    Date.parse(e.end + "T23:59:59Z") - MIN_DAYS_LEFT * DAY >= t && Date.parse(e.start + "T00:00:00Z") - e.lead_days * DAY <= t)
     .sort((x, y) => x.start.localeCompare(y.start));
 }
 export function eventCandidates(area: string, now = new Date()): { q: string; sources: string[] }[] {

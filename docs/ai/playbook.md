@@ -13,7 +13,9 @@ verified facts only (listing data, the host's own words, BookHomes area data, da
 1. Google autocomplete (UK), seeded from the listing (type, area, bedrooms, the host's targets and guests).
 2. Our own data: listing facts, BookHomes area guides (`data/focus-areas.json`), the playbook's extra needs (hospital visits,
    business stays, pets, parking, wifi and seasonal breaks; accessibility only when the host lists a step-free feature).
-3. Verified events for the area inside their search window (`EVENTS`: dated, sourced, no football fixtures).
+3. Verified events for the area inside their search window (`EVENTS`: dated, sourced, no football fixtures). An event stops
+   being offered 14 days before it ends (`MIN_DAYS_LEFT`): posts are reviewed and drip out about one a day, so a later post
+   would go live too late to help anyone.
 4. AI assistants asked what guests search for (Claude, plus ChatGPT, Gemini, Perplexity when keys exist).
 5. Optional keys, each used only when set: `KEYWORDS_PROVIDER` + `KEYWORDS_API_KEY` (DataForSEO or SerpApi, includes
    Trends via SerpApi), `BING_WEBMASTER_API_KEY`. Search Console when connected.

@@ -38,7 +38,10 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [ ] (AGENT 2/3) Show "Updated <month year>" on every post and keep FAQ structured data matching the visible questions (research-log #2, #9).
 - [done: AGENT 2, 2026-11-29: also one view per post per tab, so reloads do not inflate views] (AGENT 2) `bh-track.js`: treat `utm_source=chatgpt.com` (and perplexity, copilot) as referrer `ai` when there is no Referer (research-log #5).
 - [ ] (AGENT 1) Add `WRITER_NOTES` to the Boost plan/write prompts after a model-run eval (needs the writer run on 3 example listings; no API key in the agent environment).
-- [ ] (AGENT 1) Held-out eval queries (30+) and real writer output in `docs/ai/evals/samples/` once the first batch is written.
+- [done: AGENT 1, 2026-11-30] Held-out eval queries: 38 (h001 to h038), reported separately by `eval_boost.mjs` (gate 80%). First result 92.1%, 3 cluster fixes, now tuned; add a fresh held-out set each run.
+- [ ] (AGENT 1) Real writer output in `docs/ai/evals/samples/` once the first Boost batch is written (no orders yet on 30 Nov).
+- [done: AGENT 1, 2026-11-30] Events: Manchester Marathon verified (official site), Manchester Christmas Markets 2026 added, `MIN_DAYS_LEFT` = 14 (no new event posts in the last 2 weeks of an event).
+- [ ] (AGENT 2) Event posts after the event: when an event fact's end date has passed, either refresh the post with next year's verified date or mark it noindex and drop it from the sitemap, so stale event pages do not pile up (research-log #16). Event ids are in the facts (F900+).
 - [ ] (Eli) Verify bookhomes.co.uk in Bing Webmaster Tools and add `BING_WEBMASTER_API_KEY` (keyword data + AI Performance citations). Optional: `KEYWORDS_PROVIDER` / `KEYWORDS_API_KEY` (DataForSEO) for UK volumes.
 
 ## Design (AGENT 3)

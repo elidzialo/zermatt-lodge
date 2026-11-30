@@ -7,7 +7,8 @@ Run: `node --experimental-strip-types scripts/eval_boost.mjs` (no network). Reco
 - `queries.jsonl`: realistic guest searches across our areas (Liverpool, Manchester, Salford, Prestwich, London, Golders Green,
   Stamford Hill, Gateshead) and stay types, each with the guest need it should map to, or `BLOCK` for searches Boost must never
   target (community safety, junk). Add new queries as you find real ones; keep the old ones so scores stay comparable.
-  The first 119 were used to tune the clusters on 29 Nov 2026, so from run 2 add held-out queries and report them separately.
+  The first 119 (q*) were used to tune the clusters on 29 Nov 2026. Held-out queries (h*, `heldout: true`) are written before
+  scoring and reported separately (`heldout_accuracy`, gate 80%); once tuned on, add a fresh held-out set next run.
 - `samples/*.json`: posts with `expect` good or bad and their context (places, fact ids). Real writer output goes here once
   Boost runs (scrubbed, no host names), so the rubric is checked against real posts, not only our examples.
 

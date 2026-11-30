@@ -26,7 +26,15 @@ assert(P.eventsFor("liverpool", new Date("2027-01-05T00:00:00Z")).some((e) => e.
 assert(!liv.includes("tour-de-france-liverpool-2027"), "Tour de France is outside its 180 day lead in November");
 assert(P.eventsFor("liverpool", may27).some((e) => e.id === "tour-de-france-liverpool-2027"));
 assert(!P.eventsFor("liverpool", may27).some((e) => e.id === "grand-national-2027"), "past events drop out");
-assert(!P.eventsFor("manchester", nov).length, "status check events are not used by default");
+// status "check" events are never used by default (test with a fake check event)
+P.EVENTS.push({ id: "test-check", name: "Test check event", areas: ["gateshead"], start: "2027-01-10", end: "2027-01-10", venue: "x", lead_days: 400, status: "check", source: "https://example.org", checked: "2026-11-30", searches: ["a b", "c d"] });
+assert(!P.eventsFor("gateshead", nov).some((e) => e.id === "test-check"), "status check events are not used by default");
+assert(P.eventsFor("gateshead", nov, { includeCheck: true }).some((e) => e.id === "test-check"));
+P.EVENTS.pop();
+// an event ending within MIN_DAYS_LEFT days is no longer offered (review + drip would publish it too late)
+assert(P.eventsFor("manchester", new Date("2026-11-30T00:00:00Z")).some((e) => e.id === "manchester-christmas-markets-2026"));
+assert(!P.eventsFor("manchester", new Date("2026-12-12T00:00:00Z")).some((e) => e.id === "manchester-christmas-markets-2026"), "too close to the end");
+assert(P.intentCluster("where to stay for manchester christmas markets") === "events");
 assert(P.eventsFor("salford", nov, { includeCheck: true }).some((e) => e.id === "manchester-marathon-2027"), "child area gets parent events");
 assert(P.eventsFor("golders green", nov).some((e) => e.id === "london-marathon-2027"));
 assert(P.eventCandidates("gateshead", new Date("2027-06-01T00:00:00Z")).every((c) => c.sources[0] === "events"));

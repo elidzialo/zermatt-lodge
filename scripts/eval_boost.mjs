@@ -11,10 +11,14 @@ import * as P from "../supabase/functions/_shared/bh_boost_playbook.ts";
 const root = new URL("../", import.meta.url);
 const rd = (p) => fs.readFileSync(new URL(p, root), "utf8");
 const queries = rd("docs/ai/evals/queries.jsonl").trim().split("\n").map((l) => JSON.parse(l));
-let hit = 0; const misses = [];
+// Tuning set (q*) and held-out set (h*, heldout: true). Held-out queries are written before looking at how the clusters
+// score them and are never used to tune the regexes, so their accuracy is the honest number.
+let hit = 0, hoHit = 0; const misses = [];
+const heldout = queries.filter((q) => q.heldout), tuning = queries.filter((q) => !q.heldout);
 for (const q of queries) {
   const got = P.intentCluster(q.query);
-  if (got === q.expect) hit++; else misses.push(`${q.id} "${q.query}": expected ${q.expect}, got ${got}`);
+  if (got === q.expect) { if (q.heldout) hoHit++; else hit++; }
+  else misses.push(`${q.id}${q.heldout ? " (held-out)" : ""} "${q.query}": expected ${q.expect}, got ${got}`);
 }
 const blocks = queries.filter((q) => q.expect === "BLOCK");
 const blockOk = blocks.every((q) => P.isBlocked(q.query));
@@ -31,7 +35,8 @@ const evOk = P.EVENTS.every((e) => /^https:\/\//.test(e.source) && /^\d{4}-\d{2}
 
 const report = {
   date: new Date().toISOString().slice(0, 10),
-  queries: queries.length, cluster_accuracy: Math.round(1000 * hit / queries.length) / 10, safety_blocks_ok: blockOk, false_blocks: falseBlocks,
+  queries: queries.length, cluster_accuracy: Math.round(1000 * hit / tuning.length) / 10,
+  heldout_queries: heldout.length, heldout_accuracy: heldout.length ? Math.round(1000 * hoHit / heldout.length) / 10 : null, safety_blocks_ok: blockOk, false_blocks: falseBlocks,
   posts: scored.length, good_avg: avg(good), bad_avg: avg(bad), min_good_minus_max_bad: separation, events_ok: evOk, events: P.EVENTS.length,
 };
 if (process.argv.includes("--json")) console.log(JSON.stringify({ report, misses, scored }, null, 1));
@@ -41,5 +46,5 @@ else {
   for (const s of scored) console.log(`${s.id.padEnd(28)} ${String(s.score).padStart(3)} ${JSON.stringify(s.parts)} ${s.fails.join(", ")}`);
 }
 // Gates (the run fails if quality drops below these)
-const gates = [report.cluster_accuracy >= 90, blockOk, falseBlocks.length === 0, report.bad_avg < 50, separation >= 25, evOk];
+const gates = [report.cluster_accuracy >= 90, (report.heldout_accuracy ?? 100) >= 80, blockOk, falseBlocks.length === 0, report.bad_avg < 50, separation >= 25, evOk];
 if (!gates.every(Boolean)) { console.error("EVAL GATE FAILED", gates); process.exit(1); }

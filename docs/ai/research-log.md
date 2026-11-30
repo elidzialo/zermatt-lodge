@@ -3,6 +3,21 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 30 Nov 2026 (run 2)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 15 | Google Search Central changelog, https://developers.google.com/search/updates#clarifying-that-spam-policies-apply-to-generative-ai-responses-in-google-search (May 2026, read via https://www.seroundtable.com/google-spam-policies-apply-ai-responses-41331.html and https://ppc.land/google-spam-policies-now-officially-cover-ai-overviews-and-ai-mode-in-search) | Spam policies now say they apply to generative AI responses in Search; spam includes "attempting to manipulate generative AI responses". No new rules: scaled content, doorway abuse, cloaking still apply. | Confirms our line: no AI-only tricks, no hidden instructions, no variant pages. Nothing to build; keeps the myths list. Recheck the official page text next run (read through two reports this time). |
+| 16 | GSQi, August 2026 Google spam update case studies, https://gsqi.com/marketing-blog/august-2026-google-spam-update-case-studies/ (31 Aug 2026; update ran 18 to 21 Aug 2026 per Google) | Third-party cases: sites with mostly programmatic or AI-written pages lost large parts of their search and AI Overview visibility. | Boost at scale (30 to 90 posts per listing, many listings per town) is exactly this risk. Keep the cross-listing dedupe, plan fewer posts when facts are thin. New: event posts stop being offered 14 days before an event ends (`MIN_DAYS_LEFT`), and backlog item for AGENT 2 to refresh or noindex event posts after the event, so stale pages do not pile up. |
+| 17 | Google, 3 new ways to plan and book travel in Search, https://blog.google/products-and-platforms/products/search/book-travel-ai-mode/ (27 Aug 2026) | AI Mode hotel booking rolled out in the US in English with big hotel and OTA partners; flight tracking outside the EEA. Holiday lets and short stays are not mentioned. | Never tell hosts Boost gets them "booked in Google AI Mode". Boost posts aim at the planning questions AI Mode answers with web links (area, events, practical needs). No change to code. |
+| 18 | SALT.agency, Which page types are cited most by AI in travel, https://salt.agency/blog/travel-sector-ai-visibility-data-study/ (3 Jan 2026) | Agency sample (2,279 AI Overview and 1,483 ChatGPT cited URLs, no query count, no dates): about 73% of citations went to landing pages, about 23% to blogs, and most cited pages sat one or two folders from the root. Citation counts only. | Weak evidence but consistent with our URL plan: posts live under the listing (`/<listing>/guide/<topic>`, two levels) and read like a focused landing page for one need, not a long blog. No change; do not quote these numbers to hosts. |
+| 19 | adidas Manchester Marathon (official), https://www.manchestermarathon.co.uk/news/how-to-get-a-place-in-the-2027-adidas-manchester-marathon/ (modified 27 Oct 2026) | "Sunday 18 April 2027", event at capacity (charity places only). | `manchester-marathon-2027` moved from `check` to `verified` with the official source. |
+| 20 | Visit Manchester, What's On This Christmas, https://www.visitmanchester.com/whats-on/whats-on-this-christmas-in-manchester/ and Manchester's Finest (11 Sep 2026) | Christmas Markets Friday 6 November to Tuesday 22 December 2026; Albert Square and Cathedral Gardens until Sunday 3 January 2027. | Added `manchester-christmas-markets-2026` (verified, lead 75 days). With `MIN_DAYS_LEFT` it drops out of new plans from 9 Dec. |
+| 21 | Visit Liverpool, Top events, https://www.visitliverpool.com/whats-on-in-liverpool/top-events/ (no page date) | Cards show On the Waterfront 2027 from 17 June and Artistic Gymnastics British Championships 2027 from 18 March, without venue or end date. | Not added: no end date or venue on a primary page. Check the organisers next run. |
+| 22 | SaveMyExams, Liverpool school holidays 2026 to 2027 (no page date; read as an extracted summary) | Spring half term 15 to 19 Feb 2027, Easter 26 Mar to 9 Apr 2027, May half term 31 May to 4 Jun 2027. Academies may differ. | Not used as facts (secondary, unverified). Matches the calendar pattern our `SEASONS` already use. Use the Liverpool City Council page next time if dates are ever stated in a post. |
+
+Searches this run: 8 (Search Central news, Manchester Marathon, Manchester Christmas Markets, Liverpool term dates, AI Mode travel, spam policy and AI pages, Liverpool events 2027, AI citations in travel). Google Trends still not readable from here.
+
 ## 29 Nov 2026 (run 1)
 
 | # | Source (date on page) | Finding | What we change |
@@ -33,4 +48,5 @@ summer), not volumes.
 - Chunking pages into tiny pieces "for AI". Google rejects it.
 - Many pages for every wording of a search. This is the scaled content abuse pattern.
 - Guaranteed AI citations or rankings. Bing itself calls Citation Share observational.
-- Hidden text or instructions for AI crawlers. Spam and prompt injection; never.
+- Hidden text or instructions for AI crawlers. Spam and prompt injection; never. Google's spam policies now say so for AI answers too (#15).
+- "Boost gets you booked inside Google AI Mode." AI Mode booking is US hotels with partner feeds only (#17).
