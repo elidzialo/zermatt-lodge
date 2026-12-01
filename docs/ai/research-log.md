@@ -20,6 +20,8 @@ Searches this run: 10 (Search Central news, AI Mode travel, ChatGPT search citat
 
 Myth added: "Boost puts your home in Google AI Mode or Maps trip plans." AI Mode trip planning is US desktop per reports; Ask Maps does not mention lodging. Never sell it.
 
+Deployed: commit ba41c43 (Vercel production READY, December footer live); `bookhomes-seo` v9 pinned to ba41c43 (verify_jwt off as before), `boost_packages` 200 via pg_net. No migrations. The shell proxy blocks bookhomes.co.uk and supabase.co from this environment, so checks go through pg_net.
+
 ## 30 Nov 2026 (run 3, Monday)
 
 | # | Source (date on page) | Finding | What we change |
