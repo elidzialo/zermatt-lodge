@@ -70,3 +70,7 @@ Shipped:
   sitemap, the listing's guide links and FAQ (`eventEnds`, `staleEventItems`, tests).
 - "How this guide was made" line on Boost posts only (true while admins approve every batch).
 - Backlog: host portal Boost entry point and "Updated" date were already live; marked done.
+
+Deployed: f4c0dd2 (Vercel production READY); `bookhomes-seo` v10 pinned to f4c0dd2 (verify_jwt off as before):
+`public_pages` 200 (returns `made_with_ai`), `boost_packages` 200. No migrations. Next: host post preview/edit before
+publish (approval option), refresh of event posts with next year's verified dates, AI cost caps per order.
