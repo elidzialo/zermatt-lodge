@@ -18,6 +18,8 @@ Searches this run: 9 web searches plus page reads (Search Status Dashboard, Wimb
 
 Keyword engine: fresh held-out set h119 to h158 (40 queries, written before scoring, more London, Gateshead, Salford and trade wording): 77.5% before tuning (9 misses: Wimbledon, Chelsea and Tatton flower shows, "walkable", "X or Y which is better to stay", "6 weeks", "beatles places to visit", welders, "quiet part of"). Fixed in `CLUSTERS` with tests; "two weeks" stays a holiday, 4+ weeks counts as a long stay.
 
+Deployed: commit d0b11bf (Vercel production READY); `bookhomes-seo` v11 pinned to d0b11bf (verify_jwt off as before), `boost_packages` 200 via pg_net. No migrations.
+
 Writer A/B (WRITER_NOTES in the write prompt): prepared 3 fictional listings (Liverpool work crew, Fulham for Chelsea Flower Show, Gateshead family) and tried to run them through Vercel AI Gateway; the gateway refused the credential (401, nothing billed). Still blocked until an API key or gateway access is available to the agents. Prompt unchanged.
 
 ## 1 Dec 2026 (run 4, Tuesday)
