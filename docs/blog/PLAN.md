@@ -50,7 +50,7 @@ Columns: # | month | cat | target keyword | working title | status
 |---|---|---|---|---|---|
 | 1 | Dec | hosting | making tax digital holiday let | Making Tax Digital for holiday let hosts and landlords | done 2026-11-30 making-tax-digital-holiday-let-hosts |
 | 2 | Dec | ai | google vacation rentals listing | How to get your holiday let on Google vacation rentals | done 2026-11-30 get-holiday-let-on-google-vacation-rentals |
-| 3 | Dec | hosting | holiday let tax return self assessment | Holiday let income on your Self Assessment return: a plain guide | todo |
+| 3 | Dec | hosting | holiday let tax return self assessment | Holiday let income on your Self Assessment return: a plain guide | done 2026-12-01 holiday-let-self-assessment-tax-return |
 | 4 | Dec | hosting | furnished holiday lettings abolished | Furnished holiday lettings rules after April 2025: what changed for hosts | todo |
 | 5 | Dec | guests | newcastle gateshead christmas market | Christmas in Newcastle and Gateshead: markets and a whole-home base | todo |
 | 6 | Dec | hosting | holiday let expenses allowable | Which holiday let costs can you claim? Allowable expenses explained | todo |
