@@ -61,3 +61,5 @@ Backlog:
 - 71 guide titles of 61 to 69 characters: seo_title where the cut is clean.
 - Host and AI-search guides still show the Zermatt Lodge side card; a host-side card would fit better.
 - Bolton and Bury guides point to the Manchester hub (Prestwich is the nearest live area); revisit when homes go live there.
+
+Deployed 9f101da: Vercel READY; live /guides/stockport-visitor-guide checked (200, Manchester labels, nearby-home card, hub CTA, phone bar, new title, valid JSON-LD); the new hero photo resolves through Vercel image resizing.
