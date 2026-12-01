@@ -1,5 +1,6 @@
 ---
 title: "Visiting Fairfield General Hospital, Bury: Parking, Buses and Where to Stay"
+seo_title: "Visiting Fairfield General Hospital, Bury: Parking"
 meta_description: "Visiting someone at Fairfield General Hospital in Bury? Address, buses from Bury Interchange, parking charges and free parking rules, and whole homes nearby in Prestwich."
 slug: fairfield-general-hospital-bury-visitor-stay
 h1: "Fairfield General Hospital, Bury: A Guide for Visiting Families"

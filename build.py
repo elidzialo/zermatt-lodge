@@ -156,6 +156,114 @@ def strip_empty_faq(h):
     """Drop the FAQ section when a page has no questions (no empty heading, no empty FAQPage)."""
     return re.sub(r'\s*<section class="wrap sec" aria-labelledby="faqH">.*?</section>', "", h, count=1, flags=re.S)
 
+# ---- Region-aware guide chrome (optimiser, 1 Dec 2026). The template is written for Liverpool (Zermatt Lodge photo,
+# "Liverpool guides" labels, Liverpool CTA). Greater Manchester guides get Manchester labels, a hero photo and side card
+# from a home listed in that area (rotated by slug among the top-ranked whole homes, so no one host gets every guide),
+# and a link to the area hub. Guides with no place focus (host, AI search, general work-stay topics) get neutral labels,
+# and host topics get a "list your home" call to action. Front matter `region: liverpool|manchester|general` overrides.
+_GM = r"\b(manchester|prestwich|salford|bolton|bury|stockport|wigan|oldham|rochdale|trafford|crumpsall|whitefield|heaton park|ramsbottom|dunham|bridgewater|mediacity|altrincham|cheetham)\b"
+_LV = r"\b(liverpool|anfield|aintree|merseyside|everton|wirral)\b"
+def guide_region(meta, body):
+    if meta.get("region") in ("liverpool", "manchester", "general"):
+        return meta["region"]
+    head = f'{meta["title"]} {meta["h1"]}'
+    gh, lh = len(re.findall(_GM, head, re.I)), len(re.findall(_LV, head, re.I))
+    if lh and not gh: return "liverpool"
+    if gh and not lh: return "manchester"
+    if gh and lh: return "general"
+    g, l = len(re.findall(_GM, body, re.I)), len(re.findall(_LV, body, re.I))
+    if g >= 3 and g > 2 * l: return "manchester"
+    if l >= 3 and l > 2 * g: return "liverpool"
+    return "general"
+
+def _gm_homes():
+    try:
+        L = json.load(open(os.path.join(ROOT, "data/listings.json"), encoding="utf-8"))["listings"]
+    except Exception:
+        return []
+    L = [dict(x) for x in L]
+    build_listings.page_paths(L)
+    return [x for x in build_listings.ranked(L) if "city-manchester" in build_listings.listing_tags(x)]
+GM_HOMES = _gm_homes()
+try:
+    _SCORES = {k: v.get("score", 0) for k, v in json.load(open(os.path.join(ROOT, "data/listing-tips.json"), encoding="utf-8"))["listings"].items()}
+except Exception:
+    _SCORES = {}
+_HUBS = [("prestwich", r"\b(prestwich|whitefield|heaton park)\b", "Prestwich"), ("salford", r"\b(salford|mediacity|ordsall)\b", "Salford")]
+
+def gm_pick(slug, head):
+    """(home, hub_url, hub_name, hub_count) for a Greater Manchester guide, or None. The area hub is the one the guide's
+    slug or title names (Prestwich, Salford), else Manchester as a whole."""
+    if not GM_HOMES:
+        return None
+    hub, name, pool = "manchester", "Manchester", GM_HOMES
+    for h in _HUBS:
+        if re.search(h[1], slug.replace("-", " ") + " " + head, re.I):
+            sub = [x for x in GM_HOMES if f"city-{h[0]}" in build_listings.listing_tags(x)]
+            if len(sub) >= 2:
+                hub, name, pool = h[0], h[2], sub
+            break
+    cands = [x for x in pool if x.get("property_type") in ("house", "flat") and len(x.get("photos") or []) >= 5
+             and _SCORES.get(str(x["id"]), 0) >= 60]  # listing quality score (scripts/listing_quality.py)
+    if re.search(r"kosher|shabbat|chanukah|pesach|simcha|jewish", slug):
+        kos = lambda xs: [x for x in xs if {"kosher-kitchen", "shabbat-friendly"} & set(build_listings.listing_tags(x)) and x.get("photos") and _SCORES.get(str(x["id"]), 0) >= 60]
+        cands = kos(cands) or kos(GM_HOMES) or cands
+    cands = cands[:6] or pool[:6]
+    home = cands[int(hashlib.md5(slug.encode()).hexdigest(), 16) % len(cands)]
+    return home, f"/stays-in/{hub}", name, len(pool)
+
+HOST_CLUSTERS = ("hosts", "ai-search")
+_HOST_CTA = ('<aside class="cta-band" aria-label="List your home on Book Homes">\n          <div>\n            <h2 class="serif">Host a home in the UK?</h2>\n'
+             '            <p>List it on Book Homes and take bookings direct, with your own prices and calendar.</p>\n          </div>\n'
+             '          <div class="cta-acts"><a class="btn amber" href="/become-a-host">List your home</a><a class="btn ghost" href="/hosts">How hosting works</a></div>\n        </aside>')
+
+def _mbar(out, title, sub, href, btn):
+    """Phone booking bar at the foot of a guide."""
+    bar = (f'<div class="mbar">\n  <div><b>{title}</b><span>{sub}</span></div>\n  <div class="r">\n'
+           f'    <a class="btn" href="{href}">{btn}</a>\n  </div>\n</div>')
+    return re.sub(r'<div class="mbar">.*?\n</div>', lambda m: bar, out, count=1, flags=re.S)
+
+def regionalise(out, region, slug, head):
+    if region == "liverpool":
+        return out
+    out = (out.replace('<li><a href="/guides">Liverpool guides</a></li>', '<li><a href="/guides">Guides</a></li>', 1)
+              .replace("By <b>Book Homes</b>, Liverpool guides", "By <b>Book Homes</b>, " + ("Manchester guides" if region == "manchester" else "stay and hosting guides"), 1)
+              .replace(">Related Liverpool guides<", ">Related guides<", 1))
+    if topics.get(slug, {}).get("cluster") in HOST_CLUSTERS:
+        out = re.sub(r'<aside class="cta-band".*?</aside>', lambda m: _HOST_CTA, out, count=1, flags=re.S)
+        out = _mbar(out, "Host on Book Homes", "Your prices, your calendar", "/become-a-host", "List your home")
+    if region != "manchester":
+        return out
+    pick = gm_pick(slug, head)
+    if not pick:
+        return out
+    h, hub, hub_name, n = pick
+    title, url = esc(h["title"]), build_listings.listing_url(h)
+    where = esc(build_listings.area_name(h) or h.get("city") or hub_name)
+    ph = h["photos"][0]["url"]
+    small = esc(build_listings.img(ph, 720))
+    facts = [f'Sleeps {h["max_guests"]}' if h.get("max_guests") else "",
+             build_listings.plural(h["bedrooms"], "bedroom") if h.get("bedrooms") else "",
+             build_listings.plural(h["baths"], "bathroom") if h.get("baths") else ""]
+    facts = " · ".join(f for f in facts if f)
+    price = f'<p class="sub">From {build_listings.money(h["from_price"])} a night, total price shown before you book</p>' if h.get("from_price") else ""
+    card = (f'<aside class="aside" aria-labelledby="stayH">\n        <div class="card">\n'
+            f'          <div class="thumb"><img src="{small}" alt="{title}, a home on Book Homes in {where}" width="720" height="405" loading="lazy" decoding="async"></div>\n'
+            f'          <div class="in">\n            <span class="badge">Book direct with the host</span>\n'
+            f'            <h2 class="serif" id="stayH">{title}</h2>\n            <p class="sub">{where}{" · " + facts if facts else ""}</p>\n            {price}\n'
+            f'            <a class="btn block" href="{url}" style="margin-top:16px">See this home</a>\n'
+            f'            <p class="note"><a href="{hub}">See all {build_listings.plural(n, "home")} in {esc(hub_name)}</a></p>\n'
+            f'            <p class="note">Questions? Email <a href="mailto:cs@zugati.co.uk">cs@zugati.co.uk</a></p>\n          </div>\n        </div>\n      </aside>')
+    out = re.sub(r'<aside class="aside" aria-labelledby="stayH">.*?</aside>', lambda m: card, out, count=1, flags=re.S)
+    if topics.get(slug, {}).get("cluster") not in HOST_CLUSTERS:
+        out = _mbar(out, f"Homes in {esc(hub_name)}", f"{build_listings.plural(n, 'home')} · book direct", hub, "See homes")
+    if topics.get(slug, {}).get("cluster") not in HOST_CLUSTERS:
+        cta = (f'<aside class="cta-band" aria-label="Homes in {esc(hub_name)}">\n          <div>\n            <h2 class="serif">Need a place to stay in {esc(hub_name)}?</h2>\n'
+               f'            <p>{build_listings.plural(n, "home")} listed on Book Homes, booked direct with the host. Total prices, no booking fees.</p>\n          </div>\n'
+               f'          <div class="cta-acts"><a class="btn amber" href="{hub}">See homes in {esc(hub_name)}</a><a class="btn ghost" href="/contractors">Work crew stays</a></div>\n        </aside>')
+        out = re.sub(r'<aside class="cta-band".*?</aside>', lambda m: cta, out, count=1, flags=re.S)
+    return out
+
 urls = [f"{DOMAIN}/", f"{DOMAIN}/guides"]
 for slug, (meta, body) in pages.items():
     body = body.replace("](/#book)", "](/zermatt-lodge#book)").replace("](/stays/kosher)", "](/kosher-homes)").replace("](/stays)", "](/)")
@@ -168,6 +276,14 @@ for slug, (meta, body) in pages.items():
     canon = f"{DOMAIN}/guides/{slug}"
     photo = PHOTOS[int(hashlib.md5(slug.encode()).hexdigest(), 16) % len(PHOTOS)]
     hero = CDN + photo
+    hero_ss, hero_alt = hero_srcset(photo), PHOTO_ALT.get(photo, "Zermatt Lodge, Liverpool")
+    region = guide_region(meta, body)
+    _gp = gm_pick(slug, meta["title"] + " " + meta["h1"]) if region == "manchester" else None
+    if _gp and build_listings.SUPA_IMG.match(_gp[0]["photos"][0]["url"]):
+        _u = _gp[0]["photos"][0]["url"]
+        hero = DOMAIN + build_listings.img(_u, 1600)
+        hero_ss = build_listings.srcset(_u, (480, 720, 1080, 1600))
+        hero_alt = f'{_gp[0]["title"]}, a home on Book Homes in {build_listings.area_name(_gp[0]) or _gp[0].get("city") or _gp[2]}'
     schema = {"@context": "https://schema.org", "@graph": [
         {"@type": "Article", "headline": meta["h1"], "description": meta["meta_description"], "image": hero,
          "dateModified": str(meta.get("last_updated")), "mainEntityOfPage": canon,
@@ -185,8 +301,8 @@ for slug, (meta, body) in pages.items():
               .replace("{{H1}}", esc(meta["h1"]))
               .replace("{{BREADCRUMB}}", esc(meta["title"]))
               .replace("{{INTRO}}", esc(meta["meta_description"]))
-              .replace("{{HERO_SRCSET}}", hero_srcset(photo))
-              .replace("{{HERO_ALT}}", esc(PHOTO_ALT.get(photo, "Zermatt Lodge, Liverpool")))
+              .replace("{{HERO_SRCSET}}", hero_ss)
+              .replace("{{HERO_ALT}}", esc(hero_alt))
               .replace("{{HERO_IMAGE}}", hero)
               .replace("{{QUICK_ANSWER_HTML}}", quick_answer_html(meta, body_html))
               .replace("{{BODY_HTML}}", body_html)
@@ -196,6 +312,7 @@ for slug, (meta, body) in pages.items():
               .replace("{{SCHEMA_JSON}}", json.dumps(schema, ensure_ascii=False).replace("</", "<\\/")))
     if not faqs:
         out = strip_empty_faq(out)
+    out = regionalise(out, region, slug, meta["title"] + " " + meta["h1"])
     assert "{{" not in out, slug
     d = os.path.join(ROOT, "guides", slug); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(out)

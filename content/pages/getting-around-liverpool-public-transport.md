@@ -1,5 +1,6 @@
 ---
 title: "Getting Around Liverpool: Merseyrail, Contactless and Day Savers Explained"
+seo_title: "Getting Around Liverpool: Merseyrail and Day Savers"
 meta_description: "A plain guide to getting around Liverpool by train, bus, ferry and taxi: Merseyrail Day Saver prices, Tap and Go contactless, peak-time rules, buses under public control and tips for groups."
 slug: getting-around-liverpool-public-transport
 h1: "Getting Around Liverpool by Public Transport: A Visitor's Guide"

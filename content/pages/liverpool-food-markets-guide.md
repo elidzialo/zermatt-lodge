@@ -1,5 +1,6 @@
 ---
 title: "Liverpool Food Markets: Street Food Halls and Weekend Markets This Winter"
+seo_title: "Liverpool Food Markets and Street Food Halls: Winter"
 meta_description: "Where to eat and shop at Liverpool's food markets in winter 2026: Baltic Market, Duke Street Market, BOXPARK and the council's markets, including Lark Lane and Woolton dates in November and December."
 slug: liverpool-food-markets-guide
 h1: "Liverpool Food Markets: Where to Go This Winter"

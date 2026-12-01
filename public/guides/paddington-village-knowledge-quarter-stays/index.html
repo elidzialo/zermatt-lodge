@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Paddington Village and the Knowledge Quarter: Business and Contractor Stays</title>
+<title>Paddington Village and Knowledge Quarter Work Stays</title>
 <meta name="description" content="Visiting or working at Paddington Village in Liverpool&#x27;s Knowledge Quarter? What&#x27;s there, the HEMISPHERE lab build, Paddington South, and where teams can stay.">
 <link rel="canonical" href="https://bookhomes.co.uk/guides/paddington-village-knowledge-quarter-stays">
 <meta name="theme-color" content="#1f4d3a">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Book Homes">
-<meta property="og:title" content="Paddington Village and the Knowledge Quarter: Business and Contractor Stays">
+<meta property="og:title" content="Paddington Village and Knowledge Quarter Work Stays">
 <meta property="og:description" content="Visiting or working at Paddington Village in Liverpool&#x27;s Knowledge Quarter? What&#x27;s there, the HEMISPHERE lab build, Paddington South, and where teams can stay.">
 <meta property="og:url" content="https://bookhomes.co.uk/guides/paddington-village-knowledge-quarter-stays">
 <meta property="og:image" content="https://assets.guesty.com/image/upload/w_1600,q_auto,f_auto/listing_images_s3/production/property-photos/37a2d888023082c29b1226d40db536d063d294d85294dec4/6ad9acf9b28235001aefaaed/c08747f9-8543-49-NzG8z">
@@ -25,7 +25,7 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
 <link rel="stylesheet" href="/assets/guide.css?v=39fbfe83">
 <link rel="stylesheet" href="/assets/bh-chrome.css?v=7bbfd03a">
-<script src="/assets/bh-track.js?v=942f5b52" defer></script>
+<script src="/assets/bh-track.js?v=c3531168" defer></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to main content</a>
@@ -162,7 +162,7 @@
           <div class="in">
             <span class="badge">Book direct - no service fees</span>
             <h2 class="serif" id="stayH">Stay at Zermatt Lodge</h2>
-            <p class="sub">Spacious, luxury 4-bed Liverpool house, about 15 minutes from the city centre by train</p>
+            <p class="sub">A spacious 4-bedroom house in Liverpool for families, groups and work stays</p>
             <ul class="ticks">
               <li><svg aria-hidden="true"><use href="/assets/icons.svg#i-users"/></svg>Sleeps 7 · 4 bedrooms · 2 bathrooms</li>
               <li><svg aria-hidden="true"><use href="/assets/icons.svg#i-pool"/></svg>Games room with pool table</li>
@@ -243,6 +243,7 @@
   function iso(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function addDays(s, n){ var p = s.split("-").map(Number), d = new Date(p[0], p[1] - 1, p[2]); d.setDate(d.getDate() + n); return iso(d); }
   var ci = document.getElementById("gCi"), co = document.getElementById("gCo"), gs = document.getElementById("gGs");
+  if (!ci || !co || !gs) return;  // guides without the Zermatt Lodge date form (Manchester guides show a nearby home instead)
   var today = iso(new Date());
   ci.min = today; co.min = addDays(today, 1);
   ci.addEventListener("change", function(){

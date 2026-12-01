@@ -1,5 +1,6 @@
 ---
 title: "Liverpool Philharmonic Hall: Visitor Guide and Christmas 2026 Concerts"
+seo_title: "Liverpool Philharmonic Hall: Christmas 2026 Concerts"
 meta_description: "Planning a night at Liverpool Philharmonic Hall? History, the Music Room, Spirit of Christmas 2026 dates, practical tips and a group house to stay in."
 slug: liverpool-philharmonic-hall-guide
 h1: "Liverpool Philharmonic Hall: A Visitor Guide"

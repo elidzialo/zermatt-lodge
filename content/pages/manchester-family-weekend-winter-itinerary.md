@@ -1,5 +1,6 @@
 ---
 title: "A Winter Family Weekend in Manchester: A 2-Day Plan for December to February"
+seo_title: "Winter Family Weekend in Manchester: A 2-Day Plan"
 meta_description: "A simple two-day winter itinerary for families in Greater Manchester, with a wet-weather plan, free museums, a park or garden morning, a show, and tips on trams, parking and where to stay."
 slug: manchester-family-weekend-winter-itinerary
 h1: "A Winter Family Weekend in Manchester: 2-Day Plan"

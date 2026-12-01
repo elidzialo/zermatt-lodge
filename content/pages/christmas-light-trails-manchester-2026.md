@@ -1,5 +1,6 @@
 ---
 title: "Christmas Light Trails Around Manchester 2026: Dates and Where to Stay"
+seo_title: "Christmas Light Trails Around Manchester 2026"
 meta_description: "Christmas light trails around Manchester in 2026: Northern Lights at Heaton Park, Christmas at Dunham Massey, RHS Glow at Bridgewater and more, with dates, prices from and family homes nearby."
 slug: christmas-light-trails-manchester-2026
 h1: "Christmas Light Trails Around Manchester 2026: Dates, Prices and Where to Stay"

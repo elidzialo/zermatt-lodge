@@ -1,5 +1,6 @@
 ---
 title: "RHS Garden Bridgewater in Winter: Opening Times, Tickets and Getting There"
+seo_title: "RHS Garden Bridgewater in Winter: Times and Tickets"
 meta_description: "Visiting RHS Garden Bridgewater in Worsley, Salford: winter opening times for 2026 to 2027, ticket prices, car-free discount, RHS Glow dates and family homes nearby."
 slug: rhs-garden-bridgewater-visitor-guide
 h1: "RHS Garden Bridgewater: A Winter Visitor Guide"

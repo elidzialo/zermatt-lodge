@@ -1,5 +1,6 @@
 ---
 title: "Staying for a Simcha in Liverpool or Manchester: Houses for Big Families"
+seo_title: "Simcha Accommodation in Liverpool and Manchester"
 meta_description: "Coming to a bar mitzvah, wedding or simcha in Liverpool or Manchester? Where to stay, walking distance, kosher food, travel and houses for big families."
 slug: kosher-family-simcha-accommodation-liverpool
 h1: "Staying for a Simcha in Liverpool or Manchester: Where Big Families Can Stay"

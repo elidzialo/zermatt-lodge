@@ -1,5 +1,6 @@
 ---
 title: "Paddington Village and the Knowledge Quarter: Business and Contractor Stays"
+seo_title: "Paddington Village and Knowledge Quarter Work Stays"
 meta_description: "Visiting or working at Paddington Village in Liverpool's Knowledge Quarter? What's there, the HEMISPHERE lab build, Paddington South, and where teams can stay."
 slug: paddington-village-knowledge-quarter-stays
 h1: "Visiting Liverpool's Knowledge Quarter for Work: Paddington Village Guide"

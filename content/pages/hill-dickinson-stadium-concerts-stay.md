@@ -1,5 +1,6 @@
 ---
 title: "Concerts at Hill Dickinson Stadium: What's Confirmed and Where to Stay"
+seo_title: "Hill Dickinson Stadium Concerts: What's Confirmed"
 meta_description: "Are there concerts at Everton's Hill Dickinson Stadium? What's confirmed for 2027 and 2028, how to get there by train and shuttle bus, and where to stay."
 slug: hill-dickinson-stadium-concerts-stay
 h1: "Concerts and Big Events at Everton's Hill Dickinson Stadium: Travel and Stays"

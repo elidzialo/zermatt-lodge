@@ -1,5 +1,6 @@
 ---
 title: "Dunham Massey in Winter: Deer Park, Christmas Trail, Prices and Getting There"
+seo_title: "Dunham Massey in Winter: Deer Park and Christmas Trail"
 meta_description: "Visiting Dunham Massey near Altrincham this winter: park, garden and house opening times, 2026 prices, the Christmas after-dark trail, dogs, the 280 bus and family homes nearby."
 slug: dunham-massey-visitor-guide
 h1: "Dunham Massey: A Winter Visitor Guide"

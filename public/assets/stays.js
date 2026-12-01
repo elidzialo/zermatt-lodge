@@ -283,6 +283,7 @@ function render(){
   $$(".fcount").forEach(function(x){ x.textContent = fc; x.hidden = !fc; });
   paintSearch();
   if (S.map) drawMap(v);
+  if (searchPending && !loading) trackSearch(v.length);
 }
 function resetAll(){
   S.tag = ""; S.forKey = ""; S.where = ""; S.ci = S.co = null; S.flex = null; S.adults = S.children = S.infants = S.pets = 0; S.results = null;
@@ -417,7 +418,17 @@ function closeSearch(){
   paintSearch();
   if (lastFocus && lastFocus.focus && !mqDesk.matches) lastFocus.focus({preventScroll: true});
 }
+/* search analytics: one event per search once results are shown (place typed, trip shape, result count; no personal data) */
+var searchPending = 0;
+window.BH_SEARCH_JS = 1;
+function trackSearch(n){
+  searchPending = 0;
+  if (!window.bhTrack) return;
+  var nights = S.ci && S.co ? Math.round((parse(S.co) - parse(S.ci)) / 864e5) : 0;
+  try { window.bhTrack("search", {page: location.pathname, where: (S.where || "").toLowerCase().slice(0, 40), nights: nights, flex: S.flex && S.flex.kind ? S.flex.kind : "", guests: (S.adults || 0) + (S.children || 0), pets: S.pets ? 1 : 0, results: n, filters: filterCount()}); } catch (e) {}
+}
 function runSearch(){
+  searchPending = 1;
   closeSearch(); pushUrl();
   if (S.ci && S.co) search(); else if (S.flex && S.flex.kind) flexSearch(); else { S.results = null; render(); }
   if (!mqDesk.matches) window.scrollTo({top: 0, behavior: reduce ? "auto" : "smooth"});

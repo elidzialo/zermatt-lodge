@@ -1,5 +1,6 @@
 ---
 title: "Stockport Visitor Guide: Air Raid Shelters, Hat Works, Market and the Plaza"
+seo_title: "Stockport Visitor Guide: Air Raid Shelters and Hat Works"
 meta_description: "A day in Stockport, Greater Manchester: trains from Piccadilly, Hat Works, the Air Raid Shelters, Staircase House, Bramall Hall, the market and the Plaza, with opening days and homes nearby."
 slug: stockport-visitor-guide
 h1: "Stockport: A Practical Visitor Guide"

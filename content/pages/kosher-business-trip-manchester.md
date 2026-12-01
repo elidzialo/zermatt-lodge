@@ -1,5 +1,6 @@
 ---
 title: "A Kosher Business Trip to Manchester: Food, Meetings and Where to Stay"
+seo_title: "Kosher Business Trip to Manchester: Food and Stays"
 meta_description: "Keeping kosher on a work trip to Manchester or Salford? How to use the Manchester Beth Din licensee list, ask for sealed meals at conferences, and book a home with a host-declared kosher kitchen."
 slug: kosher-business-trip-manchester
 h1: "Keeping Kosher on a Business Trip to Manchester"

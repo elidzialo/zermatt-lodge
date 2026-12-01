@@ -99,6 +99,7 @@
   var lastSearch = 0;
   function searched() {
     var now = Date.now();
+    if (window.BH_SEARCH_JS) return;  // stays.js sends its own search event with the result count
     if (now - lastSearch < 1500) return;  // one event per search
     lastSearch = now;
     track("search", { page: loc.pathname });

@@ -1,5 +1,6 @@
 ---
 title: "Visiting the Royal Liverpool University Hospital: Parking, Travel and Stays"
+seo_title: "Royal Liverpool University Hospital: Parking and Stays"
 meta_description: "Visiting someone at the Royal Liverpool University Hospital? Car parks and charges, Blue Badge drop-off, the nearest stations and where families can stay."
 slug: accommodation-near-royal-liverpool-university-hospital
 h1: "Visiting the Royal Liverpool University Hospital: A Practical Guide for Families"

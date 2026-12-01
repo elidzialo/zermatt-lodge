@@ -1,5 +1,6 @@
 ---
 title: "Chester Day Trip from Liverpool: Christmas Market and Zoo Lanterns 2026"
+seo_title: "Chester Day Trip from Liverpool: Christmas 2026"
 meta_description: "Plan a winter day trip to Chester from Liverpool: Chester Christmas Market (18 Nov to 22 Dec 2026), Chester Zoo's Lanterns and Light (13 Nov 2026 to 3 Jan 2027), the Rows and the city walls, by Merseyrail."
 slug: chester-day-trip-from-liverpool
 h1: "A Winter Day Trip to Chester from Liverpool"

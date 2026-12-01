@@ -1,5 +1,6 @@
 ---
 title: "Christmas Shopping at Liverpool ONE 2026: Tree, Curling and Planning Tips"
+seo_title: "Christmas Shopping at Liverpool ONE 2026: Planning Tips"
 meta_description: "Planning a Christmas shopping trip to Liverpool ONE in 2026: the new 30-metre walk-through tree at Paradise Place, curling at Chavasse Park until 3 January 2027, Christmas Day closures and tips for groups."
 slug: liverpool-one-christmas-shopping-2026
 h1: "Liverpool ONE at Christmas 2026: What's On and How to Plan It"

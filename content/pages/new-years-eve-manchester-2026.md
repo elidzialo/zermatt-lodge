@@ -1,5 +1,6 @@
 ---
 title: "New Year's Eve in Manchester 2026: Fireworks, Family Plans and Where to Stay"
+seo_title: "New Year's Eve in Manchester 2026: Fireworks and Plans"
 meta_description: "Planning New Year's Eve 2026 in Manchester? What the city ran last year in St Peter's Square and Albert Square, what to check for 2026, family-friendly ideas and homes to stay in."
 slug: new-years-eve-manchester-2026
 h1: "New Year's Eve in Manchester, 2026"

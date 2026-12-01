@@ -1,5 +1,6 @@
 ---
 title: "Chinese New Year in Liverpool 2027: Dates, Chinatown and Where to Stay"
+seo_title: "Chinese New Year in Liverpool 2027: Dates and Chinatown"
 meta_description: "Lunar New Year 2027 is Saturday 6 February, the Year of the Goat. What usually happens in Liverpool's Chinatown, when the city celebration is likely, and where to stay."
 slug: chinese-new-year-liverpool-2027
 h1: "Chinese New Year in Liverpool 2027: What to Expect"

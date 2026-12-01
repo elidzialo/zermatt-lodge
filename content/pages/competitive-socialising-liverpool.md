@@ -1,5 +1,6 @@
 ---
 title: "Competitive Socialising in Liverpool: Crazy Golf, Darts, Bowling and More"
+seo_title: "Crazy Golf, Darts and Bowling in Liverpool for Groups"
 meta_description: "Crazy golf, darts, bowling and shuffleboard for groups in Liverpool: Junkyard Golf, Golf Fang, One Under, Boom Battle Bar, Flight Club, Roxy Ball Room, Pins and Gravity MAX."
 slug: competitive-socialising-liverpool
 h1: "Competitive Socialising in Liverpool: Where to Take a Group"

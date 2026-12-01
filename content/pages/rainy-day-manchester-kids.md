@@ -1,5 +1,6 @@
 ---
 title: "Rainy Day Ideas for Kids in Manchester: Free Museums and Indoor Days Out"
+seo_title: "Rainy Day Ideas for Kids in Manchester: Indoor Days Out"
 meta_description: "Wet day with children in Manchester? Free museums with dinosaurs and history, the National Football Museum, IWM North, Christmas opening dates, and family homes to come back to."
 slug: rainy-day-manchester-kids
 h1: "Rainy Day in Manchester with Kids: Indoor Ideas That Work"

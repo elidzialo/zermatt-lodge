@@ -1,5 +1,6 @@
 ---
 title: "Liverpool's Royal Court Theatre: Visitor Guide and The Scouse Nativity 2026"
+seo_title: "Royal Court Liverpool: The Scouse Nativity 2026"
 meta_description: "Going to Liverpool's Royal Court? The Scouse Nativity runs 6 November 2026 to 16 January 2027. Cabaret stalls, history, tips and a group house to stay in."
 slug: royal-court-liverpool-guide
 h1: "Liverpool's Royal Court Theatre: A Visitor Guide"

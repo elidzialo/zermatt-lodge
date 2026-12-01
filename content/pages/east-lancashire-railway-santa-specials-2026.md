@@ -1,5 +1,6 @@
 ---
 title: "East Lancashire Railway Santa Specials 2026: Dates, Prices and Where to Stay"
+seo_title: "East Lancashire Railway Santa Specials 2026: Dates"
 meta_description: "ELR Santa Specials 2026 from Bury Bolton Street: every date from 28 November to Christmas Eve, from-prices, what's included, the Heywood shuttle and homes nearby in Prestwich."
 slug: east-lancashire-railway-santa-specials-2026
 h1: "East Lancashire Railway Santa Specials 2026: A Family Planning Guide"

@@ -1,5 +1,6 @@
 ---
 title: "Strictly Come Dancing Live Tour 2027 in Liverpool: Dates and Where to Stay"
+seo_title: "Strictly Come Dancing Live Tour 2027 Liverpool: Dates"
 meta_description: "Strictly Come Dancing The Live Tour plays M&S Bank Arena Liverpool on 2 and 3 February 2027. Show times, tickets, getting there and a group house to stay in."
 slug: strictly-come-dancing-live-tour-liverpool-2027
 h1: "Strictly Come Dancing Live Tour 2027 in Liverpool"

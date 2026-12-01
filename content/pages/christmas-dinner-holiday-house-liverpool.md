@@ -1,5 +1,6 @@
 ---
 title: "Christmas Dinner in a Holiday House in Liverpool: A Practical Plan for 2026"
+seo_title: "Christmas Dinner in a Liverpool Holiday House: 2026 Plan"
 meta_description: "How to cook Christmas dinner in a self-catering house in Liverpool in 2026: shopping before the big shops close on Christmas Day, delivery slots, what to bring, an oven timetable and tips for a group of 7."
 slug: christmas-dinner-holiday-house-liverpool
 h1: "Cooking Christmas Dinner in a Holiday House: A Plan That Works"

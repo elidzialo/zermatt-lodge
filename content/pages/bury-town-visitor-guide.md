@@ -1,5 +1,6 @@
 ---
 title: "Bury Visitor Guide: Bury Market, the East Lancashire Railway and Museums"
+seo_title: "Bury Visitor Guide: Market, Railway and Museums"
 meta_description: "A day in Bury, Greater Manchester: Bury Market opening days, the East Lancashire Railway from Bolton Street, free museums, the tram from Manchester and homes to stay in nearby Prestwich."
 slug: bury-town-visitor-guide
 h1: "Bury: A Practical Visitor Guide"

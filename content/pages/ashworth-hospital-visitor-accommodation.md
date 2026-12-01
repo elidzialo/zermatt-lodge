@@ -1,5 +1,6 @@
 ---
 title: "Visiting Ashworth Hospital, Maghull: Booking, Security and Staying Nearby"
+seo_title: "Visiting Ashworth Hospital, Maghull: A Visitor Guide"
 meta_description: "Visiting someone at Ashworth Hospital in Maghull? Visiting hours, how to book, security checks, what not to bring, free parking and where families can stay."
 slug: ashworth-hospital-visitor-accommodation
 h1: "Visiting Ashworth Hospital: A Practical Guide for Families"

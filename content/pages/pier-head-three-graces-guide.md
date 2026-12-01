@@ -1,5 +1,6 @@
 ---
 title: "Pier Head and the Three Graces: A Visitor Guide to Liverpool's Waterfront"
+seo_title: "Pier Head and the Three Graces: Liverpool Waterfront"
 meta_description: "Visiting Liverpool's Pier Head? The Three Graces explained, the Royal Liver Building 360 tour, the Mersey Ferry, the free Museum of Liverpool and tips for a winter visit."
 slug: pier-head-three-graces-guide
 h1: "Pier Head and the Three Graces: What to See"

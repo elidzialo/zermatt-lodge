@@ -1,5 +1,6 @@
 ---
 title: "Serviced Accommodation in Manchester: Whole Homes for Work and Long Stays"
+seo_title: "Serviced Accommodation in Manchester: Whole Homes"
 meta_description: "Serviced accommodation in Manchester, Salford and Prestwich: whole homes with kitchens, parking and wifi for work trips, relocations and long stays. What to check before booking."
 slug: serviced-accommodation-manchester
 h1: "Serviced Accommodation in Manchester: Whole Homes for Work, Visits and Long Stays"

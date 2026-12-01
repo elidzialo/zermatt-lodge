@@ -1,5 +1,6 @@
 ---
 title: "The Everyman and Liverpool Playhouse: Visitor Guide and Christmas 2026 Shows"
+seo_title: "Everyman and Playhouse Liverpool: Christmas 2026 Shows"
 meta_description: "Everyman and Playhouse guide: Rock n Roll Panto Beauty and the Beast and Little Shop of Horrors for Christmas 2026, accessible shows, history and where to stay."
 slug: everyman-playhouse-liverpool-guide
 h1: "The Everyman and Liverpool Playhouse: A Visitor Guide"

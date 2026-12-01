@@ -1,5 +1,6 @@
 ---
 title: "Go-Karting in Liverpool for Groups: TeamSport, Gravity MAX and Race Formats"
+seo_title: "Go-Karting in Liverpool for Groups: Tracks and Formats"
 meta_description: "Planning go-karting in Liverpool for a group? TeamSport's multi-level electric track, ages and inside-leg rules, Grand Prix and combat kart formats, and e-karting at Gravity MAX."
 slug: go-karting-liverpool
 h1: "Go-Karting in Liverpool for Groups"

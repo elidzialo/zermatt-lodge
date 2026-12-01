@@ -1,5 +1,6 @@
 ---
 title: "Escape Rooms in Liverpool for Groups: Sizes, Ages and Booking for 6 to 7"
+seo_title: "Escape Rooms in Liverpool for Groups of 6 to 7"
 meta_description: "Booking an escape room in Liverpool for a group? Which venues to look at, why groups of 6 or 7 split across two rooms, versus games, age rules for teens and booking tips."
 slug: escape-rooms-liverpool-groups
 h1: "Escape Rooms in Liverpool for Groups"

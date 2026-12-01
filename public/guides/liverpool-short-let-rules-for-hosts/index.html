@@ -25,7 +25,7 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
 <link rel="stylesheet" href="/assets/guide.css?v=39fbfe83">
 <link rel="stylesheet" href="/assets/bh-chrome.css?v=7bbfd03a">
-<script src="/assets/bh-track.js?v=942f5b52" defer></script>
+<script src="/assets/bh-track.js?v=c3531168" defer></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to main content</a>
@@ -158,7 +158,7 @@
           <div class="in">
             <span class="badge">Book direct - no service fees</span>
             <h2 class="serif" id="stayH">Stay at Zermatt Lodge</h2>
-            <p class="sub">Spacious, luxury 4-bed Liverpool house, about 15 minutes from the city centre by train</p>
+            <p class="sub">A spacious 4-bedroom house in Liverpool for families, groups and work stays</p>
             <ul class="ticks">
               <li><svg aria-hidden="true"><use href="/assets/icons.svg#i-users"/></svg>Sleeps 7 · 4 bedrooms · 2 bathrooms</li>
               <li><svg aria-hidden="true"><use href="/assets/icons.svg#i-pool"/></svg>Games room with pool table</li>
@@ -239,6 +239,7 @@
   function iso(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function addDays(s, n){ var p = s.split("-").map(Number), d = new Date(p[0], p[1] - 1, p[2]); d.setDate(d.getDate() + n); return iso(d); }
   var ci = document.getElementById("gCi"), co = document.getElementById("gCo"), gs = document.getElementById("gGs");
+  if (!ci || !co || !gs) return;  // guides without the Zermatt Lodge date form (Manchester guides show a nearby home instead)
   var today = iso(new Date());
   ci.min = today; co.min = addDays(today, 1);
   ci.addEventListener("change", function(){

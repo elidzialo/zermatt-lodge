@@ -1,5 +1,6 @@
 ---
 title: "Winter Packing List for a Liverpool Holiday House: December to February"
+seo_title: "Winter Packing List for a Liverpool Holiday House"
 meta_description: "What to pack for a winter stay in a Liverpool holiday house: waterproofs and layers for the waterfront, match day and race day kit, kitchen extras, and things families and groups often forget."
 slug: winter-packing-list-liverpool-holiday-house
 h1: "What to Pack for a Winter Stay in a Liverpool Holiday House"

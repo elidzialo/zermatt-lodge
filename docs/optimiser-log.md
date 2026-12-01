@@ -9,6 +9,7 @@ Scores: scripts/listing_quality.py (out of 100), run by build.py, writes data/li
 | Date | Listings scored | Average |
 |---|---|---|
 | 2026-11-30 | 32 | 72.9 |
+| 2026-12-01 | 32 | 72.9 |
 
 ## 2026-11-30 (Mon, first run)
 
@@ -36,3 +37,27 @@ Backlog:
 - Manchester-area guides (e.g. Bolton) still say "Liverpool guides" in the visible breadcrumb, byline and "Related Liverpool guides", and the side card pushes Zermatt Lodge; should pick region-aware wording and a nearby home.
 
 Deployed b0dfcc7: Vercel READY; live spot-check of a new Prestwich listing page (200, index, canonical, VacationRental) and the Bolton guide (new title) OK.
+
+## 2026-12-01 (Tue)
+
+Data: no listing edits or approvals since 29 Nov, so data/listings.json is current (32 homes, average score 72.9). Last 14 days: 312 pageviews from 80 visitors, 66 listing views, 14 reserve clicks (11 on Zermatt Lodge), 4 bookings created, all now status cancelled, 1 crew enquiry, 1 message thread. Search events carried no detail, so search drop-off could not be read.
+
+Shipped:
+1. **Greater Manchester guides now sell Manchester homes.** 53 guides about Manchester, Prestwich, Salford, Bury, Bolton, Stockport and nearby showed a Zermatt Lodge photo as the hero, a "Need a place to stay in Liverpool?" banner, a Zermatt booking card and phone bar, and "Liverpool guides" labels. They now show a photo and card of a nearby home (top-ranked whole homes in the area hub with listing score 60+, rotated by slug; kosher topics get a kosher-friendly home), a "Need a place to stay in Prestwich/Salford/Manchester?" banner and phone bar linking to the area hub, and "Manchester guides" labels. Host and AI-search guides (26) get neutral labels and a "List your home" banner and bar instead of the Zermatt booking ask. Liverpool guides unchanged. Code: build.py guide_region/gm_pick/regionalise; front matter `region:` overrides.
+2. **Zermatt Lodge privacy.** Removed "about 15 minutes from the city centre by train" from the guide side card on every Liverpool guide (a travel time that helps locate the house). Now "A spacious 4-bedroom house in Liverpool for families, groups and work stays".
+3. **Search analytics.** The search event now records the place typed, nights, flexible mode, guest count, pets, active filters and the number of homes shown (no personal data), sent once results render (assets/stays.js trackSearch). Next runs can see zero-result searches.
+4. **Guide titles.** seo_title added for the 34 longest remaining guide titles (70 to 77 characters, now 45 to 56).
+
+Checked: built output on a local server at 390px and 1280px (Manchester, host and Liverpool guides, home, Zermatt Lodge, /stays-in/prestwich, /contractors, /long-term-lets, /hosts, /become-a-host): no sideways scroll, one h1, alt on all images, no JS errors; JSON-LD valid on every page; no broken internal links from guides; no em/en dashes added.
+
+Findings for Eli:
+- **Fazakerley in guides.** 73 guides name Fazakerley, several with slugs like getting-to-aintree-racecourse-from-fazakerley and liverpool-airport-to-fazakerley, and one says "If you're staying near the M57...". Together these hint where Zermatt Lodge is. Renaming slugs needs 301s and costs some ranking; decide whether to neutralise them.
+- Listings 15 and 42 still have "my-home-xxxxx" URLs from an old title. A descriptive URL plus a 301 would help; needs a slug change in the database.
+- All 4 bookings created in the last 14 days are status cancelled (likely unpaid checkouts). Worth a look at the checkout step (not mine to change).
+- Earlier findings stand: no calendar imports, duplicate listings 16/40 and 17/29, £199 placeholder prices, no reviews.
+
+Backlog:
+- Read the new search events next week: top places typed and zero-result searches.
+- 71 guide titles of 61 to 69 characters: seo_title where the cut is clean.
+- Host and AI-search guides still show the Zermatt Lodge side card; a host-side card would fit better.
+- Bolton and Bury guides point to the Manchester hub (Prestwich is the nearest live area); revisit when homes go live there.

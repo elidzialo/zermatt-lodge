@@ -1,5 +1,6 @@
 ---
 title: "University Open Days in Manchester and Salford: Where Families Can Stay"
+seo_title: "University Open Days in Manchester and Salford: Stays"
 meta_description: "Visiting the University of Manchester, Manchester Met or the University of Salford for an open day? Dates we could confirm, campus travel and parking, and whole homes for the family."
 slug: manchester-salford-university-open-day-stay
 h1: "Manchester and Salford University Visits: A Family Stay Guide"

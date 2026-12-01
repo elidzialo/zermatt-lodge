@@ -1,5 +1,6 @@
 ---
 title: "Salford Beyond the Quays: Ordsall Hall and Salford Museum and Art Gallery"
+seo_title: "Ordsall Hall and Salford Museum and Art Gallery Guide"
 meta_description: "Two free days out in Salford: Tudor Ordsall Hall by Exchange Quay tram stop, and Salford Museum and Art Gallery with its Victorian street, Lark Hill Place. Opening days, parking and homes nearby."
 slug: salford-ordsall-hall-and-salford-museum-guide
 h1: "Salford Beyond the Quays: Ordsall Hall and Salford Museum"
