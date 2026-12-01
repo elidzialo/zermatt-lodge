@@ -52,4 +52,24 @@ const ctx = { places: ["Sefton Park"], factIds: ["F1"] };
 const ok = { title: "Parking at a family house near Sefton Park", keyword: "parking", items: [{ q: "Is there parking?", a: "Yes, there is a driveway for 2 cars. ".repeat(10), facts: ["F1"] }] };
 assert.deepEqual(P.scorePost(ok, ctx).fails, []);
 assert(P.scorePost({ ...ok, intro: "Book now, guaranteed number one" }, ctx).score <= 40);
+// Results feedback (clusterLift): shrunk to the site rate, needs MIN_VIEWS, capped, BLOCK ignored, empty input is a no-op
+assert.deepEqual(P.clusterLift([]).lift, {});
+{
+  const rows = [
+    { keyword: "where to park near albert dock", views: 600, clicks: 60, enquiries: 6 },      // strong
+    { keyword: "things to do in liverpool", views: 900, clicks: 18, enquiries: 0 },  // weak
+    { keyword: "dog friendly house liverpool", views: 40, clicks: 20, enquiries: 4 }, // too little traffic
+    { keyword: "liverpool synagogue times", views: 5000, clicks: 0, enquiries: 0 },  // blocked, ignored
+  ];
+  const { lift, stats } = P.clusterLift(rows);
+  assert(lift.parking_arrival > 0 && lift.parking_arrival <= P.LIFT.MAX_UP, JSON.stringify(lift));
+  assert(lift.things_to_do < 0 && lift.things_to_do >= P.LIFT.MAX_DOWN);
+  assert(!("pets" in lift) && stats.pets.views === 40);
+  assert(!("BLOCK" in stats));
+}
+// 1 Dec 2026 events: wheelchair basketball (verified) shows from mid April 2027; MIF and MCR Drop are "check" until official
+assert(P.eventsFor("liverpool", new Date("2027-05-01T00:00:00Z")).some((e) => e.id === "iwbf-euro-wheelchair-basketball-2027"));
+assert(!P.eventsFor("liverpool", new Date("2026-12-01T00:00:00Z")).some((e) => e.id === "iwbf-euro-wheelchair-basketball-2027"));
+assert(!P.eventsFor("salford", new Date("2027-06-01T00:00:00Z")).some((e) => e.status === "check"));
+assert(P.eventsFor("salford", new Date("2027-06-01T00:00:00Z"), { includeCheck: true }).some((e) => e.id === "manchester-international-festival-2027"));
 console.log("bh_boost_playbook tests passed");

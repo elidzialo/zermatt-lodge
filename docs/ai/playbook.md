@@ -26,8 +26,9 @@ Never: scraped competitor listings, logged-in platform data, bought "keyword lis
 
 `scoreKeywords` (bh_boost_core.ts): intent 38%, relevance 40%, low competition 14%, volume and multi-source bonuses; host
 targets get a bonus. Then the playbook:
-- Season: +6 when the search's season is now or inside its lead window (Christmas 3 months, summer 6, Easter 3, half terms 2),
+- Season: +6 when the search's season is now or inside its lead window (Christmas 3 months, summer 6, Easter 3, spring and May 3, half terms 2),
   -12 when the season is 6 or more months away. No change for searches with no season.
+- Results: -5 to +6 points per guest need from live post traffic (section 6).
 - Diversity: keywords are grouped into guest needs (`intentCluster`: kosher, events, contractor, long stay, hospital visits,
   groups, prices and booking direct, families, pets, accessible, parking and arrival, getting around, choosing the area,
   things to do, the home). The planner sees at most 6 keywords per need at the top. The rest follow, so nothing is lost.
@@ -60,7 +61,10 @@ Status: WRITER_NOTES are ready but NOT yet added to the live writer prompts. The
 
 ## 6. Learning from Results
 
-When `boost_events` has data (needs the Boost migration), each run AGENT 1 reads views, clicks and enquiries per post for the
-last 30 days, groups them by cluster and kind (guide or Q&A), and records the click-through and enquiry rates per cluster in
-the scoreboard. Clusters that earn clicks get priority in the next batch (small weight, never above relevance). Fewer than
-30 views in a cluster = not enough data, no change.
+Live since 1 Dec 2026 (`clusterLift` in the playbook module, called from keyword research in bookhomes-seo): every research run
+reads views, clicks to the listing and enquiries per Boost post for the last 90 days, site-wide, counts only. Each post's
+keyword is mapped to its guest need (`intentCluster`). Value per view = clicks + 3 x enquiries. A need's rate is shrunk
+towards the site-wide rate with 300 views of pseudo-traffic (so a few lucky clicks move nothing), needs with fewer than 100
+real views get no change, and the result is a score change of -5 to +6 points. It only reorders real candidates; it never
+adds keywords and never overrides relevance or the blocks. The research result shows it as the source "What worked in Boost
+Results". AGENT 1 also records the per-need rates in docs/ai/scoreboard.md each run.

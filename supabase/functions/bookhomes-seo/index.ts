@@ -469,7 +469,12 @@ async function prevAnswers(listingId: number): Promise<Row> {
 async function runResearch(l: Row, s: BoostSettings) {
   l._answers = await prevAnswers(l.id);
   const area = matchArea(await areas(), l);
-  const r = await research(l, s, nearbyOf(l, s), area, kwKeys(), fetch, { claudeModel: (await settings()).model });
+  // Site-wide Results of live Boost posts (last 90 days, counts only) feed the keyword scores (clusterLift, playbook).
+  const results = await sql`select p.keyword, count(e.*) filter (where e.event = 'view')::int as views, count(e.*) filter (where e.event = 'click')::int as clicks,
+      count(e.*) filter (where e.event = 'enquiry')::int as enquiries
+    from bookhomes.boost_events e join bookhomes.seo_pages p on p.id = e.page_id
+    where e.created_at > now() - interval '90 days' and p.keyword is not null group by p.id, p.keyword`.catch(() => []);
+  const r = await research(l, s, nearbyOf(l, s), area, kwKeys(), fetch, { claudeModel: (await settings()).model, results: results as Row[] });
   await sql`insert into bookhomes.boost_settings (listing_id, research, researched_at) values (${l.id}, ${sql.json(r)}, now())
             on conflict (listing_id) do update set research = excluded.research, researched_at = now()`;
   return r;

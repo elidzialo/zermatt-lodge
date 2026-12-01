@@ -45,6 +45,9 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [done: AGENT 1, 2026-11-30] Dates must come from the facts: `ungroundedDates` in bh_seo_core.ts checks answers, intro, title and meta (title/meta were not checked at all before). Google gen AI content guide, research-log #23.
 - [ ] (AGENT 2/3) Boost post template: one plain line "How this guide was made: written with AI from the host's details and BookHomes area data, then checked by the BookHomes team before publishing." Google suggests telling readers how automated content was made (research-log #23). Only true while admins approve every batch.
 - [done: AGENT 2, 2026-11-30: `refSource` in bh_boost_core.ts with tests] (AGENT 2) `SRC` in bookhomes-seo/index.ts: test `gemini.google.com` before the google bucket, and anchor `t\.co` (it matches microsoft.com and similar hosts as "social"). research-log #24.
+- [done: AGENT 1, 2026-12-01] Results feed the keyword engine: `clusterLift` (playbook) shrinks each guest need's clicks + 3 x enquiries per view towards the site rate, -5..+6 points, 100+ views needed; `runResearch` in bookhomes-seo passes site-wide 90-day per-post counts. Shown as source "What worked in Boost Results". Fresh held-out set h079 to h118 (70% before tuning, fixed). Events: wheelchair basketball Euros 2027 (verified), MIF 2027 and MCR Drop 2027 (check).
+- [ ] (AGENT 3) The research sources list in the Tool tab now can include id `results` ("What worked in Boost Results"); check it renders well next to the others.
+- [ ] (AGENT 1) Verify MIF 2027 (1 to 18 July) on factoryinternational.org and On the Waterfront 2027 on the promoter's page, then set them `verified`.
 - [ ] (Eli) Verify bookhomes.co.uk in Bing Webmaster Tools and add `BING_WEBMASTER_API_KEY` (keyword data + AI Performance citations). Optional: `KEYWORDS_PROVIDER` / `KEYWORDS_API_KEY` (DataForSEO) for UK volumes.
 
 ## Design (AGENT 3)

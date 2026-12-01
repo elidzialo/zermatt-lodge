@@ -24,19 +24,19 @@ export function norm(s: unknown): string {
 // (two at most when the listing has a lot of distinct facts for it), not one post per wording of the same search.
 export const CLUSTERS: { id: string; label: string; re: RegExp }[] = [
   { id: "kosher", label: "Kosher and Shabbat stays", re: /\b(kosher|shabbat|shabbos|pesach|passover|simcha|frum|orthodox jewish)\b/ },
-  { id: "events", label: "Events, festive breaks, matches and concerts", re: /\b(grand national|aintree races?|racecourse|race day|ladies day|marathon|half marathon|great north run|tour de france|match|matches|fixture|derby|anfield|stadium|concerts?|gig|festival|graduation|biennial|sound city|christmas|xmas|festive|christmas markets?|fireworks|bonfire|new year'?s eve|nye|eurovision|open golf|the open)\b/ },
-  { id: "contractor", label: "Work, contractor and business stays", re: /\b(contractors?|work crews?|crew|tradesm[ae]n|tradespeople|workers?|engineers?|working (?:at|on|near) (?:a |the )?site|business (?:trip|travel|stay|accommodation)|work (?:accommodation|stays?|trips?)|corporate(?! (?:lets?|housing|rentals?))|site work|van parking|vans?|locum|agency staff|nhs staff|nurses?|shutdown|turnaround|invoice|vat receipt)\b/ },
-  { id: "long_stay", label: "Monthly and long stays", re: /\b(monthly|per month|month(?:s)? stay|long (?:term|stay)|long-term|extended stay|\d{1,2} months?|(?:two|three|four|six) months?|work placement|placement|furnished (?:rental|flat|house|apartment)|relocat\w*|moving to|house hunting|insurance (?:claim|stay)|alternative accommodation|temporary (?:accommodation|housing)|furnished let|corporate (?:lets?|housing|rentals?)|lets? to rent|rent(?:al)? (?:a )?(?:house|flat)|student)\b/ },
-  { id: "medical", label: "Hospital and care visits", re: /\b(hospital|hospitals|clinic|patients?|visiting (?:a )?(?:relative|patient)|alder hey|royal infirmary|christie)\b/ },
-  { id: "groups", label: "Groups and large houses", re: /\b(groups?|large (?:house|home|property)|big (?:house|home)|sleeps (?:[89]|1\d|2\d)|hen|stag|reunion|friends|multi generation\w*|party house|\d{1,2} (?:people|guests|adults))\b/ },
+  { id: "events", label: "Events, festive breaks, matches and concerts", re: /\b(grand national|aintree races?|racecourse|race day|ladies day|marathon|half marathon|great north run|tour de france|match|matches|fixture|derby|anfield|stadium|concerts?|gig|festival|graduation|biennial|sound city|christmas|xmas|festive|christmas markets?|fireworks|bonfire|new year'?s eve|nye|eurovision|open golf|the open|championships?|basketball|euros|tournament|boxing day)\b/ },
+  { id: "contractor", label: "Work, contractor and business stays", re: /\b(contractors?|work crews?|crew|digs|site (?:manager|staff|team)|tradesm[ae]n|tradespeople|workers?|engineers?|working (?:at|on|near) (?:a |the )?site|business (?:trip|travel|stay|accommodation)|work (?:accommodation|stays?|trips?)|corporate(?! (?:lets?|housing|rentals?))|site work|van parking|vans?|locum|agency staff|nhs staff|nurses?|shutdown|turnaround|invoice|vat receipt)\b/ },
+  { id: "long_stay", label: "Monthly and long stays", re: /\b(monthly|per month|month(?:s)? stay|long (?:term|stay)|long-term|extended stay|\d{1,2} months?|(?:two|three|four|six) months?|work placement|placement|furnished (?:rental|flat|house|apartment)|relocat\w*|moving to|house hunting|insurance (?:claim|stay)|alternative accommodation|temporary (?:accommodation|housing|home)|after a (?:flood|fire)|flood damage|fire damage|furnished let|corporate (?:lets?|housing|rentals?)|lets? to rent|rent(?:al)? (?:a )?(?:house|flat)(?! than)|student)\b/ },
+  { id: "medical", label: "Hospital and care visits", re: /\b(hospital|hospitals|clinic|patients?|visiting (?:a )?(?:relative|patient)|alder hey|royal infirmary|christie|cancer (?:centre|center|treatment)|clatterbridge|chemo\w*|radiotherapy|hospice)\b/ },
+  { id: "groups", label: "Groups and large houses", re: /\b(groups?|large (?:house|home|property)|big (?:house|home)|sleeps (?:[89]|1\d|2\d)|hen|stag|reunion|friends|multi generation\w*|party house|grandparents|grand ?kids|grandchildren|\d{1,2}(?:st|nd|rd|th) birthday|for (?:[89]|1\d|2\d)(?! nights?| weeks?| months?| days?)\b|\d{1,2} (?:people|guests|adults))\b/ },
   { id: "budget_value", label: "Prices, value and booking direct", re: /\b(price|prices|cost|costs|how much|cheap|cheaper|cheapest|budget|afford\w*|value|deals?|discount|book direct|booking direct|no fees|(?:booking|service|cleaning) fees?|without (?:booking )?fees|airbnb alternative|vs airbnb|deposit|cancellation|refund policy)\b/ },
-  { id: "families", label: "Families with children", re: /\b(famil(?:y|ies)|kids?|children|child friendly|baby|babies|toddlers?|cots?|high chair|half term|school holidays?|soft play)\b/ },
+  { id: "families", label: "Families with children", re: /\b(famil(?:y|ies)|kids?|children|child friendly|baby|babies|toddlers?|cots?|high chair|prams?|pushchairs?|buggy|half term|school holidays?|soft play)\b/ },
   { id: "pets", label: "Dog and pet friendly", re: /\b(dogs?|dog friendly|pets?|pet friendly|puppy)\b/ },
   { id: "accessible", label: "Accessible stays", re: /\b(accessible|accessibility|wheelchair|step free|step-free|ground floor bedroom|disabled|mobility)\b/ },
-  { id: "parking_arrival", label: "Parking, arrival and check-in", re: /\b(parking|park(?:ing)? (?:near|in|at)|where to park|driveway|ev charg\w*|electric car|check in|check-in|check out|check-out|self check|key ?safe|arrive|arrival|late arrival|luggage)\b/ },
+  { id: "parking_arrival", label: "Parking, arrival and check-in", re: /\b(parking|park(?:ing)? (?:near|in|at)|where to park|where (?:can|do|should) (?:i|we) park|park overnight|overnight parking|driveway|ev charg\w*|electric car|check in|check-in|check out|check-out|self check|key ?safe|arrive|arrival|late arrival|luggage)\b/ },
   { id: "getting_around", label: "Getting there and around", re: /\b(how to get|getting (?:to|there|around)|train|trains|station|bus|buses|tram|metro|merseyrail|metrolink|tube|underground|airport|heathrow|gatwick|stansted|elizabeth line|taxi|uber|drive from|how far|distance|minutes from|transport)\b/ },
-  { id: "area_choice", label: "Choosing the area", re: /\b(where to stay|best area|best areas|which area|(?:which|what|best) parts? of|area to stay|areas? of|neighbourhoods?|is .{2,30} (?:safe|nice|a good place)|safe area|quiet area|good place to stay|near the city centre)\b/ },
-  { id: "things_to_do", label: "Things to do and eat", re: /\b(things to do|things to see|what to do|what'?s on|whats on|brunch|breakfast|cafes?|quayside|day out|days out|attractions?|museums?|galleries|beach|beaches|walks?|walking|parks?|restaurants?|places to eat|food|pubs?|bars?|nightlife|shopping|tour|tours|sightseeing|itinerary|weekend in|day trip|rainy day)\b/ },
+  { id: "area_choice", label: "Choosing the area", re: /\b(where to stay|best area|best areas|which area|(?:which|what|best) parts? of|area to stay|areas? of|neighbourhoods?|is .{2,30} (?:safe|nice|a good place)|safe area|quiet area|good place to stay|near the city centre|which side)\b/ },
+  { id: "things_to_do", label: "Things to do and eat", re: /\b(things to do|things to see|what to do|what'?s on|whats on|brunch|breakfast|cafes?|quayside|day out|days out|attractions?|museums?|galleries|beach|beaches|walks?|walking|parks?|restaurants?|places to eat|food|sunday roast|roast dinner|sunday lunch|pubs?|bars?|nightlife|shopping|tour|tours|sightseeing|itinerary|weekend in|day trip|rainy day)\b/ },
   { id: "the_home", label: "The home itself", re: /\b(bedrooms?|bed|beds|bathrooms?|en suite|garden|hot tub|wifi|wi-fi|workspace|desk|kitchen|washing machine|self catering|self-catering|whole house|cottage|apartment|flat|house|home|lodge|holiday let|holiday home|accommodation|stay|stays|airbnb|serviced)\b/ },
 ];
 // Never targeted (mirrors BLOCK in bh_boost_core.ts on wt-boost: community safety rule in seo/next-posts.md, plus junk).
@@ -72,7 +72,7 @@ export const SEASONS: { id: string; months: number[]; lead: number; re: RegExp; 
   { id: "feb_half_term", months: [2], lead: 2, re: /\b(february half term|feb half term)\b/, label: "February half term" },
   { id: "valentines", months: [2], lead: 1, re: /\b(valentine'?s?|romantic)\b/, label: "Valentine's" },
   { id: "easter", months: [3, 4], lead: 3, re: /\b(easter)\b/, label: "Easter" },
-  { id: "spring", months: [4, 5], lead: 2, re: /\b(spring|may bank holiday|bank holiday weekend|may half term)\b/, label: "Spring and May bank holidays" },
+  { id: "spring", months: [4, 5], lead: 3, re: /\b(spring|may bank holiday|bank holiday weekend|may half term)\b/, label: "Spring and May bank holidays" },
   { id: "summer", months: [7, 8], lead: 6, re: /\b(summer|summer holidays?|august|july|heatwave|beach)\b/, label: "Summer holidays" },
   { id: "october_half_term", months: [10], lead: 2, re: /\b(october half term|halloween|autumn half term)\b/, label: "October half term" },
   { id: "autumn", months: [9, 10, 11], lead: 1, re: /\b(autumn|september|october|november|bonfire night|fireworks)\b/, label: "Autumn" },
@@ -130,6 +130,18 @@ export const EVENTS: BoostEvent[] = [
   { id: "on-the-waterfront-2027", name: "On the Waterfront", areas: ["liverpool"], start: "2027-06-18", end: "2027-06-19", venue: "Pier Head, Liverpool",
     lead_days: 120, status: "check", source: "https://www.skiddle.com/news/all/Jamie-Webster-announced-as-first-On-the-Waterfront-headliner-for-2027/62186/", checked: "2026-11-30",
     searches: ["on the waterfront liverpool 2027 where to stay", "pier head concert liverpool accommodation"] },
+  { id: "iwbf-euro-wheelchair-basketball-2027", name: "IWBF European Wheelchair Basketball Championships", areas: ["liverpool"], start: "2027-09-11", end: "2027-09-19",
+    venue: "M&S Bank Arena, Liverpool waterfront", lead_days: 150, status: "verified",
+    source: "https://www.uksport.gov.uk/news/2026/05/28/liverpool-to-host-historic-2027-iwbf-european-wheelchair-basketball-championships", checked: "2026-12-01",
+    searches: ["european wheelchair basketball championships liverpool accommodation", "accessible accommodation near m&s bank arena liverpool", "where to stay in liverpool for the wheelchair basketball championships"] },
+  { id: "manchester-international-festival-2027", name: "Manchester International Festival (MIF27)", areas: ["manchester"], start: "2027-07-01", end: "2027-07-18",
+    venue: "Aviva Studios (Factory International) and venues across Manchester", lead_days: 120, status: "check",
+    source: "https://theatreweekly.com/factory-international-unveils-ambitious-2027-season-as-it-celebrates-20-years-of-groundbreaking-new-work/", checked: "2026-12-01",
+    searches: ["manchester international festival 2027 where to stay", "accommodation near aviva studios manchester", "manchester international festival accommodation"] },
+  { id: "mcr-drop-2027", name: "MCR Drop (urban sports, music and arts festival)", areas: ["manchester"], start: "2027-08-05", end: "2027-08-08",
+    venue: "locations across Manchester city centre (venues to be announced)", lead_days: 120, status: "check",
+    source: "https://www.manchestersfinest.com/?p=271925", checked: "2026-12-01",
+    searches: ["mcr drop 2027 accommodation", "where to stay for mcr drop manchester"] },
   { id: "london-marathon-2027", name: "TCS London Marathon (two-day Double, one year only)", areas: ["london"], start: "2027-04-24", end: "2027-04-25", venue: "Greenwich to The Mall",
     lead_days: 150, status: "verified", source: "https://www.londonmarathonevents.co.uk/london-marathon/2027-tcs-london-marathon-double-faqs", checked: "2026-11-29",
     searches: ["london marathon 2027 accommodation", "where to stay for the london marathon", "london marathon weekend stay"] },
@@ -181,6 +193,37 @@ export function extraSeeds(l: { city?: string; area?: string; amenities?: string
   if ([1, 2, 3].includes(m)) out.push(`easter holiday house ${city}`, `february half term ${city}`);
   if ([3, 4, 5, 6].includes(m)) out.push(`summer holiday house ${city}`);
   return out.filter((x) => x.split(" ").length >= 3);
+}
+
+// ----------------------------------------------------------------------------- learning from Results (views, clicks, enquiries)
+// Boost posts record cookie-free first-party counts (boost_events). Once posts have traffic, guest needs whose posts send
+// more guests to the listing get a small score bonus in keyword research, and needs that send fewer a small penalty.
+// Empirical Bayes: each cluster's rate is shrunk towards the site-wide rate with PRIOR_VIEWS of pseudo-traffic, so a few
+// lucky clicks move nothing. Value = clicks to the listing + 3 x enquiries, per view. Bonus is in score points, -5..+6, and
+// only for clusters with at least MIN_VIEWS real views. It never adds keywords, it only reorders real candidates.
+export interface ResultRow { keyword?: string | null; views: number; clicks: number; enquiries: number }
+export const LIFT = { PRIOR_VIEWS: 300, MIN_VIEWS: 100, ENQUIRY_WEIGHT: 3, MAX_UP: 6, MAX_DOWN: -5 };
+export function clusterLift(rows: ResultRow[]): { lift: Record<string, number>; stats: Record<string, { views: number; value: number; rate: number }> } {
+  const by = new Map<string, { views: number; value: number }>();
+  let tv = 0, tval = 0;
+  for (const r of rows) {
+    const c = intentCluster(String(r.keyword || ""));
+    if (c === "BLOCK" || !(r.views > 0)) continue;
+    const v = Math.max(0, r.views), val = Math.max(0, r.clicks || 0) + LIFT.ENQUIRY_WEIGHT * Math.max(0, r.enquiries || 0);
+    const x = by.get(c) ?? { views: 0, value: 0 }; x.views += v; x.value += val; by.set(c, x);
+    tv += v; tval += val;
+  }
+  const lift: Record<string, number> = {}, stats: Record<string, { views: number; value: number; rate: number }> = {};
+  if (!tv || !tval) return { lift, stats };
+  const base = tval / tv;
+  for (const [c, x] of by) {
+    const rate = (x.value + LIFT.PRIOR_VIEWS * base) / (x.views + LIFT.PRIOR_VIEWS);
+    stats[c] = { views: x.views, value: x.value, rate: Math.round(rate * 10000) / 10000 };
+    if (x.views < LIFT.MIN_VIEWS) continue;
+    const pts = Math.round(10 * (rate / base - 1));
+    if (pts) lift[c] = Math.max(LIFT.MAX_DOWN, Math.min(LIFT.MAX_UP, pts));
+  }
+  return { lift, stats };
 }
 
 // ----------------------------------------------------------------------------- writer notes (appended to the plan/write prompts)

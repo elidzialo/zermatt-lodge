@@ -16,7 +16,7 @@ import {
   aiKeywordPrompt, type AreaInfo, type BoostSettings, type KwCandidate, type KwScored, parseBing, parseDataForSeo, parseLines, parseSerpApi,
   scoreKeywords, seedsFor, siteCandidates, SOURCE_LABELS, type SourceNote,
 } from "./bh_boost_core.ts";
-import { diversify, eventCandidates, extraSeeds, seasonAdjust } from "./bh_boost_playbook.ts";
+import { clusterLift, diversify, eventCandidates, extraSeeds, intentCluster, type ResultRow, seasonAdjust } from "./bh_boost_playbook.ts";
 
 export interface KeywordKeys {
   provider?: string; providerKey?: string; bing?: string; trends?: string;
@@ -37,7 +37,7 @@ async function getJson(fetcher: Fetch, url: string, init: RequestInit = {}): Pro
   return JSON.parse(t);
 }
 
-export async function research(l: J, s: BoostSettings, nearby: string[], area: AreaInfo | null, keys: KeywordKeys, fetcher: Fetch = fetch, opts: { delayMs?: number; claudeModel?: string; now?: Date } = {}): Promise<Research> {
+export async function research(l: J, s: BoostSettings, nearby: string[], area: AreaInfo | null, keys: KeywordKeys, fetcher: Fetch = fetch, opts: { delayMs?: number; claudeModel?: string; now?: Date; results?: ResultRow[] } = {}): Promise<Research> {
   const seeds = seedsFor(l, s, nearby);
   const notes: SourceNote[] = [];
   const all: KwCandidate[] = [];
@@ -140,9 +140,14 @@ export async function research(l: J, s: BoostSettings, nearby: string[], area: A
   note("search_console", false, 0, "not connected yet");
   if (s.targets.length) note("host", true, s.targets.length, "your target keywords");
 
+  // Results feedback (AGENT 1): guest needs whose live Boost posts send more guests to listings rank a little higher.
+  const { lift } = clusterLift(opts.results ?? []);
+  const liftN = Object.keys(lift).length;
+  notes.push({ id: "results", label: "What worked in Boost Results", used: liftN > 0, count: liftN,
+    note: liftN ? "guest needs ranked by clicks and enquiries from live posts" : "not enough post traffic yet" });
   const scored = scoreKeywords(all, {
     area: String(l.area || l.city || ""), city, nearby, audiences: s.audiences, targets: s.targets, excludes: s.excludes, type: l.property_type,
-  }).map((k) => ({ ...k, score: Math.max(0, Math.min(100, k.score + Math.round(100 * seasonAdjust(k.q, now)))) }))
+  }).map((k) => ({ ...k, score: Math.max(0, Math.min(100, k.score + Math.round(100 * seasonAdjust(k.q, now)) + (lift[intentCluster(k.q)] ?? 0))) }))
     .sort((a, b) => b.score - a.score || a.q.localeCompare(b.q));
   // One guest need per post: the planner sees at most 6 keywords per intent cluster first (Google: no pages per query variant).
   const keywords = diversify(scored, 6);
