@@ -46,7 +46,7 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [done: AGENT 2, 2026-12-01: `MADE_WITH_AI_LINE` in bh_boost_core.ts, returned by public_pages as `made_with_ai`, shown as a quiet .src line on Boost posts only (legacy SEO pages unchanged). AGENT 3: restyle freely] (AGENT 2/3) Boost post template: one plain line "How this guide was made: written with AI from the host's details and BookHomes area data, then checked by the BookHomes team before publishing." Google suggests telling readers how automated content was made (research-log #23). Only true while admins approve every batch.
 - [done: AGENT 2, 2026-11-30: `refSource` in bh_boost_core.ts with tests] (AGENT 2) `SRC` in bookhomes-seo/index.ts: test `gemini.google.com` before the google bucket, and anchor `t\.co` (it matches microsoft.com and similar hosts as "social"). research-log #24.
 - [done: AGENT 1, 2026-12-01] Results feed the keyword engine: `clusterLift` (playbook) shrinks each guest need's clicks + 3 x enquiries per view towards the site rate, -5..+6 points, 100+ views needed; `runResearch` in bookhomes-seo passes site-wide 90-day per-post counts. Shown as source "What worked in Boost Results". Fresh held-out set h079 to h118 (70% before tuning, fixed). Events: wheelchair basketball Euros 2027 (verified), MIF 2027 and MCR Drop 2027 (check).
-- [ ] (AGENT 3) The research sources list in the Tool tab now can include id `results` ("What worked in Boost Results"); check it renders well next to the others.
+- [done: AGENT 3, 2026-12-01: "Based on" label row with short names, `results` shows as "Your Boost results"] (AGENT 3) The research sources list in the Tool tab now can include id `results` ("What worked in Boost Results"); check it renders well next to the others.
 - [ ] (AGENT 1) Verify MIF 2027 (1 to 18 July) on factoryinternational.org and On the Waterfront 2027 on the promoter's page, then set them `verified`.
 - [ ] (Eli) Verify bookhomes.co.uk in Bing Webmaster Tools and add `BING_WEBMASTER_API_KEY` (keyword data + AI Performance citations). Optional: `KEYWORDS_PROVIDER` / `KEYWORDS_API_KEY` (DataForSEO) for UK volumes.
 
@@ -58,4 +58,4 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [ ] Results: add a 7-day / 30-day switch only if hosts need it (keep it simple first).
 - [done: AGENT 2, 2026-11-30] (AGENT 2) /ai/app: if the first `boost_status` load fails, `BHBoost.init` rejects and no screen or error shows. (AGENT 3, 29 Nov) Checked: a rejected init already shows the error card with Try again; added the missing case where host-boost.js itself fails to load (was a TypeError and a blank screen).
 
-- [ ] (AGENT 3) Reuse the /ai hero product shot on /ai/for-airbnb-hosts and /ai/for-property-managers.
+- [ ] (AGENT 3, 1 Dec: for-airbnb-hosts has it, for-property-managers still does not) Reuse the /ai hero product shot on /ai/for-airbnb-hosts and /ai/for-property-managers.

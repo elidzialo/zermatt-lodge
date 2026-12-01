@@ -23,7 +23,8 @@ function api(body){
 var AS = false; try { AS = !!sessionStorage.getItem("bh_as"); } catch (e) {}
 var ST = null, LOADING = null, LAST = 0, ALL = false, RETURN_TO = "host";
 var CUR = null, TAB = "tool", PKG = "boost30", SAVE_T = 0, RES = {}, RESULTS = {};
-var CODE = "";  // promo code typed in "Have a code?" (e.g. FREEAI), applied at checkout
+var CODE = "";
+var MORE = false, JUST_PAID = false;  // "More options" open in the Tool tab; just back from checkout  // promo code typed in "Have a code?" (e.g. FREEAI), applied at checkout
 
 var EXAMPLES = [
   "Focus on Christmas and New Year family stays, and mention parking for vans.",
@@ -121,6 +122,23 @@ var CSS = "#boostToday{margin:0 0 18px}" +
   "@keyframes bbsk{0%{background-position:100% 0}100%{background-position:-100% 0}}@media(prefers-reduced-motion:reduce){.bb-sk i{animation:none}}" +
   ".bb-x{width:44px;height:44px;right:10px;top:10px}.bb-opt [data-air]{min-height:44px}" +
   ".bb-vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
+  /* design pass 4 (AGENT 3, 1 Dec 2026): Tool tab in 3 numbered steps + More options, Based on source chips, keyword loading, checkout return card */
+  ".bb-sec{padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid #f0f0f0}.bb-sec:last-of-type{border-bottom:0}" +
+  ".bb-st2{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:17px;font-weight:700;margin:0 0 12px;line-height:1.3}.bb-st2 .no{flex:0 0 26px;height:26px;border-radius:50%;background:var(--brand,#1f4d3a);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}" +
+  ".bb-st2 small{flex:1 0 100%;padding-left:36px;font-size:13.5px;font-weight:400;color:var(--muted,#6a6a6a);margin-top:-2px}" +
+  ".bb-lbl{font-size:13px;font-weight:700;letter-spacing:.02em;color:#555;margin:0 0 6px}" +
+  ".bb-adv{margin:0 0 8px}.bb-adv summary small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bb-adv summary>span{min-width:0}" +
+  ".bb-based{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0;font-size:12.5px;color:var(--muted,#6a6a6a)}.bb-based .bbl{font-weight:600;margin-right:2px}.bb-based ul{display:contents;list-style:none}" +
+  ".bb-based li{background:#f4f5f4;border-radius:999px;padding:3px 9px;line-height:1.4}.bb-based .bb-linkbtn{font-size:13px;min-height:44px;padding:0 4px;margin-left:auto}" +
+  ".bb-kwl{display:flex;align-items:center;gap:10px;font-size:14px;color:#444;margin:4px 0 10px}.bb-kwl .sp{flex:0 0 18px;height:18px;border-radius:50%;border:2.5px solid #dfe8e3;border-top-color:var(--brand,#1f4d3a);animation:bbspin .9s linear infinite}" +
+  "@keyframes bbspin{to{transform:rotate(360deg)}}.bb-skp{display:flex!important;flex-wrap:wrap;gap:8px}.bb-skp i{height:44px;border-radius:999px;width:46%}.bb-skp i:nth-child(2n){width:38%}.bb-skp i:nth-child(3n){width:58%}" +
+  "@media(prefers-reduced-motion:reduce){.bb-kwl .sp{animation:none}}" +
+  ".bb-paid{text-align:center;max-width:460px;margin:4px auto 8px;padding:8px 4px}.bb-paid .ic{width:60px;height:60px;border-radius:50%;background:var(--brand,#1f4d3a);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 0 0 8px var(--brand-tint,#e9f1ec)}" +
+  ".bb-paid h3{font-size:22px;margin:0 0 6px;letter-spacing:-.01em}.bb-paid>p{color:var(--muted,#6a6a6a);font-size:15px;line-height:1.5;margin:0 0 18px}.bb-paid .bb-fine{margin-top:14px}.bb-paid .bb-linkbtn{padding:0;min-height:0}" +
+  ".bb-tl{list-style:none;margin:0;padding:0;text-align:left;border:1px solid var(--line-2,#ebebeb);border-radius:16px;padding:16px 16px 4px}.bb-tl li{position:relative;padding:0 0 14px 28px}" +
+  ".bb-tl li::before{content:'';position:absolute;left:0;top:3px;width:14px;height:14px;border-radius:50%;border:2px solid #c9d8cf;background:#fff;box-sizing:border-box}.bb-tl li.on::before{background:var(--brand,#1f4d3a);border-color:var(--brand,#1f4d3a);box-shadow:0 0 0 4px var(--brand-tint,#e9f1ec)}" +
+  ".bb-tl li:not(:last-child)::after{content:'';position:absolute;left:6px;top:20px;bottom:2px;width:2px;background:#e3ebe6}.bb-tl b{display:block;font-size:14.5px}.bb-tl span{display:block;font-size:14px;color:#555;line-height:1.45;margin-top:1px}" +
+  "#bbBd:has(.bb-paid) .bb-run{display:none}.bb-paid.sm{display:flex;gap:12px;align-items:flex-start;text-align:left;max-width:none;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--brand-tint,#e9f1ec);font-size:14px;line-height:1.45;color:#2b3b33}.bb-paid.sm .ic{width:28px;height:28px;margin:0;box-shadow:none;flex:0 0 28px}.bb-paid.sm .ic svg{width:16px;height:16px}" +
   "@media(max-width:600px){.bb-m{padding:0}.bb-box{border-radius:0;min-height:100vh}.bb-ft{border-radius:0}.bb-tiles{grid-template-columns:1fr 1fr}.bb-posts .hm{display:none}.bb-tiles2{grid-template-columns:1fr 1fr}.bb-src>div{grid-template-columns:96px 1fr 32px}}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
@@ -196,7 +214,7 @@ function modal(){
   return m;
 }
 function close(){
-  flush();
+  flush(); JUST_PAID = false;
   var m = $("#bbM"); if (m) m.remove();
   if (!$("#ed") || $("#ed").classList.contains("hidden")) document.body.style.overflow = "";
   if (/^#boost/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
@@ -281,35 +299,46 @@ function chips(name, list){
 }
 function toolHtml(l, isRunning){
   var s = l.settings, aud = ST.audiences || {}, tones = ST.tones || {};
-  var h = "";
-  if (!isRunning) h += '<p class="bb-h">Package</p><div class="bb-pk">' + ST.packages.map(function(p){
+  var h = "", n = 0;
+  var sec = function(title, hint, body){ n++; return '<section class="bb-sec" aria-labelledby="bbS' + n + '"><h3 class="bb-st2" id="bbS' + n + '"><span class="no" aria-hidden="true">' + n + "</span>" + title + (hint ? "<small>" + hint + "</small>" : "") + "</h3>" + body + "</section>"; };
+  if (!isRunning) h += sec("Choose your Boost", "", '<div class="bb-pk" role="radiogroup" aria-label="Boost package">' + ST.packages.map(function(p){
     return '<label class="bb-p' + (PKG === p.key ? " on" : "") + '"><input type="radio" name="bbPkg" value="' + p.key + '"' + (PKG === p.key ? " checked" : "") + "><b>" + esc(p.label) +
-      (p.save_pence ? '<span class="bb-save">Save ' + money(p.save_pence) + "</span>" : "") + '</b><div class="pr">' + money(p.price_pence) + "</div>" + (p.posts ? '<span class="pp">' + money(Math.round(p.price_pence / p.posts)) + " a post</span>" : "") + "<small>" + esc(p.blurb) + "</small><small>One-off</small></label>"; }).join("") + "</div>";
-  h += '<p class="bb-h">Target keywords <small>(what you want to be found for)</small></p>' + chips("targets", s.targets);
-  h += '<p class="bb-h">Exclude keywords <small>(never write about these)</small></p>' + chips("excludes", s.excludes);
-  h += '<p class="bb-h">Guests to focus on</p><div class="bb-tog">' + Object.keys(aud).map(function(k){ var on = s.audiences.indexOf(k) >= 0;
-    return '<label class="' + (on ? "on" : "") + '"><input type="checkbox" data-aud="' + k + '"' + (on ? " checked" : "") + ">" + esc(aud[k]) + "</label>"; }).join("") + "</div>";
-  h += '<p class="bb-h">Tone</p><div class="bb-tog">' + Object.keys(tones).map(function(k){ var on = s.tone === k;
-    return '<label class="' + (on ? "on" : "") + '" title="' + esc(tones[k]) + '"><input type="radio" name="bbTone" value="' + k + '"' + (on ? " checked" : "") + ">" + esc(tones[k].split(",")[0]) + "</label>"; }).join("") + "</div>";
-  h += '<p class="bb-h">Suggested keywords <small>(tap the ones to use)</small></p><div id="bbKw">' + kwHtml(l) + "</div>";
+      (p.save_pence ? '<span class="bb-save">Save ' + money(p.save_pence) + "</span>" : "") + '</b><div class="pr">' + money(p.price_pence) + "</div>" + (p.posts ? '<span class="pp">' + money(Math.round(p.price_pence / p.posts)) + " a post</span>" : "") + "<small>" + esc(p.blurb) + "</small><small>One-off</small></label>"; }).join("") + "</div>");
+  h += sec("What should guests find you for?", "Your keywords, then tap any suggestions you like.",
+    '<p class="bb-lbl">Your keywords</p>' + chips("targets", s.targets) +
+    '<p class="bb-lbl" style="margin-top:16px">Suggested for this home</p><div id="bbKw">' + kwHtml(l) + "</div>");
+  h += sec("Who is it for?", "Posts are written for these guests.", '<div class="bb-tog">' + Object.keys(aud).map(function(k){ var on = s.audiences.indexOf(k) >= 0;
+    return '<label class="' + (on ? "on" : "") + '"><input type="checkbox" data-aud="' + k + '"' + (on ? " checked" : "") + ">" + esc(aud[k]) + "</label>"; }).join("") + "</div>");
+  var sum = advSum(s);
+  h += '<details class="bb-opt bb-adv" id="bbMore"' + (MORE ? " open" : "") + '><summary><span>More options<small id="bbAdvSum">' + esc(sum) + "</small></span></summary>" +
+    '<p class="bb-lbl">Tone</p><div class="bb-tog">' + Object.keys(tones).map(function(k){ var on = s.tone === k;
+    return '<label class="' + (on ? "on" : "") + '" title="' + esc(tones[k]) + '"><input type="radio" name="bbTone" value="' + k + '"' + (on ? " checked" : "") + ">" + esc(tones[k].split(",")[0]) + "</label>"; }).join("") + "</div>" +
+    '<p class="bb-lbl" style="margin-top:16px">Never write about</p>' + chips("excludes", s.excludes) + "</details>";
   h += '<p class="bb-st" id="bbSaved" aria-live="polite"></p>';
   return h;
 }
+function advSum(s){
+  var tones = ST.tones || {}, tn = tones[s.tone] ? tones[s.tone].split(",")[0] : "";
+  return [tn ? "Tone: " + tn : "", s.excludes.length ? "Avoid: " + s.excludes.slice(0, 3).join(", ") + (s.excludes.length > 3 ? " +" + (s.excludes.length - 3) : "") : "Nothing excluded"].filter(Boolean).join(" · ");
+}
 function kwHtml(l){
   var r = RES[l.id];
-  if (r === "loading") return '<p class="bb-fine">Researching what guests search for (Google suggestions, AI assistants and your listing). This takes about 30 seconds...</p>';
+  if (r === "loading") return '<div class="bb-kwl" role="status"><span class="sp" aria-hidden="true"></span>Finding what guests search for. This takes about 30 seconds.</div><div class="bb-sk bb-skp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>';
   if (!r || r.error) return (r && r.error ? '<div class="msg err">' + esc(r.error) + "</div>" : "") + '<button type="button" class="bb-linkbtn" data-research>Find keywords</button>';
   var picked = l.settings.picked;
   var list = (r.keywords || []).slice(0, 40);
-  var used = (r.sources || []).filter(function(x){ return x.used; }).map(function(x){ return x.label; });
+  var used = (r.sources || []).filter(function(x){ return x.used; }).map(function(x){ return SRCK[x.id] || x.label; });
   var chip = function(k){ var on = picked.indexOf(k.q) >= 0;
     return '<label class="bb-sg' + (on ? " on" : "") + '"><input type="checkbox" data-pick="' + esc(k.q) + '"' + (on ? " checked" : "") + '><span class="bx" aria-hidden="true"></span><span class="tx">' + esc(k.q) + "</span>" + (k.kind === "question" ? '<em>Q&amp;A</em>' : "") + "</label>"; };
-  var first = list.slice(0, 12), rest = list.slice(12);
+  var cut = window.innerWidth < 600 ? 8 : 12, first = list.slice(0, cut), rest = list.slice(cut);
   return (list.length ? '<div class="bb-sug">' + first.map(chip).join("") + "</div>" +
       (rest.length ? '<details class="bb-more"><summary>Show ' + rest.length + ' more</summary><div class="bb-sug">' + rest.map(chip).join("") + "</div></details>" : "")
     : '<p class="bb-fine">No suggestions yet.</p>') +
-    '<p class="bb-fine">Sources used: ' + esc(used.join(", ") || "none") + '. <button type="button" class="bb-linkbtn" data-research="1">Refresh</button></p>';
+    '<div class="bb-based"><span class="bbl">Based on</span><ul>' + (used.length ? used.map(function(u){ return "<li>" + esc(u) + "</li>"; }).join("") : "<li>Your listing</li>") + '</ul><button type="button" class="bb-linkbtn" data-research="1">Refresh</button></div>';
 }
+// Short names for the research sources (ids from bh_keywords.ts); unknown ids fall back to the server label.
+var SRCK = {autocomplete: "Google suggestions", provider: "Search volumes", trends: "Google Trends", bing: "Bing", search_console: "Your Search Console",
+  ai: "AI assistants", site: "Your listing and area", host: "Your keywords", events: "Local events", results: "Your Boost results"};
 function promptHtml(l){
   var n = (l.settings.prompt || "").length;
   return '<p class="bb-h"><label for="bbPrompt">Tell BookHomes AI what you want</label></p>' +
@@ -350,14 +379,27 @@ function loadResults(l){
 var SRC = {google: "Google", bing: "Bing", ai: "AI assistants", social: "Social media", bookhomes: "BookHomes", other: "Other sites", direct: "Direct"};
 function shortDay(d){ var t = new Date(d + "T12:00:00Z"); return isNaN(t) ? esc(d) : t.getUTCDate() + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][t.getUTCMonth()]; }
 function plural(n, w){ return n + " " + w + (n === 1 ? "" : "s"); }
+// Just back from checkout: a calm confirmation with what happens next (full card when there are no results yet, a slim strip otherwise).
+function paidBox(r, full){
+  var name = r ? (r.package === "boost90" ? "Boost 3 months" : "Boost 30") : "Boost";
+  var tick = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  if (!full) return '<div class="bb-paid sm" role="status"><span class="ic">' + tick + "</span><div><b>Thank you, your " + esc(name) + " is on.</b> New posts go live about one a day after Book Homes checks them.</div></div>";
+  return '<div class="bb-paid" role="status"><span class="ic">' + tick + '</span><h3>Your ' + esc(name) + ' is on</h3><p>Thank you, it is confirmed. You can close this screen: everything below happens by itself.</p>' +
+    '<ol class="bb-tl"><li class="on"><b>First</b><span>BookHomes AI researches keywords for your home and plans the posts.</span></li>' +
+    "<li><b>Next</b><span>The posts are written from your listing and area facts. Book Homes checks every one.</span></li>" +
+    "<li><b>Then, day by day</b><span>About one post goes live each day. Views, clicks and enquiries show up here.</span></li></ol>" +
+    '<p class="bb-fine">Want to steer the posts? Add notes in the <button type="button" class="bb-linkbtn" data-bbtab="prompt">Prompt</button> tab at any time.</p></div>';
+}
 function resultsHtml(l, j){
   var t = j.totals || {}, days = j.days || [], ps = j.posts || [], r = running(l);
   var h = "";
   if (!ps.length && !(+t.views > 0)){
+    if (JUST_PAID) return paidBox(r, true);
     return r ? emptyBox("clock", "Your first posts are on the way", "Results appear here once posts are live: views, clicks to your listing and enquiries.",
         ["BookHomes AI researches keywords and writes the posts.", "Book Homes checks every post.", "About one goes live each day."])
       : emptyBox("chart", "No results yet", "Once your Boost posts are live you will see views, clicks to your listing and enquiries here, post by post.");
   }
+  if (JUST_PAID) h += paidBox(r, false);
   if (r && r.posts){
     var live = Math.min(+r.live || 0, r.posts);
     h += '<div class="bb-prog"><div class="bb-ph"><b>' + live + " of " + r.posts + " posts live" + "</b><span>" + esc(STATUS[r.status] || "") + '</span></div><div class="bb-bar" role="progressbar" aria-label="Posts live" aria-valuemin="0" aria-valuemax="' + r.posts + '" aria-valuenow="' + live + '"><i style="width:' + Math.round(100 * live / r.posts) + '%"></i></div></div>';
@@ -411,7 +453,7 @@ function addKw(name){
   if (l.settings[name].indexOf(v) < 0) l.settings[name].push(v);
   i.value = ""; redrawTool(); saveSoon(); var j = $("#bbIn_" + name); if (j) j.focus();
 }
-function redrawTool(){ var l = L(CUR); if (!l || TAB !== "tool") return; var y = $("#bbBd").scrollTop; var r = running(l); $("#bbBd").innerHTML = (r ? $("#bbBd").querySelector(".bb-run").outerHTML : "") + toolHtml(l, !!r); $("#bbBd").scrollTop = y; }
+function redrawTool(){ var l = L(CUR); if (!l || TAB !== "tool") return; var mo = $("#bbMore"); if (mo) MORE = mo.open; var y = $("#bbBd").scrollTop; var r = running(l); $("#bbBd").innerHTML = (r ? $("#bbBd").querySelector(".bb-run").outerHTML : "") + toolHtml(l, !!r); $("#bbBd").scrollTop = y; }
 function onKey(e){ if (e.key === "Enter" && e.target.id && /^bbIn_/.test(e.target.id)){ e.preventDefault(); addKw(e.target.id.slice(5)); } if (e.key === "Escape") close(); }
 function onInput(e){
   var l = L(CUR); if (!l) return;
@@ -420,11 +462,11 @@ function onInput(e){
 }
 function onChange(e){
   var t = e.target, l = L(CUR);
-  if (t.id === "bbL"){ flush(); CUR = +t.value; var n = L(CUR); TAB = n && (running(n) || lastBoost(n)) ? "results" : "tool"; history.replaceState(null, "", "#boost=" + CUR); draw(); return; }
+  if (t.id === "bbL"){ flush(); JUST_PAID = false; CUR = +t.value; var n = L(CUR); TAB = n && (running(n) || lastBoost(n)) ? "results" : "tool"; history.replaceState(null, "", "#boost=" + CUR); draw(); return; }
   if (t.id === "bbAll"){ flush(); ALL = t.checked; load(true).then(function(){ if (!L(CUR)) CUR = ST.listings[0] && ST.listings[0].id; draw(); }); return; }
   if (!l) return;
   if (t.name === "bbPkg"){ PKG = t.value; $$(".bb-p").forEach(function(x){ x.classList.toggle("on", !!$("input:checked", x)); }); foot(l, running(l)); return; }
-  if (t.name === "bbTone"){ l.settings.tone = t.value; $$('[name="bbTone"]').forEach(function(x){ x.parentNode.classList.toggle("on", x.checked); }); saveSoon(); return; }
+  if (t.name === "bbTone"){ l.settings.tone = t.value; $$('[name="bbTone"]').forEach(function(x){ x.parentNode.classList.toggle("on", x.checked); }); var as = $("#bbAdvSum"); if (as) as.textContent = advSum(l.settings); saveSoon(); return; }
   if (t.hasAttribute("data-aud")){ var k = t.getAttribute("data-aud"), a = l.settings.audiences, i = a.indexOf(k); if (t.checked && i < 0) a.push(k); if (!t.checked && i >= 0) a.splice(i, 1); t.parentNode.classList.toggle("on", t.checked); saveSoon(); return; }
   if (t.hasAttribute("data-pick")){ var q = t.getAttribute("data-pick"), p = l.settings.picked, j = p.indexOf(q); if (t.checked && j < 0) p.push(q); if (!t.checked && j >= 0) p.splice(j, 1); if (t.parentNode.classList.contains("bb-sg")) t.parentNode.classList.toggle("on", t.checked); saveSoon(); }
 }
@@ -436,7 +478,7 @@ function onClick(e){
   if (e.target === m || e.target.closest("[data-bbclose]")){ close(); return; }  // links still navigate after closing
   var b = e.target.closest("button"); if (!b) return;
   var l = L(CUR);
-  var tab = b.getAttribute("data-bbtab"); if (tab){ flush(); TAB = tab; draw(); return; }
+  var tab = b.getAttribute("data-bbtab"); if (tab){ flush(); TAB = tab; if (tab !== "results") JUST_PAID = false; draw(); return; }
   if (!l) return;
   var add = b.getAttribute("data-addkw"); if (add) return addKw(add);
   var rm = b.getAttribute("data-rm"); if (rm){ var p = rm.split(":"); l.settings[p[0]].splice(+p[1], 1); redrawTool(); saveSoon(); return; }
@@ -480,8 +522,8 @@ function fromUrl(){
   var q = new URLSearchParams(location.search), h = /^#boost(?:=(\d+))?$/.exec(location.hash);
   if (q.get("boost") === "paid" && q.get("order")){
     var id = q.get("order"); history.replaceState(null, "", location.pathname + location.hash);
-    return api({action: "boost_confirm", order_id: id}).catch(function(){}).then(function(){ return load(true); }).then(function(){ open(h && +h[1], "results").then(function(){
-      var bd = $("#bbBd"); if (bd) bd.insertAdjacentHTML("afterbegin", '<div class="msg ok">Thank you, your Boost is confirmed. BookHomes AI is researching keywords and writing your first posts. Book Homes checks them, then about one goes live each day.</div>'); }); });
+    JUST_PAID = true;
+    return api({action: "boost_confirm", order_id: id}).catch(function(){}).then(function(){ return load(true); }).then(function(){ return open(h && +h[1], "results"); });
   }
   if (q.get("boost") === "cancelled"){ history.replaceState(null, "", location.pathname + location.hash); }
   if (h) return open(h[1] ? +h[1] : null);

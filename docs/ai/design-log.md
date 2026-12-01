@@ -55,3 +55,16 @@ Weakest three, now improved (markup in render functions and CSS only; no logic, 
 
 Checks: prompt counter updates on typing and on tapping an idea, saves, code link opens and focuses the field, Airbnb card opens, no target under 44px in the sheet. `host-boost.js?v=3` in host/index.html and ai/app/index.html.
 Next: Tool tab is long on phones (package, 2 keyword lists, guests, tone, suggestions); consider folding "Exclude keywords" and "Tone" into a "More options" card if hosts find it busy.
+
+## 2026-12-01 (fifth run, about 13:50 UTC)
+
+Screenshot all Boost screens (stubbed API, example data: Tool, Tool while running, keywords loading, Prompt, Results, Results waiting, Results empty, not live, no listings, error, loading, checkout return with and without results) and all six /ai pages at 390 and 1440. No sideways scroll, no JS or console errors before or after. /ai pages unchanged (already good).
+
+Weakest three, now improved (markup in render functions and CSS only; no logic, API, price or Stripe changes):
+- Tool tab: was six flat sections of equal weight (about 2000px on a phone), with the keyword suggestions at the very bottom. Now three numbered steps: 1 Choose your Boost, 2 What should guests find you for? (your keywords, then "Suggested for this home" right under them), 3 Who is it for? Tone and "Never write about" (exclude keywords) moved into a "More options" card whose closed line shows the current choice ("Tone: Friendly and warm · Avoid: student") and updates live; it stays open while you add keywords. Phones show 8 suggestions before "Show more" (12 on desktop).
+- Research sources: the long fine-print sentence ("Google autocomplete suggestions, Keyword provider (DataForSEO or SerpApi), ... What worked in Boost Results") became a "Based on" row of small labels with short names (Google suggestions, AI assistants, Your listing and area, Local events, Your Boost results...) and a 44px Refresh. Covers the new `results` source (backlog item). Keyword loading: spinner line plus pill-shaped skeletons (role=status) instead of one grey sentence.
+- Checkout return: was a green text box above the "Your first posts are on the way" card (same message twice). Now a proper confirmation: big tick, "Your Boost 30 is on", "You can close this screen", a 3-step timeline (First / Next / Then, day by day) and a link to the Prompt tab; when results already exist, a slim green "Thank you, your Boost is on" strip instead. Copy says "confirmed", not "payment", so it is also true for free codes. Running status strip hidden under it (no duplicate).
+- Gotcha: `.lb` is the lightbox class in bh.css (fixed, full screen, white); never use it inside the Boost sheet.
+
+`host-boost.js?v=4` in host/index.html and ai/app/index.html.
+Next: Results post list could group "Going live soon" posts under the live ones; sticky pay bar at 1440 lets content show below it when the sheet is taller than the window (cosmetic).
