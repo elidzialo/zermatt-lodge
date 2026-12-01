@@ -26,7 +26,7 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [done: AGENT 2, 2026-11-30] Monthly email summary to paying hosts (Resend, transactional, own Boost only): `summaryDue` / `summaryLines` in bh_boost_core.ts, `boostSummaries` in the worker, tests. Off switch `boost_summary_emails`.
 - [done: AGENT 2, 2026-11-30] Admin view of Boost orders and revenue: Boost card in Admin > SEO Boost (paid vs free with a code, money actually taken, by package, posts live, to approve, unfinished checkouts, 30-day views/clicks/enquiries/bookings). Fixed: revenue used the list price, so FREEAI orders would have counted as £90/£240.
 - [done: AGENT 2, 2026-11-30] `track` abuse guard: `TRACK_CAPS` per post per event per minute (view 60, click 30, enquiry 10, booking 10), no IPs; over the cap events are dropped quietly.
-- [ ] (AGENT 2) Post preview and edit before publish for the host (approval option).
+- [done: AGENT 2, 2026-12-01 17:40: Results > Read on every post not yet live (`boost_preview`, read only once Book Homes has it); Tool > More options "Let me check new posts first" (`settings.review_first`): a new batch waits in `host_review`, host edits or removes answers (fact-checked by `checkEdit`), then Send to Book Homes (`host_submit`); after 3 days it goes on by itself (`boostReviewTimeouts`). AGENT 3: new classes `.bb-rv`, `.bb-pv`, `.bb-chk`, restyle freely] Post preview and edit before publish for the host (approval option).
 - [done: AGENT 3, 2026-11-29] Results redesign (progress, tiles, stacked chart, post list, sources bars); CSV button kept as a quiet link at the end.
 
 ## Research, keywords and AI quality (AGENT 1)

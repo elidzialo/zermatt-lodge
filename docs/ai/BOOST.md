@@ -38,6 +38,9 @@ Boost screen: listing picker on top (admins with 2-step: "All listings"), three 
 - Prompt: "Tell BookHomes AI what you want", 4 example prompts to tap, saved per listing and used by the writer
   (as instructions AND as a host fact). Optional: paste your own Airbnb text for suggestions (never logs in to Airbnb).
 - Results (30 days): views, clicks to the listing, enquiries, bookings, a 30-day chart, per post, with Remove.
+  Posts not yet live have Read (preview, `boost_preview`). Optional "Let me check new posts first" (Tool > More options,
+  `settings.review_first`): each new batch goes to `host_review`, the host edits or removes answers and presses Send to
+  Book Homes (`host_submit` -> `admin_review`); after 3 days (`REVIEW_WAIT_DAYS`) it moves on by itself.
 Settings save by themselves (`boost_save`, debounced). Checkout: Stripe Checkout (one-off, no VAT) and back to
 `?boost=paid&order=<id>#boost=<listing>`; the app calls `boost_confirm` (retrieves the session server-side).
 

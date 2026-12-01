@@ -74,3 +74,23 @@ Shipped:
 Deployed: f4c0dd2 (Vercel production READY); `bookhomes-seo` v10 pinned to f4c0dd2 (verify_jwt off as before):
 `public_pages` 200 (returns `made_with_ai`), `boost_packages` 200. No migrations. Next: host post preview/edit before
 publish (approval option), refresh of event posts with next year's verified dates, AI cost caps per order.
+
+## 2026-12-01 17:20 UTC
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 05:40, ai-cron 24); net responses 667 x 200 and 2 DNS
+timeouts (13:25, 15:30, transient); no edge function 4xx/5xx since 11:00 apart from expected; Vercel production READY, no
+runtime errors in 12 h; no Boost orders and no Boost events yet. "SEO Boost publish" Action: every scheduled run since 25 Nov
+started 9 to 13 hours late and today's had not started by 17:20.
+
+Shipped:
+- Host approval option: Tool > More options "Let me check new posts first" (`review_first`). A finished batch goes to
+  `host_review` (host emailed, admins not yet), host reads/edits/removes answers in Results and presses Send to Book Homes;
+  `boostReviewTimeouts` moves it to admin_review after 3 days (compare-and-set, admins emailed). Default unchanged.
+- Post preview: Results > Read on every post not yet live (`boost_preview`; owner or admin with 2-step; editable only in
+  host_review and only drafts; edits go through `checkEdit` against the facts).
+- seo-publish.yml: second daily schedule 11:37 UTC (idempotent: no commit when nothing changed).
+- Tests: `afterWriting`, `reviewTimedOut`, `review_first` in scripts/test_boost_core.mjs.
+
+Deployed: ae0765d (Vercel production READY); `bookhomes-seo` v12 pinned to ae0765d (verify_jwt off as before):
+`boost_packages` 200, `boost_preview` 401 without sign-in, worker 200. No migrations. Next: AI cost caps per order,
+event post refresh with next year's dates, 7/30-day switch only if asked.
