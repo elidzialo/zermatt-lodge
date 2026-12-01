@@ -140,10 +140,22 @@ var CSS = "#boostToday{margin:0 0 18px}" +
   ".bb-tl li:not(:last-child)::after{content:'';position:absolute;left:6px;top:20px;bottom:2px;width:2px;background:#e3ebe6}.bb-tl b{display:block;font-size:14.5px}.bb-tl span{display:block;font-size:14px;color:#555;line-height:1.45;margin-top:1px}" +
   "#bbBd:has(.bb-paid) .bb-run{display:none}.bb-paid.sm{display:flex;gap:12px;align-items:flex-start;text-align:left;max-width:none;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--brand-tint,#e9f1ec);font-size:14px;line-height:1.45;color:#2b3b33}.bb-paid.sm .ic{width:28px;height:28px;margin:0;box-shadow:none;flex:0 0 28px}.bb-paid.sm .ic svg{width:16px;height:16px}" +
   /* host approval option + post preview (AGENT 2, 1 Dec 2026; AGENT 3: restyle freely) */
-  ".bb-rv{background:var(--brand-tint,#e9f1ec);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:14px;line-height:1.45}.bb-rv b{display:block;font-size:15px;margin-bottom:2px}.bb-rv .btn{margin-top:10px}" +
-  ".bb-pv{margin:10px 0 4px;padding:12px 14px;border:1px solid var(--line-2,#ebebeb);border-radius:12px;font-size:14px;line-height:1.5}.bb-pv .in{color:#444;margin:0 0 10px}.bb-pv .qa{padding:10px 0;border-top:1px solid #f3f3f3}.bb-pv .qa.off{opacity:.5}.bb-pv .qa.off .a{text-decoration:line-through}" +
-  ".bb-pv .q{font-weight:600;margin:0 0 4px}.bb-pv .a{margin:0;white-space:pre-line}.bb-pv .ac{display:flex;gap:4px;margin-top:4px}.bb-pv textarea,.bb-pv input{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid #d6d6d6;border-radius:10px;margin:0 0 6px}.bb-pv textarea{min-height:120px}" +
-  ".bb-chk{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;font-size:14px;line-height:1.45;min-height:44px}.bb-chk input{margin-top:3px;width:18px;height:18px;flex:0 0 18px}.bb-chk small{display:block;color:var(--muted,#6a6a6a)}" +
+  /* AGENT 3, 1 Dec 21:50: review state as one calm card (counter, post cards, Read and edit), primary Send in the footer */
+  "#bbBd:has(.bb-rv) .bb-run{display:none}.bb-rv{margin:0 0 20px}.bb-rv .rvh{display:flex;gap:12px;align-items:flex-start;background:var(--brand-tint,#e9f1ec);border-radius:16px;padding:16px}.bb-rv .ic{flex:0 0 40px;height:40px;border-radius:50%;background:var(--brand,#1f4d3a);color:#fff;display:flex;align-items:center;justify-content:center}" +
+  ".bb-rv h3{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}.bb-rv .rvh p{margin:0;font-size:14.5px;line-height:1.5;color:#33413a}" +
+  ".bb-rv .cnt{display:flex;align-items:center;gap:12px;margin:16px 2px 4px;font-size:13.5px;font-weight:600;color:#3d4a43}.bb-rv .cnt span{flex:0 0 auto}.bb-rv .cnt .bb-bar{flex:1;margin:0}" +
+  ".bb-rvl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.bb-rvl>li{background:#fff;border:1px solid var(--line-2,#ebebeb);border-radius:14px;padding:12px 14px}" +
+  ".bb-rvl .tt{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.bb-rvl .nm{font-weight:600;font-size:15px;line-height:1.35}.bb-rvl .bb-pill{flex:0 0 auto;margin:1px 0 0}" +
+  ".bb-rvl .ac{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.bb-rvl .ac .bb-rm{margin:0}" +
+  ".bb-ob{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border:1px solid #cfcfcf;border-radius:999px;background:#fff;font:inherit;font-size:14px;font-weight:600;color:var(--ink,#222);cursor:pointer}" +
+  ".bb-ob:hover{border-color:var(--ink,#222)}.bb-ob[aria-expanded=true]{background:var(--soft,#f7f7f7)}.bb-ob:focus-visible{outline:2px solid var(--brand,#1f4d3a);outline-offset:2px}.bb-ob.sm{font-size:13.5px;padding:0 14px}" +
+  ".bb-pv{margin:12px -4px 2px;padding:10px;background:var(--soft,#f7f7f7);border-radius:12px;font-size:14.5px;line-height:1.55}.bb-pv .in{color:#444;margin:2px 4px 10px}" +
+  ".bb-pv .qa{background:#fff;border:1px solid var(--line-2,#ebebeb);border-radius:12px;padding:12px 14px;margin-top:8px}.bb-pv .qa.off{background:transparent;border-style:dashed}.bb-pv .qa.off .q,.bb-pv .qa.off .a{color:#8a8a8a}.bb-pv .qa.off .a{text-decoration:line-through}" +
+  ".bb-pv .q{font-weight:700;margin:0 0 4px}.bb-pv .a{margin:0;white-space:pre-line;color:#333}.bb-pv .ac{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.bb-pv .tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--brand-tint,#e9f1ec);color:var(--brand,#1f4d3a);margin-left:6px;vertical-align:1px}" +
+  ".bb-pv label.bb-lbl{display:block;margin:4px 0 6px}.bb-pv textarea,.bb-pv input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid #cfcfcf;border-radius:10px;margin:0 0 10px;background:#fff}.bb-pv textarea{min-height:150px;line-height:1.5}" +
+  ".bb-pv textarea:focus,.bb-pv input:focus{outline:2px solid var(--brand,#1f4d3a);outline-offset:0;border-color:transparent}.bb-pv .btn{min-height:44px}.bb-pv .msg{margin:8px 0 0}.bb-pv .bb-fine{margin:10px 4px 2px}" +
+  ".bb-chk{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;padding:14px;border:1px solid var(--line-2,#ebebeb);border-radius:14px;font-size:14.5px;font-weight:600;line-height:1.45;min-height:44px;cursor:pointer}.bb-chk:has(input:checked){border-color:var(--brand,#1f4d3a);background:var(--brand-tint,#e9f1ec)}" +
+  ".bb-chk input{margin-top:2px;width:20px;height:20px;flex:0 0 20px;accent-color:var(--brand,#1f4d3a)}.bb-chk small{display:block;font-weight:400;color:#555;font-size:13.5px;margin-top:2px}" +
   "@media(max-width:600px){.bb-m{padding:0}.bb-box{border-radius:0;min-height:100vh}.bb-ft{border-radius:0}.bb-tiles{grid-template-columns:1fr 1fr}.bb-posts .hm{display:none}.bb-tiles2{grid-template-columns:1fr 1fr}.bb-src>div{grid-template-columns:96px 1fr 32px}}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
@@ -285,6 +297,9 @@ function draw(){
 }
 function foot(l, r){
   var f = $("#bbFt");
+  if (TAB === "results" && inReview(l, r)){
+    f.innerHTML = '<button type="button" class="btn" data-hsubmit="' + esc(r.id) + '">Send to Book Homes</button><small>Or leave them: after 3 days they go to Book Homes by themselves.</small>'; return;
+  }
   if (TAB === "results"){
     f.innerHTML = r || lastBoost(l) ? '<button type="button" class="btn" data-bbclose>Done</button>' : '<button type="button" class="btn" data-bbtab="tool">Choose a Boost</button>';
     return;
@@ -325,7 +340,7 @@ function toolHtml(l, isRunning){
 }
 function advSum(s){
   var tones = ST.tones || {}, tn = tones[s.tone] ? tones[s.tone].split(",")[0] : "";
-  return [tn ? "Tone: " + tn : "", s.excludes.length ? "Avoid: " + s.excludes.slice(0, 3).join(", ") + (s.excludes.length > 3 ? " +" + (s.excludes.length - 3) : "") : "Nothing excluded"].filter(Boolean).join(" · ");
+  return [tn ? "Tone: " + tn : "", s.excludes.length ? "Avoid: " + s.excludes.slice(0, 3).join(", ") + (s.excludes.length > 3 ? " +" + (s.excludes.length - 3) : "") : "Nothing excluded", s.review_first ? "You check posts first" : ""].filter(Boolean).join(" · ");
 }
 function kwHtml(l){
   var r = RES[l.id];
@@ -406,13 +421,16 @@ function resultsHtml(l, j){
       : emptyBox("chart", "No results yet", "Once your Boost posts are live you will see views, clicks to your listing and enquiries here, post by post.");
   }
   if (JUST_PAID) h += paidBox(r, false);
-  if (r && r.posts){
+  var inRv = inReview(l, r), drafts = inRv ? ps.filter(function(p){ return p.status === "draft"; }) : [];
+  if (inRv) ps = ps.filter(function(p){ return p.status !== "draft"; });
+  // While new posts wait for the host and nothing is live yet, show only the review card (no rows of zeros).
+  var stats = !inRv || +t.views > 0 || ps.some(function(p){ return p.status === "published"; });
+  if (r && r.posts && (!inRv || +r.live > 0)){
     var live = Math.min(+r.live || 0, r.posts);
     h += '<div class="bb-prog"><div class="bb-ph"><b>' + live + " of " + r.posts + " posts live" + "</b><span>" + esc(STATUS[r.status] || "") + '</span></div><div class="bb-bar" role="progressbar" aria-label="Posts live" aria-valuemin="0" aria-valuemax="' + r.posts + '" aria-valuenow="' + live + '"><i style="width:' + Math.round(100 * live / r.posts) + '%"></i></div></div>';
   }
-  if (r && r.status === "host_review" && l.own !== false)
-    h += '<div class="bb-rv" role="status"><b>New posts are ready for you to check</b>Tap Read on each post below, change or remove anything, then send them to Book Homes. Nothing goes live until Book Homes has checked them too.' +
-      '<br><button type="button" class="btn sm" data-hsubmit="' + esc(r.id) + '">Send to Book Homes</button></div>';
+  if (inRv) h += reviewHtml(drafts);
+  if (!stats) return h;
   var v = +t.views || 0, c = +t.clicks || 0;
   var tiles = [["Views", v, ""], ["Clicks to listing", c, v ? Math.round(100 * c / v) + "% of views" : ""], ["Enquiries", +t.enquiries || 0, ""], ["Bookings", +t.bookings || 0, ""]];
   h += '<div class="bb-tiles2">' + tiles.map(function(x){ return "<div><span>" + x[0] + "</span><b>" + x[1].toLocaleString("en-GB") + "</b>" + (x[2] ? "<small>" + x[2] + "</small>" : "") + "</div>"; }).join("") + "</div>";
@@ -426,15 +444,15 @@ function resultsHtml(l, j){
     "</div>" + (days.length ? '<div class="bb-ax" aria-hidden="true"><span>' + shortDay(days[0].day) + "</span><span>" + shortDay(days[days.length - 1].day) + "</span></div>" : "") + "</div>";
   if (ps.length){
     var pmax = Math.max(1, Math.max.apply(null, ps.map(function(p){ return +p.views || 0; })));
-    h += '<p class="bb-h">Your posts</p><ul class="bb-pl">' + ps.map(function(p){
-      var st = p.status === "published" ? "" : p.status === "queued" ? "Going live soon" : p.status === "unpublished" ? "Taken down" : r && r.status === "host_review" ? "Waiting for you" : "Being checked";
+    h += '<p class="bb-h">' + (inRv ? "Already on your Boost" : "Your posts") + '</p><ul class="bb-pl">' + ps.map(function(p){
+      var st = p.status === "published" ? "" : p.status === "queued" ? "Going live soon" : p.status === "unpublished" ? "Taken down" : "Being checked";
       var meta = [plural(+p.views || 0, "view"), plural(+p.clicks || 0, "click"), plural(+p.enquiries || 0, "enquiry").replace("enquirys", "enquiries")];
       if (+p.bookings) meta.push(plural(+p.bookings, "booking"));
       return '<li><div class="tt"><div>' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a>" : '<span class="nm">' + esc(p.title) + "</span>") +
         (st ? '<span class="bb-pill">' + st + "</span>" : "") + "</div>" +
         (p.status !== "published" ? '<button type="button" class="bb-rm" data-pvpost="' + p.id + '" aria-expanded="false" aria-label="' + esc("Read post: " + p.title) + '">Read</button>' : "") +
         (p.status === "published" || p.status === "queued" || p.status === "draft" ? '<button type="button" class="bb-rm" data-rmpost="' + p.id + '" aria-label="' + esc("Remove post: " + p.title) + '">Remove</button>' : "") + "</div>" +
-        '<div class="mt">' + meta.join(" · ") + "</div>" + '<div class="bb-pvw" id="bbPv_' + p.id + '"></div>' + (p.status === "published" ? '<div class="bb-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (+p.views || 0) / pmax) + '%"></i></div>' : "") + "</li>"; }).join("") + "</ul>";
+        (p.status === "published" ? '<div class="mt">' + meta.join(" · ") + "</div>" : "") + '<div class="bb-pvw" id="bbPv_' + p.id + '"></div>' + (p.status === "published" ? '<div class="bb-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (+p.views || 0) / pmax) + '%"></i></div>' : "") + "</li>"; }).join("") + "</ul>";
   }
   var srcs = j.sources || [], stot = srcs.reduce(function(a, s){ return a + (+s.n || 0); }, 0);
   if (srcs.length && stot){
@@ -457,21 +475,43 @@ function resultsCsv(j){
 }
 
 /* ---------------- post preview (read before it goes live; edit while "check posts first" is waiting for the host) ---------------- */
-var PV = {};
+var PV = {}, READ = {};  // READ: posts opened in this visit (only drives the "x of y read" counter; sending never needs it)
+function inReview(l, r){ return !!(r && r.status === "host_review" && l.own !== false); }
+var EYE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+function reviewHtml(ds){
+  var n = ds.length, rd = ds.filter(function(p){ return READ[p.id]; }).length;
+  return '<section class="bb-rv" aria-labelledby="bbRvT"><div class="rvh"><span class="ic">' + EYE + '</span><div><h3 id="bbRvT">Check your new posts</h3>' +
+    "<p>Read each one and change or remove anything you like. When you are happy, send them to Book Homes. Nothing goes live until Book Homes has checked them too.</p></div></div>" +
+    (n ? '<div class="cnt"><span id="bbRvN">' + rd + " of " + n + ' read</span><div class="bb-bar" aria-hidden="true"><i id="bbRvB" style="width:' + Math.round(100 * rd / n) + '%"></i></div></div>' +
+      '<ul class="bb-rvl">' + ds.map(function(p){
+        return '<li id="bbRow_' + p.id + '"><div class="tt"><span class="nm">' + esc(p.title) + "</span>" + readPill(p.id) + "</div>" +
+          '<div class="ac"><button type="button" class="bb-ob sm" data-pvpost="' + p.id + '" data-lbl="Read and edit" aria-expanded="false" aria-label="' + esc("Read and edit: " + p.title) + '">Read and edit</button>' +
+          '<button type="button" class="bb-rm" data-rmpost="' + p.id + '" aria-label="' + esc("Remove post: " + p.title) + '">Remove post</button></div>' +
+          '<div class="bb-pvw" id="bbPv_' + p.id + '"></div></li>'; }).join("") + "</ul>"
+      : '<p class="bb-fine">No posts in this batch.</p>') + "</section>";
+}
+function readPill(id){ return '<span class="bb-pill' + (READ[id] ? " live" : "") + '">' + (READ[id] ? "Read" : "Not read yet") + "</span>"; }
+function markRead(id){
+  if (READ[id]) return; READ[id] = true;
+  var row = $("#bbRow_" + id), pill = row && $(".bb-pill", row); if (pill) pill.outerHTML = readPill(id);
+  var rows = $$(".bb-rvl>li"), rd = rows.filter(function(x){ return READ[+x.id.slice(6)]; }).length, n = $("#bbRvN"), bar = $("#bbRvB");
+  if (n) n.textContent = rd + " of " + rows.length + " read"; if (bar) bar.style.width = Math.round(100 * rd / (rows.length || 1)) + "%";
+}
 function pvHtml(j){
   var ed = j.editable;
   return (j.post.intro ? '<p class="in">' + esc(j.post.intro) + "</p>" : "") + j.items.map(function(it){
-    return '<div class="qa' + (it.removed ? " off" : "") + '" id="bbQa_' + it.id + '"><p class="q">' + esc(it.question) + '</p><p class="a">' + esc(it.answer) + "</p>" +
-      (ed ? '<div class="ac">' + (it.removed ? "" : '<button type="button" class="bb-rm" data-pvact="edit:' + it.id + ":" + j.post.id + '">Edit</button>') +
-        '<button type="button" class="bb-rm" data-pvact="' + (it.removed ? "restore" : "remove") + ":" + it.id + ":" + j.post.id + '">' + (it.removed ? "Put back" : "Remove answer") + "</button></div>" : "") + "</div>"; }).join("") +
-    '<p class="bb-fine" style="margin-top:8px">' + (ed ? "Only write what is true about your home and area: answers that are not backed by your listing details cannot be saved."
+    return '<div class="qa' + (it.removed ? " off" : "") + '" id="bbQa_' + it.id + '"><p class="q">' + esc(it.question) + (it.removed ? '<span class="tag">Removed</span>' : it.edited ? '<span class="tag">Edited by you</span>' : "") + '</p><p class="a">' + esc(it.answer) + "</p>" +
+      (ed ? '<div class="ac">' + (it.removed ? "" : '<button type="button" class="bb-ob sm" data-pvact="edit:' + it.id + ":" + j.post.id + '" aria-label="' + esc("Edit answer: " + it.question) + '">Edit</button>') +
+        '<button type="button" class="bb-ob sm" data-pvact="' + (it.removed ? "restore" : "remove") + ":" + it.id + ":" + j.post.id + '" aria-label="' + esc((it.removed ? "Put back: " : "Remove answer: ") + it.question) + '">' + (it.removed ? "Put back" : "Remove answer") + "</button></div>" : "") + "</div>"; }).join("") +
+    '<p class="bb-fine">' + (ed ? "Only write what is true about your home and area: answers that are not backed by your listing details cannot be saved."
       : j.order_status === "host_review" ? "" : "Book Homes checks every post before it goes live.") + "</p>";
 }
 function togglePreview(id, btn){
   var box = $("#bbPv_" + id); if (!box) return;
-  if (box.innerHTML){ box.innerHTML = ""; btn.setAttribute("aria-expanded", "false"); btn.textContent = "Read"; return; }
-  btn.setAttribute("aria-expanded", "true"); btn.textContent = "Close";
-  box.innerHTML = '<div class="bb-pv"><p class="bb-fine">Loading...</p></div>';
+  var lbl = btn.getAttribute("data-lbl") || "Read";
+  if (box.innerHTML){ box.innerHTML = ""; btn.setAttribute("aria-expanded", "false"); btn.textContent = lbl; return; }
+  btn.setAttribute("aria-expanded", "true"); btn.textContent = "Close"; markRead(id);
+  box.innerHTML = '<div class="bb-pv" aria-busy="true"><p class="bb-fine" role="status">Opening the post...</p></div>';
   api({action: "boost_preview", page_id: id}).then(function(j){ PV[id] = j; box.innerHTML = '<div class="bb-pv">' + pvHtml(j) + "</div>"; },
     function(e){ box.innerHTML = '<div class="msg err">' + esc(e.message) + "</div>"; });
 }
@@ -483,7 +523,7 @@ function previewAction(l, b, act){
     var qa = $("#bbQa_" + item); if (!qa) return;
     qa.innerHTML = '<label class="bb-lbl" for="bbEq_' + item + '">Question</label><input id="bbEq_' + item + '" maxlength="190" value="' + esc(it.question) + '">' +
       '<label class="bb-lbl" for="bbEa_' + item + '">Answer</label><textarea id="bbEa_' + item + '" maxlength="1900">' + esc(it.answer) + "</textarea>" +
-      '<div class="ac"><button type="button" class="btn sm" data-pvact="save:' + item + ":" + page + '">Save</button><button type="button" class="bb-rm" data-pvact="cancel:' + item + ":" + page + '">Cancel</button></div>';
+      '<div class="ac"><button type="button" class="btn sm" data-pvact="save:' + item + ":" + page + '">Save answer</button><button type="button" class="bb-ob sm" data-pvact="cancel:' + item + ":" + page + '">Cancel</button></div>';
     $("#bbEa_" + item).focus(); return;
   }
   if (kind === "cancel"){ redrawPreview(page); return; }
@@ -493,7 +533,8 @@ function previewAction(l, b, act){
   api(q).then(function(){
     if (kind === "save"){ it.question = q.question.trim(); it.answer = q.answer.trim(); it.edited = true; } else it.removed = kind === "remove";
     redrawPreview(page);
-  }, function(e){ b.disabled = false; alert(e.message); });
+  }, function(e){ b.disabled = false; var qa = $("#bbQa_" + item); if (!qa) return; var old = $(".msg", qa); if (old) old.remove();
+    qa.insertAdjacentHTML("beforeend", '<div class="msg err" role="alert">' + esc(e.message) + "</div>"); });
 }
 
 /* ---------------- events ---------------- */
@@ -517,7 +558,7 @@ function onChange(e){
   if (!l) return;
   if (t.name === "bbPkg"){ PKG = t.value; $$(".bb-p").forEach(function(x){ x.classList.toggle("on", !!$("input:checked", x)); }); foot(l, running(l)); return; }
   if (t.name === "bbTone"){ l.settings.tone = t.value; $$('[name="bbTone"]').forEach(function(x){ x.parentNode.classList.toggle("on", x.checked); }); var as = $("#bbAdvSum"); if (as) as.textContent = advSum(l.settings); saveSoon(); return; }
-  if (t.id === "bbRevFirst"){ l.settings.review_first = t.checked; saveSoon(); return; }
+  if (t.id === "bbRevFirst"){ l.settings.review_first = t.checked; var rs = $("#bbAdvSum"); if (rs) rs.textContent = advSum(l.settings); saveSoon(); return; }
   if (t.hasAttribute("data-aud")){ var k = t.getAttribute("data-aud"), a = l.settings.audiences, i = a.indexOf(k); if (t.checked && i < 0) a.push(k); if (!t.checked && i >= 0) a.splice(i, 1); t.parentNode.classList.toggle("on", t.checked); saveSoon(); return; }
   if (t.hasAttribute("data-pick")){ var q = t.getAttribute("data-pick"), p = l.settings.picked, j = p.indexOf(q); if (t.checked && j < 0) p.push(q); if (!t.checked && j >= 0) p.splice(j, 1); if (t.parentNode.classList.contains("bb-sg")) t.parentNode.classList.toggle("on", t.checked); saveSoon(); }
 }
@@ -555,7 +596,8 @@ function onClick(e){
   var hs = b.getAttribute("data-hsubmit");
   if (hs){ b.disabled = true; b.textContent = "Sending...";
     api({action: "host_submit", order_id: hs}).then(function(){ load(true).then(function(){ draw(); }); },
-      function(e5){ b.disabled = false; b.textContent = "Send to Book Homes"; alert(e5.message); }); return; }
+      function(e5){ b.disabled = false; b.textContent = "Send to Book Homes"; var o5 = $("#bbFt .msg.err"); if (o5) o5.remove();
+        $("#bbFt").insertAdjacentHTML("afterbegin", '<div class="msg err" role="alert" style="margin-bottom:8px">' + esc(e5.message) + "</div>"); }); return; }
   var rp = b.getAttribute("data-rmpost");
   if (rp){ if (!confirm("Remove this post? If it is live, it comes down with the next site update.")) return;
     api({action: "host_remove_page", page_id: +rp, removed: true}).then(function(){ loadResults(l); }, function(e3){ alert(e3.message); }); return; }

@@ -68,3 +68,15 @@ Weakest three, now improved (markup in render functions and CSS only; no logic, 
 
 `host-boost.js?v=4` in host/index.html and ai/app/index.html.
 Next: Results post list could group "Going live soon" posts under the live ones; sticky pay bar at 1440 lets content show below it when the sheet is taller than the window (cosmetic).
+
+## 2026-12-01 (sixth run, about 21:50 UTC)
+
+Screenshot all Boost screens (stubbed API, example data: Tool, More options, Prompt, Results, Results empty, not live, no listings, and the new "check posts first" states: review with nothing live, review with a post open, editing an answer, review while 30 posts are already live) at 390 and 1440. No sideways scroll, no JS or console errors before or after. /ai pages unchanged.
+
+Weakest screen by far was AGENT 2's new host review flow (unstyled, handed to design). Now redesigned (markup in render functions and CSS only; same actions `boost_preview`, `host_edit_item`, `host_remove_item`, `host_submit`, `host_remove_page`):
+- Review state: was a small green box with a small "Send to Book Homes" button, then four zero tiles, an empty chart, every draft showing "0 views · 0 clicks · 0 enquiries", "Top search queries: None yet" and a "Done" button (two primaries). Now one "Check your new posts" card (eye icon, plain explainer), a "1 of 5 read" counter with bar, and each new post as its own card with a "Read and edit" pill button and a quiet "Remove post". Zeros, chart, queries and CSV hidden until something is live. The ONE primary action is in the footer: "Send to Book Homes", with "Or leave them: after 3 days they go to Book Homes by themselves." When posts are already live, the review card sits above the stats and the list below is titled "Already on your Boost". Running strip hidden while the card shows.
+- Post preview: tiny grey "Edit / Remove answer / Put back" text links became 44px pill buttons; each Q&A is its own white card on a soft grey panel; removed answers get a dashed card and a "Removed" tag; edited ones "Edited by you". Edit mode: labelled 16px fields (no iPhone zoom), "Save answer" and "Cancel". "Read" counter is per visit only (sending never needs it).
+- Errors: `alert()` pop-ups on save and send replaced by inline red messages (role=alert) next to the answer or above the button.
+- Tool > More options: "Let me check new posts first" is now a bordered option card that turns green when on, and the closed "More options" line says "You check posts first".
+
+`host-boost.js?v=5`. Next: the queued "Read" link in "Your posts" could become the same pill button; after Send the screen falls back to zero tiles until posts go live (could reuse "Your first posts are on the way").
