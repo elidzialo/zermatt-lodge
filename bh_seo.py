@@ -17,6 +17,8 @@ import urllib.request
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(ROOT, "data/seo-pages.json")
 LISTING_FAQ_MAX = 8
+# Boost posts only (BookHomes admins approve every batch before it goes live). The live text comes from public_pages.
+MADE_WITH_AI = "How this guide was made: written with AI from the host's details and BookHomes area data, then checked by the BookHomes team before publishing."
 
 
 def esc(s):
@@ -40,6 +42,8 @@ def load(cfg):
         except FileNotFoundError:
             data = {"pages": []}
             print(f"seo boost: live fetch failed ({e.__class__.__name__}); no cache, no guide pages")
+    global MADE_WITH_AI
+    MADE_WITH_AI = data.get("made_with_ai") or MADE_WITH_AI
     by = {}
     for p in data.get("pages") or []:
         by.setdefault(int(p["listing_id"]), []).append(p)
@@ -52,7 +56,7 @@ def _url(l, p):
 
 def merge(l, ex, seo):
     """Listing extras plus SEO Boost answers in the FAQ and links to the guide pages."""
-    pages = seo.get(int(l["id"])) or []
+    pages = [p for p in seo.get(int(l["id"])) or [] if not p.get("noindex")]
     if not pages:
         return ex
     ex = dict(ex)
@@ -127,7 +131,7 @@ def write_pages(l, seo, bl):
         qa = "".join(f'<section class="qa"><h2>{esc(it["q"])}</h2>{_paras(it["a"])}</section>' for it in items)
         cta = (f'<div class="cta"><div><b>{esc(name)}</b><span>{esc(where)}{" - " if where else ""}see photos, live prices and dates</span></div>'
                f'<a class="bk" href="{esc(l["url"])}">Book {esc(name if len(name) <= 28 else "this home")}</a></div>')
-        others = [x for x in pages if x is not p]
+        others = [x for x in pages if x is not p and not x.get("noindex")]
         more = ('<section class="more"><h2>More about this home and area</h2><ul class="lguides">' +
                 "".join(f'<li><a href="{esc(_url(l, x))}">{bl.icon("book")}<span>{esc(x["title"])}</span></a></li>' for x in others) +
                 "</ul></section>") if others else ""
@@ -136,17 +140,19 @@ def write_pages(l, seo, bl):
 <h1>{esc(p['title'])}</h1>
 {f'<p class="lead">{esc(p["intro"])}</p>' if p.get("intro") else ""}
 <p class="src">Answers based on what the host of {esc(name)} told us about the home and the area{f", updated {esc(_human(updated))}" if updated else ""}. Please check anything important with the host before you book.</p>
-{cta}{qa}{cta}{more}
+{f'<p class="src">{esc(MADE_WITH_AI)}</p>' if p.get("boost") else ""}{cta}{qa}{cta}{more}
 </main>
 """
         og = None
         photos = l.get("photos") or []
         if photos:
             og = bl.og_img(photos[0]["url"])
-        page = (bl.head(f"{title} | Book Homes", desc, path, extra=CSS, schema={"@context": "https://schema.org", "@graph": graph}, og_image=og)
+        noindex = bool(p.get("noindex"))  # event post after the event: still served, not indexed, not in the sitemap
+        page = (bl.head(f"{title} | Book Homes", desc, path, robots="noindex, follow" if noindex else "index, follow", extra=CSS, schema={"@context": "https://schema.org", "@graph": graph}, og_image=og)
                 + bl.header("page") + body + bl.footer() + bl.end())
         bl.write(f"listings/{l['path']}/guide/{p['topic_slug']}/index.html", page)
-        urls.append(canon)
+        if not noindex:
+            urls.append(canon)
     return urls
 
 

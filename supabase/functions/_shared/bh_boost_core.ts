@@ -348,3 +348,38 @@ export function summaryLines(o: { name: string; listingTitle: string; n: number;
   out.push("Questions: cs@zugati.co.uk");
   return out;
 }
+
+// ----------------------------------------------------------------------------- event posts after the event (research-log #16)
+// Event facts (ids F900+, from eventFacts in the playbook) carry their dates in the text ("Name: 5 December 2026 to
+// 23 December 2026, venue."). Once an event has ended, answers that cite it hold stale dates: public_pages drops those
+// answers, and a page that was mostly about the event is marked noindex (still served, so links do not break, but out of
+// the sitemap and the listing's guide links) until it is refreshed with next year's verified dates.
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+export const EVENT_GRACE_DAYS = 1;
+export function eventEnds(facts: { id?: unknown; label?: unknown; text?: unknown }[] | null | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const f of Array.isArray(facts) ? facts : []) {
+    const id = String(f?.id ?? "");
+    const n = /^F(\d+)$/.exec(id);
+    if (!n || Number(n[1]) < 900 || !/^Event:/i.test(String(f?.label ?? ""))) continue;
+    let last = "";
+    for (const m of String(f?.text ?? "").matchAll(/\b(\d{1,2}) ([A-Za-z]+) (\d{4})\b/g)) {
+      const mo = MONTHS.indexOf(m[2].toLowerCase());
+      if (mo < 0) continue;
+      const iso = `${m[3]}-${String(mo + 1).padStart(2, "0")}-${String(Number(m[1])).padStart(2, "0")}`;
+      if (iso > last) last = iso;
+    }
+    if (last) out[id] = last;
+  }
+  return out;
+}
+export function staleEventItems(items: { fact_ids?: unknown }[], ends: Record<string, string>, now = Date.now()): { keep: boolean[]; noindex: boolean; stale: number } {
+  const over = (id: string) => !!ends[id] && Date.parse(ends[id] + "T23:59:59Z") + EVENT_GRACE_DAYS * 86400000 < now;
+  const keep = items.map((it) => !(Array.isArray(it.fact_ids) ? it.fact_ids : []).some((id) => over(String(id))));
+  const stale = keep.filter((k) => !k).length;
+  const left = items.length - stale;
+  return { keep, stale, noindex: stale > 0 && (stale * 2 >= items.length || left < 2) };
+}
+
+// Plain line on every Boost post: how it was made. True while BookHomes admins approve every batch (admin_review).
+export const MADE_WITH_AI_LINE = "How this guide was made: written with AI from the host's details and BookHomes area data, then checked by the BookHomes team before publishing.";

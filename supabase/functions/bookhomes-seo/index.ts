@@ -22,7 +22,7 @@ import {
 import {
   airbnbPrompt, type AreaInfo, areaFacts, BATCH, BOOST_AUDIENCES, BOOST_PACKAGES, boostPlanPrompt, type BoostSettings, cleanSettings, dedupeKey,
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
-  refSource, summaryDue, summaryLines, type SummaryPost,
+  refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
 import { eventFacts } from "../_shared/bh_boost_playbook.ts";
@@ -385,16 +385,27 @@ async function work(req: Request): Promise<Response> {
 
 // ----------------------------------------------------------------------------- public
 async function publicPages(): Promise<Response> {
-  const pages = await sql`select p.id, p.topic_slug, p.title, p.meta_description, p.intro, p.keyword, p.position, p.published_at, l.slug as listing_slug, l.id as listing_id, l.title as listing_title, l.area, l.city
+  const pages = await sql`select p.id, p.order_id, o.package, p.topic_slug, p.title, p.meta_description, p.intro, p.keyword, p.position, p.published_at, l.slug as listing_slug, l.id as listing_id, l.title as listing_title, l.area, l.city
                            from bookhomes.seo_pages p join bookhomes.listings l on l.id = p.listing_id join bookhomes.seo_orders o on o.id = p.order_id
                            where p.status = 'published' and l.status = 'approved' and l.deleted_at is null and o.status in ('publishing', 'published')
                            order by l.id, p.published_at, p.position`;
   const ids = pages.map((p: { id: number }) => p.id);
-  const items = ids.length ? await sql`select page_id, question, answer, on_listing from bookhomes.seo_items where page_id = any(${ids}) and not removed order by page_id, position, id` : [];
-  const by = new Map<number, unknown[]>();
-  for (const it of items) { const k = Number(it.page_id); if (!by.has(k)) by.set(k, []); by.get(k)!.push({ q: it.question, a: it.answer, on_listing: it.on_listing }); }
-  return jsonRes({ pages: pages.map((p: { id: number }) => ({ ...p, items: by.get(Number(p.id)) ?? [] })).filter((p: { items: unknown[] }) => p.items.length) },
-    200, { "Cache-Control": "public, max-age=300" });
+  const items = ids.length ? await sql`select page_id, question, answer, on_listing, fact_ids from bookhomes.seo_items where page_id = any(${ids}) and not removed order by page_id, position, id` : [];
+  // Event dates per order (facts F900+), so answers about events that have ended are not served with stale dates.
+  const orderIds = [...new Set(pages.map((p: { order_id: string }) => p.order_id))];
+  const ends = new Map<string, Record<string, string>>();
+  if (orderIds.length) for (const o of await sql`select id, facts from bookhomes.seo_orders where id = any(${orderIds})`) ends.set(String(o.id), eventEnds(o.facts as Fact[]));
+  const by = new Map<number, Row[]>();
+  for (const it of items) { const k = Number(it.page_id); if (!by.has(k)) by.set(k, []); by.get(k)!.push(it); }
+  const now = Date.now();
+  const out = pages.map((p: Row) => {
+    const its = by.get(Number(p.id)) ?? [];
+    const st = staleEventItems(its, ends.get(String(p.order_id)) ?? {}, now);
+    const { order_id: _o, package: pkg, ...rest } = p;
+    return { ...rest, boost: isBoost(pkg), ...(st.noindex ? { noindex: true } : {}),
+      items: its.filter((_: Row, i: number) => st.keep[i]).map((it: Row) => ({ q: it.question, a: it.answer, on_listing: it.on_listing })) };
+  }).filter((p: { items: unknown[] }) => p.items.length);
+  return jsonRes({ pages: out, made_with_ai: MADE_WITH_AI_LINE }, 200, { "Cache-Control": "public, max-age=300" });
 }
 
 // ============================================================================= BookHomes Boost (29 Nov 2026, docs/ai/BOOST.md)

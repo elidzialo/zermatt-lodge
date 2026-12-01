@@ -56,3 +56,17 @@ Shipped:
 Deployed: fc224e4 (Vercel production READY); `bookhomes-seo` v8 pinned to fc224e4 (verify_jwt off as before):
 `boost_packages` 200, worker 200 at 17:24. Next: event posts after the event (noindex or refresh), host post
 preview/edit, "How this guide was made" line on posts.
+
+## 2026-12-01 11:30 UTC
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 05:40, ai-cron 24, others fine); net responses 666 x 200,
+3 DNS timeouts (07:00, 09:00, transient) and one 400 "invalid id" from another function (not Boost); edge function logs
+no 5xx; Vercel production READY at 1650ee2, no runtime errors in 24 h; "SEO Boost publish" Action last success 30 Nov 19:00
+(GitHub starts the schedule late, as before). Still no Boost orders (only the old cancelled Mini).
+
+Shipped:
+- Event posts after the event: public_pages drops answers that cite an event fact (F900+) whose last date has passed
+  (+1 day), and marks a page `noindex` when it was mostly about the event; bh_seo.py serves it noindex, out of the
+  sitemap, the listing's guide links and FAQ (`eventEnds`, `staleEventItems`, tests).
+- "How this guide was made" line on Boost posts only (true while admins approve every batch).
+- Backlog: host portal Boost entry point and "Updated" date were already live; marked done.

@@ -145,4 +145,25 @@ assert(r1.keywords.some((k) => /park near anfield/.test(k.q)));
   const last = K.summaryLines({ name: "", listingTitle: "X", n: 1, total: 1, postsLive: 3, postsTarget: 30, periodDays: 30 }, { views: 0, clicks: 0, enquiries: 0, bookings: 0 }, [], "https://bookhomes.co.uk");
   assert(/^Hi, /.test(last[0])); assert(/last summary/.test(last.join(" "))); assert(/No views yet/.test(last.join(" ")));
 }
+// event posts after the event: stale answers dropped, mostly-event pages noindex
+{
+  const facts = [{ id: "F3", label: "Parking", text: "Free parking on 12 May 2020 street." },
+    { id: "F900", label: "Event: Christmas Markets (dated source, checked 2026-11-30)", text: "Manchester Christmas Markets: 13 November 2026 to 22 December 2026, city centre. Dates can change." },
+    { id: "F901", label: "Event: Marathon (dated source, checked 2026-11-30)", text: "Manchester Marathon: 19 April 2027, Old Trafford." }];
+  const ends = K.eventEnds(facts);
+  assert.deepEqual(ends, { F900: "2026-12-22", F901: "2027-04-19" }, "only F900+ event facts, last date wins");
+  assert.deepEqual(K.eventEnds(null), {});
+  const items = [{ fact_ids: ["F900"] }, { fact_ids: ["F3", "F900"] }, { fact_ids: ["F3"] }, { fact_ids: ["F901"] }, {}];
+  const before = K.staleEventItems(items, ends, Date.parse("2026-12-20T12:00:00Z"));
+  assert.equal(before.stale, 0); assert.equal(before.noindex, false);
+  const grace = K.staleEventItems(items, ends, Date.parse("2026-12-23T12:00:00Z"));
+  assert.equal(grace.stale, 0, "one day grace");
+  const after = K.staleEventItems(items, ends, Date.parse("2026-12-25T12:00:00Z"));
+  assert.deepEqual(after.keep, [false, false, true, true, true]); assert.equal(after.noindex, false, "2 of 5 stale, 3 left");
+  const mostly = K.staleEventItems([{ fact_ids: ["F900"] }, { fact_ids: ["F900"] }, { fact_ids: ["F3"] }], ends, Date.parse("2027-01-05T00:00:00Z"));
+  assert.equal(mostly.noindex, true);
+  const one = K.staleEventItems([{ fact_ids: ["F900"] }, { fact_ids: ["F3"] }, { fact_ids: ["F3"] }, { fact_ids: ["F3"] }], ends, Date.parse("2027-01-05T00:00:00Z"));
+  assert.equal(one.noindex, false);
+  assert(!/[\u2013\u2014]/.test(K.MADE_WITH_AI_LINE));
+}
 console.log("boost core: all tests passed", r0.keywords.length, r1.keywords.length);
