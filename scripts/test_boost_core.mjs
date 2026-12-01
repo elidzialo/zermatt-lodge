@@ -166,4 +166,15 @@ assert(r1.keywords.some((k) => /park near anfield/.test(k.q)));
   assert.equal(one.noindex, false);
   assert(!/[\u2013\u2014]/.test(K.MADE_WITH_AI_LINE));
 }
+// host approval option ("check posts first")
+{
+  assert.equal(K.cleanSettings({}).review_first, false);
+  assert.equal(K.cleanSettings({ review_first: "yes" }).review_first, false, "only a real true turns it on");
+  assert.equal(K.cleanSettings({ review_first: true }).review_first, true);
+  assert.equal(K.afterWriting(0, true), "publishing"); assert.equal(K.afterWriting(5, false), "admin_review"); assert.equal(K.afterWriting(5, true), "host_review");
+  const t0 = Date.parse("2026-12-01T10:00:00Z");
+  assert.equal(K.reviewTimedOut(null, t0), false); assert.equal(K.reviewTimedOut("nonsense", t0), false);
+  assert.equal(K.reviewTimedOut("2026-11-28T10:00:01Z", t0), false, "just under 3 days");
+  assert.equal(K.reviewTimedOut("2026-11-28T10:00:00Z", t0), true);
+}
 console.log("boost core: all tests passed", r0.keywords.length, r1.keywords.length);

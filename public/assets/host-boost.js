@@ -139,6 +139,11 @@ var CSS = "#boostToday{margin:0 0 18px}" +
   ".bb-tl li::before{content:'';position:absolute;left:0;top:3px;width:14px;height:14px;border-radius:50%;border:2px solid #c9d8cf;background:#fff;box-sizing:border-box}.bb-tl li.on::before{background:var(--brand,#1f4d3a);border-color:var(--brand,#1f4d3a);box-shadow:0 0 0 4px var(--brand-tint,#e9f1ec)}" +
   ".bb-tl li:not(:last-child)::after{content:'';position:absolute;left:6px;top:20px;bottom:2px;width:2px;background:#e3ebe6}.bb-tl b{display:block;font-size:14.5px}.bb-tl span{display:block;font-size:14px;color:#555;line-height:1.45;margin-top:1px}" +
   "#bbBd:has(.bb-paid) .bb-run{display:none}.bb-paid.sm{display:flex;gap:12px;align-items:flex-start;text-align:left;max-width:none;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--brand-tint,#e9f1ec);font-size:14px;line-height:1.45;color:#2b3b33}.bb-paid.sm .ic{width:28px;height:28px;margin:0;box-shadow:none;flex:0 0 28px}.bb-paid.sm .ic svg{width:16px;height:16px}" +
+  /* host approval option + post preview (AGENT 2, 1 Dec 2026; AGENT 3: restyle freely) */
+  ".bb-rv{background:var(--brand-tint,#e9f1ec);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:14px;line-height:1.45}.bb-rv b{display:block;font-size:15px;margin-bottom:2px}.bb-rv .btn{margin-top:10px}" +
+  ".bb-pv{margin:10px 0 4px;padding:12px 14px;border:1px solid var(--line-2,#ebebeb);border-radius:12px;font-size:14px;line-height:1.5}.bb-pv .in{color:#444;margin:0 0 10px}.bb-pv .qa{padding:10px 0;border-top:1px solid #f3f3f3}.bb-pv .qa.off{opacity:.5}.bb-pv .qa.off .a{text-decoration:line-through}" +
+  ".bb-pv .q{font-weight:600;margin:0 0 4px}.bb-pv .a{margin:0;white-space:pre-line}.bb-pv .ac{display:flex;gap:4px;margin-top:4px}.bb-pv textarea,.bb-pv input{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid #d6d6d6;border-radius:10px;margin:0 0 6px}.bb-pv textarea{min-height:120px}" +
+  ".bb-chk{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;font-size:14px;line-height:1.45;min-height:44px}.bb-chk input{margin-top:3px;width:18px;height:18px;flex:0 0 18px}.bb-chk small{display:block;color:var(--muted,#6a6a6a)}" +
   "@media(max-width:600px){.bb-m{padding:0}.bb-box{border-radius:0;min-height:100vh}.bb-ft{border-radius:0}.bb-tiles{grid-template-columns:1fr 1fr}.bb-posts .hm{display:none}.bb-tiles2{grid-template-columns:1fr 1fr}.bb-src>div{grid-template-columns:96px 1fr 32px}}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
@@ -313,7 +318,8 @@ function toolHtml(l, isRunning){
   h += '<details class="bb-opt bb-adv" id="bbMore"' + (MORE ? " open" : "") + '><summary><span>More options<small id="bbAdvSum">' + esc(sum) + "</small></span></summary>" +
     '<p class="bb-lbl">Tone</p><div class="bb-tog">' + Object.keys(tones).map(function(k){ var on = s.tone === k;
     return '<label class="' + (on ? "on" : "") + '" title="' + esc(tones[k]) + '"><input type="radio" name="bbTone" value="' + k + '"' + (on ? " checked" : "") + ">" + esc(tones[k].split(",")[0]) + "</label>"; }).join("") + "</div>" +
-    '<p class="bb-lbl" style="margin-top:16px">Never write about</p>' + chips("excludes", s.excludes) + "</details>";
+    '<p class="bb-lbl" style="margin-top:16px">Never write about</p>' + chips("excludes", s.excludes) +
+    '<label class="bb-chk"><input type="checkbox" id="bbRevFirst"' + (s.review_first ? " checked" : "") + '><span>Let me check new posts first<small>Each new batch waits for you to read, change or remove posts before Book Homes checks them. If you do nothing for 3 days they go ahead.</small></span></label>' + "</details>";
   h += '<p class="bb-st" id="bbSaved" aria-live="polite"></p>';
   return h;
 }
@@ -404,6 +410,9 @@ function resultsHtml(l, j){
     var live = Math.min(+r.live || 0, r.posts);
     h += '<div class="bb-prog"><div class="bb-ph"><b>' + live + " of " + r.posts + " posts live" + "</b><span>" + esc(STATUS[r.status] || "") + '</span></div><div class="bb-bar" role="progressbar" aria-label="Posts live" aria-valuemin="0" aria-valuemax="' + r.posts + '" aria-valuenow="' + live + '"><i style="width:' + Math.round(100 * live / r.posts) + '%"></i></div></div>';
   }
+  if (r && r.status === "host_review" && l.own !== false)
+    h += '<div class="bb-rv" role="status"><b>New posts are ready for you to check</b>Tap Read on each post below, change or remove anything, then send them to Book Homes. Nothing goes live until Book Homes has checked them too.' +
+      '<br><button type="button" class="btn sm" data-hsubmit="' + esc(r.id) + '">Send to Book Homes</button></div>';
   var v = +t.views || 0, c = +t.clicks || 0;
   var tiles = [["Views", v, ""], ["Clicks to listing", c, v ? Math.round(100 * c / v) + "% of views" : ""], ["Enquiries", +t.enquiries || 0, ""], ["Bookings", +t.bookings || 0, ""]];
   h += '<div class="bb-tiles2">' + tiles.map(function(x){ return "<div><span>" + x[0] + "</span><b>" + x[1].toLocaleString("en-GB") + "</b>" + (x[2] ? "<small>" + x[2] + "</small>" : "") + "</div>"; }).join("") + "</div>";
@@ -418,13 +427,14 @@ function resultsHtml(l, j){
   if (ps.length){
     var pmax = Math.max(1, Math.max.apply(null, ps.map(function(p){ return +p.views || 0; })));
     h += '<p class="bb-h">Your posts</p><ul class="bb-pl">' + ps.map(function(p){
-      var st = p.status === "published" ? "" : p.status === "queued" ? "Going live soon" : p.status === "unpublished" ? "Taken down" : "Being checked";
+      var st = p.status === "published" ? "" : p.status === "queued" ? "Going live soon" : p.status === "unpublished" ? "Taken down" : r && r.status === "host_review" ? "Waiting for you" : "Being checked";
       var meta = [plural(+p.views || 0, "view"), plural(+p.clicks || 0, "click"), plural(+p.enquiries || 0, "enquiry").replace("enquirys", "enquiries")];
       if (+p.bookings) meta.push(plural(+p.bookings, "booking"));
       return '<li><div class="tt"><div>' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a>" : '<span class="nm">' + esc(p.title) + "</span>") +
         (st ? '<span class="bb-pill">' + st + "</span>" : "") + "</div>" +
+        (p.status !== "published" ? '<button type="button" class="bb-rm" data-pvpost="' + p.id + '" aria-expanded="false" aria-label="' + esc("Read post: " + p.title) + '">Read</button>' : "") +
         (p.status === "published" || p.status === "queued" || p.status === "draft" ? '<button type="button" class="bb-rm" data-rmpost="' + p.id + '" aria-label="' + esc("Remove post: " + p.title) + '">Remove</button>' : "") + "</div>" +
-        '<div class="mt">' + meta.join(" · ") + "</div>" + (p.status === "published" ? '<div class="bb-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (+p.views || 0) / pmax) + '%"></i></div>' : "") + "</li>"; }).join("") + "</ul>";
+        '<div class="mt">' + meta.join(" · ") + "</div>" + '<div class="bb-pvw" id="bbPv_' + p.id + '"></div>' + (p.status === "published" ? '<div class="bb-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (+p.views || 0) / pmax) + '%"></i></div>' : "") + "</li>"; }).join("") + "</ul>";
   }
   var srcs = j.sources || [], stot = srcs.reduce(function(a, s){ return a + (+s.n || 0); }, 0);
   if (srcs.length && stot){
@@ -444,6 +454,46 @@ function resultsCsv(j){
   rows.push([]); rows.push(["Day", "", "", "", "Views", "Clicks to listing", "Enquiries", "Bookings"]);
   (j.days || []).forEach(function(d){ rows.push([d.day, "", "", "", d.views, d.clicks, d.enquiries || 0, d.bookings || 0]); });
   return rows.map(function(r){ return r.map(q).join(","); }).join("\r\n");
+}
+
+/* ---------------- post preview (read before it goes live; edit while "check posts first" is waiting for the host) ---------------- */
+var PV = {};
+function pvHtml(j){
+  var ed = j.editable;
+  return (j.post.intro ? '<p class="in">' + esc(j.post.intro) + "</p>" : "") + j.items.map(function(it){
+    return '<div class="qa' + (it.removed ? " off" : "") + '" id="bbQa_' + it.id + '"><p class="q">' + esc(it.question) + '</p><p class="a">' + esc(it.answer) + "</p>" +
+      (ed ? '<div class="ac">' + (it.removed ? "" : '<button type="button" class="bb-rm" data-pvact="edit:' + it.id + ":" + j.post.id + '">Edit</button>') +
+        '<button type="button" class="bb-rm" data-pvact="' + (it.removed ? "restore" : "remove") + ":" + it.id + ":" + j.post.id + '">' + (it.removed ? "Put back" : "Remove answer") + "</button></div>" : "") + "</div>"; }).join("") +
+    '<p class="bb-fine" style="margin-top:8px">' + (ed ? "Only write what is true about your home and area: answers that are not backed by your listing details cannot be saved."
+      : j.order_status === "host_review" ? "" : "Book Homes checks every post before it goes live.") + "</p>";
+}
+function togglePreview(id, btn){
+  var box = $("#bbPv_" + id); if (!box) return;
+  if (box.innerHTML){ box.innerHTML = ""; btn.setAttribute("aria-expanded", "false"); btn.textContent = "Read"; return; }
+  btn.setAttribute("aria-expanded", "true"); btn.textContent = "Close";
+  box.innerHTML = '<div class="bb-pv"><p class="bb-fine">Loading...</p></div>';
+  api({action: "boost_preview", page_id: id}).then(function(j){ PV[id] = j; box.innerHTML = '<div class="bb-pv">' + pvHtml(j) + "</div>"; },
+    function(e){ box.innerHTML = '<div class="msg err">' + esc(e.message) + "</div>"; });
+}
+function redrawPreview(id){ var box = $("#bbPv_" + id); if (box && PV[id]) box.innerHTML = '<div class="bb-pv">' + pvHtml(PV[id]) + "</div>"; }
+function previewAction(l, b, act){
+  var p = act.split(":"), kind = p[0], item = +p[1], page = +p[2], j = PV[page]; if (!j) return;
+  var it = j.items.filter(function(x){ return x.id === item; })[0]; if (!it) return;
+  if (kind === "edit"){
+    var qa = $("#bbQa_" + item); if (!qa) return;
+    qa.innerHTML = '<label class="bb-lbl" for="bbEq_' + item + '">Question</label><input id="bbEq_' + item + '" maxlength="190" value="' + esc(it.question) + '">' +
+      '<label class="bb-lbl" for="bbEa_' + item + '">Answer</label><textarea id="bbEa_' + item + '" maxlength="1900">' + esc(it.answer) + "</textarea>" +
+      '<div class="ac"><button type="button" class="btn sm" data-pvact="save:' + item + ":" + page + '">Save</button><button type="button" class="bb-rm" data-pvact="cancel:' + item + ":" + page + '">Cancel</button></div>';
+    $("#bbEa_" + item).focus(); return;
+  }
+  if (kind === "cancel"){ redrawPreview(page); return; }
+  b.disabled = true;
+  var q = kind === "save" ? {action: "host_edit_item", item_id: item, question: $("#bbEq_" + item).value, answer: $("#bbEa_" + item).value}
+    : {action: "host_remove_item", item_id: item, removed: kind === "remove"};
+  api(q).then(function(){
+    if (kind === "save"){ it.question = q.question.trim(); it.answer = q.answer.trim(); it.edited = true; } else it.removed = kind === "remove";
+    redrawPreview(page);
+  }, function(e){ b.disabled = false; alert(e.message); });
 }
 
 /* ---------------- events ---------------- */
@@ -467,6 +517,7 @@ function onChange(e){
   if (!l) return;
   if (t.name === "bbPkg"){ PKG = t.value; $$(".bb-p").forEach(function(x){ x.classList.toggle("on", !!$("input:checked", x)); }); foot(l, running(l)); return; }
   if (t.name === "bbTone"){ l.settings.tone = t.value; $$('[name="bbTone"]').forEach(function(x){ x.parentNode.classList.toggle("on", x.checked); }); var as = $("#bbAdvSum"); if (as) as.textContent = advSum(l.settings); saveSoon(); return; }
+  if (t.id === "bbRevFirst"){ l.settings.review_first = t.checked; saveSoon(); return; }
   if (t.hasAttribute("data-aud")){ var k = t.getAttribute("data-aud"), a = l.settings.audiences, i = a.indexOf(k); if (t.checked && i < 0) a.push(k); if (!t.checked && i >= 0) a.splice(i, 1); t.parentNode.classList.toggle("on", t.checked); saveSoon(); return; }
   if (t.hasAttribute("data-pick")){ var q = t.getAttribute("data-pick"), p = l.settings.picked, j = p.indexOf(q); if (t.checked && j < 0) p.push(q); if (!t.checked && j >= 0) p.splice(j, 1); if (t.parentNode.classList.contains("bb-sg")) t.parentNode.classList.toggle("on", t.checked); saveSoon(); }
 }
@@ -499,6 +550,12 @@ function onClick(e){
     var blob = new Blob(["\ufeff" + resultsCsv(rj)], {type: "text/csv;charset=utf-8"}), a2 = document.createElement("a");
     a2.href = URL.createObjectURL(blob); a2.download = "boost-results-" + (rj.listing && rj.listing.slug || l.id) + "-" + new Date().toISOString().slice(0, 10) + ".csv";
     document.body.appendChild(a2); a2.click(); setTimeout(function(){ URL.revokeObjectURL(a2.href); a2.remove(); }, 1000); return; }
+  var pv = b.getAttribute("data-pvpost"); if (pv){ togglePreview(+pv, b); return; }
+  var pa = b.getAttribute("data-pvact"); if (pa){ previewAction(l, b, pa); return; }
+  var hs = b.getAttribute("data-hsubmit");
+  if (hs){ b.disabled = true; b.textContent = "Sending...";
+    api({action: "host_submit", order_id: hs}).then(function(){ load(true).then(function(){ draw(); }); },
+      function(e5){ b.disabled = false; b.textContent = "Send to Book Homes"; alert(e5.message); }); return; }
   var rp = b.getAttribute("data-rmpost");
   if (rp){ if (!confirm("Remove this post? If it is live, it comes down with the next site update.")) return;
     api({action: "host_remove_page", page_id: +rp, removed: true}).then(function(){ loadResults(l); }, function(e3){ alert(e3.message); }); return; }

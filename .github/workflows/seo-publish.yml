@@ -5,7 +5,10 @@ name: SEO Boost publish
 # Run it by hand (Actions > SEO Boost publish > Run workflow) after approving an order to publish the first pages at once.
 on:
   schedule:
+    # GitHub starts scheduled runs late (9 to 13 hours in late Nov 2026), so there is a second chance in the day.
+    # Safe to run twice: the build is the same and nothing is committed when nothing changed.
     - cron: "10 6 * * *"
+    - cron: "37 11 * * *"
   workflow_dispatch:
 permissions:
   contents: write

@@ -22,7 +22,7 @@ import {
 import {
   airbnbPrompt, type AreaInfo, areaFacts, BATCH, BOOST_AUDIENCES, BOOST_PACKAGES, boostPlanPrompt, type BoostSettings, cleanSettings, dedupeKey,
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
-  refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE,
+  refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
 import { eventFacts } from "../_shared/bh_boost_playbook.ts";
@@ -355,6 +355,7 @@ async function work(req: Request): Promise<Response> {
   await reconcile();
   await boostNextBatch().catch((e) => console.error("boost next batch", (e as Error).message));
   await boostSummaries().catch((e) => console.error("boost summaries", (e as Error).message));
+  await boostReviewTimeouts().catch((e) => console.error("boost review timeouts", (e as Error).message));
   for (const o of await sql`select id, package, pages_target, price_pence, paid_at, boost from bookhomes.seo_orders where paid_at is not null and receipt_sent_at is null limit 5`) {
     await sql`update bookhomes.seo_orders set receipt_sent_at = now() where id = ${o.id}`;
     await sendReceipt(o);
@@ -637,6 +638,25 @@ async function boostResults(req: Request, b: Record<string, unknown>) {
     note: "Counts come from our own cookie-free tracking on the posts (no personal data). Enquiries and bookings count when a guest came from a post in the same visit.",
   });
 }
+// Read a Boost post before it goes live (or after). The owner can edit and remove answers only while the batch is waiting
+// for them (host_review, "check posts first"); otherwise it is read only. Admins with 2-step can read any listing's posts.
+async function boostPreview(req: Request, b: Record<string, unknown>) {
+  const user = await getUser(req, false);
+  const pageId = bigint(b.page_id);
+  if (!pageId) throw new HttpError(400, "Invalid post");
+  const pg = (await sql`select p.id, p.order_id, p.listing_id, p.title, p.intro, p.status, p.published_at, p.topic_slug, o.status as order_status, o.package
+                        from bookhomes.seo_pages p join bookhomes.seo_orders o on o.id = p.order_id where p.id = ${pageId}`)[0];
+  if (!pg || !isBoost(pg.package)) throw new HttpError(404, "Post not found");
+  const l = await boostListing(user, Number(pg.listing_id));
+  const items = await sql`select id, question, answer, removed, edited_by_host from bookhomes.seo_items where page_id = ${pg.id} order by position, id`;
+  return jsonRes({
+    post: { id: Number(pg.id), order_id: pg.order_id, title: pg.title, intro: pg.intro, status: pg.status, published_at: pg.published_at,
+      url: pg.status === "published" && l.slug ? `/${l.slug}/guide/${pg.topic_slug}` : null },
+    items: items.map((i: Row) => ({ id: Number(i.id), question: i.question, answer: i.answer, removed: !!i.removed, edited: !!i.edited_by_host })),
+    editable: pg.order_status === "host_review" && pg.status === "draft" && l.owner_id === user.id,
+    order_status: pg.order_status,
+  });
+}
 async function boostAirbnb(req: Request, b: Record<string, unknown>) {
   const user = await getUser(req, false);
   const l = await boostListing(user, bigint(b.listing_id));
@@ -740,9 +760,21 @@ async function boostStep(o: Row, s: SeoSettings, key: string | undefined): Promi
     }
     const batchMade = (await sql`select count(*)::int as n from bookhomes.seo_pages where order_id = ${o.id} and status = 'draft'`)[0].n;
     if (!batchMade && !written) throw new Error("no post passed the checks");
-    await sql`update bookhomes.seo_orders set status = ${batchMade ? "admin_review" : "publishing"}, updated_at = now() where id = ${o.id}`;
+    const reviewFirst = batchMade > 0 && cleanSettings((await boostSettingsRow(Number(o.listing_id))).settings).review_first;
+    const next = afterWriting(batchMade, reviewFirst);
+    await sql`update bookhomes.seo_orders set status = ${next}, boost = case when ${next} = 'host_review' then coalesce(boost, '{}'::jsonb) || jsonb_build_object('host_review_at', now()) else boost end,
+              updated_at = now() where id = ${o.id}`;
     const h = await hostEmail(o.id);
-    if (batchMade) {
+    if (next === "host_review") {
+      // Host asked to check posts first: only the host is emailed now; Book Homes is told when they send them on (host_submit)
+      // or automatically after REVIEW_WAIT_DAYS (boostReviewTimeouts).
+      if (h?.email) await sendLogged(adminClient(), { toRole: "guest", to: h.email, template: "bh_seo_ready", email: adminNotice(`Your Boost posts are ready to check - ${h.title}`.slice(0, 120), [
+        `We have written ${batchMade} post${batchMade === 1 ? "" : "s"} for ${h.title}. You asked to check them first.`,
+        "Open Boost in your host portal, go to Results, read each post, change or remove anything, then press Send to Book Homes.",
+        `If you do nothing, they go to Book Homes for checking in ${REVIEW_WAIT_DAYS} days. Rankings are not guaranteed: search engines decide what they show.`,
+      ], siteUrl(), `/host/#boost=${o.listing_id}`) });
+      await audit(null, "boost_host_review", "seo_order", o.id, { posts: batchMade });
+    } else if (batchMade) {
       await sendToAdmins(adminClient(), "bh_seo_review", adminNotice("Boost posts to approve", [`${h?.title ?? "A listing"}: ${batchMade} new Boost posts are waiting for approval in Admin > SEO Boost.`], siteUrl(), "/admin/"));
       if (h?.email && o.batch_no === 0) await sendLogged(adminClient(), { toRole: "guest", to: h.email, template: "bh_seo_ready", email: adminNotice(`Your Boost posts are written - ${h.title}`.slice(0, 120), [
         `We have written ${batchMade} post${batchMade === 1 ? "" : "s"} for ${h.title}. Book Homes checks them, then about one goes live each day.`,
@@ -800,6 +832,23 @@ async function boostSummaries() {
   }
 }
 
+// Boost batches waiting for the host ("check posts first") go to Book Homes after REVIEW_WAIT_DAYS, so a paid Boost
+// never stalls. Compare-and-set on status, so a host pressing Send at the same moment is not doubled.
+async function boostReviewTimeouts() {
+  const rows = await sql`select o.id, o.boost->>'host_review_at' as since from bookhomes.seo_orders o
+    where o.package in ('boost30', 'boost90') and o.status = 'host_review' limit 20`;
+  for (const r of rows) {
+    if (!reviewTimedOut(r.since)) continue;
+    const moved = await sql`update bookhomes.seo_orders set status = 'admin_review', host_submitted_at = now(), updated_at = now()
+                            where id = ${r.id} and status = 'host_review' returning id`;
+    if (!moved.length) continue;
+    const n = (await sql`select count(*)::int as n from bookhomes.seo_pages where order_id = ${r.id} and status = 'draft'`)[0].n;
+    const h = await hostEmail(r.id);
+    await sendToAdmins(adminClient(), "bh_seo_review", adminNotice("Boost posts to approve", [`${h?.title ?? "A listing"}: ${n} Boost posts are waiting for approval in Admin > SEO Boost (the host did not check them within ${REVIEW_WAIT_DAYS} days).`], siteUrl(), "/admin/"));
+    await audit(null, "boost_review_timeout", "seo_order", r.id, { posts: n });
+  }
+}
+
 async function boostNextBatch() {
   const rows = await sql`select o.id, o.pages_target, o.batch_no, o.last_plan_at, s.updated_at as settings_at,
       (select count(*)::int from bookhomes.seo_pages p where p.order_id = o.id and p.status <> 'removed') as written,
@@ -832,6 +881,7 @@ Deno.serve(handle(async (req) => {
     case "boost_confirm": return await confirm(req, b);
     case "boost_results": return await boostResults(req, b);
     case "boost_airbnb": return await boostAirbnb(req, b);
+    case "boost_preview": return await boostPreview(req, b);
     case "public_pages": return await publicPages();
     case "packages": {
       const s = await settings();

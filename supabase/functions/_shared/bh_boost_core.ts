@@ -35,7 +35,7 @@ export const TONES: Record<string, string> = {
   practical: "Clear and practical, facts first",
   calm: "Calm and polished, never salesy",
 };
-export interface BoostSettings { targets: string[]; excludes: string[]; audiences: string[]; tone: string; prompt: string; picked: string[] }
+export interface BoostSettings { targets: string[]; excludes: string[]; audiences: string[]; tone: string; prompt: string; picked: string[]; review_first: boolean }
 const kwList = (v: unknown, n: number) => {
   const out: string[] = [];
   for (const x of Array.isArray(v) ? v : []) { const k = normKw(x); if (k.length >= 2 && !out.includes(k)) out.push(k); if (out.length >= n) break; }
@@ -48,7 +48,21 @@ export function cleanSettings(v: unknown): BoostSettings {
     audiences: (Array.isArray(s.audiences) ? s.audiences : []).filter((x) => typeof x === "string" && BOOST_AUDIENCES[x]).slice(0, 5) as string[],
     tone: typeof s.tone === "string" && TONES[s.tone] ? s.tone : "friendly",
     prompt: clean(s.prompt, 1500), picked: kwList(s.picked, 60),
+    review_first: s.review_first === true,
   };
+}
+
+// ----------------------------------------------------------------------------- host approval option
+// "Let me check posts first": a finished batch waits for the host (host_review) instead of going straight to Book Homes
+// (admin_review). The host reads, edits or removes posts, then sends them on. If the host has not acted within
+// REVIEW_WAIT_DAYS, the batch goes to Book Homes anyway so a paid Boost never stalls.
+export const REVIEW_WAIT_DAYS = 3;
+export function afterWriting(batchMade: number, reviewFirst: boolean): "host_review" | "admin_review" | "publishing" {
+  return !batchMade ? "publishing" : reviewFirst ? "host_review" : "admin_review";
+}
+export function reviewTimedOut(since: string | null | undefined, now = Date.now(), days = REVIEW_WAIT_DAYS): boolean {
+  const t = since ? Date.parse(since) : NaN;
+  return Number.isFinite(t) && now - t >= days * 86400e3;
 }
 
 // ----------------------------------------------------------------------------- keyword engine
