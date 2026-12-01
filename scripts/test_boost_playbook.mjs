@@ -72,4 +72,16 @@ assert(P.eventsFor("liverpool", new Date("2027-05-01T00:00:00Z")).some((e) => e.
 assert(!P.eventsFor("liverpool", new Date("2026-12-01T00:00:00Z")).some((e) => e.id === "iwbf-euro-wheelchair-basketball-2027"));
 assert(!P.eventsFor("salford", new Date("2027-06-01T00:00:00Z")).some((e) => e.status === "check"));
 assert(P.eventsFor("salford", new Date("2027-06-01T00:00:00Z"), { includeCheck: true }).some((e) => e.id === "manchester-international-festival-2027"));
+// 1 Dec 2026 (run 5): RHS Chelsea and Tatton, Sound City verified; Wimbledon "check" (LTA says provisional). Child areas get them.
+{
+  const feb = new Date("2027-02-01T00:00:00Z");
+  assert(P.eventsFor("golders-green", feb).some((e) => e.id === "rhs-chelsea-flower-show-2027"));
+  assert(!P.eventsFor("london", new Date("2027-03-01T00:00:00Z")).some((e) => e.id === "wimbledon-2027"));
+  assert(P.eventsFor("liverpool", feb).some((e) => e.id === "liverpool-sound-city-2027"));
+  assert(P.eventsFor("prestwich", new Date("2027-04-01T00:00:00Z")).some((e) => e.id === "rhs-tatton-park-2027"));
+  assert(!P.eventsFor("liverpool", new Date("2027-04-25T00:00:00Z")).some((e) => e.id === "liverpool-sound-city-2027")); // under 14 days left
+  for (const q of ["accommodation for welders working at cammell laird", "fully furnished 2 bed flat salford quays 6 weeks", "gateshead or newcastle which is better to stay", "is gateshead walkable to newcastle city centre"])
+    assert.notEqual(P.intentCluster(q), "the_home", q);
+  assert.equal(P.intentCluster("two weeks in the lake district with kids"), "families"); // 2 weeks is a holiday, not a long stay
+}
 console.log("bh_boost_playbook tests passed");

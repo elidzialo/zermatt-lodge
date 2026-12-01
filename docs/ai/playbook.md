@@ -15,7 +15,9 @@ verified facts only (listing data, the host's own words, BookHomes area data, da
    business stays, pets, parking, wifi and seasonal breaks; accessibility only when the host lists a step-free feature).
 3. Verified events for the area inside their search window (`EVENTS`: dated, sourced, no football fixtures). An event stops
    being offered 14 days before it ends (`MIN_DAYS_LEFT`): posts are reviewed and drip out about one a day, so a later post
-   would go live too late to help anyone.
+   would go live too late to help anyone. Events with status `check` (date from a secondary source, or the organiser calls
+   it provisional) are never offered until confirmed. As of 1 Dec 2026: 17 events (Liverpool, Manchester incl. Tatton Park,
+   London incl. RHS Chelsea and Wimbledon (check), Gateshead), each with its source URL and the date we checked it.
 4. AI assistants asked what guests search for (Claude, plus ChatGPT, Gemini, Perplexity when keys exist).
 5. Optional keys, each used only when set: `KEYWORDS_PROVIDER` + `KEYWORDS_API_KEY` (DataForSEO or SerpApi, includes
    Trends via SerpApi), `BING_WEBMASTER_API_KEY`. Search Console when connected.

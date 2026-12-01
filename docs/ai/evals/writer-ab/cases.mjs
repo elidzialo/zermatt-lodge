@@ -1,0 +1,41 @@
+// Writer A/B cases (AGENT 1, 1 Dec 2026). Run writePrompt with and without WRITER_NOTES for each case, score with scorePost(ctx = places, fact ids, listingUrl) and validatePage drops; ship WRITER_NOTES only if B >= A on every case.
+// Fictional example listings for the model-run writer A/B (not real BookHomes homes).
+export const CASES = [
+ { id: "mr-liverpool-contractor", listingTitle: "3-bed house in Walton for work crews", area: "Walton", city: "Liverpool", listingUrl: "/example-walton-crew-house",
+   places: ["Walton", "Rice Lane", "Liverpool city centre", "M57"],
+   facts: [
+    { id: "F1", label: "Home", text: "3 bedrooms: 3 single beds in separate rooms plus 1 double; sleeps 5." },
+    { id: "F2", label: "Parking", text: "Off-road parking for 2 cars or 1 long-wheelbase van on the drive; free street parking outside." },
+    { id: "F3", label: "Work", text: "Washing machine and tumble dryer; work desk in the back bedroom; Wi-Fi 150 Mbps (host says)." },
+    { id: "F4", label: "Transport", text: "Rice Lane Merseyrail station is a 6 minute walk; trains to Liverpool city centre take about 12 minutes (host says)." },
+    { id: "F5", label: "Booking", text: "VAT invoices available on request for company bookings; weekly stays with a mid-stay clean." },
+    { id: "F6", label: "Check-in", text: "Self check-in with a key safe from 3pm; checkout 10am." },
+    { id: "F7", label: "Area", text: "Supermarket and takeaway on County Road, about 8 minutes on foot (host says)." } ],
+   page: { title: "Work crew stays in Walton, Liverpool", keyword: "contractor accommodation liverpool",
+     questions: [{ q: "Is there parking for a work van?", facts: ["F2"] }, { q: "How many workers can stay?", facts: ["F1"] }, { q: "Can we get a VAT invoice?", facts: ["F5"] },
+       { q: "How do we get into the city centre?", facts: ["F4"] }, { q: "Can we wash work clothes?", facts: ["F3"] }, { q: "What time is check-in for crews arriving late?", facts: ["F6"] }] } },
+ { id: "mr-london-chelsea", listingTitle: "2-bed flat in Fulham near the river", area: "Fulham", city: "London", listingUrl: "/example-fulham-flat",
+   places: ["Fulham", "Parsons Green", "Royal Hospital Chelsea", "Bishops Park"],
+   facts: [
+    { id: "F1", label: "Home", text: "2 bedrooms (1 king, 1 twin), sleeps 4; second floor, no lift." },
+    { id: "F2", label: "Transport", text: "Parsons Green Underground station (District line) is a 7 minute walk (host says)." },
+    { id: "F3", label: "Parking", text: "No private parking; resident permit zone, nearest pay car park is in Fulham Broadway (host says)." },
+    { id: "F4", label: "Area", text: "Bishops Park and the Thames path are about 12 minutes on foot (host says)." },
+    { id: "F5", label: "Check-in", text: "Check-in from 4pm with the host or a lockbox; checkout 11am." },
+    { id: "F900", label: "Event", text: "RHS Chelsea Flower Show: 18 to 22 May 2027 at the Royal Hospital Chelsea (source: rhs.org.uk). Dates can change; check the organiser." } ],
+   page: { title: "Staying in Fulham for the Chelsea Flower Show", keyword: "chelsea flower show where to stay",
+     questions: [{ q: "When is the Chelsea Flower Show 2027?", facts: ["F900"] }, { q: "How do I get to the Chelsea Flower Show from Fulham?", facts: ["F2", "F900"] }, { q: "Can I park near the flat?", facts: ["F3"] },
+       { q: "How many people can stay?", facts: ["F1"] }, { q: "What time can we check in?", facts: ["F5"] }, { q: "What else is near the flat?", facts: ["F4"] }] } },
+ { id: "mr-gateshead-family", listingTitle: "Family house in Low Fell, Gateshead", area: "Low Fell", city: "Gateshead", listingUrl: "/example-low-fell-house",
+   places: ["Low Fell", "Saltwell Park", "Newcastle", "Gateshead"],
+   facts: [
+    { id: "F1", label: "Home", text: "4 bedrooms (2 doubles, 1 twin, 1 single), sleeps 7; travel cot and high chair provided." },
+    { id: "F2", label: "Garden", text: "Enclosed back garden with a lawn." },
+    { id: "F3", label: "Area", text: "Saltwell Park, with a playground and boating lake, is about a 15 minute walk (host says)." },
+    { id: "F4", label: "Transport", text: "Buses on Durham Road reach Newcastle city centre in about 20 minutes (host says)." },
+    { id: "F5", label: "Parking", text: "Driveway for 2 cars." },
+    { id: "F6", label: "Rules", text: "No pets; no parties; quiet hours after 10pm." } ],
+   page: { title: "A family stay in Low Fell, Gateshead", keyword: "family friendly accommodation gateshead",
+     questions: [{ q: "Is the house good for young children?", facts: ["F1", "F2"] }, { q: "Where can the kids play nearby?", facts: ["F3"] }, { q: "How do we get into Newcastle?", facts: ["F4"] },
+       { q: "Is there parking?", facts: ["F5"] }, { q: "How many people does it sleep?", facts: ["F1"] }, { q: "Can we bring the dog?", facts: ["F6"] }] } },
+];
