@@ -23,11 +23,12 @@ import {
   airbnbPrompt, type AreaInfo, areaFacts, BATCH, BOOST_AUDIENCES, BOOST_PACKAGES, boostPlanPrompt, type BoostSettings, cleanSettings, dedupeKey,
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
   refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
+  aiCaps, costHold, spendToday,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
 import { eventFacts } from "../_shared/bh_boost_playbook.ts";
 
-const ACTIVE = ["paid", "needs_setup", "researching", "planning", "writing", "host_review", "admin_review", "publishing", "published", "failed"];
+const ACTIVE = ["paid", "needs_setup", "researching", "planning", "writing", "host_review", "admin_review", "publishing", "published", "failed", "cost_hold"];
 const money = (p: number) => "£" + (p / 100).toFixed(2).replace(/\.00$/, "");
 async function settings(): Promise<SeoSettings> { return mergeSettings(await getSetting("seo_boost", {})); }
 const bigint = (v: unknown) => int(v, 1, 1e12);
@@ -264,6 +265,35 @@ async function reconcile() {
 async function addUsage(orderId: string, u: { input_tokens: number; output_tokens: number }, s: SeoSettings) {
   await sql`update bookhomes.seo_orders set tokens_in = tokens_in + ${u.input_tokens}, tokens_out = tokens_out + ${u.output_tokens},
               cost_usd = cost_usd + ${costUsd(u, s)}, updated_at = now() where id = ${orderId}`;
+  await addSpend(costUsd(u, s));
+}
+// Daily AI spend across all orders (settings row boost_ai_spend = { day, usd, told }); one atomic upsert per call.
+async function addSpend(usd: number) {
+  if (!(usd > 0)) return;
+  const day = new Date().toISOString().slice(0, 10);
+  await sql`insert into bookhomes.settings (key, value, updated_by) values ('boost_ai_spend', ${sql.json({ day, usd })}, 'worker')
+            on conflict (key) do update set value = case when bookhomes.settings.value->>'day' = ${day}
+              then jsonb_set(bookhomes.settings.value, '{usd}', to_jsonb(coalesce((bookhomes.settings.value->>'usd')::numeric, 0) + ${usd}))
+              else ${sql.json({ day, usd })} end, updated_at = now()`;
+}
+// Before an AI step: stop when the order used its allowance (status cost_hold, admins told once, Resume in Admin adds
+// the same allowance again) or when today's total is used up (nothing changes, admins told once a day, retried tomorrow).
+async function aiGuard(o: Row, s: SeoSettings): Promise<"order" | "day" | null> {
+  const caps = aiCaps(s as unknown as Record<string, unknown>);
+  const led = await getSetting("boost_ai_spend", null) as { day?: string; usd?: number; told?: string } | null;
+  const hold = costHold(o, spendToday(led), caps);
+  if (hold === "order") {
+    const r = await sql`update bookhomes.seo_orders set status = 'cost_hold', last_error = ${`AI cost cap reached ($${(+o.cost_usd).toFixed(2)}). Check the posts, then Resume to allow the same again.`},
+                        updated_at = now() where id = ${o.id} and status = ${o.status} returning id`;
+    if (r.length) {
+      await audit(null, "boost_cost_hold", "seo_order", o.id, { cost_usd: +o.cost_usd, status: o.status });
+      await sendToAdmins(adminClient(), "bh_seo_cost_hold", adminNotice("Boost order paused: AI cost cap", [`An order has used its AI allowance ($${(+o.cost_usd).toFixed(2)}) and is paused. Open Admin > SEO Boost, check it, then press Resume.`], siteUrl(), "/admin/"));
+    }
+  } else if (hold === "day" && led?.told !== led?.day) {
+    await sql`update bookhomes.settings set value = value || jsonb_build_object('told', value->>'day') where key = 'boost_ai_spend' and coalesce(value->>'told', '') <> coalesce(value->>'day', '')`;
+    await sendToAdmins(adminClient(), "bh_seo_cost_day", adminNotice("Boost writing paused for today: daily AI cap", [`Today's AI spend reached $${spendToday(led).toFixed(2)} (cap $${caps.daily}). Writing carries on tomorrow. Change ai_daily_usd in the seo_boost setting to raise it.`], siteUrl(), "/admin/"));
+  }
+  return hold;
 }
 
 // deno-lint-ignore no-explicit-any
@@ -369,6 +399,10 @@ async function work(req: Request): Promise<Response> {
                                          and (locked_until is null or locked_until < now()) order by paid_at limit 1 for update skip locked)
                           returning *`)[0];
     if (!o) break;
+    if (key && ["planning", "writing"].includes(o.status)) {
+      const hold = await aiGuard(o, s).catch((e) => { console.error("ai guard", (e as Error).message); return null; });
+      if (hold) { await sql`update bookhomes.seo_orders set locked_until = null where id = ${o.id}`; done.push("cost_" + hold); break; }
+    }
     try { done.push(await step(o, s, key)); }
     catch (e) {
       const msg = (e as Error).message.slice(0, 500);
@@ -547,7 +581,7 @@ async function boostCheckout(req: Request, b: Record<string, unknown>) {
   if (!pkg) throw new HttpError(400, "Choose Boost 30 or Boost 3 months");
   await rateLimit("boost_checkout", user.id, 12, 3600);
   const open = await sql`select id from bookhomes.seo_orders where listing_id = ${l.id} and package in ('boost30', 'boost90')
-                          and status in ('paid', 'needs_setup', 'researching', 'planning', 'writing', 'host_review', 'admin_review', 'publishing')`;
+                          and status in ('paid', 'needs_setup', 'researching', 'planning', 'writing', 'host_review', 'admin_review', 'publishing', 'cost_hold')`;
   if (open.length) throw new HttpError(409, "This listing already has a Boost running. You can buy another when it finishes.");
   const used = (await sql`select count(*)::int n from bookhomes.seo_pages where listing_id = ${l.id} and status <> 'removed'`)[0].n;
   if (used + pkg.posts > MAX_POSTS_PER_LISTING) throw new HttpError(409, `This listing already has ${used} posts, close to the most one listing can have (${MAX_POSTS_PER_LISTING}).`);
@@ -668,7 +702,10 @@ async function boostAirbnb(req: Request, b: Record<string, unknown>) {
   const s = await settings();
   const facts = await boostFacts(l, cleanSettings((await boostSettingsRow(l.id)).settings), await prevAnswers(l.id));
   const p = airbnbPrompt(text, facts);
+  const caps = aiCaps(s as unknown as Record<string, unknown>);
+  if (caps.daily && spendToday(await getSetting("boost_ai_spend", null)) >= caps.daily) return jsonRes({ needs_setup: true, message: "Suggestions are busy today. Please try again tomorrow." });
   const r = await claude(key, s.model, p.system, p.user, 1500);
+  await addSpend(costUsd(r.usage, s)).catch(() => {});
   // deno-lint-ignore no-explicit-any
   const j: any = extractJson(r.text);
   const ok = (x: unknown, n: number) => { const t = clean(x, n); return t && !/guarantee|number one|#1|five[- ]star|best[- ]rated/i.test(t) ? t : ""; };
@@ -986,9 +1023,14 @@ Deno.serve(handle(async (req) => {
           ["Book Homes has asked for a change to your guide pages before they go live.", ...(note ? [`Note: ${note}`] : [])], siteUrl(), `/host/#seo=${id}`) });
         out.note = note;
       } else if (action === "admin_retry") {
-        if (!["failed", "needs_setup"].includes(o.status)) throw new HttpError(409, `Order is ${o.status}`);
+        if (!["failed", "needs_setup", "cost_hold"].includes(o.status)) throw new HttpError(409, `Order is ${o.status}`);
         const back = o.plan ? "writing" : o.keywords ? "planning" : o.facts ? "researching" : "paid"; // Boost: same steps, current batch
-        await sql`update bookhomes.seo_orders set status = ${back}, attempts = 0, last_error = null, locked_until = null, updated_at = now() where id = ${id}`;
+        // From cost_hold: grant the order's base allowance once more (boost.ai_extra_usd), so Resume is a deliberate top-up.
+        const caps = aiCaps((await settings()) as unknown as Record<string, unknown>);
+        const extra = o.status === "cost_hold" && caps.perPost ? Math.max(1, +o.pages_target || 0) * caps.perPost : 0;
+        await sql`update bookhomes.seo_orders set status = ${back}, attempts = 0, last_error = null, locked_until = null,
+                    boost = case when ${extra} > 0 then coalesce(boost, '{}'::jsonb) || jsonb_build_object('ai_extra_usd', coalesce((boost->>'ai_extra_usd')::numeric, 0) + ${extra}) else boost end,
+                    updated_at = now() where id = ${id}`;
         out.status = back;
       } else if (action === "admin_publish_now") {
         if (o.status !== "publishing") throw new HttpError(409, `Order is ${o.status}`);

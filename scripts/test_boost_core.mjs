@@ -178,3 +178,23 @@ assert(r1.keywords.some((k) => /park near anfield/.test(k.q)));
   assert.equal(K.reviewTimedOut("2026-11-28T10:00:00Z", t0), true);
 }
 console.log("boost core: all tests passed", r0.keywords.length, r1.keywords.length);
+
+// AI cost controls (2 Dec)
+{
+  const caps = K.aiCaps({});
+  assert.equal(caps.perPost, K.AI_USD_PER_POST); assert.equal(caps.daily, K.AI_DAILY_USD);
+  assert.deepEqual(K.aiCaps({ ai_usd_per_post: 0, ai_daily_usd: "x" }), { perPost: 0, daily: K.AI_DAILY_USD });
+  assert.equal(K.aiCaps({ ai_usd_per_post: -1 }).perPost, K.AI_USD_PER_POST);
+  assert.equal(K.orderAllowance(30, 0, caps), 15); assert.equal(K.orderAllowance(30, 15, caps), 30);
+  assert.equal(K.orderAllowance(30, 0, { perPost: 0, daily: 30 }), Infinity, "0 switches the order guard off");
+  assert.equal(K.costHold({ cost_usd: "3.20", pages_target: 30 }, 5, caps), null);
+  assert.equal(K.costHold({ cost_usd: "15.00", pages_target: 30 }, 5, caps), "order");
+  assert.equal(K.costHold({ cost_usd: 15, pages_target: 30, boost: { ai_extra_usd: 15 } }, 5, caps), null, "Resume top-up");
+  assert.equal(K.costHold({ cost_usd: 1, pages_target: 90 }, 30, caps), "day");
+  assert.equal(K.costHold({ cost_usd: 1, pages_target: 90 }, 99, { perPost: 0.5, daily: 0 }), null, "0 switches the daily guard off");
+  const now = Date.parse("2026-12-02T12:00:00Z");
+  assert.equal(K.spendToday({ day: "2026-12-02", usd: 4.5 }, now), 4.5);
+  assert.equal(K.spendToday({ day: "2026-12-01", usd: 40 }, now), 0, "new day starts at 0");
+  assert.equal(K.spendToday(null, now), 0);
+}
+console.log("cost controls ok");

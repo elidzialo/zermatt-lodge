@@ -23,9 +23,9 @@ var CSS = ".sa-t{width:100%;border-collapse:collapse;font-size:14px}.sa-t th,.sa
   "#seoPanel{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.4);overflow:auto;padding:20px}#seoPanel .card{max-width:980px;margin:0 auto}" +
   "@media(max-width:760px){.sa-t .hm{display:none}.sa-kw{columns:1}}";
 var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
-var WARN = {needs_setup: 1, failed: 1, admin_review: 1}, BAD = {failed: 1, refunded: 1, cancelled: 1};
+var WARN = {needs_setup: 1, failed: 1, admin_review: 1, cost_hold: 1}, BAD = {failed: 1, refunded: 1, cancelled: 1};
 var LABEL = {checkout: "Paying", expired: "Not paid", paid: "Paid", needs_setup: "Needs AI key", researching: "Keyword research", planning: "Planning",
-  writing: "Writing", host_review: "Host checking", admin_review: "To approve", publishing: "Going live", published: "All live", failed: "Failed", cancelled: "Cancelled", refunded: "Refunded"};
+  writing: "Writing", host_review: "Host checking", admin_review: "To approve", publishing: "Going live", published: "All live", failed: "Failed", cost_hold: "Paused: AI cost cap", cancelled: "Cancelled", refunded: "Refunded"};
 function badge(s){ return '<span class="sa-st' + (BAD[s] ? " bad" : WARN[s] ? " warn" : "") + '">' + esc(LABEL[s] || s) + "</span>"; }
 var D = null;
 
@@ -92,6 +92,7 @@ function drawOrder(j){
   if (o.status === "admin_review") acts.push('<button class="btn ghost" data-a="admin_send_back">Send back to host</button>');
   if (o.status === "publishing") acts.push('<button class="btn ghost" data-a="admin_publish_now">Publish next batch now</button>');
   if (o.status === "failed" || o.status === "needs_setup") acts.push('<button class="btn ghost" data-a="admin_retry">Retry</button>');
+  if (o.status === "cost_hold") acts.push('<button class="btn ghost" data-a="admin_retry">Resume (allow the same AI spend again)</button>');
   if (o.status !== "cancelled" && o.status !== "refunded" && o.status !== "expired") acts.push((o.stripe_payment_intent ? '<button class="btn red" data-a="refund">Cancel and refund ' + money(o.price_pence) + "</button>" : "") + '<button class="btn ghost" data-a="cancel">Cancel, no refund</button>');
   var live = o.slug ? "/" + o.slug + "/guide/" : null;
   panel('<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h2 style="margin:0">' + esc(o.listing_title) + "</h2><p class='muted'>" + esc(o.host_email) + " - " + esc(o.package) + " " + money(o.price_pence) + " - " + o.pages_target + " pages - " + badge(o.status) + "</p></div><button class='btn ghost sm' data-x>Close</button></div>" +

@@ -397,3 +397,31 @@ export function staleEventItems(items: { fact_ids?: unknown }[], ends: Record<st
 
 // Plain line on every Boost post: how it was made. True while BookHomes admins approve every batch (admin_review).
 export const MADE_WITH_AI_LINE = "How this guide was made: written with AI from the host's details and BookHomes area data, then checked by the BookHomes team before publishing.";
+
+// ----------------------------------------------------------------------------- AI cost controls (2 Dec 2026)
+// Expected spend is about $0.10 per post (plan share + one write call). Two guards stop a runaway loop or a bad prompt
+// from burning money: a per-order allowance (per target post, plus any extra an admin grants on Resume) and a daily
+// total across all orders. Both live in settings `seo_boost` (`ai_usd_per_post`, `ai_daily_usd`); 0 switches a guard off.
+export const AI_USD_PER_POST = 0.5;
+export const AI_DAILY_USD = 30;
+export interface AiCaps { perPost: number; daily: number }
+export function aiCaps(s: { ai_usd_per_post?: unknown; ai_daily_usd?: unknown } | null | undefined): AiCaps {
+  const n = (v: unknown, d: number) => { const x = Number(v); return v !== undefined && v !== null && v !== "" && Number.isFinite(x) && x >= 0 ? Math.min(x, 1000) : d; };
+  return { perPost: n(s?.ai_usd_per_post, AI_USD_PER_POST), daily: n(s?.ai_daily_usd, AI_DAILY_USD) };
+}
+export function orderAllowance(pagesTarget: unknown, extraUsd: unknown, caps: AiCaps): number {
+  if (!caps.perPost) return Infinity;
+  return Math.max(1, Number(pagesTarget) || 0) * caps.perPost + Math.max(0, Number(extraUsd) || 0);
+}
+// "order": this order has used its allowance; "day": today's total across orders is used up; null: go ahead.
+export function costHold(o: { cost_usd?: unknown; pages_target?: unknown; boost?: { ai_extra_usd?: unknown } | null },
+  spentToday: number, caps: AiCaps): "order" | "day" | null {
+  if (caps.daily && spentToday >= caps.daily) return "day";
+  if ((Number(o.cost_usd) || 0) >= orderAllowance(o.pages_target, o.boost?.ai_extra_usd, caps)) return "order";
+  return null;
+}
+// Daily spend ledger kept in one settings row: { day: "YYYY-MM-DD", usd }. A new UTC day starts from 0.
+export function spendToday(v: { day?: unknown; usd?: unknown } | null | undefined, now = Date.now()): number {
+  const day = new Date(now).toISOString().slice(0, 10);
+  return v && v.day === day ? Math.max(0, Number(v.usd) || 0) : 0;
+}

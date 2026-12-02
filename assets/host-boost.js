@@ -162,7 +162,7 @@ var styl = document.createElement("style"); styl.textContent = CSS; document.hea
 var STATUS = {
   checkout: "Waiting for payment", paid: "Paid: starting", needs_setup: "Paid: starting soon", researching: "Researching keywords", planning: "Planning posts",
   writing: "Writing posts", host_review: "Ready to check", admin_review: "Book Homes is checking the posts", publishing: "Live: about one new post a day",
-  published: "All posts are live", failed: "Paused: Book Homes has been told", cancelled: "Cancelled", refunded: "Refunded"
+  published: "All posts are live", failed: "Paused: Book Homes has been told", cost_hold: "Paused: Book Homes is checking", cancelled: "Cancelled", refunded: "Refunded"
 };
 
 function load(force){
@@ -175,7 +175,7 @@ function load(force){
   return LOADING;
 }
 function L(id){ return ((ST && ST.listings) || []).filter(function(l){ return l.id === +id; })[0]; }
-function running(l){ return (l.orders || []).filter(function(o){ return ["paid", "needs_setup", "researching", "planning", "writing", "host_review", "admin_review", "publishing"].indexOf(o.status) >= 0 && /^boost/.test(o.package); })[0]; }
+function running(l){ return (l.orders || []).filter(function(o){ return ["paid", "needs_setup", "researching", "planning", "writing", "host_review", "admin_review", "publishing", "cost_hold"].indexOf(o.status) >= 0 && /^boost/.test(o.package); })[0]; }
 function lastBoost(l){ return (l.orders || []).filter(function(o){ return /^boost/.test(o.package) && o.status !== "cancelled" && o.status !== "refunded"; })[0]; }
 
 /* ---------------- host portal entry points ---------------- */

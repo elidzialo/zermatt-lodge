@@ -91,6 +91,16 @@ top 3 posts, one tip, "rankings are not guaranteed". Claimed before sending with
 `seo_orders.boost.summary_n` (never twice), at most 3 per worker run, logged in email_log (`bh_boost_summary`) and audit.
 Off switch: `bookhomes.settings` key `boost_summary_emails` = false.
 
+## AI cost controls (2 Dec 2026, `aiGuard` in the worker, `aiCaps` / `costHold` / `spendToday` in bh_boost_core.ts)
+
+- Per order: AI spend may reach `ai_usd_per_post` x posts ordered (default $0.50, so $15 for Boost 30, $45 for Boost 3 months;
+  expected is about $0.10 a post). Over it, the order goes to `cost_hold` (host sees "Paused: Book Homes is checking", admins
+  emailed once). Admin > SEO Boost > Resume adds the same allowance again (`boost.ai_extra_usd`) and carries on.
+- Per day, all orders: `ai_daily_usd` (default $30). Over it, nothing changes on the orders, writing waits until the next UTC
+  day, admins emailed once a day. Ledger: settings row `boost_ai_spend` = { day, usd, told }. Airbnb suggestions count too
+  and pause for the day at the cap.
+- Both live in settings `seo_boost`; 0 switches a guard off. No migration (no status check constraint on seo_orders).
+
 ## Prices (the one config)
 
 `BOOST_PACKAGES` in `supabase/functions/_shared/bh_boost_core.ts` (price, posts, days, Stripe price). The build reads
