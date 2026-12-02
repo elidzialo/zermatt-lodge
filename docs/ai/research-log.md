@@ -24,6 +24,8 @@ Results data: 0 Boost orders (`seo_orders` package boost30/boost90), 0 events, 0
 
 Writer A/B: still blocked (no key or gateway access). Prompt unchanged.
 
+Deployed: commit 546c5e0 (Vercel production READY); `bookhomes-seo` v15 pinned to 546c5e0 (verify_jwt off as before), `boost_packages` 200 via pg_net. No migrations.
+
 ## 2 Dec 2026 (run 6, Wednesday early)
 
 | # | Source (date on page) | Finding | What we change |
