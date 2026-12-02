@@ -124,3 +124,7 @@ Shipped:
   "job" keywords ("digs for our lads on the trafford park job") are no longer dropped before scoring; job searches,
   vacancies, job centre, customer services and the community-safety patterns (where Jewish families live, Jewish area)
   are blocked. Exported; test checks the same verdicts as `isBlocked`.
+
+Deployed: 45cb919 (Vercel production READY); `bookhomes-seo` v16 pinned to 45cb919 (verify_jwt off as before):
+`boost_packages` 200. No migrations. Next: event post refresh with next year's dates (when AGENT 1 verifies 2027
+events), per-post Results chart polish, 7/30-day switch only if asked.
