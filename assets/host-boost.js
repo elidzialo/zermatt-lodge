@@ -156,6 +156,13 @@ var CSS = "#boostToday{margin:0 0 18px}" +
   ".bb-pv textarea:focus,.bb-pv input:focus{outline:2px solid var(--brand,#1f4d3a);outline-offset:0;border-color:transparent}.bb-pv .btn{min-height:44px}.bb-pv .msg{margin:8px 0 0}.bb-pv .bb-fine{margin:10px 4px 2px}" +
   ".bb-chk{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;padding:14px;border:1px solid var(--line-2,#ebebeb);border-radius:14px;font-size:14.5px;font-weight:600;line-height:1.45;min-height:44px;cursor:pointer}.bb-chk:has(input:checked){border-color:var(--brand,#1f4d3a);background:var(--brand-tint,#e9f1ec)}" +
   ".bb-chk input{margin-top:2px;width:20px;height:20px;flex:0 0 20px;accent-color:var(--brand,#1f4d3a)}.bb-chk small{display:block;font-weight:400;color:#555;font-size:13.5px;margin-top:2px}" +
+  /* AGENT 3, 2 Dec 2026: paused card (cost_hold), post list grouped into Live and Going live soon, Read post pill */
+  ".bb-run.hold{background:#fbf3e4;color:#7a4e0e}.bb-run.hold b{color:#7a4e0e}.bb-run.hold::before{background:#c08a2e;box-shadow:0 0 0 4px rgba(192,138,46,.18)}#bbBd:has(.bb-hold) .bb-run{display:none}" +
+  ".bb-hold{display:flex;gap:14px;align-items:flex-start;background:#fbf3e4;border:1px solid #f0dfbf;border-radius:16px;padding:18px;margin:0 0 14px;color:#4a3a1e}.bb-hold .ic{flex:0 0 44px;height:44px;border-radius:50%;background:#c08a2e;color:#fff;display:flex;align-items:center;justify-content:center}" +
+  ".bb-hold h3{font-size:18px;margin:2px 0 4px;color:#3b2c12;letter-spacing:-.01em}.bb-hold p{margin:0;font-size:14.5px;line-height:1.5}.bb-hold .bb-fine{margin-top:8px;color:#6b5634}.bb-hold a{color:#6b4a12;font-weight:600}" +
+  ".bb-hold.sm{padding:14px}.bb-hold.sm .ic{flex-basis:36px;height:36px}.bb-hold.sm .ic svg{width:18px;height:18px}.bb-hold.sm h3{font-size:16px}" +
+  ".bb-h .bb-n{display:inline-block;min-width:22px;text-align:center;font-size:12px;font-weight:700;background:#f1f3f2;color:#4a5550;border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:2px}.bb-h small{display:block;font-size:13px;margin-top:2px}" +
+  ".bb-pls li.soon{padding:12px 0 10px}.bb-pls .nm{color:#3a3a3a}.bb-pl .ac{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.bb-pl .ac .bb-rm{margin:0}.bb-pl .ac .bb-ob{padding:0 14px}" +
   "@media(max-width:600px){.bb-m{padding:0}.bb-box{border-radius:0;min-height:100vh}.bb-ft{border-radius:0}.bb-tiles{grid-template-columns:1fr 1fr}.bb-posts .hm{display:none}.bb-tiles2{grid-template-columns:1fr 1fr}.bb-src>div{grid-template-columns:96px 1fr 32px}}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
@@ -288,7 +295,7 @@ function draw(){
     return;
   }
   var r = running(l);
-  var top = r ? '<div class="bb-run"><b>' + esc(r.package === "boost90" ? "Boost 3 months" : "Boost 30") + ":</b> " + esc(STATUS[r.status] || r.status) + (r.live ? " · " + r.live + " of " + r.posts + " posts live" : "") + "</div>" : "";
+  var top = r ? '<div class="bb-run' + (r.status === "cost_hold" ? " hold" : "") + '"><b>' + esc(r.package === "boost90" ? "Boost 3 months" : "Boost 30") + ":</b> " + esc(STATUS[r.status] || r.status) + (r.live ? " · " + r.live + " of " + r.posts + " posts live" : "") + "</div>" : "";
   if (TAB === "tool") $("#bbBd").innerHTML = top + toolHtml(l, !!r);
   else if (TAB === "prompt") $("#bbBd").innerHTML = top + promptHtml(l);
   else { $("#bbBd").innerHTML = top + '<div id="bbRes">' + skel("results") + "</div>"; loadResults(l); }
@@ -411,16 +418,25 @@ function paidBox(r, full){
     "<li><b>Then, day by day</b><span>About one post goes live each day. Views, clicks and enquiries show up here.</span></li></ol>" +
     '<p class="bb-fine">Want to steer the posts? Add notes in the <button type="button" class="bb-linkbtn" data-bbtab="prompt">Prompt</button> tab at any time.</p></div>';
 }
+// Boost paused while Book Homes checks it (cost_hold): calm amber card, nothing for the host to do.
+function holdBox(sm){
+  var ic = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>';
+  return '<div class="bb-hold' + (sm ? " sm" : "") + '" role="status"><span class="ic">' + ic + "</span><div><h3>Your Boost is paused for now</h3>" +
+    "<p>Book Homes is checking it before more posts are written. You do not need to do anything" + (sm ? ": posts that are already live stay live." : ".") + "</p>" +
+    '<p class="bb-fine">Questions? Email <a href="mailto:cs@zugati.co.uk">cs@zugati.co.uk</a>.</p></div></div>';
+}
 function resultsHtml(l, j){
   var t = j.totals || {}, days = j.days || [], ps = j.posts || [], r = running(l);
   var h = "";
   if (!ps.length && !(+t.views > 0)){
     if (JUST_PAID) return paidBox(r, true);
+    if (r && r.status === "cost_hold") return holdBox();
     return r ? emptyBox("clock", "Your first posts are on the way", "Results appear here once posts are live: views, clicks to your listing and enquiries.",
         ["BookHomes AI researches keywords and writes the posts.", "Book Homes checks every post.", "About one goes live each day."])
       : emptyBox("chart", "No results yet", "Once your Boost posts are live you will see views, clicks to your listing and enquiries here, post by post.");
   }
   if (JUST_PAID) h += paidBox(r, false);
+  if (r && r.status === "cost_hold") h += holdBox(true);
   var inRv = inReview(l, r), drafts = inRv ? ps.filter(function(p){ return p.status === "draft"; }) : [];
   if (inRv) ps = ps.filter(function(p){ return p.status !== "draft"; });
   // While new posts wait for the host and nothing is live yet, show only the review card (no rows of zeros).
@@ -444,15 +460,19 @@ function resultsHtml(l, j){
     "</div>" + (days.length ? '<div class="bb-ax" aria-hidden="true"><span>' + shortDay(days[0].day) + "</span><span>" + shortDay(days[days.length - 1].day) + "</span></div>" : "") + "</div>";
   if (ps.length){
     var pmax = Math.max(1, Math.max.apply(null, ps.map(function(p){ return +p.views || 0; })));
-    h += '<p class="bb-h">' + (inRv ? "Already on your Boost" : "Your posts") + '</p><ul class="bb-pl">' + ps.map(function(p){
-      var st = p.status === "published" ? "" : p.status === "queued" ? "Going live soon" : p.status === "unpublished" ? "Taken down" : "Being checked";
+    var row = function(p){
+      var on = p.status === "published", st = on || p.status === "queued" ? "" : p.status === "unpublished" ? "Taken down" : "Being checked";
       var meta = [plural(+p.views || 0, "view"), plural(+p.clicks || 0, "click"), plural(+p.enquiries || 0, "enquiry").replace("enquirys", "enquiries")];
       if (+p.bookings) meta.push(plural(+p.bookings, "booking"));
-      return '<li><div class="tt"><div>' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a>" : '<span class="nm">' + esc(p.title) + "</span>") +
-        (st ? '<span class="bb-pill">' + st + "</span>" : "") + "</div>" +
-        (p.status !== "published" ? '<button type="button" class="bb-rm" data-pvpost="' + p.id + '" aria-expanded="false" aria-label="' + esc("Read post: " + p.title) + '">Read</button>' : "") +
-        (p.status === "published" || p.status === "queued" || p.status === "draft" ? '<button type="button" class="bb-rm" data-rmpost="' + p.id + '" aria-label="' + esc("Remove post: " + p.title) + '">Remove</button>' : "") + "</div>" +
-        (p.status === "published" ? '<div class="mt">' + meta.join(" · ") + "</div>" : "") + '<div class="bb-pvw" id="bbPv_' + p.id + '"></div>' + (p.status === "published" ? '<div class="bb-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (+p.views || 0) / pmax) + '%"></i></div>' : "") + "</li>"; }).join("") + "</ul>";
+      var rm = on || p.status === "queued" || p.status === "draft" ? '<button type="button" class="bb-rm" data-rmpost="' + p.id + '" aria-label="' + esc("Remove post: " + p.title) + '">Remove</button>' : "";
+      return '<li' + (on ? "" : ' class="soon"') + '><div class="tt"><div>' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a>" : '<span class="nm">' + esc(p.title) + "</span>") +
+        (st ? '<span class="bb-pill">' + st + "</span>" : "") + "</div>" + (on ? rm : "") + "</div>" +
+        (on ? '<div class="mt">' + meta.join(" · ") + "</div>"
+            : '<div class="ac"><button type="button" class="bb-ob sm" data-pvpost="' + p.id + '" data-lbl="Read post" aria-expanded="false" aria-label="' + esc("Read post: " + p.title) + '">Read post</button>' + rm + "</div>") +
+        '<div class="bb-pvw" id="bbPv_' + p.id + '"></div>' + (on ? '<div class="bb-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (+p.views || 0) / pmax) + '%"></i></div>' : "") + "</li>"; };
+    var lv = ps.filter(function(p){ return p.status === "published"; }), sn = ps.filter(function(p){ return p.status !== "published"; });
+    if (lv.length) h += '<p class="bb-h">' + (inRv ? "Already live" : "Live posts") + ' <span class="bb-n">' + lv.length + '</span></p><ul class="bb-pl">' + lv.map(row).join("") + "</ul>";
+    if (sn.length) h += '<p class="bb-h">Going live soon <span class="bb-n">' + sn.length + '</span><small>About one a day, after Book Homes checks them.</small></p><ul class="bb-pl bb-pls">' + sn.map(row).join("") + "</ul>";
   }
   var srcs = j.sources || [], stot = srcs.reduce(function(a, s){ return a + (+s.n || 0); }, 0);
   if (srcs.length && stot){

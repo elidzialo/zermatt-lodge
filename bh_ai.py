@@ -155,6 +155,26 @@ def post_card():
 </div>"""
 
 
+def portfolio_card():
+    """Hero product shot for /ai/for-property-managers: a list of made-up homes, each with its own Boost. Labelled, no numbers or results."""
+    rows = [("2-bedroom flat in Leeds", "Contractors", "Boost 3 months", "Live", "on"),
+            ("3-bedroom house in Whitby", "Families", "Boost 30", "Writing posts", "run"),
+            ("Studio in Bath", "Long-term", "", "", "")]
+    lis = "".join(
+        f'<li><span class="ai-pf-ic">{icon("home")}</span><span class="ai-pf-t"><b>{esc(t)}</b><small>{esc(g)}</small>'
+        + (f'<span class="ai-pf-st {c}"><i></i>{esc(pk)}: {esc(st)}</span></span>' if pk else '</span><span class="ai-pf-go">Boost</span>') + "</li>"
+        for t, g, pk, st, c in rows)
+    return f"""<div class="ai-mock ai-pf" role="img" aria-label="Example of a portfolio in BookHomes: three made-up homes, a flat in Leeds on Boost 3 months, a house in Whitby on Boost 30 with posts being written, and a studio in Bath with a Boost button.">
+<div class="ai-mock-win" aria-hidden="true">
+<div class="ai-mock-top"><i></i><i></i><i></i><span>Your listings</span><b class="ai-tag">Example</b></div>
+<ul class="ai-pf-l">{lis}</ul></div>
+<div class="ai-mock-post" aria-hidden="true">
+<p class="ai-mock-k">Each home, its own Boost</p>
+<ul><li>{icon("check")}<span>Its own keywords and Prompt</span></li><li>{icon("check")}<span>Its own guests and tone</span></li><li>{icon("check")}<span>Its own results, post by post</span></li></ul>
+</div>
+</div>"""
+
+
 STEPS = [
     ("List your home on BookHomes", "Short stays and long-term lets. The basics take about 2 minutes, then finish the rest when you like."),
     ("Pick a listing and press Boost", f"Choose Boost 30 ({gbp(P30['price_pence'])}) or Boost 3 months ({gbp(P90['price_pence'])}). Add keywords or tell BookHomes AI what you want, in plain words."),
@@ -327,15 +347,18 @@ def for_pms():
     path = "/ai/for-property-managers"
     desc = "BookHomes AI Boost for property managers and serviced accommodation operators: guide and Q&A posts for each BookHomes listing, one-off per listing."
     body = f"""<div class="ai-w">{crumbs_html("For property managers")}</div>
-<section class="ai-sec" style="padding-top:28px"><div class="ai-w"><span class="ai-kick">{icon("grid")}For property managers</span>
+<section class="ai-hero" style="padding-top:24px"><div class="ai-w ai-hero-g"><div><span class="ai-kick">{icon("grid")}For property managers</span>
 <h1 style="max-width:18ch">Boost every home you manage</h1>
 <p class="ai-lead">List your homes on BookHomes, then boost each one. Keyword research, posts and results per listing, with one-off prices.</p>
-{ctas()}</div></section>
-<section class="ai-sec alt"><div class="ai-w ai-prose"><h2>Built for portfolios</h2>
-<ul><li><b>One place.</b> Pick any listing in the host portal and press Boost.</li>
-<li><b>Different guests per home.</b> Families, contractors, groups, kosher-keeping guests or long-term lets: tick who each home suits.</li>
-<li><b>Owner-ready results.</b> Views, clicks to the listing, enquiries and bookings per post.</li></ul>
-<h2 id="serviced-accommodation">Serviced accommodation operators</h2>
+{ctas()}
+<p class="ai-small">Boost 30 is {gbp(P30['price_pence'])} per listing, one-off. Start with one home.</p></div>{portfolio_card()}</div></section>
+<section class="ai-sec alt"><div class="ai-w"><h2>Built for portfolios</h2><p class="ai-sub">Each home gets its own keywords, guests and results.</p>
+<ul class="ai-feat">
+<li>{icon("home")}<h3>One place</h3><p>Pick any listing in the host portal and press Boost. Switch between homes from one menu.</p></li>
+<li>{icon("chat")}<h3>Different guests per home</h3><p>Families, contractors, groups, kosher-keeping guests or long-term lets: tick who each home suits.</p></li>
+<li>{icon("gauge")}<h3>Results for owners</h3><p>Views, clicks to the listing, enquiries and bookings for every post, with a CSV download.</p></li>
+</ul></div></section>
+<section class="ai-sec"><div class="ai-w ai-prose"><h2 id="serviced-accommodation">Serviced accommodation operators</h2>
 <p>Corporate, relocation and insurance stays depend on details: invoices, longer-stay terms, workspace, parking and laundry. Use the Prompt box to tell BookHomes AI what to focus on.</p>
 <h2>Your own website</h2>
 <p>If you run a direct booking site, your public pages matter as much as your listings. Google says AI features in Search are built on its core ranking systems and that normal SEO best practice still applies, so clear, crawlable, helpful pages come first.</p>

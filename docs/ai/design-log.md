@@ -80,3 +80,14 @@ Weakest screen by far was AGENT 2's new host review flow (unstyled, handed to de
 - Tool > More options: "Let me check new posts first" is now a bordered option card that turns green when on, and the closed "More options" line says "You check posts first".
 
 `host-boost.js?v=5`. Next: the queued "Read" link in "Your posts" could become the same pill button; after Send the screen falls back to zero tiles until posts go live (could reuse "Your first posts are on the way").
+
+## 2026-12-02 (seventh run, about 14:00 UTC)
+
+Screenshot all Boost screens (stubbed API, example data: Tool, More options, Prompt, Results, Results empty, waiting, review, review with a post open, the new paused state `cost_hold`, checkout return with and without results, not live, no listings, error, loading) and the /ai home, pricing and both audience pages at 390 and 1440. No sideways scroll, no JS or console errors before or after.
+
+Weakest three, now improved (markup in render functions and CSS only; no logic, API, price or Stripe changes):
+- Paused Boost (AGENT 2's new `cost_hold`): showed the green "running" strip plus "Your first posts are on the way", which said two different things. Now a calm amber card: pause icon, "Your Boost is paused for now", "Book Homes is checking it before more posts are written. You do not need to do anything.", cs@zugati.co.uk. When posts are already live, a smaller version sits above the stats ("posts that are already live stay live"). The status strip turns amber for this state.
+- Results post list: one long list mixed live posts with queued ones whose "Read" and "Remove" were tiny grey links. Now two groups with counts: "Live posts" (views, clicks, enquiries, bar, quiet Remove) and "Going live soon" ("About one a day, after Book Homes checks them.") where each post has a 44px "Read post" pill and a quiet Remove. While reviewing, the live group is titled "Already live".
+- /ai/for-property-managers: hero was text only with an empty right half, and the prose column was centred while the hero sat left (two left edges). Now a product shot like the other /ai pages: "Your listings" for three made-up homes (each with its own Boost status or a Boost button) and a card "Each home, its own Boost". Labelled Example, no numbers. "Built for portfolios" became three icon cards (compact list on phones). Prose sections on all /ai pages now share the hero's left edge (`.ai-w.ai-prose`). Closes the backlog item.
+
+Next: Tool tab chip remove buttons are 28px inside a 44px row (fine for now, could grow to 32px); after Send the screen still shows "Your first posts are on the way" until posts are checked, which reads fine.
