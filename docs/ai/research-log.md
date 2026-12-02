@@ -3,6 +3,27 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 2 Dec 2026 (run 7, Wednesday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 48 | Factory International, Manchester International Festival 2027, https://factoryinternational.org/whats-on/manchester-international-festival-2027/ (no page date, read 2 Dec 2026) | Organiser page: "1 - 18 July 2027", "Full programme coming this Spring". No venue named. | `manchester-international-festival-2027` now `verified`, source moved to the organiser page; venue text is only "Manchester, full programme due spring 2027" (we no longer name Aviva Studios as the venue). |
+| 49 | WhatsOnStage (13 Oct 2026) and Theatre Weekly (13 Oct 2026) on Factory International's 2027 season | Both: MIF returns 1 to 18 July 2027; programme due in March. | Corroborates #48. Recheck in March for venues before any venue detail goes in a fact. |
+| 50 | University of Manchester, Manchester to host British Science Festival 2027, https://www.manchester.ac.uk/about/news/manchester-to-host-british-science-festival-2027/ (19 Nov 2026) | "September 2027", campus and cultural venues across the city; programme due June 2027. No exact days. | Not added (no dates to cite). Query h200 added so the engine treats it as an event search; add the event once the days are published. |
+| 51 | The Jockey Club, Grand National about the event, https://www.thejockeyclub.co.uk/the-grand-national/about-the-event (read 2 Dec 2026) | "Thursday 8 - Saturday 10 April 2027", no provisional wording. | Rechecked, `checked` date updated. |
+| 52 | IT Brief UK (11 Nov 2026) https://itbrief.co.uk/story/openai-launches-chatgpt-business-hub-for-companies and AI Catchup (11 Nov 2026) https://aicatchup.com/news/openai-businesses-chatgpt-business-hub-agents | "Businesses in ChatGPT" beta from 10 Nov 2026: Business Hub for eligible businesses "wherever ChatGPT is available" (UK covered only by that wording); aggregated mentions, website clicks and discovery topics above thresholds, no conversations; Business Agents US only. Neither says it changes ranking. OpenAI's own page still not read from here. | Backlog item for Eli stays optional: first-party ChatGPT data only. Never sold to hosts as a way into ChatGPT answers (new myth below). |
+| 53 | Google Search Status Dashboard, Ranking history, https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history (read 2 Dec 2026) | December 2026 core update (24 Nov) still shows no duration. | Keep ignoring traffic moves from 10 Nov until it is marked complete. |
+| 54 | Search Engine Roundtable (19 Nov 2026) https://seroundtable.com/google-hotel-continue-on-google-42568.html ; PPC Land (16 Nov 2026) https://ppc.land/google-steers-holiday-hotel-dinner-and-ticket-bookings-into-ai-mode/ | "Continue on Google" hotel booking in AI Mode: US, English, select properties, through integrated partners (Google help page quoted by PPC Land). No holiday lets mentioned. | Confirms the existing myth (#17): Boost never claims bookings inside AI Mode. No change. |
+| 55 | wimbledon.com dates page (read 2 Dec 2026) | Still renders metadata only for our reader. | `wimbledon-2027` stays `check`. |
+
+Searches this run: 11 web searches plus page reads (Businesses in ChatGPT, Wimbledon 2027, Search Central December, MIF27, Grand National 2027, Perplexity travel, Bing AI Performance, UK staycation trends, Gateshead 2027 events, AI Mode travel, spam policy updates, core update status, Liverpool 2027 events). Already logged and not repeated: Bing AI Visibility insights (June 2026), Sykes Staycation Index 2026, Google site reputation policy (Aug 2026). Gateshead and Liverpool 2027 searches returned only ticket listings: nothing added. Perplexity results were 2025 hotel booking news (US partners): nothing for holiday lets.
+
+Keyword engine: fresh held-out set h199 to h238 (40 queries written before scoring, deliberately in casual guest wording: "the reds game", "a 4 year old", "ten of us", "in for surgery", "no stairs", "without a car", "what's prestwich like"): **42.5% before tuning** (17 of 40), far below the last three sets (70 to 78%). Two were safety errors: "how many jewish families live in stamford hill" was not blocked (community safety rule) and "digs for our lads on the trafford park job" was blocked as a job search. Fixed: clusters widened by kind of wording rather than exact strings (football slang, children's ages, "N of us", operations and named hospitals, no-stairs and wet room, arrival times, "without a car" and "from X to Y" (not weekdays), "what's X like", "X or Y for a first trip", eating out); BLOCK now covers questions about how many Jewish people live somewhere or where they live, "customer services", and job vacancies but not "on the X job". The keyword engine (`bh_keywords.ts`) now applies the playbook block list after scoring, so host targets are checked against it too. q084 relabelled (families near Great Ormond Street are a hospital visit). Guards added to tests ("from friday to sunday" stays the home, kosher for orthodox Jewish families is not blocked). All 357 queries 100% after.
+
+Results data: 0 Boost orders (`seo_orders` package boost30/boost90), 0 events, 0 settings rows. Nothing to learn yet.
+
+Writer A/B: still blocked (no key or gateway access). Prompt unchanged.
+
 ## 2 Dec 2026 (run 6, Wednesday early)
 
 | # | Source (date on page) | Finding | What we change |
@@ -130,3 +151,4 @@ summer), not volumes.
 - Hidden text or instructions for AI crawlers. Spam and prompt injection; never. Google's spam policies now say so for AI answers too (#15).
 - "Boost gets you booked inside Google AI Mode." AI Mode booking is US hotels with partner feeds only (#17).
 - "Add more FAQ schema to get into AI Overviews." Structured data must match the visible page; a 2026 correlation study found the heaviest FAQ/HowTo schema sites cited less, not more (#46).
+- "Claim your business in ChatGPT to get recommended." Business Hub (beta, Nov 2026) shows mentions and clicks; nothing published says it changes which sites ChatGPT cites (#52).

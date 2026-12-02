@@ -87,7 +87,7 @@ assert(P.eventsFor("salford", new Date("2027-06-01T00:00:00Z"), { includeCheck: 
 { // 2 Dec 2026 held-out fixes (h159 to h198)
   const want = { "is there free on street parking near anfield on matchday": "parking_arrival", "contractor accommodation liverpool with van parking": "contractor",
     "great north run where to park and stay": "events", "can i bring my cockapoo to an apartment in salford quays": "pets",
-    "staying close to great ormond street while our son is treated": "medical", "accommodation near great ormond street for families": "families",
+    "staying close to great ormond street while our son is treated": "medical", "accommodation near great ormond street for families": "medical", // relabelled 2 Dec run 7 (q084)
     "short let for a consultant working at mediacity monday to thursday": "contractor", "is hackney a good base for first time visitors": "area_choice",
     "northern quarter vs ancoats for a weekend": "area_choice", "airbnb vs hotel price for a family": "budget_value",
     "baltic and angel of the north in one day": "things_to_do", "boat race weekend putney accommodation": "events" };
@@ -97,3 +97,19 @@ console.log("bh_boost_playbook tests passed");
 assert(P.eventsFor("london", new Date("2027-01-15T00:00:00Z")).some((e) => e.id === "boat-race-2027"));
 assert(!P.eventsFor("london", new Date("2027-04-01T00:00:00Z")).some((e) => e.id === "boat-race-2027")); // under 14 days left
 console.log("boat race event tests passed");
+{ // 2 Dec 2026 run 7 held-out fixes (h199 to h238, 42.5% before tuning)
+  const want = { "staying over for the reds game on saturday": "events", "place near wembley for the fa cup final": "events",
+    "stay near the natural history museum with a 4 year old": "families", "digs for our lads on the trafford park job": "contractor",
+    "short term let for a project manager on the metrocentre refurb": "contractor", "somewhere to live for the summer internship in the city": "long_stay",
+    "staying near wythenshawe while my wife is in for surgery": "medical", "big place for a girls weekend, ten of us": "groups",
+    "holiday home liverpool without paying airbnb service charge": "budget_value", "can i bring my springer to a holiday let in manchester": "pets",
+    "flat with a walk in shower and no stairs in london": "accessible", "what time can we get in, arriving on the late ferry": "parking_arrival",
+    "from piccadilly to salford quays without a car": "getting_around", "shoreditch or south bank for a first trip": "area_choice",
+    "what's prestwich like for visitors": "area_choice", "where to eat near the sage gateshead": "things_to_do",
+    // guards: these must not move
+    "holiday let in liverpool from friday to sunday": "the_home", "contractor house with van parking": "contractor", "kosher holiday home for orthodox jewish families": "kosher" };
+  for (const [q, c] of Object.entries(want)) assert.equal(P.intentCluster(q), c, q);
+  for (const q of ["how many jewish families live in stamford hill", "where do orthodox jews live in manchester", "jewish area of liverpool", "booking.com customer services number", "jobs in liverpool hotels"]) assert(P.isBlocked(q), q);
+  for (const q of ["digs for our lads on the trafford park job", "kosher holiday home for orthodox jewish families", "shabbat friendly house near prestwich"]) assert(!P.isBlocked(q), q);
+  console.log("run 7 cluster and safety tests passed");
+}

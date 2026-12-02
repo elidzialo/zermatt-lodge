@@ -18,6 +18,7 @@ verified facts only (listing data, the host's own words, BookHomes area data, da
    would go live too late to help anyone. Events with status `check` (date from a secondary source, or the organiser calls
    it provisional) are never offered until confirmed. As of 2 Dec 2026: 18 events (Liverpool, Manchester incl. Tatton Park,
    London incl. RHS Chelsea, the Boat Race and Wimbledon (check), Gateshead), each with its source URL and the date we checked it.
+   MIF27 (1 to 18 July 2027) verified on Factory International's own page on 2 Dec 2026.
 4. AI assistants asked what guests search for (Claude, plus ChatGPT, Gemini, Perplexity when keys exist).
 5. Optional keys, each used only when set: `KEYWORDS_PROVIDER` + `KEYWORDS_API_KEY` (DataForSEO or SerpApi, includes
    Trends via SerpApi), `BING_WEBMASTER_API_KEY`. Search Console when connected.
@@ -36,8 +37,12 @@ targets get a bonus. Then the playbook:
 - Diversity: keywords are grouped into guest needs (`intentCluster`: kosher, events, contractor, long stay, hospital visits,
   groups, prices and booking direct, families, pets, accessible, parking and arrival, getting around, choosing the area,
   things to do, the home). The planner sees at most 6 keywords per need at the top. The rest follow, so nothing is lost.
-- Blocked, always: community-safety terms (seo/next-posts.md), login/customer service/phone number, crime, jobs, junk.
-  Kosher terms only when the host ticked Kosher.
+- Blocked, always: community-safety terms (seo/next-posts.md), including questions about how many Jewish people live
+  somewhere or where they live; login/customer service/phone number, crime, job vacancies, junk. The keyword engine
+  applies the playbook list (`isBlocked`) after scoring, so host target keywords are checked too. "Digs for our lads on the
+  Trafford Park job" is a work stay, not a job search. Kosher terms only when the host ticked Kosher.
+- Natural phrasing: guests write "the reds game", "a 4 year old", "ten of us", "in for surgery", "no stairs", "without a
+  car". Each fresh held-out set (written before scoring) shows how much the regexes still miss; see docs/ai/scoreboard.md.
 
 ## 4. Planning a batch (30 posts)
 
