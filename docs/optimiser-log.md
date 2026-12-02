@@ -82,3 +82,6 @@ Backlog:
 - 30 guides with titles of 66 to 77 characters: seo_title where the cut is clean.
 - Read search events once traffic produces some.
 - Blog meta descriptions (3 posts) do not go through meta_cut yet (bh_blog.py).
+- Sitewide footer link to /guides is labelled "Liverpool guides" though most guides now cover Greater Manchester too; relabel "Guides".
+
+Deployed 9b59eb6: Vercel READY; live /guides/manchester-short-let-rules-for-hosts checked (200, host card, host banner and bar, 151-character description, valid JSON-LD).
