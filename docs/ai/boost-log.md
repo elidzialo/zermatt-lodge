@@ -94,3 +94,20 @@ Shipped:
 Deployed: ae0765d (Vercel production READY); `bookhomes-seo` v12 pinned to ae0765d (verify_jwt off as before):
 `boost_packages` 200, `boost_preview` 401 without sign-in, worker 200. No migrations. Next: AI cost caps per order,
 event post refresh with next year's dates, 7/30-day switch only if asked.
+
+## 2026-12-02 11:20 UTC
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 05:40, ai-cron 24, others fine); net responses 664 x 200 and
+2 null (transient timeouts); edge function logs no 5xx (5 x 404 on bookhomes-listings, unknown slugs, not Boost); Vercel
+production READY, no runtime errors in 24 h; "SEO Boost publish" Action ran 02:09 today, success. Still no Boost orders.
+
+Shipped:
+- AI cost caps. Per order: `ai_usd_per_post` (default $0.50) x posts ordered; over it the order goes to `cost_hold`
+  (admins emailed once, host sees "Paused: Book Homes is checking"), Admin > SEO Boost > Resume grants the same again
+  (`boost.ai_extra_usd`). Per day across orders: `ai_daily_usd` (default $30), ledger settings row `boost_ai_spend`,
+  writing waits for the next UTC day, admins told once a day; Airbnb suggestions count and pause at the cap.
+  `cost_hold` also blocks a second Boost checkout for the listing. Tests in scripts/test_boost_core.mjs. BOOST.md section added.
+
+Deployed: 92a3b1a (Vercel production READY); `bookhomes-seo` v14 pinned to 92a3b1a (verify_jwt off as before):
+`boost_packages` 200, worker 200 at 11:24. No migrations. Next: event post refresh with next year's dates (when AGENT 1
+verifies 2027 events), per-post Results chart polish, 7/30-day switch only if asked.
