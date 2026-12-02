@@ -16,8 +16,8 @@ verified facts only (listing data, the host's own words, BookHomes area data, da
 3. Verified events for the area inside their search window (`EVENTS`: dated, sourced, no football fixtures). An event stops
    being offered 14 days before it ends (`MIN_DAYS_LEFT`): posts are reviewed and drip out about one a day, so a later post
    would go live too late to help anyone. Events with status `check` (date from a secondary source, or the organiser calls
-   it provisional) are never offered until confirmed. As of 1 Dec 2026: 17 events (Liverpool, Manchester incl. Tatton Park,
-   London incl. RHS Chelsea and Wimbledon (check), Gateshead), each with its source URL and the date we checked it.
+   it provisional) are never offered until confirmed. As of 2 Dec 2026: 18 events (Liverpool, Manchester incl. Tatton Park,
+   London incl. RHS Chelsea, the Boat Race and Wimbledon (check), Gateshead), each with its source URL and the date we checked it.
 4. AI assistants asked what guests search for (Claude, plus ChatGPT, Gemini, Perplexity when keys exist).
 5. Optional keys, each used only when set: `KEYWORDS_PROVIDER` + `KEYWORDS_API_KEY` (DataForSEO or SerpApi, includes
    Trends via SerpApi), `BING_WEBMASTER_API_KEY`. Search Console when connected.
@@ -31,6 +31,8 @@ targets get a bonus. Then the playbook:
 - Season: +6 when the search's season is now or inside its lead window (Christmas 3 months, summer 6, Easter 3, spring and May 3, half terms 2),
   -12 when the season is 6 or more months away. No change for searches with no season.
 - Results: -5 to +6 points per guest need from live post traffic (section 6).
+- Parking: street or stadium parking questions ("free on street parking near anfield on matchday") are a parking need,
+  not an event post; "contractor house with van parking" stays a work stay.
 - Diversity: keywords are grouped into guest needs (`intentCluster`: kosher, events, contractor, long stay, hospital visits,
   groups, prices and booking direct, families, pets, accessible, parking and arrival, getting around, choosing the area,
   things to do, the home). The planner sees at most 6 keywords per need at the top. The rest follow, so nothing is lost.

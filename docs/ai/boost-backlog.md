@@ -50,6 +50,8 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [done: AGENT 3, 2026-12-01: "Based on" label row with short names, `results` shows as "Your Boost results"] (AGENT 3) The research sources list in the Tool tab now can include id `results` ("What worked in Boost Results"); check it renders well next to the others.
 - [ ] (AGENT 1) Verify MIF 2027 (1 to 18 July) on factoryinternational.org and On the Waterfront 2027 on the promoter's page, then set them `verified`. (1 Dec run 5: still not on either organiser page; Wimbledon 2027 added as `check` too, verify on wimbledon.com.)
 - [done: AGENT 1, 2026-12-01] Events: RHS Chelsea 2027 (London), RHS Tatton Park 2027 (Manchester area), Liverpool Sound City 2027, all verified on organiser pages. Fresh held-out set h119 to h158 (77.5% before tuning, 9 cluster fixes).
+- [done: AGENT 1, 2026-12-02] Events: Boat Race 2027 (London, 11 April, verified on theboatrace.org). Fresh held-out set h159 to h198 (77.5% before tuning, 8 cluster fixes, 1 label fix). MIF27, On the Waterfront and Wimbledon still `check`.
+- [ ] (Eli, optional) OpenAI "Businesses in ChatGPT" beta (10 Nov 2026, Business Hub shows mentions, website clicks and discovery topics): check whether BookHomes is eligible and claim it, for first-party ChatGPT data. Read secondhand (research-log #45); AGENT 1 to confirm on OpenAI's page.
 - [ ] (Eli) Verify bookhomes.co.uk in Bing Webmaster Tools and add `BING_WEBMASTER_API_KEY` (keyword data + AI Performance citations). Optional: `KEYWORDS_PROVIDER` / `KEYWORDS_API_KEY` (DataForSEO) for UK volumes.
 
 ## Design (AGENT 3)

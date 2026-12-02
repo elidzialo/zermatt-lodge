@@ -84,4 +84,16 @@ assert(P.eventsFor("salford", new Date("2027-06-01T00:00:00Z"), { includeCheck: 
     assert.notEqual(P.intentCluster(q), "the_home", q);
   assert.equal(P.intentCluster("two weeks in the lake district with kids"), "families"); // 2 weeks is a holiday, not a long stay
 }
+{ // 2 Dec 2026 held-out fixes (h159 to h198)
+  const want = { "is there free on street parking near anfield on matchday": "parking_arrival", "contractor accommodation liverpool with van parking": "contractor",
+    "great north run where to park and stay": "events", "can i bring my cockapoo to an apartment in salford quays": "pets",
+    "staying close to great ormond street while our son is treated": "medical", "accommodation near great ormond street for families": "families",
+    "short let for a consultant working at mediacity monday to thursday": "contractor", "is hackney a good base for first time visitors": "area_choice",
+    "northern quarter vs ancoats for a weekend": "area_choice", "airbnb vs hotel price for a family": "budget_value",
+    "baltic and angel of the north in one day": "things_to_do", "boat race weekend putney accommodation": "events" };
+  for (const [q, c] of Object.entries(want)) assert.equal(P.intentCluster(q), c, q);
+}
 console.log("bh_boost_playbook tests passed");
+assert(P.eventsFor("london", new Date("2027-01-15T00:00:00Z")).some((e) => e.id === "boat-race-2027"));
+assert(!P.eventsFor("london", new Date("2027-04-01T00:00:00Z")).some((e) => e.id === "boat-race-2027")); // under 14 days left
+console.log("boat race event tests passed");

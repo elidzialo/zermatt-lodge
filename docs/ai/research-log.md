@@ -3,6 +3,27 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 2 Dec 2026 (run 6, Wednesday early)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 40 | The Boat Race (official), The Chanel J12 Boat Race 2027 date confirmed, https://www.theboatrace.org/news/the-chanel-j12-boat-race-2027-date-confirmed (27 Apr 2026, modified 2 Jul 2026) | "Sunday 11 April 2027", races at 15.40 and 16.40; 2027 is 100 years since the first Women's Boat Race. Course not on that page (Putney to Mortlake is the fixed Championship Course). | Added `boat-race-2027` (London, verified, lead 120 days). Held-out query h161 ("boat race weekend putney accommodation") went to `the_home`: "boat race" added to the events cluster. |
+| 41 | Google Search Status Dashboard, Ranking history, https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history (read 2 Dec 2026) | December 2026 core update (24 Nov) still has no duration, so still rolling out. | Keep ignoring traffic moves from 10 Nov until it is marked complete. |
+| 42 | factoryinternational.org, Manchester International Festival, https://factoryinternational.org/about/manchester-international-festival/ (no page date) | Still no MIF27 dates on the organiser page. | `manchester-international-festival-2027` stays `check`. |
+| 43 | wimbledon.com dates pages (atoz/dates and the_championships/dates) | Pages render no body text for our reader (metadata only). | `wimbledon-2027` stays `check`; try the LTA or AELTC press release for "provisional" removal next run. |
+| 44 | Skiddle, First On the Waterfront dates announced for 2027, https://www.skiddle.com/news/all/First-On-the-Waterfront-dates-announced-for-2027-Jamie-Webster-and-Cream-Classical/62186/ (27 Oct 2026) | "Four days of live music in June 2027" at Pier Head, brought by Cream; only Fri 18 and Sat 19 June named. | Stays `check` (ticket site, two of four dates). Recheck on Cream's page. |
+| 45 | PPC Land, Businesses gain ChatGPT click and mention counts in OpenAI's Business Hub, https://ppc.land/businesses-gain-chatgpt-click-and-mention-counts-in-openais-business-hub/ (11 Nov 2026) | Secondhand: OpenAI opened "Businesses in ChatGPT" (beta, 10 Nov 2026): a business claims a profile and sees mentions, website clicks and discovery topics (no prompts or chats) in Business Hub, "where ChatGPT is available", subject to eligibility checks. OpenAI's own page (openai.com/index/introducing-businesses-chatgpt/) could not be read from here. | Possible first-party ChatGPT data for BookHomes, like Bing's AI Performance. Backlog (Eli, optional): check whether BookHomes is eligible and claim it; never offered to hosts as a ranking lever. Verify on OpenAI's page next run before relying on it. |
+| 46 | Seer Interactive, What it takes to rank in Google's AI Overviews in 2026, https://www.seerinteractive.com/insights/what-it-takes-to-rank-in-googles-ai-overviews-in-2026-is-not-what-you-think (28 May 2026) | US/English, 8,500 keywords, AIO captured 7 to 13 May 2026, correlations only: Reddit 20.4% of first citations; sites with the most FAQ and HowTo schema "underperformed by roughly 10x"; 5,000+ word ultimate guides rarely cited for definitions. | Supports our line: FAQ structured data only mirrors the visible Q&A (Google's rule), it is not an AI lever; posts stay focused and short. New myth below. No code change. |
+| 47 | Search Engine Journal (agency author), AI Overviews now answer most local searches, https://www.searchenginejournal.com/ai-overviews-now-answer-most-local-searches-how-to-get-your-business-cited/580757/ (22 Jul 2026) | Cites Whitespark: AI Overviews on 68% of local business-type queries vs local packs 39%; and an analysis of 1.2M ChatGPT responses with 44.2% of citations from the first 30% of page content. Advice, not a study. | Consistent with answer-first posts (rubric already scores structure). No change; numbers not quoted to hosts. |
+
+Searches this run: 9 web searches plus page reads (MIF 2027, On the Waterfront 2027, Wimbledon 2027, December core update, Boat Race 2027, ChatGPT search for publishers, Bing AI Performance, Gateshead events 2027, AI Overview citation studies). Gateshead and Newcastle 2027 searches only returned ticket listings: nothing added.
+
+Keyword engine: fresh held-out set h159 to h198 (40 queries written before scoring: winter, hospital, trade, pets by breed, parking, "X vs Y"): 77.5% before tuning (9 misses: boat race, cockapoo, "while our son is treated", consultant "working at mediacity monday to thursday", street parking near Anfield on matchday, "good base", "Northern Quarter vs Ancoats", Christmas lights and markets, Baltic and Angel of the North "in one day"). One was a label error (Christmas markets belong to events by definition; h189 relabelled with a note), 8 fixed in `CLUSTERS` with tests. A first fix put all parking before events and broke 3 tuning and 3 held-out queries (contractor van parking, "where to park" for the Great North Run), so the early parking rule is narrow (street or stadium parking only). All 317 queries 100% after.
+
+Results data: 0 Boost orders, 0 events, 0 settings rows (bookhomes schema). Nothing to learn yet.
+
+Writer A/B: not retried (no new key or gateway access since the 401 on 1 Dec). Prompt unchanged.
+
 ## 1 Dec 2026 (run 5, Tuesday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
@@ -106,3 +127,4 @@ summer), not volumes.
 - Guaranteed AI citations or rankings. Bing itself calls Citation Share observational.
 - Hidden text or instructions for AI crawlers. Spam and prompt injection; never. Google's spam policies now say so for AI answers too (#15).
 - "Boost gets you booked inside Google AI Mode." AI Mode booking is US hotels with partner feeds only (#17).
+- "Add more FAQ schema to get into AI Overviews." Structured data must match the visible page; a 2026 correlation study found the heaviest FAQ/HowTo schema sites cited less, not more (#46).
