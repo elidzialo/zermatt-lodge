@@ -163,6 +163,15 @@ var CSS = "#boostToday{margin:0 0 18px}" +
   ".bb-hold.sm{padding:14px}.bb-hold.sm .ic{flex-basis:36px;height:36px}.bb-hold.sm .ic svg{width:18px;height:18px}.bb-hold.sm h3{font-size:16px}" +
   ".bb-h .bb-n{display:inline-block;min-width:22px;text-align:center;font-size:12px;font-weight:700;background:#f1f3f2;color:#4a5550;border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:2px}.bb-h small{display:block;font-size:13px;margin-top:2px}" +
   ".bb-pls li.soon{padding:12px 0 10px}.bb-pls .nm{color:#3a3a3a}.bb-pl .ac{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.bb-pl .ac .bb-rm{margin:0}.bb-pl .ac .bb-ob{padding:0 14px}" +
+  /* AGENT 3, 2 Dec 2026 (evening): Results summary line and key tile, live posts ranked (top 5, then Show all), 44px toggles and chip remove */
+  ".bb-sum{font-size:15.5px;line-height:1.5;margin:0 0 12px;color:#333}.bb-sum b{color:var(--ink,#222)}" +
+  ".bb-tiles2 .key{background:var(--brand-tint,#e9f1ec);border-color:#cfe0d6}.bb-tiles2 .key b{color:var(--brand,#1f4d3a)}" +
+  ".bb-plv li.lv{display:flex;gap:12px;align-items:flex-start;padding:12px 0}.bb-plv .rk{flex:0 0 26px;height:26px;border-radius:50%;background:#f1f3f2;color:#4a5550;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}" +
+  ".bb-plv li.lv:nth-child(-n+3) .rk{background:var(--brand-tint,#e9f1ec);color:var(--brand,#1f4d3a)}.bb-mlv .bb-plv li.lv .rk{background:#f1f3f2;color:#4a5550}.bb-plv .w{flex:1;min-width:0}" +
+  ".bb-plv .tt a{display:inline-block;padding:12px 0;margin:-12px 0}.bb-plv .mt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px}.bb-plv .mt .bb-rm{margin:-12px -4px -12px 0;font-size:12.5px}" +
+  ".bb-mlv{margin:0}.bb-mlv summary{margin-left:38px}.bb-mlv .bb-plv{margin-top:0}.bb-mlv .bb-plv li:first-child{border-top:1px solid #f0f0f0}" +
+  ".bb-tog label{min-height:44px;box-sizing:border-box}.bb-add input,.bb-add .btn{min-height:44px;box-sizing:border-box}" +
+  ".bb-chip{padding:3px 4px 3px 12px;min-height:40px}.bb-chip button{width:32px;height:32px;flex-basis:32px;position:relative}.bb-chip button::after{content:\"\";position:absolute;inset:-6px}" +
   "@media(max-width:600px){.bb-m{padding:0}.bb-box{border-radius:0;min-height:100vh}.bb-ft{border-radius:0}.bb-tiles{grid-template-columns:1fr 1fr}.bb-posts .hm{display:none}.bb-tiles2{grid-template-columns:1fr 1fr}.bb-src>div{grid-template-columns:96px 1fr 32px}}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
@@ -449,7 +458,8 @@ function resultsHtml(l, j){
   if (!stats) return h;
   var v = +t.views || 0, c = +t.clicks || 0;
   var tiles = [["Views", v, ""], ["Clicks to listing", c, v ? Math.round(100 * c / v) + "% of views" : ""], ["Enquiries", +t.enquiries || 0, ""], ["Bookings", +t.bookings || 0, ""]];
-  h += '<div class="bb-tiles2">' + tiles.map(function(x){ return "<div><span>" + x[0] + "</span><b>" + x[1].toLocaleString("en-GB") + "</b>" + (x[2] ? "<small>" + x[2] + "</small>" : "") + "</div>"; }).join("") + "</div>";
+  h += '<p class="bb-sum">' + (v ? "In the last " + (days.length || 30) + " days your posts were seen <b>" + plural(v, "time") + "</b> and sent <b>" + plural(c, "click") + "</b> to your listing." : "No views yet. Live posts usually take a few days to be found.") + "</p>";
+  h += '<div class="bb-tiles2">' + tiles.map(function(x, i){ return "<div" + (i === 1 ? ' class="key"' : "") + "><span>" + x[0] + "</span><b>" + x[1].toLocaleString("en-GB") + "</b>" + (x[2] ? "<small>" + x[2] + "</small>" : "") + "</div>"; }).join("") + "</div>";
   var max = Math.max(1, Math.max.apply(null, days.map(function(d){ return +d.views || 0; }).concat([0])));
   var best = days.reduce(function(a, d){ return (+d.views || 0) > (+a.views || 0) ? d : a; }, days[0] || {});
   h += '<div class="bb-cc"><div class="t"><b>Views per day</b><div class="bb-key"><span><i style="background:#b9d3c4"></i>Views</span><span><i style="background:var(--brand,#1f4d3a)"></i>Clicks to listing</span></div></div>' +
@@ -460,18 +470,22 @@ function resultsHtml(l, j){
     "</div>" + (days.length ? '<div class="bb-ax" aria-hidden="true"><span>' + shortDay(days[0].day) + "</span><span>" + shortDay(days[days.length - 1].day) + "</span></div>" : "") + "</div>";
   if (ps.length){
     var pmax = Math.max(1, Math.max.apply(null, ps.map(function(p){ return +p.views || 0; })));
-    var row = function(p){
+    var row = function(p, i){
       var on = p.status === "published", st = on || p.status === "queued" ? "" : p.status === "unpublished" ? "Taken down" : "Being checked";
       var meta = [plural(+p.views || 0, "view"), plural(+p.clicks || 0, "click"), plural(+p.enquiries || 0, "enquiry").replace("enquirys", "enquiries")];
       if (+p.bookings) meta.push(plural(+p.bookings, "booking"));
       var rm = on || p.status === "queued" || p.status === "draft" ? '<button type="button" class="bb-rm" data-rmpost="' + p.id + '" aria-label="' + esc("Remove post: " + p.title) + '">Remove</button>' : "";
+      if (on) return '<li class="lv"><span class="rk" aria-hidden="true">' + (i + 1) + '</span><div class="w"><div class="tt">' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a>" : '<span class="nm">' + esc(p.title) + "</span>") +
+        (st ? '<span class="bb-pill">' + st + "</span>" : "") + '</div><div class="mt"><span>' + meta.join(" · ") + "</span>" + rm + "</div>" +
+        '<div class="bb-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (+p.views || 0) / pmax) + '%"></i></div><div class="bb-pvw" id="bbPv_' + p.id + '"></div></div></li>';
       return '<li' + (on ? "" : ' class="soon"') + '><div class="tt"><div>' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a>" : '<span class="nm">' + esc(p.title) + "</span>") +
         (st ? '<span class="bb-pill">' + st + "</span>" : "") + "</div>" + (on ? rm : "") + "</div>" +
         (on ? '<div class="mt">' + meta.join(" · ") + "</div>"
             : '<div class="ac"><button type="button" class="bb-ob sm" data-pvpost="' + p.id + '" data-lbl="Read post" aria-expanded="false" aria-label="' + esc("Read post: " + p.title) + '">Read post</button>' + rm + "</div>") +
         '<div class="bb-pvw" id="bbPv_' + p.id + '"></div>' + (on ? '<div class="bb-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (+p.views || 0) / pmax) + '%"></i></div>' : "") + "</li>"; };
-    var lv = ps.filter(function(p){ return p.status === "published"; }), sn = ps.filter(function(p){ return p.status !== "published"; });
-    if (lv.length) h += '<p class="bb-h">' + (inRv ? "Already live" : "Live posts") + ' <span class="bb-n">' + lv.length + '</span></p><ul class="bb-pl">' + lv.map(row).join("") + "</ul>";
+    var lv = ps.filter(function(p){ return p.status === "published"; }).sort(function(a, b){ return (+b.views || 0) - (+a.views || 0); }), sn = ps.filter(function(p){ return p.status !== "published"; });
+    if (lv.length) h += '<p class="bb-h">' + (inRv ? "Already live" : "Live posts") + ' <span class="bb-n">' + lv.length + '</span>' + (lv.length > 1 ? "<small>Most viewed first.</small>" : "") + '</p><ul class="bb-pl bb-plv">' + lv.slice(0, 5).map(row).join("") + "</ul>" +
+      (lv.length > 5 ? '<details class="bb-more bb-mlv"><summary>Show all ' + lv.length + ' live posts</summary><ul class="bb-pl bb-plv">' + lv.slice(5).map(function(p, i){ return row(p, i + 5); }).join("") + "</ul></details>" : "");
     if (sn.length) h += '<p class="bb-h">Going live soon <span class="bb-n">' + sn.length + '</span><small>About one a day, after Book Homes checks them.</small></p><ul class="bb-pl bb-pls">' + sn.map(row).join("") + "</ul>";
   }
   var srcs = j.sources || [], stot = srcs.reduce(function(a, s){ return a + (+s.n || 0); }, 0);

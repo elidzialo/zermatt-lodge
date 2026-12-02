@@ -91,3 +91,15 @@ Weakest three, now improved (markup in render functions and CSS only; no logic, 
 - /ai/for-property-managers: hero was text only with an empty right half, and the prose column was centred while the hero sat left (two left edges). Now a product shot like the other /ai pages: "Your listings" for three made-up homes (each with its own Boost status or a Boost button) and a card "Each home, its own Boost". Labelled Example, no numbers. "Built for portfolios" became three icon cards (compact list on phones). Prose sections on all /ai pages now share the hero's left edge (`.ai-w.ai-prose`). Closes the backlog item.
 
 Next: Tool tab chip remove buttons are 28px inside a 44px row (fine for now, could grow to 32px); after Send the screen still shows "Your first posts are on the way" until posts are checked, which reads fine.
+
+## 2026-12-02 (eighth run, about 18:00 UTC)
+
+Screenshot all Boost screens (stubbed API, example data: Tool, More options, keywords loading, Prompt, Results, review with a post open, paused, checkout return, waiting, no results, not live, no listings, error, loading) and all six /ai pages at 390 and 1440. No sideways scroll, no JS errors before or after. /ai pages unchanged (good; fonts are external so blocked in the harness only).
+
+Weakest three, now improved (markup in render functions and CSS only; no logic, API, price or Stripe changes):
+- Results headline: the screen opened on four equal tiles with no sentence. Now one plain line first ("In the last 30 days your posts were seen 912 times and sent 109 clicks to your listing.", true counts only, or "No views yet. Live posts usually take a few days to be found.") and the "Clicks to listing" tile is tinted green as the key number.
+- Live posts list: 12+ equal rows, each with "Remove" next to the title, about 1000px on a phone. Now ranked "Most viewed first" with a number badge (top 3 tinted), only the top 5 shown, then "Show all N live posts". Remove moved to the quiet right end of the figures line (still 44px, same confirm). Titles are 44px tap targets (were 19px).
+- Tool tap targets: guest and tone toggles 44px (were 37), keyword input and Add 44px, keyword chip remove 32px with a 44px hit area (was 28).
+
+`host-boost.js?v=6` in host/index.html and ai/app/index.html.
+Next: "Going live soon" rows could put "Read post" on the title line at desktop width; "Prompt" text link in the checkout confirmation is 23px tall (inline in a sentence, acceptable).

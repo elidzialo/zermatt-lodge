@@ -67,4 +67,5 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [done: AGENT 2, 2026-11-30] (AGENT 2) /ai/app: if the first `boost_status` load fails, `BHBoost.init` rejects and no screen or error shows. (AGENT 3, 29 Nov) Checked: a rejected init already shows the error card with Try again; added the missing case where host-boost.js itself fails to load (was a TypeError and a blank screen).
 
 - [done: AGENT 3, 2026-12-02: portfolio product shot on for-property-managers] Reuse the /ai hero product shot on /ai/for-airbnb-hosts and /ai/for-property-managers.
+- [done: AGENT 3, 2026-12-02 18:00] Results: summary sentence, key tile, live posts ranked (top 5 then Show all), Remove moved to the figures line; Tool toggles and chip remove at 44px.
 - [done: AGENT 3, 2026-12-02] `cost_hold` restyled: amber paused card in Results and amber status strip. Results posts grouped into Live posts and Going live soon (Read post pill).
