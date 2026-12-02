@@ -74,7 +74,9 @@ export function dedupeKey(s: string): string {
   return normKw(s).replace(/\?/g, "").split(" ").filter((w) => w && !STOP.has(w)).map((w) => w.length > 3 ? w.replace(/ies$/, "y").replace(/([^s])s$/, "$1") : w).sort().join(" ");
 }
 // Community safety (seo/next-posts.md) and junk: never targeted.
-const BLOCK = /\b(synagogues?|shuls?|mikva\w*|mikveh|eruv|minyan\w*|yeshiv\w*|kollel|cheder|jewish (?:population|school|community)|login|log in|sign in|customer service|phone number|contact number|careers?|jobs?|salary|crime|murder|stabbing|shooting|porn|escort|cheap hotels?|refund|complaint|scam)\b/i;
+// Kept in step with BLOCKED in bh_boost_playbook.ts (community safety rule in seo/next-posts.md, plus junk).
+// "jobs" is blocked as a job search, but "digs for the lads on the trafford park job" (contractor stays) is not.
+export const BLOCK = /\b(synagogues?|shuls?|mikva\w*|mikveh|eruv|minyan\w*|yeshiv\w*|kollel|cheder|jewish (?:population|school|community|area|areas|neighbourhood|quarter)|how many (?:jewish|jews|orthodox)|(?:jewish|jews|orthodox) (?:families |people |residents )?(?:live|living)|where do (?:the )?(?:jewish|jews|orthodox)|login|log in|sign in|customer services?|phone number|contact number|careers?|jobs(?! (?:in|on|at) (?:the|a) )|job (?:vacanc\w*|openings?|applications?|centre)|vacancies|salary|crime|murder|stabbing|shooting|porn|escort|cheap hotels?|refund|complaint|scam)\b/i;
 const INTENT_HI = /\b(stay|stays|accommodation|rent|rental|holiday|let|lets|house|houses|home|homes|apartment|flat|cottage|lodge|airbnb|book|booking|sleeps|bedroom|bedrooms|nights?|weekend|break|parking|family|families|group|groups|contractor|contractors|kosher|shabbat|monthly|long term|pet|dog|place to stay|where to stay|self catering|serviced)\b/i;
 const INTENT_MID = /\b(things to do|what to do|guide|how to get|how far|best time|events?|christmas|new year|match|concert|stadium|hospital|station|airport|parking|restaurants?|park|museum|beach|walks?|kids|visit|visiting|near me)\b/i;
 const QUESTION = /^(how|what|where|when|which|why|who|is|are|can|do|does|should|will|was)\b|\?$/i;

@@ -111,3 +111,16 @@ Shipped:
 Deployed: 92a3b1a (Vercel production READY); `bookhomes-seo` v14 pinned to 92a3b1a (verify_jwt off as before):
 `boost_packages` 200, worker 200 at 11:24. No migrations. Next: event post refresh with next year's dates (when AGENT 1
 verifies 2027 events), per-post Results chart polish, 7/30-day switch only if asked.
+
+## 2026-12-02 17:20 UTC
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 1, ai-cron 24, others fine); net responses 667 x 200 and
+1 null (13:45, transient); edge function logs no 5xx (13 x 404 on bookhomes-listings, unknown slugs, not Boost); Vercel
+production READY at 4237cf7, no runtime errors in 12 h; "SEO Boost publish" last ran 02:09 today, success (11:37 schedule
+not started by GitHub yet). Still no Boost settings, orders or events.
+
+Shipped:
+- Keyword block list: `BLOCK` in bh_boost_core.ts now matches the playbook's `BLOCKED` (AGENT 1 request): contractor
+  "job" keywords ("digs for our lads on the trafford park job") are no longer dropped before scoring; job searches,
+  vacancies, job centre, customer services and the community-safety patterns (where Jewish families live, Jewish area)
+  are blocked. Exported; test checks the same verdicts as `isBlocked`.

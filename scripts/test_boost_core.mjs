@@ -198,3 +198,15 @@ console.log("boost core: all tests passed", r0.keywords.length, r1.keywords.leng
   assert.equal(K.spendToday(null, now), 0);
 }
 console.log("cost controls ok");
+
+// BLOCK: in step with the playbook's block list (contractor "job" stays allowed, job searches and community-safety queries blocked).
+{
+  const { isBlocked } = await import("../supabase/functions/_shared/bh_boost_playbook.ts");
+  const allow = ["digs for our lads on the trafford park job", "contractor accommodation near a job in salford", "jobs on the site at media city digs", "house for a work job in manchester"];
+  const block = ["jobs in manchester", "job vacancies liverpool", "job centre salford", "vacancies near me", "customer services number", "where do jewish families live in manchester", "jewish area prestwich", "synagogue near me", "cheap hotels liverpool"];
+  for (const q of allow) assert.equal(K.BLOCK.test(q), false, "allowed: " + q);
+  for (const q of block) assert.equal(K.BLOCK.test(q), true, "blocked: " + q);
+  // Same verdict as the playbook on everything above, except "cheap hotels" (core-only junk filter).
+  for (const q of [...allow, ...block].filter((q) => !/cheap hotels/.test(q))) assert.equal(K.BLOCK.test(q), isBlocked(q), "same as playbook: " + q);
+}
+console.log("block list ok");
