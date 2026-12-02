@@ -24,6 +24,8 @@ Results data: 0 Boost orders, 0 events, 0 settings rows (bookhomes schema). Noth
 
 Writer A/B: not retried (no new key or gateway access since the 401 on 1 Dec). Prompt unchanged.
 
+Deployed: commit 4ff6159 (Vercel production READY); `bookhomes-seo` v13 pinned to 4ff6159 (verify_jwt off as before), `boost_packages` 200 via pg_net. No migrations.
+
 ## 1 Dec 2026 (run 5, Tuesday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
