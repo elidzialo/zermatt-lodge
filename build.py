@@ -223,7 +223,28 @@ def _mbar(out, title, sub, href, btn):
            f'    <a class="btn" href="{href}">{btn}</a>\n  </div>\n</div>')
     return re.sub(r'<div class="mbar">.*?\n</div>', lambda m: bar, out, count=1, flags=re.S)
 
+_HOST_CARD = ('<aside class="aside" aria-labelledby="stayH">\n        <div class="card">\n          <div class="in">\n'
+              '            <span class="badge">For hosts</span>\n'
+              '            <h2 class="serif" id="stayH">List your home on Book Homes</h2>\n'
+              '            <p class="sub">Paste your Airbnb link and we copy your listing into a draft, photos included.</p>\n'
+              '            <p class="sub">No sign-up or monthly fee. 15% commission only when a guest books (3% for kosher hosts).</p>\n'
+              '            <p class="sub">Keep your Airbnb listing: calendar sync closes booked dates on both sites.</p>\n'
+              '            <a class="btn block" href="/become-a-host" style="margin-top:16px">List your home</a>\n'
+              '            <p class="note"><a href="/hosts">How hosting works</a></p>\n'
+              '            <p class="note">Questions? Email <a href="mailto:cs@zugati.co.uk">cs@zugati.co.uk</a></p>\n          </div>\n        </div>\n      </aside>')
+
 def regionalise(out, region, slug, head):
+    if topics.get(slug, {}).get("cluster") in HOST_CLUSTERS:
+        # host and AI-search guides are read by hosts: a "list your home" card, banner and phone bar, not a guest booking card
+        out = re.sub(r'<aside class="aside" aria-labelledby="stayH">.*?</aside>', lambda m: _HOST_CARD, out, count=1, flags=re.S)
+        out = re.sub(r'<aside class="cta-band".*?</aside>', lambda m: _HOST_CTA, out, count=1, flags=re.S)
+        out = _mbar(out, "Host on Book Homes", "Your prices, your calendar", "/become-a-host", "List your home")
+        if region == "liverpool":
+            return out
+        out = (out.replace('<li><a href="/guides">Liverpool guides</a></li>', '<li><a href="/guides">Guides</a></li>', 1)
+                  .replace("By <b>Book Homes</b>, Liverpool guides", "By <b>Book Homes</b>, stay and hosting guides", 1)
+                  .replace(">Related Liverpool guides<", ">Related guides<", 1))
+        return out
     if region == "liverpool":
         return out
     out = (out.replace('<li><a href="/guides">Liverpool guides</a></li>', '<li><a href="/guides">Guides</a></li>', 1)
@@ -296,7 +317,7 @@ for slug, (meta, body) in pages.items():
     if not faqs:
         schema["@graph"] = schema["@graph"][:2]
     out = (TPL.replace("{{TITLE}}", esc(meta.get("seo_title") or meta["title"]))  # seo_title: optional short <title> (<= 60 chars)
-              .replace("{{META_DESCRIPTION}}", esc(meta["meta_description"]))
+              .replace("{{META_DESCRIPTION}}", esc(build_listings.meta_cut(meta["meta_description"])))  # full text stays as the intro
               .replace("{{CANONICAL}}", canon)
               .replace("{{H1}}", esc(meta["h1"]))
               .replace("{{BREADCRUMB}}", esc(meta["title"]))

@@ -1350,6 +1350,51 @@ def cut_words(t, n):
     return t + "..." if len(t) + 3 <= n else t
 
 
+def meta_cut(t, n=158):
+    """Meta description that fits search results: whole sentences up to n characters, else cut at a word."""
+    t = " ".join((t or "").split())
+    if len(t) <= n:
+        return t
+    out = ""
+    for sent in re.split(r"(?<=[.!?])\s+", t):
+        if len(out + " " + sent) > n:
+            break
+        out = (out + " " + sent).strip()
+    return out if len(out) >= 70 else cut_words(t, n)
+
+
+_META_PERKS = (("free-parking", "free parking"), ("self-check-in", "self check-in"), ("kosher-kitchen", "a kosher kitchen"),
+               ("shabbat-friendly", "a Shabbat set-up"), ("games-room", "a games room"), ("garden", "a garden"),
+               ("pet-friendly", "pets welcome"), ("ev-charger", "an EV charger"), ("step-free", "step-free access"))
+
+
+def listing_meta_desc(l, n=158):
+    """Search-result description for a listing: the facts guests filter on first (type, place, bedrooms, guests, top
+    features from the listing's own tags), then the start of the host's description. Host text itself is not changed."""
+    pt = (l.get("property_type") or "home").strip().lower()
+    kind = "Private room" if pt == "room" else (SHARE_KIND.get(pt) or pt.capitalize())
+    where = area_name(l) or (l.get("city") or "").strip()
+    lead = f"{kind} in {where}" if where else kind
+    facts = []
+    if l.get("bedrooms") and pt != "room":
+        facts.append(plural(l["bedrooms"], "bedroom"))
+    if l.get("max_guests"):
+        facts.append(f'sleeps {l["max_guests"]}')
+    if facts:
+        lead += " with " + facts[0] + (", " + facts[1] if len(facts) > 1 else "") if facts[0].endswith(("bedroom", "bedrooms")) else ", " + ", ".join(facts)
+    tags = set(listing_tags(l))
+    perks = [p for t, p in _META_PERKS if t in tags][:3]
+    if perks:
+        lead += ": " + (", ".join(perks[:-1]) + " and " + perks[-1] if len(perks) > 1 else perks[0])
+    lead = no_dashes(lead) + "."
+    host = no_dashes((l.get("description") or "").replace("\n", " "))
+    room = n - len(lead) - 1
+    if host and room >= 50:
+        return lead + " " + cut_words(host, room)
+    tail = " Book direct with the host on Book Homes."
+    return lead + tail if len(lead + tail) <= n else lead
+
+
 def listing_seo_title(l, limit=70):
     """<title> for a listing page: the fullest version that fits about 70 characters (Google cuts longer ones)."""
     name = " ".join((l.get("title") or "Home").split())
@@ -1370,7 +1415,7 @@ def listing_page(l, reviews, guides, ex):
         return long_listing_page(l, reviews, guides, ex)
     path = listing_url(l)
     title = ex.get("seo_title") or listing_seo_title(l)
-    desc = ex.get("seo_description") or cut_words(no_dashes((l.get("description") or l["title"]).replace("\n", " ")), 155)
+    desc = ex.get("seo_description") or listing_meta_desc(l)
     photos = listing_photos(l, ex)
     og = share_img(photos[0]["url"]) if photos else (ex.get("og_image") or None)  # link previews: cover photo, about 1200x630
     share_desc = no_dashes(" ".join((ex.get("seo_title") or l["title"]).replace(" | Book Homes", "").split()))

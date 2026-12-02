@@ -10,6 +10,7 @@ Scores: scripts/listing_quality.py (out of 100), run by build.py, writes data/li
 |---|---|---|
 | 2026-11-30 | 32 | 72.9 |
 | 2026-12-01 | 32 | 72.9 |
+| 2026-12-02 | 32 | 72.9 |
 
 ## 2026-11-30 (Mon, first run)
 
@@ -63,3 +64,21 @@ Backlog:
 - Bolton and Bury guides point to the Manchester hub (Prestwich is the nearest live area); revisit when homes go live there.
 
 Deployed 9f101da: Vercel READY; live /guides/stockport-visitor-guide checked (200, Manchester labels, nearby-home card, hub CTA, phone bar, new title, valid JSON-LD); the new hero photo resolves through Vercel image resizing.
+
+## 2026-12-02 (Wed)
+
+Data: no listing edits since 29 Nov (32 approved, average score 72.9). Last 36 hours: 17 pageviews, 3 listing views, no search events yet, so the new search tracking has nothing to read.
+
+Shipped:
+1. **Host guides now talk to hosts.** The 24 host and AI-search guides showed a guest booking card for a Prestwich home (or Zermatt Lodge on Liverpool host guides). They now show a "List your home on Book Homes" side card (Airbnb import, no monthly fee, 15% commission only when a guest books, 3% for kosher hosts, calendar sync), the host banner and phone bar, on Liverpool-titled host guides too (build.py _HOST_CARD in regionalise). Facts copied from /become-a-host.
+2. **Listing meta descriptions lead with facts.** Search snippets for marketplace listings were the first 155 characters of host text (typos, all caps, 3 pages sharing one description). Now "Flat in Prestwich with 2 bedrooms, sleeps 4: free parking, self check-in and a garden." then the start of the host text (build_listings.listing_meta_desc; uses the listing's own tags; postcode lines still removed; host text unchanged). No duplicate descriptions left across the site.
+3. **Guide meta descriptions fit search results.** 108 guides had descriptions of 161 to 213 characters, cut mid-word by Google. The meta and og:description now use whole sentences up to 158 characters (build_listings.meta_cut); the full text stays as the on-page intro. Applies to every future guide too.
+
+Checked: built output on a local server, Manchester and Liverpool host guides, listing 42 and home at 390px and 1280px: no sideways scroll, no JS errors; JSON-LD valid on every page; no broken internal links; no em/en dashes added.
+
+Findings for Eli: none new. Earlier ones stand (no calendar imports, duplicate listings 16/40 and 17/29, £199 placeholder prices, Fazakerley in guide slugs, listing 42 still names its street in the description).
+
+Backlog:
+- 30 guides with titles of 66 to 77 characters: seo_title where the cut is clean.
+- Read search events once traffic produces some.
+- Blog meta descriptions (3 posts) do not go through meta_cut yet (bh_blog.py).
