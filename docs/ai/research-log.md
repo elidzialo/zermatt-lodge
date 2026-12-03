@@ -23,6 +23,8 @@ Results data: 0 Boost orders, 0 events, 0 settings rows. Nothing to learn yet.
 
 Writer A/B: still blocked (no key or gateway access). Prompt unchanged.
 
+Deployed: commit b34129a (Vercel production READY); `bookhomes-seo` v17 pinned to b34129a (verify_jwt off as before), `boost_packages` 200 via pg_net. No migrations.
+
 ## 2 Dec 2026 (run 7, Wednesday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
