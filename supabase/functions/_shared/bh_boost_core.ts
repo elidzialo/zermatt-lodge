@@ -427,3 +427,22 @@ export function spendToday(v: { day?: unknown; usd?: unknown } | null | undefine
   const day = new Date(now).toISOString().slice(0, 10);
   return v && v.day === day ? Math.max(0, Number(v.usd) || 0) : 0;
 }
+
+// Results: this 30 days against the 30 days before, per metric. Plain words, no hype: below 10 in the earlier period a
+// percentage is noise, so it says the earlier number instead; nothing when both periods are 0 or the earlier one is empty.
+export const RESULT_METRICS = ["views", "clicks", "enquiries", "bookings"] as const;
+export type ResultTotals = Partial<Record<(typeof RESULT_METRICS)[number], unknown>>;
+export function compareTotals(cur: ResultTotals, prev: ResultTotals): Record<string, { prev: number; pct: number | null; label: string } | null> {
+  const out: Record<string, { prev: number; pct: number | null; label: string } | null> = {};
+  // No events at all in the earlier period (a Boost in its first month): say nothing rather than "0 in the 30 days before".
+  const none = RESULT_METRICS.every((k) => !(Number(prev?.[k]) > 0));
+  for (const k of RESULT_METRICS) {
+    if (none) { out[k] = null; continue; }
+    const c = Math.max(0, Math.floor(Number(cur?.[k]) || 0)), p = Math.max(0, Math.floor(Number(prev?.[k]) || 0));
+    if (!c && !p) { out[k] = null; continue; }
+    if (p < 10) { out[k] = { prev: p, pct: null, label: `${p} in the 30 days before` }; continue; }
+    const pct = Math.round((100 * (c - p)) / p);
+    out[k] = { prev: p, pct, label: pct === 0 ? "same as the 30 days before" : `${pct > 0 ? "up" : "down"} ${Math.abs(pct)}% on the 30 days before` };
+  }
+  return out;
+}

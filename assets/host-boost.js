@@ -83,7 +83,7 @@ var CSS = "#boostToday{margin:0 0 18px}" +
   ".bb-steps{list-style:none;padding:0;margin:16px 0 0;text-align:left;display:grid;gap:10px}.bb-steps li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.45}.bb-steps li span{flex:0 0 24px;height:24px;border-radius:50%;background:var(--brand,#1f4d3a);color:#fff;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center}" +
   ".bb-prog{border:1px solid var(--line-2,#ebebeb);border-radius:14px;padding:12px 14px;margin:0 0 12px}.bb-prog .bb-ph{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 10px;font-size:13.5px;color:var(--muted,#6a6a6a);margin-bottom:8px}.bb-prog .bb-ph b{font-size:15.5px;color:var(--ink,#222)}#bbBd:has(.bb-prog) .bb-run{display:none}" +
   ".bb-bar{height:8px;border-radius:99px;background:#eef1ef;overflow:hidden}.bb-bar i{display:block;height:100%;background:var(--brand,#1f4d3a);border-radius:99px}" +
-  ".bb-tiles2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.bb-tiles2 div{border:1px solid var(--line-2,#ebebeb);border-radius:14px;padding:12px}.bb-tiles2 span{display:block;font-size:12.5px;color:var(--muted,#6a6a6a);font-weight:600}.bb-tiles2 b{display:block;font-size:26px;letter-spacing:-.01em;line-height:1.2;margin-top:2px}.bb-tiles2 small{display:block;font-size:12px;color:var(--muted,#6a6a6a)}" +
+  ".bb-tiles2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.bb-tiles2 div{border:1px solid var(--line-2,#ebebeb);border-radius:14px;padding:12px}.bb-tiles2 span{display:block;font-size:12.5px;color:var(--muted,#6a6a6a);font-weight:600}.bb-tiles2 b{display:block;font-size:26px;letter-spacing:-.01em;line-height:1.2;margin-top:2px}.bb-tiles2 small{display:block;font-size:12px;color:var(--muted,#6a6a6a)}.bb-tiles2 small.bb-chg{margin-top:2px}.bb-src span small{display:block;font-size:11.5px;font-weight:400;color:var(--muted,#6a6a6a)}" +
   ".bb-cc{border:1px solid var(--line-2,#ebebeb);border-radius:14px;padding:14px;margin:12px 0}.bb-cc .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.bb-cc .t b{font-size:15px}" +
   ".bb-key{display:flex;gap:12px;font-size:12.5px;color:var(--muted,#6a6a6a)}.bb-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}" +
   ".bb-ch{position:relative;display:flex;align-items:flex-end;gap:3px;height:120px;margin:14px 0 6px;border-bottom:1px solid #dcdcdc;padding-top:14px}.bb-ch .mx{position:absolute;left:0;right:0;top:14px;border-top:1px dashed #e2e2e2;font-size:11px;color:var(--muted,#6a6a6a)}.bb-ch .mx span{position:absolute;right:0;top:-15px}" +
@@ -458,8 +458,11 @@ function resultsHtml(l, j){
   if (!stats) return h;
   var v = +t.views || 0, c = +t.clicks || 0;
   var tiles = [["Views", v, ""], ["Clicks to listing", c, v ? Math.round(100 * c / v) + "% of views" : ""], ["Enquiries", +t.enquiries || 0, ""], ["Bookings", +t.bookings || 0, ""]];
+  // Against the 30 days before (server label, plain words; absent when both periods are 0).
+  var chg = j.change || {}, ck = ["views", "clicks", "enquiries", "bookings"];
+  tiles.forEach(function(x, i){ var o = chg[ck[i]]; if (o && o.label) x[3] = o.label; });
   h += '<p class="bb-sum">' + (v ? "In the last " + (days.length || 30) + " days your posts were seen <b>" + plural(v, "time") + "</b> and sent <b>" + plural(c, "click") + "</b> to your listing." : "No views yet. Live posts usually take a few days to be found.") + "</p>";
-  h += '<div class="bb-tiles2">' + tiles.map(function(x, i){ return "<div" + (i === 1 ? ' class="key"' : "") + "><span>" + x[0] + "</span><b>" + x[1].toLocaleString("en-GB") + "</b>" + (x[2] ? "<small>" + x[2] + "</small>" : "") + "</div>"; }).join("") + "</div>";
+  h += '<div class="bb-tiles2">' + tiles.map(function(x, i){ return "<div" + (i === 1 ? ' class="key"' : "") + "><span>" + x[0] + "</span><b>" + x[1].toLocaleString("en-GB") + "</b>" + (x[2] ? "<small>" + x[2] + "</small>" : "") + (x[3] ? '<small class="bb-chg">' + esc(x[3]) + "</small>" : "") + "</div>"; }).join("") + "</div>";
   var max = Math.max(1, Math.max.apply(null, days.map(function(d){ return +d.views || 0; }).concat([0])));
   var best = days.reduce(function(a, d){ return (+d.views || 0) > (+a.views || 0) ? d : a; }, days[0] || {});
   h += '<div class="bb-cc"><div class="t"><b>Views per day</b><div class="bb-key"><span><i style="background:#b9d3c4"></i>Views</span><span><i style="background:var(--brand,#1f4d3a)"></i>Clicks to listing</span></div></div>' +
@@ -491,7 +494,8 @@ function resultsHtml(l, j){
   var srcs = j.sources || [], stot = srcs.reduce(function(a, s){ return a + (+s.n || 0); }, 0);
   if (srcs.length && stot){
     h += '<p class="bb-h">Where views came from</p><div class="bb-src">' + srcs.slice().sort(function(a, b){ return b.n - a.n; }).map(function(s){
-      return "<div><span>" + esc(SRC[s.source] || s.source) + '</span><div class="bb-bar" aria-hidden="true"><i style="width:' + Math.round(100 * s.n / stot) + '%"></i></div><b>' + (+s.n || 0) + "</b></div>"; }).join("") + "</div>";
+      var sc = +s.clicks || 0, se = +s.enquiries || 0, tip = plural(+s.n || 0, "view") + (sc ? ", " + plural(sc, "click") : "") + (se ? ", " + plural(se, "enquiry").replace("enquirys", "enquiries") : "");
+      return '<div title="' + esc(tip) + '"><span>' + esc(SRC[s.source] || s.source) + (sc ? "<small>" + plural(sc, "click") + "</small>" : "") + '</span><div class="bb-bar" aria-hidden="true"><i style="width:' + Math.round(100 * s.n / stot) + '%"></i></div><b>' + (+s.n || 0) + "</b></div>"; }).join("") + "</div>";
   }
   h += '<p class="bb-h">Top search queries</p>' + ((j.queries || []).length ? '<div class="bb-qs">' + j.queries.map(function(q){ return "<span>" + esc(q) + "</span>"; }).join("") + "</div>" : '<p class="bb-fine">' + esc(j.queries_note || "None yet.") + "</p>");
   h += '<p class="bb-fine" style="margin-top:14px">' + esc(j.note || "") + "</p>";
@@ -505,6 +509,9 @@ function resultsCsv(j){
   (j.posts || []).forEach(function(p){ rows.push([p.title, p.status, p.published_at ? String(p.published_at).slice(0, 10) : "", p.url ? location.origin + p.url : "", p.views, p.clicks, p.enquiries, p.bookings]); });
   rows.push([]); rows.push(["Day", "", "", "", "Views", "Clicks to listing", "Enquiries", "Bookings"]);
   (j.days || []).forEach(function(d){ rows.push([d.day, "", "", "", d.views, d.clicks, d.enquiries || 0, d.bookings || 0]); });
+  if ((j.sources || []).length){ rows.push([]); rows.push(["Source", "", "", "", "Views", "Clicks to listing", "Enquiries", "Bookings"]);
+    j.sources.forEach(function(s){ rows.push([SRC[s.source] || s.source, "", "", "", s.n || 0, s.clicks || 0, s.enquiries || 0, s.bookings || 0]); }); }
+  var pv = j.previous; if (pv){ rows.push([]); rows.push(["The 30 days before", "", "", "", pv.views || 0, pv.clicks || 0, pv.enquiries || 0, pv.bookings || 0]); }
   return rows.map(function(r){ return r.map(q).join(","); }).join("\r\n");
 }
 

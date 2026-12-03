@@ -210,3 +210,18 @@ console.log("cost controls ok");
   for (const q of [...allow, ...block].filter((q) => !/cheap hotels/.test(q))) assert.equal(K.BLOCK.test(q), isBlocked(q), "same as playbook: " + q);
 }
 console.log("block list ok");
+
+// compareTotals: Results against the 30 days before (no percentages on tiny numbers, nothing when both are 0)
+{
+  const c = K.compareTotals({ views: 120, clicks: 6, enquiries: 0, bookings: 0 }, { views: 100, clicks: 3, enquiries: 0, bookings: 1 });
+  assert.equal(c.views.label, "up 20% on the 30 days before"); assert.equal(c.views.pct, 20);
+  assert.equal(c.clicks.label, "3 in the 30 days before"); assert.equal(c.clicks.pct, null);
+  assert.equal(c.enquiries, null);
+  assert.equal(c.bookings.label, "1 in the 30 days before");
+  assert.equal(K.compareTotals({ views: 50 }, { views: 100 }).views.label, "down 50% on the 30 days before");
+  assert.equal(K.compareTotals({ views: 40 }, { views: 40 }).views.label, "same as the 30 days before");
+  assert.equal(K.compareTotals({ views: "x" }, null).views, null);
+  assert.deepEqual(Object.values(K.compareTotals({ views: 30, clicks: 2 }, { views: 0, clicks: 0 })), [null, null, null, null], "first month: no comparison");
+  for (const v of Object.values(K.compareTotals({ views: 999 }, { views: 10 }))) if (v) assert(!/[–—]/.test(v.label));
+}
+console.log("compareTotals ok");

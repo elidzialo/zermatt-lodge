@@ -23,7 +23,7 @@ import {
   airbnbPrompt, type AreaInfo, areaFacts, BATCH, BOOST_AUDIENCES, BOOST_PACKAGES, boostPlanPrompt, type BoostSettings, cleanSettings, dedupeKey,
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
   refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
-  aiCaps, costHold, spendToday,
+  aiCaps, costHold, spendToday, compareTotals,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
 import { eventFacts } from "../_shared/bh_boost_playbook.ts";
@@ -662,11 +662,19 @@ async function boostResults(req: Request, b: Record<string, unknown>) {
       count(e.*) filter (where e.event = 'enquiry')::int as enquiries, count(e.*) filter (where e.event = 'booking')::int as bookings
     from generate_series(date_trunc('day', now()) - interval '29 days', date_trunc('day', now()), interval '1 day') g left join e on e.d = g
     group by g order by g`;
-  const sources = await sql`select source, count(*)::int n from bookhomes.boost_events where listing_id = ${l.id} and event = 'view' and created_at > now() - interval '30 days' group by 1 order by 2 desc`;
+  // Per source: views (n, as before) plus clicks, enquiries and bookings from the same source, so hosts see which source sends guests.
+  const sources = await sql`select source, count(*) filter (where event = 'view')::int n, count(*) filter (where event = 'click')::int clicks,
+      count(*) filter (where event = 'enquiry')::int enquiries, count(*) filter (where event = 'booking')::int bookings
+    from bookhomes.boost_events where listing_id = ${l.id} and created_at > now() - interval '30 days' group by 1 having count(*) filter (where event = 'view') > 0 order by 2 desc`;
+  const prev = (await sql`select count(*) filter (where event = 'view')::int views, count(*) filter (where event = 'click')::int clicks,
+      count(*) filter (where event = 'enquiry')::int enquiries, count(*) filter (where event = 'booking')::int bookings
+    from bookhomes.boost_events where listing_id = ${l.id} and created_at > now() - interval '60 days' and created_at <= now() - interval '30 days'`)[0] ?? {};
   const t = (k: string) => posts.reduce((n: number, p: Row) => n + (p[k] || 0), 0);
+  const totals = { views: t("views"), clicks: t("clicks"), enquiries: t("enquiries"), bookings: t("bookings") };
   return jsonRes({
     listing: { id: Number(l.id), title: l.title, slug: l.slug },
-    totals: { posts_live: posts.filter((p: Row) => p.status === "published").length, views: t("views"), clicks: t("clicks"), enquiries: t("enquiries"), bookings: t("bookings") },
+    totals: { posts_live: posts.filter((p: Row) => p.status === "published").length, ...totals },
+    previous: prev, change: compareTotals(totals, prev),
     days, sources, posts: posts.map((p: Row) => ({ ...p, id: Number(p.id), url: p.status === "published" && l.slug ? `/${l.slug}/guide/${p.topic_slug}` : null })),
     queries: [], queries_note: "Top search queries appear here once Google Search Console or Bing Webmaster Tools is connected.",
     note: "Counts come from our own cookie-free tracking on the posts (no personal data). Enquiries and bookings count when a guest came from a post in the same visit.",
