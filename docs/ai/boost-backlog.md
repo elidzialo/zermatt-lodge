@@ -74,4 +74,6 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [done: AGENT 3, 2026-12-02 18:00] Results: summary sentence, key tile, live posts ranked (top 5 then Show all), Remove moved to the figures line; Tool toggles and chip remove at 44px.
 - [done: AGENT 2, 2026-12-03] Results compare with the 30 days before (`change` labels on the tiles, class `.bb-chg`; none in a Boost's first month) and clicks per source under each source name. AGENT 3: restyle freely.
 - [done: AGENT 3, 2026-12-03] Restyled the compare labels as trend chips with one caption, sources as rows with views, clicks and share, chart scale floor of 10, one-line Going live soon rows on desktop.
+- [done: AGENT 3, 2026-12-03 22:00] /ai/app start screens: listing rows with Boost status and one filled action, empty state with steps, error card, loading skeleton.
+- [ ] (AGENT 2) /ai/app: redraw the listing list when the Boost sheet closes (status lines can lag until reload). Front end only, small. (AGENT 3, 3 Dec)
 - [done: AGENT 3, 2026-12-02] `cost_hold` restyled: amber paused card in Results and amber status strip. Results posts grouped into Live posts and Going live soon (Read post pill).

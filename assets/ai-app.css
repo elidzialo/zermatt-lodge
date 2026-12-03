@@ -114,3 +114,42 @@ label.f small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
 .bl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line-2);min-width:0}
 .bl li:first-child{border-top:0}.bl b{display:block;font-size:15px;overflow-wrap:anywhere}.bl small{display:block;color:var(--muted);font-size:13px}
 .bl span{min-width:0}.bl .linkbtn{flex:0 0 auto}
+
+/* design pass (AGENT 3, 3 Dec 2026): listing rows with Boost status, one filled action, state cards (empty, error), loading skeleton */
+#vDash .ai-wrap,.ai-top .ai-wrap{max-width:760px}
+.ai-dash h1{margin-bottom:6px}.ai-dash .lead{margin-bottom:16px}
+.bl2{list-style:none;margin:0 0 4px;padding:0;display:grid;gap:10px}
+.bl2 li{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line-2);border-radius:14px;background:#fff;min-width:0}
+.bl2 .th{flex:0 0 48px;height:48px;border-radius:12px;background:var(--brand-tint);color:var(--brand);display:grid;place-items:center}
+.bl2 li.off .th{background:#f1f2f1;color:#7a7f7c}
+.bl2 .w{flex:1;min-width:0}
+.bl2 b{display:block;font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
+.bl2 small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.bl2 .st{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#4a5550;margin-top:8px;line-height:1.35}
+.bl2 .st i{flex:0 0 8px;height:8px;border-radius:50%;background:#b8bdb9}
+.bl2 li.on .st{color:var(--brand)}.bl2 li.on .st i{background:#2f8a5c;box-shadow:0 0 0 3px rgba(47,138,92,.16)}
+.bl2 li.done .st i{background:var(--brand)}
+.bl2 li.hold .st{color:#7a4e0e}.bl2 li.hold .st i{background:#c08a2e;box-shadow:0 0 0 3px rgba(192,138,46,.18)}
+.bl2 .pg{display:block;height:5px;border-radius:99px;background:#eef1ef;margin-top:8px;max-width:220px;overflow:hidden}
+.bl2 .pg i{display:block;height:100%;border-radius:99px;background:var(--brand)}
+.bl2 li.hold .pg i{background:#c08a2e}
+.pb{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid #cfcfcf;border-radius:999px;background:#fff;font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);text-decoration:none;cursor:pointer;white-space:nowrap}
+.pb:hover{border-color:var(--ink)}
+.pb.p{background:var(--brand);border-color:var(--brand);color:#fff}.pb.p:hover{background:var(--brand-ink)}
+.pb:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.ai-dash .fine{margin-top:14px}
+@media(max-width:480px){.bl2 li{flex-wrap:wrap;gap:12px}.bl2 .th{flex-basis:40px;height:40px;border-radius:10px}.bl2 .th svg{width:20px;height:20px}.bl2 .w{flex-basis:calc(100% - 52px)}.bl2 .pb{margin-left:52px;min-width:132px}}
+.ai-state{text-align:left}
+.ai-state .ic{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--brand-tint);color:var(--brand);margin-bottom:14px}
+.ai-state .ic.warn{background:#fdeceb;color:#b42318}
+.ai-state h1{font-size:22px}
+.ai-state .btn{min-height:48px}
+.ai-steps{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
+.ai-steps li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.45}
+.ai-steps span{flex:0 0 26px;height:26px;border-radius:50%;background:var(--brand-tint);color:var(--brand);font-size:13px;font-weight:800;display:grid;place-items:center}
+.ai-sk{display:grid;gap:10px}
+.ai-sk i{display:block;height:14px;border-radius:8px;background:linear-gradient(90deg,#eef0ee 0,#f6f7f6 50%,#eef0ee 100%);background-size:200% 100%;animation:aisk 1.3s linear infinite}
+.ai-sk i.h{height:26px;width:55%}.ai-sk i.s{width:85%}.ai-sk i.r{height:78px;border-radius:14px}
+@keyframes aisk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.ai-sk i{animation:none}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

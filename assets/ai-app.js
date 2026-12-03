@@ -122,25 +122,54 @@ var BOOTED = false;
 function boot(){
   if (!ME) view("Load");
   ai({action: "me"}).then(function(j){ ME = j; notice(); drawSettings(); }, function(){ ME = {}; });
-  if (!window.BHBoost){ view("Dash"); $("#body").innerHTML = '<div class="ai-card"><div class="msg err">The Boost screen did not load. Check your connection and try again.</div><button class="btn" type="button" onclick="location.reload()">Try again</button></div>'; return Promise.resolve(); }
+  if (!window.BHBoost){ view("Dash"); $("#body").innerHTML = errCard("The Boost screen did not load", "Check your connection and try again."); return Promise.resolve(); }
   return window.BHBoost.init({api: api, returnTo: "ai"}).then(function(st){ view("Dash"); BOOTED = true; draw(st); },
-    function(e){ view("Dash"); $("#body").innerHTML = '<div class="ai-card"><div class="msg err">' + esc(niceErr(e)) + '</div><button class="btn" type="button" onclick="location.reload()">Try again</button></div>'; });
+    function(e){ view("Dash"); $("#body").innerHTML = errCard("We could not load your listings", /^Error \d+$/.test(niceErr(e)) ? "Something went wrong on our side. Please try again in a minute." : niceErr(e)); });
+}
+/* design pass (AGENT 3, 3 Dec 2026): calm error card, empty state with steps, listing rows with Boost status and one primary action */
+var ICO = {
+  home: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
+  warn: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5"/><path d="M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>'
+};
+function errCard(title, text){
+  return '<section class="ai-card ai-state" role="alert"><span class="ic warn">' + ICO.warn + "</span><h1>" + esc(title) + '</h1><p class="lead">' + esc(text) + "</p>" +
+    '<button class="btn" type="button" onclick="location.reload()">Try again</button><p class="fine">Still not working? Email <a href="mailto:cs@zugati.co.uk">cs@zugati.co.uk</a>.</p></section>';
+}
+var RUN = ["paid", "needs_setup", "researching", "planning", "writing", "host_review", "admin_review", "publishing", "cost_hold"];
+// One plain status line per listing (from boost_status orders; newest first).
+function lstate(l){
+  if (!l.boostable) return {k: "off", t: "Not live yet: publish it first"};
+  var bs = (l.orders || []).filter(function(o){ return /^boost/.test(o.package) && o.status !== "cancelled" && o.status !== "refunded" && o.status !== "checkout"; });
+  var o = bs.filter(function(x){ return RUN.indexOf(x.status) >= 0; })[0] || bs[0];
+  if (!o) return {k: "new", t: "Not boosted yet"};
+  var nm = o.package === "boost90" ? "Boost 3 months" : "Boost 30", live = Math.min(+o.live || 0, +o.posts || 0);
+  if (o.status === "cost_hold") return {k: "hold", t: nm + ": paused for now", o: o, live: live};
+  if (o.status === "host_review") return {k: "on", t: nm + ": new posts ready for you to check", o: o, live: live};
+  if (RUN.indexOf(o.status) >= 0) return {k: "on", t: live ? nm + ": " + live + " of " + o.posts + " posts live" : nm + ": first posts on the way", o: o, live: live};
+  return {k: "done", t: nm + " finished: " + live + " posts live", o: o, live: live};
 }
 function draw(st){
-  var ls = (st && st.listings) || [], live = ls.filter(function(l){ return l.boostable; });
+  var ls = (st && st.listings) || [];
   if (!ls.length){
-    $("#body").innerHTML = '<section class="ai-card"><h1>List your home first</h1><p class="lead">BookHomes AI boosts homes listed on BookHomes: it writes guide and Q&amp;A posts about your home and its area on bookhomes.co.uk, linking to your listing.</p>' +
-      '<p>The first step takes about 2 minutes. Use the same login.</p><a class="btn block" href="/host/#wizard=new">List your home first (2 minutes)</a>' +
-      '<p class="fine">Not a BookHomes host? Your account still works here, and nothing is charged.</p></section>';
+    $("#body").innerHTML = '<section class="ai-card ai-state"><span class="ic">' + ICO.home + '</span><h1>List your home first</h1><p class="lead">BookHomes AI boosts homes listed on BookHomes. It writes guide and Q&amp;A posts about your home and its area on bookhomes.co.uk, each linking to your listing.</p>' +
+      '<ol class="ai-steps"><li><span>1</span>Add the basics of your home (about 2 minutes, same login).</li><li><span>2</span>Book Homes checks it, usually within one working day.</li><li><span>3</span>Come back here and choose a Boost.</li></ol>' +
+      '<a class="btn block" href="/host/#wizard=new">List your home first (2 minutes)</a>' +
+      '<p class="fine">Not a BookHomes host yet? Your account still works here, and nothing is charged.</p></section>';
     return;
   }
-  $("#body").innerHTML = '<section class="ai-card"><h1>Boost your listing</h1><p class="lead">Pick a listing, choose a Boost, and BookHomes AI writes posts that help guests find it. Rankings are not guaranteed.</p>' +
-    '<ul class="bl">' + ls.map(function(l){ var o = (l.orders || [])[0];
-      return '<li><span><b>' + esc(l.title) + "</b><small>" + esc(l.rental_type === "long" ? "Long-term let" : "Short stay") + (l.area ? " · " + esc(l.area) : "") +
-        (l.boostable ? (o && /^boost/.test(o.package) ? " · Boost: " + (o.live || 0) + " of " + o.posts + " posts live" : "") : " · publish first") + "</small></span>" +
-        (l.boostable ? '<button type="button" class="linkbtn" data-boost="' + l.id + '">Open</button>' : '<a class="linkbtn" href="/host/#edit=' + l.id + '">Finish</a>') + "</li>"; }).join("") + "</ul>" +
-    (live.length ? '<button type="button" class="btn block" data-boost="' + live[0].id + '">Boost with AI</button>' : '<a class="btn block" href="/host/">Finish your listing</a>') +
-    '<p class="fine">Manage everything else about your listings in the <a href="/host/">host portal</a>.</p></section>';
+  var S = ls.map(lstate);
+  // Exactly one filled button: the first live home not boosted yet, else the first running Boost, else the first live home.
+  var pi = S.findIndex(function(x){ return x.k === "new"; });
+  if (pi < 0) pi = S.findIndex(function(x){ return x.k === "on" || x.k === "hold"; });
+  if (pi < 0) pi = S.findIndex(function(x){ return x.k !== "off"; });
+  $("#body").innerHTML = '<section class="ai-card ai-dash"><h1>Your listings</h1><p class="lead">Choose a home to boost. BookHomes AI writes guide and Q&amp;A posts that help guests find it. Rankings are not guaranteed.</p>' +
+    '<ul class="bl2">' + ls.map(function(l, i){ var s = S[i], prim = i === pi;
+      var act = s.k === "off" ? '<a class="pb" href="/host/#edit=' + l.id + '">Finish listing</a>'
+        : '<button type="button" class="pb' + (prim ? " p" : "") + '" data-boost="' + l.id + '" aria-label="' + esc((s.k === "new" ? "Boost " : "Open Boost for ") + l.title) + '">' + (s.k === "new" ? "Boost" : "See results") + "</button>";
+      return '<li class="' + s.k + '"><span class="th" aria-hidden="true">' + ICO.home + '</span><div class="w"><b>' + esc(l.title) + "</b><small>" + esc(l.rental_type === "long" ? "Long-term let" : "Short stay") + (l.area ? " · " + esc(l.area) : "") + "</small>" +
+        '<span class="st"><i aria-hidden="true"></i>' + esc(s.t) + "</span>" +
+        (s.o && s.o.posts && (s.k === "on" || s.k === "hold") ? '<span class="pg" aria-hidden="true"><i style="width:' + Math.round(100 * s.live / s.o.posts) + '%"></i></span>' : "") + "</div>" + act + "</li>"; }).join("") + "</ul>" +
+    '<p class="fine"><a href="/host/#wizard=new">Add another home</a> or manage your listings in the <a href="/host/">host portal</a>.</p></section>';
 }
 $("#banner").addEventListener("click", function(e){ if (e.target.closest("[data-noteok]")) $("#banner").innerHTML = ""; });
 document.addEventListener("change", function(e){

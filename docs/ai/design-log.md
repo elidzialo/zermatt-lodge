@@ -115,3 +115,15 @@ Weakest parts were in Results, after AGENT 2's new "compared with the 30 days be
 - Going live soon: on wide screens "Read post" and Remove now sit on the title line (phones unchanged).
 
 Next: chart could mark the day the Boost started; Tool tab pay bar is fine.
+
+## 2026-12-03 (tenth run, about 22:00 UTC)
+
+Rebuilt the stubbed harness (example data only, no network) and shot every Boost screen (Tool, More options, keywords loading, Prompt, Results, low results, waiting, review with a post open, paused, checkout return with and without results, no results, not live, Tool while running, error, loading) plus the /ai/app start screens at 390 and 1440, and all six /ai pages. No sideways scroll, no JS or console errors before or after. Boost sheet and /ai pages unchanged (already good).
+
+Weakest three were all on /ai/app before the Boost sheet opens (ai-app.js render functions, ai-app.css and the loading markup only; no logic, API, price or Stripe changes):
+- Listing picker: was a plain list with an underlined "Open" per row and one big "Boost with AI" button that silently opened the first listing. Now "Your listings": one row per home with a house tile, type and area, a plain status line with a dot ("Boost 30: 14 of 30 posts live" green with a progress bar, "paused for now" amber, "finished: 30 posts live", "Not boosted yet", "Not live yet: publish it first") and a 44px pill action per row (Boost / See results / Finish listing). Exactly one filled button: the first live home not boosted yet, else the first running Boost. Ambiguous big button removed; "Add another home" link at the end. Content and header now share a 760px column on desktop (header was 980, two left edges).
+- No listings: icon, "List your home first", the same 3 steps as the Boost empty state, one primary.
+- Error and loading: error is now a calm card with icon, plain heading, Try again and cs@zugati.co.uk (role=alert; a bare "Error 500" becomes "Something went wrong on our side"). "Loading..." text became a skeleton shaped like the listing card (role=status "Loading your listings", reduced-motion safe).
+
+`ai-app.js?v=4`, `ai-app.css?v=4`.
+Next: the Settings data card is long on phones (could fold the explainer behind "What we use"); the /ai/app list does not refresh after the Boost sheet closes (status may lag until reload; engineering).
