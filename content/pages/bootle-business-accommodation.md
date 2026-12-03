@@ -1,5 +1,6 @@
 ---
 title: "Business Accommodation for Bootle: Offices, Strand Works and Stays"
+seo_title: "Business Accommodation in Bootle: Offices and Stays"
 meta_description: "Working in Bootle? Where the offices and projects are, trains via Sandhills, parking, and a 4-bed house in Liverpool with free parking."
 slug: bootle-business-accommodation
 h1: "Business Accommodation for Bootle Offices and Projects"

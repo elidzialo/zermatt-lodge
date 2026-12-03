@@ -503,7 +503,7 @@ def footer():
     sup = (f'<a href="tel:{tel}">{esc(PHONE)}</a>' if PHONE else "") + (f'<a href="mailto:{esc(EMAIL)}">{esc(EMAIL)}</a>' if EMAIL else "")
     return f"""<footer class="ft"><div class="wrap">
   <div class="ft-cols{' ft-4' if wo_html else ''}">
-    <div><h2 class="ft-wm">Book<b>Homes</b></h2><a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a><a href="/long-term-lets">Long-term lets</a><a href="/zermatt-lodge">Zermatt Lodge, Liverpool</a><a href="/guides">Liverpool guides</a><a href="/blog">Blog</a></div>
+    <div><h2 class="ft-wm">Book<b>Homes</b></h2><a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a><a href="/long-term-lets">Long-term lets</a><a href="/zermatt-lodge">Zermatt Lodge, Liverpool</a><a href="/guides">Guides</a><a href="/blog">Blog</a></div>
     <div><h2>Hosting</h2><a href="/hosts">Host with us</a><a href="/become-a-host">List your property</a><a href="/hosts/landlords-long-term">Landlords: long-term lets</a><a href="/ai">BookHomes AI</a><a href="/host">Host login</a><a href="/terms/hosts">Host terms</a></div>
     <div><h2>Support</h2>{sup}<a href="/terms/guests">Guest terms</a><a href="/privacy">Privacy</a><a href="/how-we-rank">How we rank homes</a></div>
     {wo_html}
@@ -556,7 +556,7 @@ def guides_for(l, guides, n=6):
     lat, lng = l.get("lat"), l.get("lng")
     near = isinstance(lat, (int, float)) and isinstance(lng, (int, float)) and abs(lat - 53.41) < 0.15 and abs(lng + 2.98) < 0.2
     if (l.get("city") or "").strip().lower() != "liverpool" and not near:
-        return []  # the guides are about Liverpool: only homes in or right around the city get them
+        return gm_guides_for(l, guides, n)  # Greater Manchester homes get Manchester-area guides; elsewhere none
     cats = set(l.get("categories") or [])
     if (l.get("max_guests") or 0) >= 5:
         cats.add("groups")
@@ -577,10 +577,52 @@ def guides_for(l, guides, n=6):
         local = -10 if "fazakerley" in g["slug"] and "fazakerley" not in area_words else 0  # area guides for one suburb only go to homes in that suburb
         if l.get("_hide_map") and re.search(r"aintree|m57|walton-centre|woodlands|norris|croxteth|orrell|kirkby|maghull|bootle", g["slug"]):
             local -= 10  # no map pin: don't hint at the area through a cluster of suburb or venue guides
+        if _GM_RE.search(g["words"]) and not _LV_RE.search(g["words"]):
+            local -= 10  # Manchester-only guides belong on Manchester homes
         return (3 if g["cluster"] in clusters else 0) + sum(4 for w in area_words if w in g["words"]) - g["priority"] * 0.1 + local
 
     ranked = sorted(guides, key=score, reverse=True)
     return [g for g in ranked if score(g) > 0][:n] or ranked[:2]
+
+
+_GM_RE = re.compile(r"\b(manchester|prestwich|salford|bolton|bury|stockport|wigan|oldham|rochdale|trafford|crumpsall|whitefield|heaton park|ramsbottom|dunham|bridgewater|mediacity|altrincham|cheetham)\b")
+_LV_RE = re.compile(r"\b(liverpool|anfield|aintree|merseyside|everton|wirral)\b")
+
+
+def is_gm_listing(l):
+    lat, lng = l.get("lat"), l.get("lng")
+    if isinstance(lat, (int, float)) and isinstance(lng, (int, float)):
+        return abs(lat - 53.49) < 0.2 and abs(lng + 2.27) < 0.3
+    return bool(_GM_RE.search(f'{l.get("city") or ""} {l.get("area") or ""}'.lower()))
+
+
+def gm_guides_for(l, guides, n=6):
+    """Guest guides about Greater Manchester for a home there (host and AI-search guides left out). Guides naming the
+    home's own area (Prestwich, Salford) come first; kosher topics only for kosher-friendly homes."""
+    if not is_gm_listing(l):
+        return []
+    area_words = [w for w in re.findall(r"[a-z]+", f'{l.get("area") or ""} {l.get("city") or ""}'.lower())
+                  if len(w) > 4 and w not in ("greater", "manchester", "north", "south", "central")]
+    if "prestwich" in area_words:
+        area_words += ["whitefield", "heaton park"]
+    kosher = features(l)["kosher"]
+    cats = set(l.get("categories") or [])
+    if (l.get("max_guests") or 0) >= 5:
+        cats.add("groups")
+    clusters = {c for k in cats for c in CAT_CLUSTERS.get(k, [])}
+
+    def score(g):
+        if g["cluster"] in ("hosts", "ai-search") or not _GM_RE.search(g["words"]) or _LV_RE.search(g["words"]):
+            return -99
+        is_k = any(w in g["slug"] for w in KOSHER_WORDS)
+        if is_k and not kosher:
+            return -99
+        dated = -2 if re.search(r"20\d\d", g["slug"]) else 0
+        return (5 + sum(4 for w in area_words if w in g["words"]) + (3 if g["cluster"] in clusters else 0)
+                + (3 if is_k else 0) + dated - g["priority"] * 0.1)
+
+    ranked = sorted(guides, key=lambda g: (-score(g), g["slug"]))
+    return [g for g in ranked if score(g) > 0][:n]
 
 
 # --------------------------------------------------------------------------- "/" marketplace (and the kosher landing)
@@ -796,7 +838,16 @@ def explore_guides(guides, n=9, kosher=False):
     while len(out) < n and any(i < len(by.get(c, [])) for c in EXPLORE_ORDER):
         out += [by[c][i] for c in EXPLORE_ORDER if i < len(by.get(c, []))]
         i += 1
-    return out[:n] or guides[:n]
+    out = out[:n] or guides[:n]
+    # Most homes are in Greater Manchester: the last 3 slots go to evergreen Manchester guides, one per topic
+    gm, seen = [], set()
+    pref = {"groups-families": 0, "area-guides": 1, "work-stays": 2}
+    for g in sorted(guides, key=lambda g: (pref.get(g["cluster"], 9), "prestwich" not in g["slug"], _explore_key(g))):
+        if (_GM_RE.search(g["words"]) and not _LV_RE.search(g["words"]) and g["cluster"] not in ("hosts", "ai-search", *seen)
+                and not re.search(r"20\d\d", g["slug"]) and not any(w in g["slug"] for w in KOSHER_WORDS)):
+            gm.append(g); seen.add(g["cluster"])
+    gm = gm[:3]
+    return [g for g in out if g not in gm][:n - len(gm)] + gm
 
 
 def home_page(listings, guides, path="/", preset=None, title=HOME_TITLE, desc=HOME_DESC, h1="Whole holiday homes, booked direct", intro="", faq=None, areas=""):
@@ -847,9 +898,9 @@ def home_page(listings, guides, path="/", preset=None, title=HOME_TITLE, desc=HO
         faq_html = "<section class='home-faq'><h2>Questions</h2>" + "".join(
             f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq) + "</section>"
     pop = explore_guides(guides, kosher=bool(preset))
-    explore = ("<section class='explore'><h2>Plan your Liverpool stay</h2><ul>" +
+    explore = ("<section class='explore'><h2>Plan your stay</h2><ul>" +
                "".join(f'<li><a href="/guides/{esc(g["slug"])}">{esc(g["title"])}</a></li>' for g in pop) +
-               '<li><a href="/kosher-homes">Kosher and Shabbat-friendly homes</a></li><li><a href="/guides"><b>All Liverpool guides</b></a></li></ul></section>')
+               '<li><a href="/kosher-homes">Kosher and Shabbat-friendly homes</a></li><li><a href="/guides"><b>All guides</b></a></li></ul></section>')
     data_js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     count = f'{len(shown)} home{"s" if len(shown) != 1 else ""}'
     extra = f'<link rel="stylesheet" href="/assets/bh-booking.css?v={asset_v("bh-booking.css")}">\n'
@@ -1248,7 +1299,8 @@ def listing_body(l, reviews, guides, ex):
         faq_html += ('<section class="lp-sec" aria-labelledby="hgH"><h2 id="hgH">Guides to this home and area</h2><ul class="lguides">' +
                      "".join(f'<li><a href="{esc(g["url"])}">{icon("book")}<span>{esc(g["title"])}</span></a></li>' for g in ex["seo_guides"]) + "</ul></section>")
     gl = "".join(f'<li><a href="/guides/{esc(g["slug"])}">{icon("book")}<span>{esc(g["title"])}</span></a></li>' for g in guides)
-    guides_html = f'<section class="lp-sec" aria-labelledby="locH2"><h2 id="locH2">Liverpool guides</h2><ul class="lguides">{gl}</ul></section>' if gl else ""
+    g_head = "Manchester guides" if guides and is_gm_listing(l) and (l.get("city") or "").strip().lower() != "liverpool" else "Liverpool guides"
+    guides_html = f'<section class="lp-sec" aria-labelledby="locH2"><h2 id="locH2">{g_head}</h2><ul class="lguides">{gl}</ul></section>' if gl else ""
     also = [(n, l[k]) for n, k in [("Airbnb", "airbnb_url"), ("Booking.com", "booking_url")] if l.get(k)]
     also_html = ""
     if also:

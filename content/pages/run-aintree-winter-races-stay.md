@@ -1,5 +1,6 @@
 ---
 title: "Run Aintree Half Marathon, 10k and 5k: December 2026 and January 2027"
+seo_title: "Aintree Half Marathon, 10k and 5k: Winter 2026 to 2027"
 meta_description: "Running the Run Aintree half marathon, 10k or 5k on 13 December 2026 or 3 January 2027? Start times, the course, parking and where to stay the night before."
 slug: run-aintree-winter-races-stay
 h1: "Run Aintree This Winter: Race Day Tips and Where to Stay"

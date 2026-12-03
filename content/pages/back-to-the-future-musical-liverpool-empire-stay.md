@@ -1,5 +1,6 @@
 ---
 title: "Back to the Future The Musical in Liverpool: Dates, Travel and Stays"
+seo_title: "Back to the Future Musical, Liverpool: Dates and Stays"
 meta_description: "Back to the Future The Musical plays the Liverpool Empire from 12 January to 6 February 2027. Getting there, making a weekend of it and where groups can stay."
 slug: back-to-the-future-musical-liverpool-empire-stay
 h1: "Back to the Future The Musical at the Liverpool Empire: Planning Your Trip"

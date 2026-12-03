@@ -9,6 +9,11 @@ Copy rules: no em or en dashes, no phone numbers, honest claims only (see PLAN.m
 import datetime, html, json, os, re, glob
 import markdown, yaml
 
+
+def _meta_cut(t):
+    from build_listings import meta_cut  # whole sentences up to 158 characters (same rule as guides)
+    return meta_cut(t)
+
 PER_PAGE = 12
 AUTHOR = "BookHomes team"
 CATS = {
@@ -202,7 +207,7 @@ def build(tpl, domain, root, guides_published):
             crumbs_ld([("Home", f"{domain}/"), ("Blog", f"{domain}/blog"), (cname, f"{domain}/blog/category/{cat}"), (m["title"], canon)])]}
         if faqs:
             schema["@graph"].append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q["q"], "acceptedAnswer": {"@type": "Answer", "text": q["a"]}} for q in faqs]})
-        o = page(m.get("seo_title") or m["title"], m["meta_description"], canon, m["h1"], m["title"],
+        o = page(m.get("seo_title") or m["title"], _meta_cut(m["meta_description"]), canon, m["h1"], m["title"],
                  f'<li><a href="/blog/category/{cat}">{esc(cname)}</a></li>', byline, bh, faq_html,
                  "\n".join(card(s) for s in rel[:3]), schema, cat)
         write(f"{slug}/index.html", o)

@@ -1,5 +1,6 @@
 ---
 title: "Kosher Food in Manchester: A Visitor's Guide to Shops and Restaurants"
+seo_title: "Kosher Food in Manchester: Shops and Restaurants"
 meta_description: "How visitors find kosher food in Manchester: the official licensee lists, licensed grocers, bakeries, butchers and caterers, and which hechsher is which."
 slug: kosher-food-manchester-visitors-guide
 h1: "Kosher Food in Manchester: Where Visitors Shop and Eat"

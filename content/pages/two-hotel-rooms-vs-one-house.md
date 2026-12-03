@@ -1,5 +1,6 @@
 ---
 title: "Hotel Rooms or One House in Liverpool? Doing the Maths for a Group"
+seo_title: "Hotel Rooms or One House in Liverpool for a Group?"
 meta_description: "A simple worksheet to compare three or four Liverpool hotel rooms with one rented house: rooms, breakfasts, parking, fees and the £2 city centre room charge."
 slug: two-hotel-rooms-vs-one-house
 h1: "Three Hotel Rooms or One House? Doing the Maths for a Liverpool Trip"

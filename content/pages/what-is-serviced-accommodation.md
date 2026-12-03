@@ -1,5 +1,6 @@
 ---
 title: "What Is Serviced Accommodation? A Plain Guide for Liverpool Bookers"
+seo_title: "What Is Serviced Accommodation? A Plain Guide"
 meta_description: "Serviced accommodation explained: what's included, how it differs from a hotel, an Airbnb and corporate housing, and what to check before booking in Liverpool."
 slug: what-is-serviced-accommodation
 h1: "What Is Serviced Accommodation? A Plain-English Guide"

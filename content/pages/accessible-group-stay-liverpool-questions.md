@@ -1,5 +1,6 @@
 ---
 title: "Accessible Group Stays in Liverpool: Questions to Ask Before Booking"
+seo_title: "Accessible Group Stays in Liverpool: What to Ask"
 meta_description: "Booking a Liverpool group stay with a wheelchair user or access needs? Questions to ask any host, plus Blue Badge parking, trains and Changing Places."
 slug: accessible-group-stay-liverpool-questions
 h1: "Accessible Group Stays in Liverpool: What to Ask Before You Book"

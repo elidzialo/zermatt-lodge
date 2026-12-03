@@ -1,5 +1,6 @@
 ---
 title: "Shabbat Over Christmas and New Year 2026 in Liverpool: Planning Guide"
+seo_title: "Shabbat Over Christmas and New Year 2026 in Liverpool"
 meta_description: "Christmas Day and New Year's Day 2026-27 both fall on a Friday. How Jewish visitors can plan Shabbat in Liverpool around shop closures and festive transport."
 slug: shabbat-over-christmas-liverpool-2026
 h1: "Shabbat Over Christmas and New Year in Liverpool: How to Plan"

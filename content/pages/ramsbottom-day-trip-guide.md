@@ -1,5 +1,6 @@
 ---
 title: "Ramsbottom Day Trip: Peel Tower, the Steam Railway and Nuttall Park"
+seo_title: "Ramsbottom Day Trip: Peel Tower and the Steam Railway"
 meta_description: "Plan a day in Ramsbottom, Greater Manchester: the climb to Peel Tower on Holcombe Hill, East Lancashire Railway trains from Bury, Nuttall Park and the Irwell Sculpture Trail, with homes nearby."
 slug: ramsbottom-day-trip-guide
 h1: "A Day Trip to Ramsbottom"

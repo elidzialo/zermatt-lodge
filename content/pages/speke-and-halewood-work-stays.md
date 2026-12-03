@@ -1,5 +1,6 @@
 ---
 title: "Working at Speke or Halewood: Accommodation for Contractors and Teams"
+seo_title: "Speke and Halewood Work Stays for Contractors and Teams"
 meta_description: "Work at JLR Halewood, Liverpool John Lennon Airport or the Speke science and pharma sites? Getting there by road and rail, and a house for crews with parking."
 slug: speke-and-halewood-work-stays
 h1: "Working at Speke or Halewood: Accommodation Options"

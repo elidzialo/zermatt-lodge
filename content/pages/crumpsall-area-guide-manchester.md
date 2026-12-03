@@ -1,5 +1,6 @@
 ---
 title: "Crumpsall, Manchester: Area Guide for Visitors and Hospital Families"
+seo_title: "Crumpsall, Manchester: Area Guide for Visitors"
 meta_description: "Crumpsall in north Manchester: three Metrolink stops on the Bury line, North Manchester General Hospital, Crumpsall Park and a 5-bedroom house with free parking."
 slug: crumpsall-area-guide-manchester
 h1: "Crumpsall: A Practical Guide for Visitors"

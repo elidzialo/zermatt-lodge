@@ -3,7 +3,7 @@ slug: making-tax-digital-holiday-let-hosts
 title: "Making Tax Digital for Holiday Let Hosts and Landlords: What Changes and When"
 seo_title: "Making Tax Digital for Holiday Let Hosts (UK)"
 h1: "Making Tax Digital for holiday let hosts and landlords: what changes and when"
-meta_description: "Making Tax Digital for Income Tax started in April 2026. Who it covers, how the £50,000, £30,000 and £20,000 thresholds work, quarterly update dates and what hosts should do now."
+meta_description: "Making Tax Digital for Income Tax started in April 2026. Who it covers, how the £50,000, £30,000 and £20,000 thresholds work and what hosts should do now."
 category: hosting
 keyword: "making tax digital holiday let"
 date: 2026-11-30

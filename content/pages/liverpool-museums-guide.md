@@ -1,5 +1,6 @@
 ---
 title: "Liverpool Museums Guide: What's Open, What's Free and What's Closed"
+seo_title: "Liverpool Museums Guide: What's Open and What's Free"
 meta_description: "A practical guide to Liverpool's museums: free national museums, which are closed for redevelopment (Maritime Museum, Tate's Albert Dock home), opening days and tips."
 slug: liverpool-museums-guide
 h1: "Liverpool's Museums: What's Open, Free and Closed"

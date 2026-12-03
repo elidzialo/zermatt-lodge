@@ -1,5 +1,6 @@
 ---
 title: "Chanukah 2026 in Manchester: Dates and Kosher-Friendly Family Homes"
+seo_title: "Chanukah 2026 in Manchester: Dates and Family Homes"
 meta_description: "Chanukah 2026 runs from the evening of Friday 4 December to Saturday 12 December. Planning a family stay in Manchester, with host-declared kosher kitchens, Shabbat-friendly homes and safe candle lighting."
 slug: chanukah-manchester-2026-family-stay
 h1: "Chanukah 2026 in Manchester: Planning a Family Stay"

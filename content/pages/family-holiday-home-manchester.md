@@ -1,5 +1,6 @@
 ---
 title: "Family Holiday Homes in Manchester: Houses with Gardens and Parking"
+seo_title: "Family Holiday Homes in Manchester with Gardens"
 meta_description: "Family holiday homes in Manchester and Prestwich: whole houses with cots, high chairs, gardens and parking, plus free and easy days out with children this winter."
 slug: family-holiday-home-manchester
 h1: "Family Holiday Homes in Manchester: Where to Stay with Children"

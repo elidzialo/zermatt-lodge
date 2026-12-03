@@ -1,5 +1,6 @@
 ---
 title: "Liverpool Empire Theatre Group Trip: Tickets, Shows and Where to Stay"
+seo_title: "Liverpool Empire Theatre Group Trip: Shows and Stays"
 meta_description: "Planning a group trip to the Liverpool Empire? ATG group booking rules, what's on from December 2026 to spring 2027, seating tips and a house for up to 7."
 slug: liverpool-empire-theatre-group-trip
 h1: "Liverpool Empire Theatre: How to Plan a Group Trip"

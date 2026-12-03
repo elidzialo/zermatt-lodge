@@ -11,6 +11,7 @@ Scores: scripts/listing_quality.py (out of 100), run by build.py, writes data/li
 | 2026-11-30 | 32 | 72.9 |
 | 2026-12-01 | 32 | 72.9 |
 | 2026-12-02 | 32 | 72.9 |
+| 2026-12-03 | 32 | 72.9 |
 
 ## 2026-11-30 (Mon, first run)
 
@@ -85,3 +86,22 @@ Backlog:
 - Sitewide footer link to /guides is labelled "Liverpool guides" though most guides now cover Greater Manchester too; relabel "Guides".
 
 Deployed 9b59eb6: Vercel READY; live /guides/manchester-short-let-rules-for-hosts checked (200, host card, host banner and bar, 151-character description, valid JSON-LD).
+
+## 2026-12-03 (Thu)
+
+Data: no listing edits since 29 Nov (32 approved, average score 72.9). Last 30 hours: 8 pageviews, 7 of them landing on guides, 1 listing view; still no search events to read.
+
+Shipped:
+1. **Manchester listing pages now link to local guides.** 29 of 32 listing pages (all Greater Manchester homes) had no guides section, because guide links were Liverpool-only. They now get "Manchester guides": up to 6 guest guides about the home's area first (Prestwich homes get Prestwich, Heaton Park and tram guides; Salford homes get Salford ones), kosher topics only on kosher-friendly homes, no host or AI-search guides (build_listings.gm_guides_for). Liverpool homes no longer pick up Manchester-only guides.
+2. **Home page "Plan your stay".** Was "Plan your Liverpool stay" with 9 Liverpool guides while most homes are in Greater Manchester. Now 6 Liverpool guides plus 3 evergreen Manchester ones (family homes, Prestwich area guide, Prestwich contractor stays), and "All guides". Sitewide footer and 404 link relabelled "Guides".
+3. **Search snippets.** seo_title for the 23 remaining guides whose titles ran 66 to 69 characters (now 38 to 58). The 3 long blog meta descriptions rewritten to whole sentences of 150 to 158 characters, and blog posts now go through meta_cut like guides.
+
+Checked: built output on a local server, home, a Prestwich listing, Zermatt Lodge, /kosher-homes, a blog post, a Manchester guide and 404 at 390px and 1280px: no sideways scroll, one h1, alt on all images, no JS errors; JSON-LD valid on all pages (401 blocks); no broken internal links; no em/en dashes added.
+
+Findings for Eli: none new. Earlier ones stand (no calendar imports, duplicate listings 16/40 and 17/29, £199 placeholder prices, Fazakerley in guide slugs, all recent bookings cancelled).
+
+Backlog:
+- All 25 Prestwich listings show the same 6 guides; rotate the tail by listing to spread links once more Prestwich guides exist.
+- Read search events once traffic produces some.
+- Guide hub /guides intro and h1 still lead with Liverpool; check wording now half the guides are Manchester.
+- Host and AI-search guides on listing pages are excluded; consider a "List your home" link on host-facing pages instead.

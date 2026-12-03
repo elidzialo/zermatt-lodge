@@ -1,5 +1,6 @@
 ---
 title: "Knowsley Safari in Winter 2026: Enchanted Light Trail and Day Visits"
+seo_title: "Knowsley Safari in Winter 2026: Light Trail and Visits"
 meta_description: "Visiting Knowsley Safari near Liverpool this winter: the Enchanted light trail (selected dates 20 Nov to 23 Dec 2026, from £9.95), Safari Drive last entry times and tips for families."
 slug: knowsley-safari-winter-visit
 h1: "Knowsley Safari in Winter: Enchanted and the Safari Drive"

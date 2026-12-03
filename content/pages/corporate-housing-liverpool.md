@@ -1,5 +1,6 @@
 ---
 title: "Corporate Housing in Liverpool: A Guide for Companies and Relocators"
+seo_title: "Corporate Housing in Liverpool: Guide for Companies"
 meta_description: "Corporate housing in Liverpool explained: what it includes, typical stay lengths, how it compares with hotels, and what HR and relocation teams should check."
 slug: corporate-housing-liverpool
 h1: "Corporate Housing in Liverpool: What It Is and How to Book It"

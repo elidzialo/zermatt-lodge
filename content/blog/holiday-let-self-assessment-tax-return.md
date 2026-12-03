@@ -3,7 +3,7 @@ slug: holiday-let-self-assessment-tax-return
 title: "Holiday Let Income on Your Self Assessment Tax Return: A Plain Guide for UK Hosts"
 seo_title: "Holiday Let Self Assessment Tax Return (UK)"
 h1: "Holiday let income on your Self Assessment tax return: a plain guide"
-meta_description: "How UK hosts report holiday let and short let income on a Self Assessment return for 2025 to 2026: when you must file, the £1,000 property allowance, expenses, finance costs, deadlines and penalties."
+meta_description: "How UK hosts report holiday let income on a 2025 to 2026 Self Assessment return: the £1,000 property allowance, expenses, finance costs and deadlines."
 category: hosting
 keyword: "holiday let tax return self assessment"
 date: 2026-12-01

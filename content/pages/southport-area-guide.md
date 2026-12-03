@@ -1,5 +1,6 @@
 ---
 title: "Southport Guide: Christmas 2026, Events, the Pier and Where to Stay"
+seo_title: "Southport Guide: Christmas 2026, the Pier and Stays"
 meta_description: "Southport this winter: Christmas markets from 4 Dec, panto at The Atkinson, pier status, trains and a house for groups."
 slug: southport-area-guide
 h1: "Southport Area Guide: What's On, Getting There and Where to Stay"

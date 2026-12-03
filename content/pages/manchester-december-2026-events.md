@@ -1,5 +1,6 @@
 ---
 title: "What's On in Manchester in December 2026: Events, Panto and Football"
+seo_title: "What's On in Manchester, December 2026"
 meta_description: "Manchester in December 2026: Christmas markets, Dick Whittington at the Opera House, Billy Elliot at the Palace, light trails, Aviva Studios and home fixtures at Old Trafford and the Etihad."
 slug: manchester-december-2026-events
 h1: "What's On in Manchester in December 2026"

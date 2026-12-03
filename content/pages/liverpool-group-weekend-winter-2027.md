@@ -1,5 +1,6 @@
 ---
 title: "Group Weekends in Liverpool, January to February 2027: The Best Dates"
+seo_title: "Liverpool Group Weekends, Jan to Feb 2027: Best Dates"
 meta_description: "Planning a group weekend in Liverpool in January or February 2027? The best weekends for football, the derby, Strictly Live, Back to the Future, Lunar New Year and half term, with a house for 7."
 slug: liverpool-group-weekend-winter-2027
 h1: "Group Weekends in Liverpool This Winter: The Best Dates for January and February 2027"

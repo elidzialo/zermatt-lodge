@@ -3,7 +3,7 @@ slug: furnished-holiday-lettings-abolished-what-changed
 title: "Furnished Holiday Lettings Abolished: What Changed for UK Hosts After April 2025"
 seo_title: "Furnished Holiday Lettings Abolished: What Changed"
 h1: "Furnished holiday lettings rules after April 2025: what changed for hosts"
-meta_description: "The furnished holiday lettings tax regime ended in April 2025. What changed for UK hosts: mortgage interest, capital allowances, losses, pensions, joint owners and Capital Gains Tax reliefs, from HMRC's own guidance."
+meta_description: "The furnished holiday lettings tax regime ended in April 2025. What changed for UK hosts: mortgage interest, capital allowances, losses and Capital Gains Tax."
 category: hosting
 keyword: "furnished holiday lettings abolished"
 date: 2026-12-02

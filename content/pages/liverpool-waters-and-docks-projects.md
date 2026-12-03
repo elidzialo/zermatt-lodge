@@ -1,5 +1,6 @@
 ---
 title: "Working on Liverpool Waters and the North Docks: Crew Accommodation"
+seo_title: "Liverpool Waters and North Docks: Crew Accommodation"
 meta_description: "Central Docks at Liverpool Waters: what GRAHAM is building, the 2028 timeline, the north docks development zone, and where crews can stay with parking."
 slug: liverpool-waters-and-docks-projects
 h1: "Working on Liverpool's Waterfront Projects: What's Happening and Where to Stay"

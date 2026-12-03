@@ -185,7 +185,7 @@ def trips_page():
 
 NOT_FOUND = """<h1>This page could not be found</h1>
 <p>The link may be old or mistyped. Try one of these instead.</p>
-<p><a class="btn" href="/">See all homes</a> <a class="btn ghost" href="/guides">Liverpool guides</a></p>"""
+<p><a class="btn" href="/">See all homes</a> <a class="btn ghost" href="/guides">Guides</a></p>"""
 
 
 def how_we_rank():

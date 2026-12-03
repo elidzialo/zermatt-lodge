@@ -1,5 +1,6 @@
 ---
 title: "Liverpool and Everton Fixtures January 2027: Home Games and Kick-Offs"
+seo_title: "Liverpool and Everton Home Fixtures, January 2027"
 meta_description: "Every Liverpool and Everton game in January 2027, with the Anfield derby moved to 12.30pm, Champions League nights and where to stay for a match."
 slug: liverpool-everton-january-2027-fixtures
 h1: "Liverpool and Everton in January 2027: Every Game and Kick-Off"

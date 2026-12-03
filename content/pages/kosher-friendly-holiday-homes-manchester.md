@@ -1,5 +1,6 @@
 ---
 title: "Kosher-Friendly Holiday Homes in Manchester: What Host-Declared Means"
+seo_title: "Kosher-Friendly Holiday Homes in Manchester Explained"
 meta_description: "Kosher-friendly holiday homes in Manchester, Salford and Prestwich: how host-declared kosher kitchens and Shabbat-friendly set-ups work on Book Homes, and what to ask before you book."
 slug: kosher-friendly-holiday-homes-manchester
 h1: "Kosher-Friendly Holiday Homes in Manchester: How to Choose One"
