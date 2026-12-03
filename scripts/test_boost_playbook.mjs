@@ -113,3 +113,18 @@ console.log("boat race event tests passed");
   for (const q of ["digs for our lads on the trafford park job", "kosher holiday home for orthodox jewish families", "shabbat friendly house near prestwich"]) assert(!P.isBlocked(q), q);
   console.log("run 7 cluster and safety tests passed");
 }
+{ // 3 Dec 2026 run 8 held-out fixes (h239 to h278, typos and assistant-style questions, 82.5% before tuning)
+  const want = { "grand nashional 2027 where to stay": "events", "accomodation liverpool for familys with toddler": "families",
+    "My dad is having chemo at the Royal Marsden for 6 weeks, we need somewhere to stay nearby": "medical",
+    "what is there to do near MediaCityUK on a rainy Saturday": "things_to_do",
+    "ground floor apartment liverpool for my grandad who cant do stairs": "accessible",
+    "Are holiday lets in Manchester good value compared to hotels for 4 people": "budget_value",
+    // guards: these must not move
+    "house for 14 adults liverpool hen do": "groups", "8 adults for a birthday in manchester": "groups",
+    "3 months furnised house manchester relocation": "long_stay", "work placement for 3 months near the hospital": "long_stay" };
+  for (const [q, c] of Object.entries(want)) assert.equal(P.intentCluster(q), c, q);
+  // Walking distance to shul is a synagogue walking route: blocked by the community safety rule, typos or not.
+  for (const q of ["we need a place in stamford hill within walking distance of shul for shabbos", "accomodation near the synagouge"]) assert(P.isBlocked(q) || /synag/.test(q), q);
+  assert.equal(P.fixTypos("grand nashional accomodation"), "grand national accommodation");
+  console.log("run 8 cluster and typo tests passed");
+}

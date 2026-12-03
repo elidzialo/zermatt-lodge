@@ -43,6 +43,11 @@ targets get a bonus. Then the playbook:
   Trafford Park job" is a work stay, not a job search. Kosher terms only when the host ticked Kosher.
 - Natural phrasing: guests write "the reds game", "a 4 year old", "ten of us", "in for surgery", "no stairs", "without a
   car". Each fresh held-out set (written before scoring) shows how much the regexes still miss; see docs/ai/scoreboard.md.
+- Misspellings ("accomodation", "grand nashional", "hosptial") are fixed only for matching (`fixTypos`); the keyword itself
+  is never rewritten. A treatment ("chemo at the Royal Marsden for 6 weeks") is a hospital visit even with a length of stay;
+  a hospital alone ("work placement for 3 months near the hospital") stays a long stay. Groups start at 6 people.
+- "Walking distance to shul" is blocked: a post about it would describe a walking route to a synagogue (safety rule).
+- Dates: never change a post's date unless its content changed substantially (Google's AI features doc, research-log #58).
 
 ## 4. Planning a batch (30 posts)
 

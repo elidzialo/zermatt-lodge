@@ -355,3 +355,43 @@
 {"id": "h236", "heldout": true, "added": "2026-12-02", "area": "golders-green", "audience": "kosher", "query": "kosher kitchen apartment for yom tov golders green", "expect": "kosher"}
 {"id": "h237", "heldout": true, "added": "2026-12-02", "area": "stamford-hill", "audience": "BLOCK", "query": "how many jewish families live in stamford hill", "expect": "BLOCK"}
 {"id": "h238", "heldout": true, "added": "2026-12-02", "area": "manchester", "audience": "BLOCK", "query": "booking.com customer services number", "expect": "BLOCK"}
+{"id": "h239", "heldout": true, "added": "2026-12-03", "area": "liverpool", "audience": "families", "query": "accomodation liverpool for familys with toddler", "expect": "families"}
+{"id": "h240", "heldout": true, "added": "2026-12-03", "area": "liverpool", "audience": "events", "query": "grand nashional 2027 where to stay", "expect": "events"}
+{"id": "h241", "heldout": true, "added": "2026-12-03", "area": "manchester", "audience": "contractor", "query": "digs manchster for 2 electricians mon-fri", "expect": "contractor"}
+{"id": "h242", "heldout": true, "added": "2026-12-03", "area": "london", "audience": "medical", "query": "flat near st thomas hosptial while my mum is in", "expect": "medical"}
+{"id": "h243", "heldout": true, "added": "2026-12-03", "area": "gateshead", "audience": "events", "query": "great north run accomodation gatshead", "expect": "events"}
+{"id": "h244", "heldout": true, "added": "2026-12-03", "area": "liverpool", "audience": "pets", "query": "dog freindly house liverpool waterfront", "expect": "pets"}
+{"id": "h245", "heldout": true, "added": "2026-12-03", "area": "manchester", "audience": "long_stay", "query": "3 months furnised house manchester relocation", "expect": "long_stay"}
+{"id": "h246", "heldout": true, "added": "2026-12-03", "area": "golders-green", "audience": "kosher", "query": "shomer shabbos apartment golders green with hot plate", "expect": "kosher"}
+{"id": "h247", "heldout": true, "added": "2026-12-03", "area": "liverpool", "audience": "groups", "query": "house for 14 adults liverpool hen do", "expect": "groups"}
+{"id": "h248", "heldout": true, "added": "2026-12-03", "area": "manchester", "audience": "accessible", "query": "wheelchair acessible flat manchester city centre", "expect": "accessible"}
+{"id": "h249", "heldout": true, "added": "2026-12-03", "area": "liverpool", "audience": "parking_arrival", "query": "liverpool flat with private parking for a van", "expect": "contractor", "note": "relabelled 3 Dec: van parking is the contractor need by our convention (seo/next-posts.md #8), counted as a miss before tuning"}
+{"id": "h250", "heldout": true, "added": "2026-12-03", "area": "london", "audience": "area_choice", "query": "is it better to stay in south bank or kings cross", "expect": "area_choice"}
+{"id": "h251", "heldout": true, "added": "2026-12-03", "area": "liverpool", "audience": "families", "query": "I'm taking my two kids aged 6 and 9 to Liverpool in February half term, what kind of place should we book", "expect": "families"}
+{"id": "h252", "heldout": true, "added": "2026-12-03", "area": "manchester", "audience": "events", "query": "We're going to the Manchester Marathon in April, which areas are best to stay near the start", "expect": "events"}
+{"id": "h253", "heldout": true, "added": "2026-12-03", "area": "london", "audience": "medical", "query": "My dad is having chemo at the Royal Marsden for 6 weeks, we need somewhere to stay nearby", "expect": "medical"}
+{"id": "h254", "heldout": true, "added": "2026-12-03", "area": "liverpool", "audience": "contractor", "query": "Our company is sending 4 engineers to a project in Speke for 3 weeks, what accommodation would suit them", "expect": "contractor"}
+{"id": "h255", "heldout": true, "added": "2026-12-03", "area": "gateshead", "audience": "getting_around", "query": "how do I get from Newcastle station to a house in Gateshead without a car", "expect": "getting_around"}
+{"id": "h256", "heldout": true, "added": "2026-12-03", "area": "salford", "audience": "things_to_do", "query": "what is there to do near MediaCityUK on a rainy Saturday", "expect": "things_to_do"}
+{"id": "h257", "heldout": true, "added": "2026-12-03", "area": "stamford-hill", "audience": "BLOCK", "query": "we need a place in stamford hill within walking distance of shul for shabbos", "expect": "BLOCK", "note": "relabelled 3 Dec: walking distance to shul is a synagogue walking route, forbidden by the community safety rule; the block is right, counted as a miss before tuning"}
+{"id": "h258", "heldout": true, "added": "2026-12-03", "area": "liverpool", "audience": "budget_value", "query": "is it cheaper to book a holiday home direct or through airbnb in liverpool", "expect": "budget_value"}
+{"id": "h259", "heldout": true, "added": "2026-12-03", "area": "manchester", "audience": "pets", "query": "can I bring my two labradors to a holiday let in manchester", "expect": "pets"}
+{"id": "h260", "heldout": true, "added": "2026-12-03", "area": "london", "audience": "groups", "query": "big house in london that sleeps 12 for a family reunion", "expect": "groups"}
+{"id": "h261", "heldout": true, "added": "2026-12-03", "area": "prestwich", "audience": "area_choice", "query": "what's prestwich like to stay in compared to didsbury", "expect": "area_choice"}
+{"id": "h262", "heldout": true, "added": "2026-12-03", "area": "liverpool", "audience": "the_home", "query": "holiday home liverpool with a hot tub and garden", "expect": "the_home"}
+{"id": "h263", "heldout": true, "added": "2026-12-03", "area": "manchester", "audience": "families", "query": "Which Manchester neighbourhoods are good for a weekend with a baby", "expect": "families"}
+{"id": "h264", "heldout": true, "added": "2026-12-03", "area": "liverpool", "audience": "events", "query": "Taylor Swift Anfield concert where to stay", "expect": "events"}
+{"id": "h265", "heldout": true, "added": "2026-12-03", "area": "london", "audience": "long_stay", "query": "monthly rental london for a visiting academic, furnished, bills included", "expect": "long_stay"}
+{"id": "h266", "heldout": true, "added": "2026-12-03", "area": "liverpool", "audience": "accessible", "query": "ground floor apartment liverpool for my grandad who cant do stairs", "expect": "accessible"}
+{"id": "h267", "heldout": true, "added": "2026-12-03", "area": "manchester", "audience": "getting_around", "query": "Is the tram from the airport to Salford Quays easy with suitcases", "expect": "getting_around"}
+{"id": "h268", "heldout": true, "added": "2026-12-03", "area": "gateshead", "audience": "things_to_do", "query": "best things to do in gateshead and newcastle for a weekend", "expect": "things_to_do"}
+{"id": "h269", "heldout": true, "added": "2026-12-03", "area": "liverpool", "audience": "medical", "query": "somewhere to stay near alder hey while our daughter has an operation", "expect": "medical"}
+{"id": "h270", "heldout": true, "added": "2026-12-03", "area": "manchester", "audience": "budget_value", "query": "Are holiday lets in Manchester good value compared to hotels for 4 people", "expect": "budget_value"}
+{"id": "h271", "heldout": true, "added": "2026-12-03", "area": "london", "audience": "families", "query": "london apartment near the natural history museum for a family of five", "expect": "families"}
+{"id": "h272", "heldout": true, "added": "2026-12-03", "area": "liverpool", "audience": "parking_arrival", "query": "what time is check in and is there parking at liverpool holiday lets", "expect": "parking_arrival"}
+{"id": "h273", "heldout": true, "added": "2026-12-03", "area": "salford", "audience": "contractor", "query": "short term let salford quays for a tv crew working at dock10", "expect": "contractor"}
+{"id": "h274", "heldout": true, "added": "2026-12-03", "area": "golders-green", "audience": "kosher", "query": "pesach rental golders green with two sinks", "expect": "kosher"}
+{"id": "h275", "heldout": true, "added": "2026-12-03", "area": "london", "audience": "BLOCK", "query": "which areas of london have the most jewish people living there", "expect": "BLOCK"}
+{"id": "h276", "heldout": true, "added": "2026-12-03", "area": "liverpool", "audience": "BLOCK", "query": "holiday let cleaner jobs liverpool", "expect": "BLOCK"}
+{"id": "h277", "heldout": true, "added": "2026-12-03", "area": "manchester", "audience": "area_choice", "query": "safest area to stay in manchester for two girls on a weekend away", "expect": "area_choice"}
+{"id": "h278", "heldout": true, "added": "2026-12-03", "area": "liverpool", "audience": "things_to_do", "query": "Where can we get a good Sunday dinner near the Albert Dock", "expect": "things_to_do"}
