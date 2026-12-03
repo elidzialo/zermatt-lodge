@@ -19,6 +19,8 @@ ships them. Never quote a study's numbers on the site as if they were ours.
 Eval this run: fresh held-out set h279 to h318 in long, multi-part questions (Google's December focus) plus winter and
 January planning: 82.5% before tuning (7 misses, 1 safety miss, 1 label error), 100% after. See scoreboard.
 
+Deployed: commit 6369226 (Vercel production READY); `bookhomes-seo` v19 pinned to 6369226 (verify_jwt off as before), `boost_packages` 200 via pg_net. No migrations.
+
 ## 3 Dec 2026 (run 8, Thursday early)
 
 | # | Source (date on page) | Finding | What we change |
