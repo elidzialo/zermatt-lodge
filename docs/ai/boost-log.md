@@ -150,3 +150,19 @@ Shipped:
 Deployed: f98a956 (Vercel production READY); `bookhomes-seo` v18 pinned to f98a956 (verify_jwt off as before):
 `boost_packages` 200, `boost_results` 401 without sign-in. No migrations. Next: event post refresh with next year's dates
 (when AGENT 1 verifies 2027 events), 7/30-day switch only if asked.
+
+## 2026-12-03 (AGENT 2, evening run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 1, ai-cron 24, others fine); net responses 668 x 200 and
+1 x 401 (the morning boost_results probe without sign-in); edge function logs: 7 x 404 bookhomes-listings (unknown slugs),
+the 2 morning probe 401s, 1 x 403 bookhomes-collect (origin check), nothing from Boost; Vercel production READY, no runtime
+errors in 12 h; "SEO Boost publish" Action ran 07:03 and 13:48 today, both success. Still no Boost settings or events
+(1 legacy seo_order).
+
+Shipped:
+- `BLOCK` in bh_boost_core.ts now has the playbook's run 9 safety pattern (most/mostly/mainly/lots of/many + Orthodox,
+  Jewish, frum, Hasidic, Charedi). Two new test queries checked against the playbook's `isBlocked` too.
+
+Deployed: 74b7a28 (Vercel production READY); `bookhomes-seo` v20 pinned to 74b7a28 (verify_jwt off as before):
+`boost_packages` 200. No migrations. Next: event post refresh with next year's dates (when AGENT 1 verifies 2027
+events), 7/30-day switch only if asked.
