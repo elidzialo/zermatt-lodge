@@ -172,6 +172,12 @@ var CSS = "#boostToday{margin:0 0 18px}" +
   ".bb-mlv{margin:0}.bb-mlv summary{margin-left:38px}.bb-mlv .bb-plv{margin-top:0}.bb-mlv .bb-plv li:first-child{border-top:1px solid #f0f0f0}" +
   ".bb-tog label{min-height:44px;box-sizing:border-box}.bb-add input,.bb-add .btn{min-height:44px;box-sizing:border-box}" +
   ".bb-chip{padding:3px 4px 3px 12px;min-height:40px}.bb-chip button{width:32px;height:32px;flex-basis:32px;position:relative}.bb-chip button::after{content:\"\";position:absolute;inset:-6px}" +
+  /* design pass (AGENT 3, 3 Dec 2026): trend chips, sources list, one-line "Going live soon" on wide screens */
+  ".bb-tiles2 small.bb-chg{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:#f1f3f2;color:#4a5550}.bb-tiles2 small.bb-chg.up{background:#e3f0e8;color:#1f6b45}.bb-tiles2 .key small.bb-chg{background:#fff}.bb-tiles2 .key small.bb-chg.up{background:#fff;color:#1f6b45}" +
+  ".bb-cmp{font-size:12.5px;color:var(--muted,#6a6a6a);margin:6px 0 0}" +
+  ".bb-src2{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:14px}.bb-src2 .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:14px}.bb-src2 .nm{font-weight:600}.bb-src2 .fg{color:var(--muted,#6a6a6a);font-size:13px}.bb-src2 .fg b{color:var(--ink,#222);font-weight:600}" +
+  ".bb-src2 .bb-bar{height:8px;margin:6px 0 2px}.bb-src2 li:first-child .bb-bar i{background:var(--brand,#1f4d3a)}.bb-src2 li .bb-bar i{background:#7fa894}.bb-src2 .pc{font-size:11.5px;color:var(--muted,#6a6a6a)}" +
+  "@media(min-width:601px){.bb-pls li.soon{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px}.bb-pls li.soon>.tt{grid-column:1;grid-row:1}.bb-pls li.soon>.ac{grid-column:2;grid-row:1;margin-top:0;justify-content:flex-end}.bb-pls li.soon>.bb-pvw{grid-column:1/-1}}" +
   "@media(max-width:600px){.bb-m{padding:0}.bb-box{border-radius:0;min-height:100vh}.bb-ft{border-radius:0}.bb-tiles{grid-template-columns:1fr 1fr}.bb-posts .hm{display:none}.bb-tiles2{grid-template-columns:1fr 1fr}.bb-src>div{grid-template-columns:96px 1fr 32px}}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
@@ -457,13 +463,19 @@ function resultsHtml(l, j){
   if (inRv) h += reviewHtml(drafts);
   if (!stats) return h;
   var v = +t.views || 0, c = +t.clicks || 0;
-  var tiles = [["Views", v, ""], ["Clicks to listing", c, v ? Math.round(100 * c / v) + "% of views" : ""], ["Enquiries", +t.enquiries || 0, ""], ["Bookings", +t.bookings || 0, ""]];
+  var tiles = [["Views", v, ""], ["Clicks to listing", c, v && c ? Math.round(100 * c / v) + "% of views" : ""], ["Enquiries", +t.enquiries || 0, ""], ["Bookings", +t.bookings || 0, ""]];
   // Against the 30 days before (server label, plain words; absent when both periods are 0).
   var chg = j.change || {}, ck = ["views", "clicks", "enquiries", "bookings"];
-  tiles.forEach(function(x, i){ var o = chg[ck[i]]; if (o && o.label) x[3] = o.label; });
+  tiles.forEach(function(x, i){ var o = chg[ck[i]]; if (o && o.label) x[3] = o; });
+  var trend = function(o){  // short chip for the eye, full server label for screen readers
+    var p = typeof o.pct === "number" ? o.pct : null, cls = p == null ? "" : p > 0 ? " up" : p < 0 ? " dn" : "";
+    var t = p == null ? (+o.prev || 0) + " before" : p === 0 ? "Same" : (p > 0 ? "\u2191 " : "\u2193 ") + Math.abs(p) + "%";
+    return '<small class="bb-chg' + cls + '" title="' + esc(o.label) + '"><span aria-hidden="true">' + esc(t) + '</span><span class="bb-vh">' + esc(o.label) + "</span></small>"; };
+  var anyChg = tiles.some(function(x){ return x[3]; });
   h += '<p class="bb-sum">' + (v ? "In the last " + (days.length || 30) + " days your posts were seen <b>" + plural(v, "time") + "</b> and sent <b>" + plural(c, "click") + "</b> to your listing." : "No views yet. Live posts usually take a few days to be found.") + "</p>";
-  h += '<div class="bb-tiles2">' + tiles.map(function(x, i){ return "<div" + (i === 1 ? ' class="key"' : "") + "><span>" + x[0] + "</span><b>" + x[1].toLocaleString("en-GB") + "</b>" + (x[2] ? "<small>" + x[2] + "</small>" : "") + (x[3] ? '<small class="bb-chg">' + esc(x[3]) + "</small>" : "") + "</div>"; }).join("") + "</div>";
+  h += '<div class="bb-tiles2">' + tiles.map(function(x, i){ return "<div" + (i === 1 ? ' class="key"' : "") + "><span>" + x[0] + "</span><b>" + x[1].toLocaleString("en-GB") + "</b>" + (x[2] ? "<small>" + x[2] + "</small>" : "") + (x[3] ? trend(x[3]) : "") + "</div>"; }).join("") + "</div>" + (anyChg ? '<p class="bb-cmp">Compared with the 30 days before.</p>' : "");
   var max = Math.max(1, Math.max.apply(null, days.map(function(d){ return +d.views || 0; }).concat([0])));
+  max = max < 10 ? 10 : max;  // small numbers stay small bars (1 view is not a full-height bar)
   var best = days.reduce(function(a, d){ return (+d.views || 0) > (+a.views || 0) ? d : a; }, days[0] || {});
   h += '<div class="bb-cc"><div class="t"><b>Views per day</b><div class="bb-key"><span><i style="background:#b9d3c4"></i>Views</span><span><i style="background:var(--brand,#1f4d3a)"></i>Clicks to listing</span></div></div>' +
     '<div class="bb-ch" role="img" aria-label="' + esc("Last " + days.length + " days: " + v + " views and " + c + " clicks to your listing." + (best.day && best.views ? " Best day " + shortDay(best.day) + " with " + best.views + " views." : "")) + '">' +
@@ -493,9 +505,10 @@ function resultsHtml(l, j){
   }
   var srcs = j.sources || [], stot = srcs.reduce(function(a, s){ return a + (+s.n || 0); }, 0);
   if (srcs.length && stot){
-    h += '<p class="bb-h">Where views came from</p><div class="bb-src">' + srcs.slice().sort(function(a, b){ return b.n - a.n; }).map(function(s){
-      var sc = +s.clicks || 0, se = +s.enquiries || 0, tip = plural(+s.n || 0, "view") + (sc ? ", " + plural(sc, "click") : "") + (se ? ", " + plural(se, "enquiry").replace("enquirys", "enquiries") : "");
-      return '<div title="' + esc(tip) + '"><span>' + esc(SRC[s.source] || s.source) + (sc ? "<small>" + plural(sc, "click") + "</small>" : "") + '</span><div class="bb-bar" aria-hidden="true"><i style="width:' + Math.round(100 * s.n / stot) + '%"></i></div><b>' + (+s.n || 0) + "</b></div>"; }).join("") + "</div>";
+    h += '<p class="bb-h">Where views came from</p><ul class="bb-src2">' + srcs.slice().sort(function(a, b){ return b.n - a.n; }).map(function(s){
+      var n = +s.n || 0, sc = +s.clicks || 0, se = +s.enquiries || 0, pc = Math.round(100 * n / stot);
+      return '<li><div class="r"><span class="nm">' + esc(SRC[s.source] || s.source) + '</span><span class="fg"><b>' + plural(n, "view") + "</b>" + (sc ? " · " + plural(sc, "click") : "") + (se ? " · " + plural(se, "enquiry").replace("enquirys", "enquiries") : "") + "</span></div>" +
+        '<div class="bb-bar" aria-hidden="true"><i style="width:' + Math.max(pc, 1) + '%"></i></div><span class="pc">' + pc + "% of views</span></li>"; }).join("") + "</ul>";
   }
   h += '<p class="bb-h">Top search queries</p>' + ((j.queries || []).length ? '<div class="bb-qs">' + j.queries.map(function(q){ return "<span>" + esc(q) + "</span>"; }).join("") + "</div>" : '<p class="bb-fine">' + esc(j.queries_note || "None yet.") + "</p>");
   h += '<p class="bb-fine" style="margin-top:14px">' + esc(j.note || "") + "</p>";

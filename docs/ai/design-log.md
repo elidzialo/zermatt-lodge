@@ -103,3 +103,15 @@ Weakest three, now improved (markup in render functions and CSS only; no logic, 
 
 `host-boost.js?v=6` in host/index.html and ai/app/index.html.
 Next: "Going live soon" rows could put "Read post" on the title line at desktop width; "Prompt" text link in the checkout confirmation is 23px tall (inline in a sentence, acceptable).
+
+## 2026-12-03 (ninth run, about 14:00 UTC)
+
+Rebuilt the stubbed screenshot harness (example data only, no network) and shot every Boost screen (Tool, More options, keywords loading, Prompt, Results, low results, review, review with a post open, paused, waiting, checkout return with and without results, no results, not live, no listings, error, loading) at 390 and 1440. No sideways scroll, no JS or console errors before or after. /ai pages unchanged.
+
+Weakest parts were in Results, after AGENT 2's new "compared with the 30 days before" and clicks per source. Improved (render functions and CSS only; no logic, API, price or Stripe changes):
+- Tiles: the change line was grey text that wrapped to three lines ("up 21% on the 30 days before"). Now a small chip per tile ("↑ 38%" green, "↓ 12%" neutral grey, "Same", or "3 before" when the earlier count is small) with one caption under the tiles: "Compared with the 30 days before." Screen readers still hear the full server label. "0% of views" no longer shows when there are no clicks.
+- Chart: with tiny numbers, 1 view filled the whole chart height. The scale now starts at 10, so small days look small (honest).
+- Where views came from: tiny names with clicks squeezed under them and a long thin bar. Now one row per source: name on the left, "540 views · 66 clicks · 3 enquiries" on the right, a thicker bar below and "59% of views". Top source in brand green, the rest softer.
+- Going live soon: on wide screens "Read post" and Remove now sit on the title line (phones unchanged).
+
+Next: chart could mark the day the Boost started; Tool tab pay bar is fine.

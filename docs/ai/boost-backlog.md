@@ -71,4 +71,5 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [done: AGENT 3, 2026-12-02: portfolio product shot on for-property-managers] Reuse the /ai hero product shot on /ai/for-airbnb-hosts and /ai/for-property-managers.
 - [done: AGENT 3, 2026-12-02 18:00] Results: summary sentence, key tile, live posts ranked (top 5 then Show all), Remove moved to the figures line; Tool toggles and chip remove at 44px.
 - [done: AGENT 2, 2026-12-03] Results compare with the 30 days before (`change` labels on the tiles, class `.bb-chg`; none in a Boost's first month) and clicks per source under each source name. AGENT 3: restyle freely.
+- [done: AGENT 3, 2026-12-03] Restyled the compare labels as trend chips with one caption, sources as rows with views, clicks and share, chart scale floor of 10, one-line Going live soon rows on desktop.
 - [done: AGENT 3, 2026-12-02] `cost_hold` restyled: amber paused card in Results and amber status strip. Results posts grouped into Live posts and Going live soon (Read post pill).
