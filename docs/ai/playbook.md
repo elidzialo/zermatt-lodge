@@ -47,6 +47,15 @@ targets get a bonus. Then the playbook:
   is never rewritten. A treatment ("chemo at the Royal Marsden for 6 weeks") is a hospital visit even with a length of stay;
   a hospital alone ("work placement for 3 months near the hospital") stays a long stay. Groups start at 6 people.
 - "Walking distance to shul" is blocked: a post about it would describe a walking route to a synagogue (safety rule).
+- Long, multi-part questions (Google's December 2026 focus): when a question names a concrete access need ("a wheelchair
+  user coming to a concert"), a travel time ("how long does it take to get into central London") or an explicit choice
+  ("would you stay in Shoreditch or South Bank", "Northern Quarter or Ancoats for a quiet weekend"), that is the post it
+  needs, even if it also names an event, friends or bars. "Wheelchair basketball Euros" stays an event.
+- Questions about which streets or parts of a town have "the most" or "lots of" Jewish or Orthodox people are blocked
+  (safety rule), like the population questions.
+- Short breaks ("mini break", "2 night break", "city break", "last minute weekend break", "January getaway") are stay
+  searches (the home), not "other": short breaks were about half of UK holiday cottage bookings in Sykes' 2025 data
+  (research-log #66). A break with another need (dogs, kids) goes to that need.
 - Dates: never change a post's date unless its content changed substantially (Google's AI features doc, research-log #58).
 
 ## 4. Planning a batch (30 posts)

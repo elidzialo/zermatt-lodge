@@ -128,3 +128,20 @@ console.log("boat race event tests passed");
   assert.equal(P.fixTypos("grand nashional accomodation"), "grand national accommodation");
   console.log("run 8 cluster and typo tests passed");
 }
+{ // 3 Dec 2026 run 9 held-out fixes (h279 to h318, long multi-part questions, 82.5% before tuning, 1 safety miss)
+  const want = {
+    "accessible accommodation near the m&s bank arena for a wheelchair user coming to a concert": "accessible",
+    "staying in wimbledon for the tennis, how long does it take to get into central london on the train": "getting_around",
+    "first time in london with friends, would you stay in shoreditch or south bank": "area_choice",
+    "northern quarter or ancoats for a quiet weekend away, we don't want to be kept up by bars": "area_choice",
+    "what can you actually do in gateshead in winter": "things_to_do",
+    // guards: these must not move
+    "where to stay for the wheelchair basketball euros in liverpool": "events", "wheelchair friendly apartment manchester": "accessible",
+    "how to get to aintree for the grand national": "events", "house for 14 adults liverpool hen do": "groups",
+    "orthodox jewish family looking for a shabbat friendly flat": "kosher" };
+  for (const [q, c] of Object.entries(want)) assert.equal(P.intentCluster(q), c, q);
+  // Community safety rule: questions about where the community concentrates are never targeted.
+  for (const q of ["which streets in stamford hill have the most orthodox families", "parts of prestwich with lots of jewish people"])
+    assert(P.isBlocked(q), q);
+  console.log("run 9 cluster and safety tests passed");
+}

@@ -3,6 +3,22 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 3 Dec 2026 (run 9, Thursday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 63 | Keywords Everywhere, December 2026 core update, https://keywordseverywhere.com/news/google-algorithm-updates/december-2026-core-update/ (24 Nov, updated 25 Nov 2026), quoting Google via Search Engine Roundtable | Still "Preannounced, not rolling out yet": "scheduled to be released in December 2026", "We don't have a date yet", "It's not imminent". | No change: traffic from 25 Nov stays readable until a start is announced. Recheck each run. |
+| 64 | Google principles-for-ranking and gen-AI attribution docs (developers.google.com, linked in #57, #58) | Not readable from our environment again this run (fetch refused). | Nothing taken from them. Our summary of #58 stays secondhand. |
+| 65 | Milestone Hospitality AI Visibility Benchmark 2026 (with AIHA and HEDNA), press release https://www.marketscale.com/industries/hospitality/hotel-websites-are-just-8-of-the-sources-ai-engines-cite-in-milestones-benchmark.md (18 Nov 2026) | 1,381,203 live answers from ChatGPT, Gemini, Perplexity, Claude and Google AI Overviews (Jul to Sep 2026, 1,600 hotel locations): booking sites 21% of hotel citations, review sites 11%, travel media 16 to 17% on Gemini and Claude, owned hotel sites 8% overall (15% in AI Overviews). Vendor data from its own customers; the release says it does not prove cause. | Supports what Boost already is: useful travel-guide pages on a booking site (BookHomes), not thin pages on a host's own site. No promise to hosts. Never quote these numbers as ours. |
+| 66 | Sykes Holiday Cottages, Staycation Index 2026, https://www.sykescottages.co.uk/blog/sykes-staycation-index-2026/ (29 May, updated 27 Nov 2026) | Lead time about 101 days; 31% of 2025 trips booked within a month; short breaks (6 days or fewer) 51% of 2025 bookings; 27% of 2025 bookings included a pet; January bookings up 12% year on year. Sykes booking data (25,000 properties) plus OnePoll survey of 2,000 UK adults. Rural cottage-heavy, not city homes. | Short-break wording ("mini break", "2 night break", "city break", "January getaway") now maps to the home cluster instead of "other" (7 new tuning queries). The ~3 month lead fits our season windows (Easter and spring 3 months, summer 6), so no change there. Pets stay a first-class cluster. |
+| 67 | The Guardian via inkl, "Sunshine Saturday": UK firms expect 5% January rise in holiday bookings, https://www.inkl.com/news/sunshine-saturday-uk-firms-expect-5-january-rise-in-holiday-bookings (January 2026) | First weekend of January is the industry's "Sunshine Saturday" booking peak (package holidays, CAA forecast); Dorset Cottage Holidays reported bookings for the first weekend back after Christmas "up 60%". | Note only: posts for Easter, spring events (Grand National, marathons) and summer should be live before early January, which our lead windows already give. No urgency claims in posts or Boost copy. |
+| 68 | Seer Interactive, press page on ChatGPT-5.6 "Luna" fan-out, https://www.seerinteractive.com/news/search-engine-land-chatgpt5.6-seer (16 Nov 2026) | Seer's own test: GPT-5.6 used a `site:` search in 76% of fan-out queries (554 of 729) vs 21.6% for GPT-5.5, i.e. ChatGPT goes straight to sites it already picked. Method not on this page. | Secondhand and vendor-run. What we take: pages must be findable inside our own site (listing page, area hubs, guide lists linking to every live post), which is already in place. No change. |
+| 69 | Wimbledon 2027: LTA page (27 May 2026) still "provisional" 28 June to 11 July; wimbledon.com dates page is a stub. | Not confirmed. | `wimbledon-2027` stays `check`. |
+| 70 | Parklife 2027 (Heaton Park), Great North Swim 2027 | Parklife: only ticket resellers, no organiser date page. Great North Swim is in Windermere, not our areas. | Neither added. |
+
+Eval this run: fresh held-out set h279 to h318 in long, multi-part questions (Google's December focus) plus winter and
+January planning: 82.5% before tuning (7 misses, 1 safety miss, 1 label error), 100% after. See scoreboard.
+
 ## 3 Dec 2026 (run 8, Thursday early)
 
 | # | Source (date on page) | Finding | What we change |
