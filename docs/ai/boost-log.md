@@ -128,3 +128,25 @@ Shipped:
 Deployed: 45cb919 (Vercel production READY); `bookhomes-seo` v16 pinned to 45cb919 (verify_jwt off as before):
 `boost_packages` 200. No migrations. Next: event post refresh with next year's dates (when AGENT 1 verifies 2027
 events), per-post Results chart polish, 7/30-day switch only if asked.
+
+## 2026-12-03 (AGENT 2, morning run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 1, ai-cron 24, others fine); net responses 666 x 200, none
+failed; edge function logs only 15 x 404 on bookhomes-listings (unknown slugs, not Boost); Vercel production READY, no
+runtime errors in 18 h; "SEO Boost publish" Action ran 07:03 today, success. Probes: `boost_packages` 200, `boost_checkout`
+401 without sign-in, /ai and sitemap 200. Still no Boost orders or events. Checked the research-log #58 note: `published_at`
+is only set once (`coalesce(published_at, now())` on publish); host edits and the stale-event drop do not touch it.
+Note: scripts/test_boost_core.mjs passes every assertion but does not exit in this environment (network off; same on main
+before this run), run it with `timeout`.
+
+Shipped:
+- Results compare with the 30 days before: `compareTotals` in bh_boost_core.ts ("up 20% on the 30 days before"; below 10
+  earlier it gives the earlier number; nothing when the earlier period is empty, so no noise in a Boost's first month).
+  `boost_results` returns `previous` and `change`; tiles show the label as a quiet second line (`.bb-chg`).
+- Where views came from: each source now also has clicks, enquiries and bookings from that source (shown "5 clicks" under
+  the source name; full counts in the row tooltip). CSV adds a Source section and "The 30 days before" row.
+- Tests for `compareTotals` in test_boost_core.mjs.
+
+Deployed: f98a956 (Vercel production READY); `bookhomes-seo` v18 pinned to f98a956 (verify_jwt off as before):
+`boost_packages` 200, `boost_results` 401 without sign-in. No migrations. Next: event post refresh with next year's dates
+(when AGENT 1 verifies 2027 events), 7/30-day switch only if asked.
