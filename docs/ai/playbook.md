@@ -13,10 +13,13 @@ verified facts only (listing data, the host's own words, BookHomes area data, da
 1. Google autocomplete (UK), seeded from the listing (type, area, bedrooms, the host's targets and guests).
 2. Our own data: listing facts, BookHomes area guides (`data/focus-areas.json`), the playbook's extra needs (hospital visits,
    business stays, pets, parking, wifi and seasonal breaks; accessibility only when the host lists a step-free feature).
+   Stacked needs (`stackedSeeds`, 4 Dec 2026): up to 2 combined searches built only from features the host ticked, such as
+   "dog friendly house liverpool with a garden and parking" or "house for 10 in liverpool with parking". AI answers send
+   stacked questions to OTAs about half the time (research-log #71); a real home with both features answers them better.
 3. Verified events for the area inside their search window (`EVENTS`: dated, sourced, no football fixtures). An event stops
    being offered 14 days before it ends (`MIN_DAYS_LEFT`): posts are reviewed and drip out about one a day, so a later post
    would go live too late to help anyone. Events with status `check` (date from a secondary source, or the organiser calls
-   it provisional) are never offered until confirmed. As of 2 Dec 2026: 18 events (Liverpool, Manchester incl. Tatton Park,
+   it provisional) are never offered until confirmed. On the Waterfront 2027 (17 to 20 June, Pier Head) verified 4 Dec 2026. As of 2 Dec 2026: 18 events (Liverpool, Manchester incl. Tatton Park,
    London incl. RHS Chelsea, the Boat Race and Wimbledon (check), Gateshead), each with its source URL and the date we checked it.
    MIF27 (1 to 18 July 2027) verified on Factory International's own page on 2 Dec 2026.
 4. AI assistants asked what guests search for (Claude, plus ChatGPT, Gemini, Perplexity when keys exist).

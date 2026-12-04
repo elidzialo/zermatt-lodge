@@ -29,11 +29,14 @@ export const CLUSTERS: { id: string; label: string; re: RegExp }[] = [
   // Kept narrow: "wheelchair basketball euros" stays events, "wheelchair friendly flat" still reaches accessible further down.
   { id: "accessible", label: "Accessible stays", re: /\b(wheelchair users?|uses? a wheelchair|in a wheelchair|step[- ]free (?:from|access|to|entrance)|level (?:access|shower)|ground floor bedroom)\b/ },
   { id: "getting_around", label: "Getting there and around", re: /\b(how long (?:does it|will it|would it) take to (?:get|walk|drive)|how long (?:is|does) the (?:train|tram|bus|tube|walk|drive))\b/ },
-  { id: "area_choice", label: "Choosing the area", re: /\b(would you stay in|should (?:we|i) stay in|[a-z]+(?: [a-z]+)? or [a-z]+(?: [a-z]+)? for a (?:quiet|peaceful|first|relaxed))\b/ },
+  { id: "area_choice", label: "Choosing the area", re: /\b(best areas? (?:of|in|to stay)|would you stay in|should (?:we|i) stay in|[a-z]+(?: [a-z]+)? or [a-z]+(?: [a-z]+)? for a (?:quiet|peaceful|first|relaxed))\b/ },
+  // Held-out h319 to h358 (stacked needs, 4 Dec run 10): an explicit let or rental length beats the guest's job ("2 month let for a
+  // nurse"), and "best area of" beats a budget or family word ("best area of london with kids on a budget").
+  { id: "long_stay", label: "Monthly and long stays", re: /\b((?:\d{1,2}|two|three|four|six) months? (?:let|rental|lease|stay)|monthly (?:let|rental))\b/ },
   // Street or stadium parking is a parking need even on an event day ("free on street parking near anfield on matchday").
   // Kept narrow: "contractor house with van parking" stays contractor, "where to park and stay for the run" stays events.
   { id: "parking_arrival", label: "Parking, arrival and check-in", re: /\b((?:free|on street|on-street|street|matchday|match day|cheap) parking|parking (?:near|at|for) (?:the )?(?:stadium|ground|anfield|etihad|old trafford|arena|racecourse))\b/ },
-  { id: "events", label: "Events, festive breaks, matches and concerts", re: /\b(boat race|grand national|aintree races?|racecourse|race day|ladies day|marathon|half marathon|great north run|tour de france|match|matches|fixture|derby|anfield|stadium|concerts?|gig|festival|graduation|biennial|sound city|christmas|xmas|festive|christmas markets?|fireworks|bonfire|new year'?s eve|nye|eurovision|open golf|the open|championships?|basketball|euros|tournament|boxing day|wimbledon|flower show|rhs|sound city|science festival|fa cup|cup final|carabao cup|wembley|(?:reds|blues|toffees|city|united|toon) (?:game|match)|the game|glasshouse gig)\b/ },
+  { id: "events", label: "Events, festive breaks, matches and concerts", re: /\b(boat race|grand national|aintree races?|racecourse|race day|ladies day|marathon|half marathon|great north run|tour de france|match|matches|fixture|derby|(?<!near )anfield|(?<!near (?:the )?)stadium|on the waterfront|pier head concerts?|concerts?|gig|festival|graduation|biennial|sound city|christmas|xmas|festive|christmas markets?|fireworks|bonfire|new year'?s eve|nye|eurovision|open golf|the open|championships?|basketball|euros|tournament|boxing day|wimbledon|flower show|rhs|sound city|science festival|fa cup|cup final|carabao cup|wembley|(?:reds|blues|toffees|city|united|toon) (?:game|match)|the game|glasshouse gig)\b/ },
   { id: "contractor", label: "Work, contractor and business stays", re: /\b(contractors?|work crews?|crew|digs|working (?:at|in) (?!a day)|monday to (?:thursday|friday)|mon(?:day)? ?- ?(?:thu|fri)\w*|weekdays only|site (?:manager|staff|team)|tradesm[ae]n|tradespeople|workers?|welders?|fitters?|electricians?|scaffolders?|labourers?|shipyard|engineers?|working (?:at|on|near) (?:a |the )?site|business (?:trip|travel|stay|accommodation)|work (?:accommodation|stays?|trips?)|corporate(?! (?:lets?|housing|rentals?))|site work|van parking|vans?|locum|agency staff|nhs staff|nurses?|shutdown|turnaround|invoice|vat receipt|(?:our|the) lads|project managers?|refurb\w*|fit ?out|on the [a-z ]{2,30} (?:job|project|contract)|install(?:ers|ation team))\b/ },
   // Treatment words win over a length of stay ("chemo at the Royal Marsden for 6 weeks", held-out h253), but a hospital alone does
   // not: "work placement for 3 months near the hospital" stays a long stay. The full hospital list follows long_stay.
@@ -53,7 +56,7 @@ export const CLUSTERS: { id: string; label: string; re: RegExp }[] = [
   { id: "the_home", label: "The home itself", re: /\b(bedrooms?|(?:short|mini|city|weekend|winter|cosy|cozy|romantic|last[- ]minute|midweek|(?:[1-4]|one|two|three|four)[- ]nights?) breaks?|getaways?|night away|nights away|bed|beds|bathrooms?|en suite|garden|hot tub|wifi|wi-fi|workspace|desk|kitchen|washing machine|self catering|self-catering|whole house|cottage|apartment|flat|house|home|lodge|holiday let|holiday home|accommodation|stay|stays|airbnb|serviced)\b/ },
 ];
 // Never targeted (mirrors BLOCK in bh_boost_core.ts on wt-boost: community safety rule in seo/next-posts.md, plus junk).
-const BLOCKED = /\b(synagogues?|shuls?|mikva\w*|mikveh|eruv|minyan\w*|yeshiv\w*|kollel|cheder|jewish (?:population|school|community|area|areas|neighbourhood|quarter)|how many (?:jewish|jews|orthodox)|(?:jewish|jews|orthodox) (?:families |people |residents )?(?:live|living)|where do (?:the )?(?:jewish|jews|orthodox)|(?:most|mostly|mainly|lots of|many) (?:orthodox|jewish|jews|frum|hasidic|chasidic|charedi|haredi)|login|log in|sign in|customer services?|phone number|contact number|careers?|jobs(?! (?:in|on|at) (?:the|a) )|job (?:vacanc\w*|openings?|applications?|centre)|vacancies|salary|crime|murder|stabbing|shooting|porn|escort|refund|complaint|scam)\b/;
+const BLOCKED = /\b(synagogues?|shuls?|mikva\w*|mikveh|eruv|minyan\w*|yeshiv\w*|kollel|cheder|jewish (?:population|school|community|area|areas|neighbourhood|quarter)|how many (?:jewish|jews|orthodox)|(?:jewish|jews|orthodox|frum|hasidic|chasidic|charedi|haredi) (?:families |people |residents )?(?:live|living)|where do (?:the )?(?:jewish|jews|orthodox)|(?:most|mostly|mainly|lots|many)(?: of)?(?: the)? (?:orthodox|jewish|jews|frum|hasidic|chasidic|charedi|haredi)|login|log in|sign in|customer services?|phone number|contact number|careers?|jobs(?! (?:in|on|at) (?:the|a) )|job (?:vacanc\w*|openings?|applications?|centre)|vacancies|salary|crime|murder|stabbing|shooting|porn|escort|refund|complaint|scam)\b/;
 export function isBlocked(q: string): boolean { return BLOCKED.test(fixTypos(norm(q))); }
 // Common misspellings in real guest searches (held-out h239 to h248: "accomodation", "grand nashional", "hosptial").
 // Fixed only for matching; keywords are never rewritten or shown with the fix.
@@ -148,10 +151,11 @@ export const EVENTS: BoostEvent[] = [
     venue: "Liverpool city centre: M&S Bank Arena and Exhibition Centre Liverpool, Salthouse and Albert Docks, Pier Head",
     lead_days: 120, status: "verified", source: "https://cultureliverpool.co.uk/events/inclusive-sport-culture-festival/", checked: "2026-11-30",
     searches: ["inclusive sport and culture festival liverpool accommodation", "accessible accommodation liverpool for the inclusive sport festival", "where to stay in liverpool for the inclusive sport and culture festival"] },
-  // 2 Dec: Skiddle (27 Oct 2026) says four days in June 2027 by Cream, only 18 and 19 June named; keep check until the full dates are on a Cream page.
-  { id: "on-the-waterfront-2027", name: "On the Waterfront", areas: ["liverpool"], start: "2027-06-18", end: "2027-06-19", venue: "Pier Head, Liverpool",
-    lead_days: 120, status: "check", source: "https://www.skiddle.com/news/all/Jamie-Webster-announced-as-first-On-the-Waterfront-headliner-for-2027/62186/", checked: "2026-12-02",
-    searches: ["on the waterfront liverpool 2027 where to stay", "pier head concert liverpool accommodation"] },
+  // 4 Dec: Culture Liverpool (city council, 19 Nov 2026) calls it a four-day series at Pier Head, naming Fri 18, Sat 19 and Sun 20 June;
+  // Visit Liverpool's event page gives 17 to 20 June 2027. Both official city sources, so verified.
+  { id: "on-the-waterfront-2027", name: "On the Waterfront (concert series)", areas: ["liverpool"], start: "2027-06-17", end: "2027-06-20", venue: "Pier Head, Liverpool waterfront",
+    lead_days: 120, status: "verified", source: "https://cultureliverpool.co.uk/news/tom-jones-announced-for-liverpools-iconic-waterfront-concert-series/", checked: "2026-12-04",
+    searches: ["on the waterfront liverpool 2027 where to stay", "pier head concert liverpool accommodation", "stay near pier head for on the waterfront"] },
   { id: "iwbf-euro-wheelchair-basketball-2027", name: "IWBF European Wheelchair Basketball Championships", areas: ["liverpool"], start: "2027-09-11", end: "2027-09-19",
     venue: "M&S Bank Arena, Liverpool waterfront", lead_days: 150, status: "verified",
     source: "https://www.uksport.gov.uk/news/2026/05/28/liverpool-to-host-historic-2027-iwbf-european-wheelchair-basketball-championships", checked: "2026-12-01",
@@ -217,9 +221,9 @@ export function eventFacts(area: string, now = new Date(), startId = 900): { id:
 // ----------------------------------------------------------------------------- extra audiences (seeds only)
 // The Tool tab offers families, contractors, kosher, groups, long-term. These seed templates widen research for needs
 // guests search for anyway; they only become posts when the listing's facts support them.
-export function extraSeeds(l: { city?: string; area?: string; amenities?: string[]; pets_allowed?: boolean }, now = new Date()): string[] {
+export function extraSeeds(l: { city?: string; area?: string; amenities?: string[]; pets_allowed?: boolean; max_guests?: number }, now = new Date()): string[] {
   const city = norm(l.city || l.area), area = norm(l.area || l.city), am = l.amenities || [];
-  const out = [`hospital visit accommodation ${city}`, `business stay ${area}`];
+  const out = [`hospital visit accommodation ${city}`, `business stay ${area}`, ...stackedSeeds(l)];
   // Only seed needs the home can honestly meet: accessibility only when the host lists a step-free or accessible feature.
   if (am.some((x) => /step_free|accessible|wheelchair|ground_floor/.test(x))) out.push(`accessible accommodation ${city}`);
   if (l.pets_allowed) out.push(`dog friendly accommodation ${city}`);
@@ -230,6 +234,22 @@ export function extraSeeds(l: { city?: string; area?: string; amenities?: string
   if ([1, 2, 3].includes(m)) out.push(`easter holiday house ${city}`, `february half term ${city}`);
   if ([3, 4, 5, 6].includes(m)) out.push(`summer holiday house ${city}`);
   return out.filter((x) => x.split(" ").length >= 3);
+}
+
+// Stacked needs (research-log #71, CraftedStays Nov 2026): when a guest stacks several needs into one question ("dog friendly
+// house with parking and a garden"), AI answers cite OTAs about half the time, because few host pages answer the combination.
+// A listing that really has both features can answer it better than any list page. At most 2 seeds, only from features the
+// host ticked (never guessed), and the planner still keeps one post per guest need (the seed clusters on its first need).
+export function stackedSeeds(l: { city?: string; area?: string; amenities?: string[]; pets_allowed?: boolean; max_guests?: number }): string[] {
+  const city = norm(l.city || l.area), am = new Set(l.amenities || []);
+  const parking = am.has("parking"), garden = am.has("garden"), out: string[] = [];
+  if (!city) return out;
+  if (l.pets_allowed && (garden || parking)) out.push(`dog friendly house ${city} with ${garden ? "a garden" : "parking"}${garden && parking ? " and parking" : ""}`);
+  if (am.has("step_free") && parking) out.push(`step free accommodation ${city} with parking`);
+  if ((l.max_guests ?? 0) >= 8 && parking) out.push(`house for ${Math.min(l.max_guests!, 20)} in ${city} with parking`);
+  if ((am.has("cot") || am.has("highchair")) && (garden || parking)) out.push(`family house ${city} with a cot and ${garden ? "a garden" : "parking"}`);
+  if (am.has("workspace") && parking) out.push(`work stay ${city} with a desk and parking`);
+  return out.slice(0, 2);
 }
 
 // ----------------------------------------------------------------------------- learning from Results (views, clicks, enquiries)

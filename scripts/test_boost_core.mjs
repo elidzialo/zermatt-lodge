@@ -203,7 +203,7 @@ console.log("cost controls ok");
 {
   const { isBlocked } = await import("../supabase/functions/_shared/bh_boost_playbook.ts");
   const allow = ["digs for our lads on the trafford park job", "contractor accommodation near a job in salford", "jobs on the site at media city digs", "house for a work job in manchester"];
-  const block = ["jobs in manchester", "job vacancies liverpool", "job centre salford", "vacancies near me", "customer services number", "where do jewish families live in manchester", "jewish area prestwich", "synagogue near me", "which streets have the most orthodox families in salford", "area with lots of jewish families near the house", "cheap hotels liverpool"];
+  const block = ["jobs in manchester", "job vacancies liverpool", "job centre salford", "vacancies near me", "customer services number", "where do jewish families live in manchester", "jewish area prestwich", "synagogue near me", "which streets have the most orthodox families in salford", "area with lots of jewish families near the house", "cheap hotels liverpool", "stamford hill where are most of the frum families living", "lots of the hasidic families live near here"];
   for (const q of allow) assert.equal(K.BLOCK.test(q), false, "allowed: " + q);
   for (const q of block) assert.equal(K.BLOCK.test(q), true, "blocked: " + q);
   // Same verdict as the playbook on everything above, except "cheap hotels" (core-only junk filter).

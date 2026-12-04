@@ -3,6 +3,26 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 4 Dec 2026 (run 10, Friday early)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 71 | CraftedStays, AI Search for Vacation Rentals: November 2026 Study, https://craftedstays.co/ai-search-for-vacation-rentals/ (modified 17 Nov 2026, fieldwork 14 to 16 Nov) | 1,330 guest questions, 50 US markets, ChatGPT, Gemini, AI Overviews, Perplexity, Claude, 3 days (19,950 answers). OTAs took about half the citations when one question stacked several needs; OTAs lead on "which area to stay in"; for planning questions 84% of property-manager citations went to a guide, blog post or area page; 68% of managers in Google's top three for a question were also cited; page length, heading counts, markup and llms.txt made no measurable difference. US, correlational, author sells direct-booking sites. | New `stackedSeeds` in the playbook: up to 2 combined-need searches per listing, only from features the host ticked (dog friendly + garden/parking, step free + parking, house for N + parking, cot + garden/parking, desk + parking). One post per need still holds (each seed clusters on its first need). Fresh held-out set h319 to h358 written in stacked-need wording. Confirms: Google ranking is AI visibility; no markup tricks. |
+| 72 | Search Engine Journal, Bing's AI cites support pages, PDFs and staff bios, 883,313 citations analysed, https://searchenginejournal.com/what-bings-ai-actually-cites-883000-citations-analyzed/595708 (24 Nov 2026) | Bing AI Performance exports from 26 brands: events and things-to-do pages 11.2% of citations, lodging and room pages 0.2%; tourism boards cited for things to do (nearly 50%), not lodging; about 2% of URLs carry half the citations; branded queries 67% citation share vs 25% non-branded. Agency analysis, non-random sample, sampled data. | Supports the Boost format: guide and Q&A pages about the area and the stay (events, things to do, getting around) that link to the listing, not more room pages. No change to scoring; keep things-to-do and events as first-class clusters. |
+| 73 | ABTA Travel Trends 2027, via Euronews, https://www.euronews.com/2026/12/03/winter-city-breaks-on-the-rise-as-travellers-look-to-getaway-more-but-spend-less (3 Dec 2026) | 47% planning or booked a winter city break (40% in 2025), 28% a Christmas market trip; shorter, cheaper trips. No sample size; European cities named, no UK ones. | Note only. Winter and Christmas market seasons already in `SEASONS`; short-break wording already maps to the home (#66). |
+| 74 | Airbnb UK newsroom, last-minute winter getaways, https://news.airbnb.com/en-uk/airbnb-reveals-top-uk-escapes-for-last-minute-getaways-this-winter/ (20 Nov 2025) | Last winter's data: 4+ bedroom winter bookings up 37% year on year; rural places named, none of our cities. | Old and company data, not used. Groups stay a first-class cluster. |
+| 75 | Culture Liverpool, Tom Jones announced for On the Waterfront, https://cultureliverpool.co.uk/news/tom-jones-announced-for-liverpools-iconic-waterfront-concert-series/ (19 Nov 2026) and Visit Liverpool event page https://www.visitliverpool.com/event/on-the-waterfront-2027/72022101/ | "Four-day concert series" at Pier Head: Jamie Webster Fri 18 June, Cream Classical Sat 19 June, Tom Jones Sun 20 June 2027; Visit Liverpool gives 17 to 20 June 2027. | `on-the-waterfront-2027` moved from `check` to `verified` (17 to 20 June 2027, Pier Head), source the city council page. "on the waterfront" and "pier head concert" now map to events. |
+| 76 | December 2026 core update: Search Engine Journal (24 Nov) and Glued (26 Nov, "Announced, Not Live Yet"); Search Status Dashboard not readable from here; Wimbledon dates page still a stub | No source says the rollout has started. Wimbledon 2027 still only "provisional" on the LTA page. | Traffic from 25 Nov stays readable until a start is announced. `wimbledon-2027` stays `check`. |
+
+Searches this run: 9 (core update, On the Waterfront, Wimbledon, Gateshead events, ChatGPT search news, Perplexity travel,
+AI citation studies for rentals, Bing AI Performance, UK staycation trends).
+
+Eval this run: fresh held-out set h319 to h358 (short stacked-need searches and winter/spring 2027 planning across all 8
+areas): 87.5% before tuning (5 misses incl. 1 safety miss: "where are most of the frum families living" was not blocked),
+100% after. Fixes: block list widened ("most of the", frum/Hasidic/Charedi in the where-they-live pattern, in the playbook
+and in `BLOCK` in bh_boost_core.ts), "near anfield" is a place not an event, explicit let length beats a job word,
+"best area of" beats budget words, On the Waterfront maps to events. Guard tests added.
+
 ## 3 Dec 2026 (run 9, Thursday afternoon)
 
 | # | Source (date on page) | Finding | What we change |

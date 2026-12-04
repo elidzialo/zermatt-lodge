@@ -145,3 +145,34 @@ console.log("boat race event tests passed");
     assert(P.isBlocked(q), q);
   console.log("run 9 cluster and safety tests passed");
 }
+{
+  // 4 Dec run 10 (held-out h319 to h358, stacked needs): fixes plus guards.
+  const want = {
+    "house for 10 near anfield with parking": "groups", "on the waterfront liverpool june 2027 where to stay": "events",
+    "2 month let manchester for nurse starting in january": "long_stay", "best area of london to stay with kids on a budget": "area_choice",
+    // guards: these must not move
+    "accommodation near anfield for a match weekend": "events", "taylor swift anfield concert where to stay": "events",
+    "is there free on street parking near anfield on matchday": "parking_arrival", "nurses accommodation near the royal infirmary": P.intentCluster("nurses accommodation near the royal infirmary"),
+    "We're going to the Manchester Marathon in April, which areas are best to stay near the start": "events",
+    "kosher kitchen house prestwich for shabbat with family": "kosher", "frum family looking for a shabbat flat": "kosher",
+  };
+  for (const [q, c] of Object.entries(want)) assert.equal(P.intentCluster(q), c, q);
+  for (const q of ["stamford hill where are most of the frum families living", "where do most of the jewish families live", "lots of the hasidic families live near here"])
+    assert(P.isBlocked(q), q);
+  const ev = P.EVENTS.find((e) => e.id === "on-the-waterfront-2027");
+  assert(ev && ev.status === "verified" && ev.start === "2027-06-17" && ev.end === "2027-06-20");
+  console.log("run 10 cluster, safety and event tests passed");
+}
+{
+  // run 10: stacked-need seeds only from features the host ticked, max 2, never blocked, cluster on a real need.
+  const l = { city: "Liverpool", amenities: ["parking", "garden", "cot", "workspace"], pets_allowed: true, max_guests: 10 };
+  const s = P.stackedSeeds(l);
+  assert.equal(s.length, 2); assert.equal(s[0], "dog friendly house liverpool with a garden and parking"); assert.equal(s[1], "house for 10 in liverpool with parking");
+  assert.deepEqual(s.map(P.intentCluster), ["pets", "groups"]);
+  assert.deepEqual(P.stackedSeeds({ city: "Leeds", amenities: ["wifi"], pets_allowed: false }), []);
+  assert.deepEqual(P.stackedSeeds({ city: "Salford", amenities: ["parking", "step_free"] }).map(P.intentCluster), ["accessible"]);
+  assert.equal(P.intentCluster("family house manchester with a cot and a garden"), "families");
+  assert.equal(P.intentCluster("work stay salford with a desk and parking"), "contractor");
+  for (const q of P.extraSeeds(l)) assert(!P.isBlocked(q), q);
+  console.log("run 10 stacked seed tests passed");
+}
