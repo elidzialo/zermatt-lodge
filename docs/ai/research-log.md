@@ -23,6 +23,8 @@ areas): 87.5% before tuning (5 misses incl. 1 safety miss: "where are most of th
 and in `BLOCK` in bh_boost_core.ts), "near anfield" is a place not an event, explicit let length beats a job word,
 "best area of" beats budget words, On the Waterfront maps to events. Guard tests added.
 
+Deployed: commit e08ed9d (Vercel production READY); `bookhomes-seo` v22 pinned to e08ed9d (verify_jwt off as before), `boost_packages` 200 via pg_net. No migrations.
+
 ## 3 Dec 2026 (run 9, Thursday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
