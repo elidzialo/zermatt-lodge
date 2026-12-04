@@ -191,6 +191,11 @@ CSS += ".bb-hd{padding:18px 20px 14px;border-bottom:1px solid var(--line-2,#ebeb
   ".bb-tabs button:hover{color:var(--ink,#222)}.bb-tabs button[aria-selected=true]{background:#fff;color:var(--brand,#1f4d3a);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.04)}" +
   ".bb-bd{padding-top:20px}.bb-pls .tt a{display:inline-block;padding:12px 0;margin:-12px 0}" +
   "@media(max-width:600px){.bb-hd{padding:14px 16px 12px}.bb-hd h2{font-size:18px;margin:6px 0 10px}.bb-bd{padding:18px 16px}.bb-ft{padding:12px 16px calc(12px + env(safe-area-inset-bottom))}.bb-tabs button{flex:1 1 auto;font-size:14px;padding:0 6px}}";
+/* design pass (AGENT 3, 4 Dec 2026 evening): event-over note on live posts, "Boost started" marker on the chart, tidy "Based on" row. */
+CSS += ".bb-evt{display:flex;gap:8px;align-items:flex-start;margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:#f6f4ee;color:#5a5243;font-size:13px;line-height:1.45}.bb-evt svg{flex:0 0 16px;margin-top:1px;color:#8a7a55}" +
+  ".bb-mk{position:absolute;top:0;bottom:0;border-left:2px dashed #8fb3a0;pointer-events:none}.bb-mk span{position:absolute;top:-2px;left:6px;white-space:nowrap;font-size:11.5px;font-weight:600;color:var(--brand,#1f4d3a);background:#fff;padding:0 4px;border-radius:4px;line-height:1.4}" +
+  ".bb-mk.rt span{left:auto;right:6px}" +
+  ".bb-based{column-gap:6px;row-gap:6px}.bb-based .bb-linkbtn{min-height:32px;position:relative}.bb-based .bb-linkbtn::after{content:\"\";position:absolute;inset:-6px -4px}.bb-tw{overflow:hidden}.bb-tw .ft{border-radius:0 0 13px 13px}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
 var STATUS = {
@@ -382,7 +387,8 @@ function kwHtml(l){
   if (r === "loading") return '<div class="bb-kwl" role="status"><span class="sp" aria-hidden="true"></span>Finding what guests search for. This takes about 30 seconds.</div><div class="bb-sk bb-skp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>';
   if (!r || r.error) return (r && r.error ? '<div class="msg err">' + esc(r.error) + "</div>" : "") + '<button type="button" class="bb-linkbtn" data-research>Find keywords</button>';
   var picked = l.settings.picked;
-  var list = (r.keywords || []).slice(0, 40);
+  var mine = (l.settings.targets || []).map(function(k){ return String(k).toLowerCase().trim(); });
+  var list = (r.keywords || []).filter(function(k){ return mine.indexOf(String(k.q).toLowerCase().trim()) < 0; }).slice(0, 40);
   var used = (r.sources || []).filter(function(x){ return x.used; }).map(function(x){ return SRCK[x.id] || x.label; });
   var chip = function(k){ var on = picked.indexOf(k.q) >= 0;
     return '<label class="bb-sg' + (on ? " on" : "") + '"><input type="checkbox" data-pick="' + esc(k.q) + '"' + (on ? " checked" : "") + '><span class="bx" aria-hidden="true"></span><span class="tx">' + esc(k.q) + "</span>" + (k.kind === "question" ? '<em>Q&amp;A</em>' : "") + "</label>"; };
@@ -453,6 +459,13 @@ function holdBox(sm){
     "<p>Book Homes is checking it before more posts are written. You do not need to do anything" + (sm ? ": posts that are already live stay live." : ".") + "</p>" +
     '<p class="bb-fine">Questions? Email <a href="mailto:cs@zugati.co.uk">cs@zugati.co.uk</a>.</p></div></div>';
 }
+// Live post about an event that has ended (server: event_ended answers hidden, hidden_from_search). One quiet line, nothing to do.
+var CAL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>';
+function evtNote(p){
+  var n = +p.event_ended || 0; if (!n) return "";
+  return '<p class="bb-evt">' + CAL + "<span>" + (p.hidden_from_search ? "The event is over, so this post is out of search results. It stays online for anyone with the link."
+    : "The event is over, so " + (n === 1 ? "1 answer about it is" : n + " answers about it are") + " hidden. The rest of the post stays live.") + "</span></p>";
+}
 function resultsHtml(l, j){
   var t = j.totals || {}, days = j.days || [], ps = j.posts || [], r = running(l);
   var h = "";
@@ -489,10 +502,14 @@ function resultsHtml(l, j){
   h += '<div class="bb-tiles2">' + tiles.map(function(x, i){ return "<div" + (i === 1 ? ' class="key"' : "") + "><span>" + x[0] + "</span><b>" + x[1].toLocaleString("en-GB") + "</b>" + (x[2] ? "<small>" + x[2] + "</small>" : "") + (x[3] ? trend(x[3]) : "") + "</div>"; }).join("") + "</div>" + (anyChg ? '<p class="bb-cmp">Compared with the 30 days before.</p>' : "");
   var max = Math.max(1, Math.max.apply(null, days.map(function(d){ return +d.views || 0; }).concat([0])));
   max = max < 10 ? 10 : max;  // small numbers stay small bars (1 view is not a full-height bar)
+  // Mark the day the Boost started (paid) when it falls inside the chart, so hosts see before and after.
+  var lb = r || lastBoost(l), sd = lb && lb.paid_at ? String(lb.paid_at).slice(0, 10) : "", si = -1;
+  days.forEach(function(d, i){ if (d.day === sd) si = i; });
+  var mark = si > 0 ? '<div class="bb-mk' + (si > days.length * 0.6 ? " rt" : "") + '" aria-hidden="true" style="left:' + (100 * (si + 0.5) / days.length).toFixed(2) + '%"><span>Boost started</span></div>' : "";
   var best = days.reduce(function(a, d){ return (+d.views || 0) > (+a.views || 0) ? d : a; }, days[0] || {});
   h += '<div class="bb-cc"><div class="t"><b>Views per day</b><div class="bb-key"><span><i style="background:#b9d3c4"></i>Views</span><span><i style="background:var(--brand,#1f4d3a)"></i>Clicks to listing</span></div></div>' +
-    '<div class="bb-ch" role="img" aria-label="' + esc("Last " + days.length + " days: " + v + " views and " + c + " clicks to your listing." + (best.day && best.views ? " Best day " + shortDay(best.day) + " with " + best.views + " views." : "")) + '">' +
-    '<div class="mx" aria-hidden="true"><span>' + max + "</span></div>" +
+    '<div class="bb-ch" role="img" aria-label="' + esc("Last " + days.length + " days: " + v + " views and " + c + " clicks to your listing." + (best.day && best.views ? " Best day " + shortDay(best.day) + " with " + best.views + " views." : "") + (si > 0 ? " Boost started " + shortDay(sd) + "." : "")) + '">' +
+    '<div class="mx" aria-hidden="true"><span>' + max + "</span></div>" + mark +
     days.map(function(d){ var vv = +d.views || 0, cc = Math.min(+d.clicks || 0, vv);
       return '<i title="' + esc(shortDay(d.day) + ": " + vv + " views, " + cc + " clicks") + '"><u style="height:' + (100 * (vv - cc) / max).toFixed(1) + '%"></u><s style="height:' + (100 * cc / max).toFixed(1) + '%"></s></i>'; }).join("") +
     "</div>" + (days.length ? '<div class="bb-ax" aria-hidden="true"><span>' + shortDay(days[0].day) + "</span><span>" + shortDay(days[days.length - 1].day) + "</span></div>" : "") + "</div>";
@@ -505,7 +522,7 @@ function resultsHtml(l, j){
       var rm = on || p.status === "queued" || p.status === "draft" ? '<button type="button" class="bb-rm" data-rmpost="' + p.id + '" aria-label="' + esc("Remove post: " + p.title) + '">Remove</button>' : "";
       if (on) return '<li class="lv"><span class="rk" aria-hidden="true">' + (i + 1) + '</span><div class="w"><div class="tt">' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a>" : '<span class="nm">' + esc(p.title) + "</span>") +
         (st ? '<span class="bb-pill">' + st + "</span>" : "") + '</div><div class="mt"><span>' + meta.join(" · ") + "</span>" + rm + "</div>" +
-        '<div class="bb-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (+p.views || 0) / pmax) + '%"></i></div><div class="bb-pvw" id="bbPv_' + p.id + '"></div></div></li>';
+        '<div class="bb-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (+p.views || 0) / pmax) + '%"></i></div>' + evtNote(p) + '<div class="bb-pvw" id="bbPv_' + p.id + '"></div></div></li>';
       return '<li' + (on ? "" : ' class="soon"') + '><div class="tt"><div>' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a>" : '<span class="nm">' + esc(p.title) + "</span>") +
         (st ? '<span class="bb-pill">' + st + "</span>" : "") + "</div>" + (on ? rm : "") + "</div>" +
         (on ? '<div class="mt">' + meta.join(" · ") + "</div>"

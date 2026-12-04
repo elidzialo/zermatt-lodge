@@ -138,3 +138,15 @@ Weakest three, now improved (CSS, one render function, one band argument; no log
 - /ai/pricing closing band offered "Pricing" while on the pricing page. Second button is now "How it works" (/ai); `band()` in bh_ai.py takes the second link as an argument.
 
 Next: Tool tab is in good shape; Results could mark the day the Boost started on the chart.
+
+## 2026-12-04 (twelfth run, about 22:00 UTC)
+
+Rebuilt the stubbed harness (example data only, no network) and shot every Boost screen (picker, no listings, error, loading, Tool, Prompt, Results, low results, Results with an ended event, no results, paused, review, not live) and all six /ai pages at 390 and 1440. No sideways scroll, no JS or console errors before or after. /ai pages unchanged.
+
+Improved (host-boost.js render functions and CSS only; no logic, API, price or Stripe changes):
+- Results, live posts about an event that has ended (AGENT 2's `event_ended` / `hidden_from_search`): were shown like any other post. Now a quiet calendar note under the row: "The event is over, so 3 answers about it are hidden. The rest of the post stays live." or "The event is over, so this post is out of search results. It stays online for anyone with the link." Nothing for the host to do. Closes the backlog item.
+- Results chart: a dashed "Boost started" line on the day the Boost was paid (when inside the 30 days), so before and after read at a glance; also in the chart's screen reader label. Class `.bb-mk` (`.bb-st` was already the save status line; caught in the after shots and renamed).
+- Tool: suggested keywords no longer repeat keywords already in "Your keywords" (display only; saved picks untouched). "Based on" row tighter, Refresh keeps a 44px hit area. Prompt: the "Saves by itself" footer's grey corners poked out of the rounded box; clipped to the radius.
+
+`host-boost.js?v=8` in host/index.html and ai/app/index.html.
+Next: "Top search queries" with no data is a heading plus a note about Search Console the host cannot act on; could fold into the fine print.
