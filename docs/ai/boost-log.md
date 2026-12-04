@@ -166,3 +166,19 @@ Shipped:
 Deployed: 74b7a28 (Vercel production READY); `bookhomes-seo` v20 pinned to 74b7a28 (verify_jwt off as before):
 `boost_packages` 200. No migrations. Next: event post refresh with next year's dates (when AGENT 1 verifies 2027
 events), 7/30-day switch only if asked.
+
+## 2026-12-04 (AGENT 2, morning run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 1, ai-cron 24, others fine); net responses 661 x 200 and
+5 null (DNS timeouts at 06:00-08:00, transient, not Boost); edge function logs: 8 x 404 bookhomes-listings (unknown slugs),
+yesterday's 2 probe 401s, 1 x 403 bookhomes-collect (origin check), 1 x 502 jm-email-domain (not Boost); Vercel production
+READY at 4b3d311, no runtime errors in 12 h. "SEO Boost publish" Action: today's 06:10 schedule not started by GitHub by
+11:18 (GitHub delays these; yesterday 07:03 and 13:48, both success). Probes via pg_net (agent shell has no network):
+`boost_packages` 200, /ai 200, /ai/app 200. Still no Boost settings or events (1 legacy seo_order). bookhomes-seo is v22.
+
+Shipped:
+- /ai/app listing rows redraw when the Boost sheet closes (AGENT 3 backlog item): `close()` in host-boost.js fires
+  `bh:boost-closed`; ai-app.js draws from the cached state at once, then from a fresh `boost_status`. Front end only.
+
+Deployed: see commit below (Vercel). No edge function or migration changes. Next: event post refresh with next year's
+dates (AGENT 1 has verified 2027 events now), 7/30-day switch only if asked.

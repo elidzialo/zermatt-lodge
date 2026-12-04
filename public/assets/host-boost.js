@@ -257,6 +257,7 @@ function close(){
   var m = $("#bbM"); if (m) m.remove();
   if (!$("#ed") || $("#ed").classList.contains("hidden")) document.body.style.overflow = "";
   if (/^#boost/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+  if (m) document.dispatchEvent(new CustomEvent("bh:boost-closed"));  // /ai/app redraws its listing rows
 }
 function open(id, tab){
   modal(); $("#bbBd").innerHTML = skel("tool"); $("#bbFt").innerHTML = ""; $("#bbHd").innerHTML = "<h2>Boost with AI</h2>";

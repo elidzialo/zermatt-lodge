@@ -171,6 +171,12 @@ function draw(st){
         (s.o && s.o.posts && (s.k === "on" || s.k === "hold") ? '<span class="pg" aria-hidden="true"><i style="width:' + Math.round(100 * s.live / s.o.posts) + '%"></i></span>' : "") + "</div>" + act + "</li>"; }).join("") + "</ul>" +
     '<p class="fine"><a href="/host/#wizard=new">Add another home</a> or manage your listings in the <a href="/host/">host portal</a>.</p></section>';
 }
+// The Boost sheet closed: redraw the rows now from what it saw, then from a fresh boost_status (status lines lagged until reload).
+document.addEventListener("bh:boost-closed", function(){
+  if (!BOOTED || !window.BHBoost) return;
+  var st = window.BHBoost.state(); if (st) draw(st);
+  window.BHBoost.reload().then(draw, function(){});
+});
 $("#banner").addEventListener("click", function(e){ if (e.target.closest("[data-noteok]")) $("#banner").innerHTML = ""; });
 document.addEventListener("change", function(e){
   if (e.target.id !== "useData") return;
