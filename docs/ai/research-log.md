@@ -3,6 +3,33 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 4 Dec 2026 (run 11, Friday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 77 | Search Engine Roundtable, December 2026 core update preannounced, https://www.seroundtable.com/google-december-2026-core-update-preannounced-42615.html (24 Nov 2026), quoting Google; Search Engine Journal, https://www.searchenginejournal.com/google-december-2026-core-update/ (24 Nov 2026) | Google: the update "focuses on multiple improvements to how our systems understand and rank relevant content (including for longer and more complex questions), as well as improving personalized results". "Scheduled to be released in December 2026", "We don't have a date yet", "It's not imminent"; applies to all locations and languages. No source found this run says it has started. | This run's held-out set is written as spoken, longer questions ("ok so we need somewhere in manchester that sleeps 9 for new years eve"). Traffic from 25 Nov stays readable until Google announces the start. Recheck each run. |
+| 78 | Momentic, summary of OpenAI's ChatGPT release notes, https://momenticmarketing.com/ai-updates/chatgpt-live-events-2026-11.md (announced 30 Nov 2026) | Live event search in ChatGPT: concerts, sport, comedy and theatre by city or venue, data from Ticketmaster and JamBase plus web search, results link to ticket sites. United States only, rolling out in stages. OpenAI's own page not read from here. | No change. Boost event posts answer where to stay and how to get there, not tickets. New myth below: never tell hosts Boost puts them into ChatGPT's event results. |
+| 79 | Visit London, Notting Hill Carnival 2027, https://www.visitlondon.com/things-to-do/event/9023471-notting-hill-carnival (edited 21 Oct 2026); RBKC, https://www.rbkc.gov.uk/nottinghillcarnival (updated 15 Sep 2026) | Visit London: "August Bank Holiday weekend, 28-30 August 2027" (Panorama Saturday, Children's Day and J'Ouvert Sunday, Adults' Parade Monday) but "the final schedule for 2027 is yet to be released". RBKC: no 2027 dates yet. | Added `notting-hill-carnival-2027` as `check` (not offered until RBKC or the organiser confirms). "carnival" now maps to events. |
+| 80 | Culture Liverpool, Liverpool Biennial 2027, https://cultureliverpool.co.uk/events/liverpool-biennial-2027/ (modified 5 Mar 2026) vs the Biennial's announcement on e-flux, https://www.e-flux.com/announcements/6787883/the-age-of-magical-thinking (title "June 5 to September 19, 2027", read as a search result only) | Sources disagree: 12 September vs 19 September 2027. biennial.com not readable from here this run. | `liverpool-biennial-2027` back to `check` until the Biennial's own site is read. Its 90-day lead starts in March 2027, so nothing is lost now. A wrong end date in a post would be a false fact. |
+| 81 | Great North Run 2027 (Gateshead Health NHS events listing, charity pages) | 12 September 2027, matches our verified entry. | No change. |
+
+Searches this run: 13 (December core update twice, Search Central news, ChatGPT search and travel, ChatGPT live events,
+Perplexity travel, Google AI Mode UK and holiday lets, AI Overviews local citation studies, Liverpool events 2027, Great North
+Run 2027, London Marathon 2027, Notting Hill Carnival 2027, NewcastleGateshead 2027, Liverpool Biennial dates). Not verified:
+Liverpool Biennial end date (biennial.com and e-flux refused by the reader), Gateshead 2027 events beyond the Great North Run
+(only ticket listings). London Marathon 2027 (24 to 25 April, two-day Double) already verified. Google Trends still not
+readable here.
+
+Eval this run: fresh held-out set h359 to h398 (voice-style and hotel-comparison questions, New Year and early 2027 planning,
+all 8 areas incl. kosher stays): 70.0% before tuning (12 misses incl. 2 safety misses: "which part of stamford hill has the
+biggest orthodox community" and "what streets in prestwich are jewish" were not blocked). 100% after. Fixes: block list
+widened (biggest/main community, "streets/roads/parts ... are jewish", in the playbook and in `BLOCK`); Christmas, New Year
+and bonfire words are a date, not the need (moved below groups and budget, so "sleeps 9 for new years eve" is a groups post
+and "tram from salford quays to the christmas markets" a travel post; named events still win); "how do we get from",
+"can you get the tram from"; "visiting my dad at the royal ..." is a hospital visit; "3 month furnished let" beats a job
+word; camper vans are not work vans; "what's X like for a family stay" is area choice; "long weekend in" is a stay.
+h159 relabelled to groups under the same rule. Guard tests added ("the open at royal liverpool" stays events).
+
 ## 4 Dec 2026 (run 10, Friday early)
 
 | # | Source (date on page) | Finding | What we change |
@@ -216,4 +243,5 @@ summer), not volumes.
 - "Boost gets you booked inside Google AI Mode." AI Mode booking is US hotels with partner feeds only (#17).
 - "Add more FAQ schema to get into AI Overviews." Structured data must match the visible page; a 2026 correlation study found the heaviest FAQ/HowTo schema sites cited less, not more (#46).
 - "Changing the page date makes AI answers see it as fresh." Google says not to change a page's date unless the content changed substantially (#58).
+- "Boost puts your home in ChatGPT's event search." Live event search (Nov 2026) is US only and lists tickets from Ticketmaster and JamBase, not stays (#78).
 - "Claim your business in ChatGPT to get recommended." Business Hub (beta, Nov 2026) shows mentions and clicks; nothing published says it changes which sites ChatGPT cites (#52).

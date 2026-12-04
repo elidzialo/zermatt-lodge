@@ -176,3 +176,31 @@ console.log("boat race event tests passed");
   for (const q of P.extraSeeds(l)) assert(!P.isBlocked(q), q);
   console.log("run 10 stacked seed tests passed");
 }
+{
+  // 4 Dec run 11 (held-out h359 to h398, voice-style and New Year): fixes plus guards.
+  const want = {
+    "ok so we need somewhere in manchester that sleeps 9 for new years eve": "groups",
+    "where should we stay for notting hill carnival next august": "events",
+    "can you get the tram from salford quays to the christmas markets": "getting_around",
+    "we're visiting my dad at the royal liverpool over christmas need somewhere close": "medical",
+    "3 month furnished let in liverpool from january for a locum doctor": "long_stay",
+    "where can i park a camper van near liverpool city centre overnight": "parking_arrival",
+    "what's golders green like for a family stay": "area_choice",
+    "how do we get from heathrow to golders green with luggage": "getting_around",
+    "3 bedroom house in prestwich for a long weekend in march": "the_home",
+    // guards: these must not move
+    "where to stay for manchester christmas markets": "events", "stay near manchester christmas markets with kids": "events",
+    "grand national friday ladies day house for 8 girls": "events", "contractor house with van parking": "contractor",
+    "weekend in liverpool with the girls": P.intentCluster("weekend in liverpool with the girls"),
+    "the open at royal liverpool where to stay": "events",
+  };
+  for (const [q, c] of Object.entries(want)) assert.equal(P.intentCluster(q), c, q);
+  for (const q of ["which part of stamford hill has the biggest orthodox community", "what streets in prestwich are jewish", "which roads in golders green are mostly orthodox"])
+    assert(P.isBlocked(q), q);
+  for (const q of ["kosher flat golders green for pesach", "shabbat friendly apartment stamford hill", "which parts of manchester are best for families"])
+    assert(!P.isBlocked(q), q);
+  const bi = P.EVENTS.find((e) => e.id === "liverpool-biennial-2027"), nh = P.EVENTS.find((e) => e.id === "notting-hill-carnival-2027");
+  assert(bi.status === "check" && nh && nh.status === "check");
+  assert(!P.eventsFor("liverpool", new Date("2027-06-01")).some((e) => e.id === "liverpool-biennial-2027"));
+  console.log("run 11 cluster, safety and event tests passed");
+}

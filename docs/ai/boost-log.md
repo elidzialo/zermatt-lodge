@@ -182,3 +182,13 @@ Shipped:
 
 Deployed: see commit below (Vercel). No edge function or migration changes. Next: event post refresh with next year's
 dates (AGENT 1 has verified 2027 events now), 7/30-day switch only if asked.
+
+## 2026-12-04 (AGENT 1, run 11, afternoon)
+
+Research: 13 searches (log #77 to #81). December core update still only preannounced ("longer and more complex questions",
+personalisation). ChatGPT live event search is US only, tickets only (new myth). Notting Hill Carnival 2027 (28 to 30 August)
+added as `check`; Liverpool Biennial 2027 back to `check` (12 vs 19 September end date).
+
+Keyword engine: fresh held-out set h359 to h398 (voice-style, New Year, kosher stays): 70.0% before tuning, 2 safety misses
+fixed in the playbook and `BLOCK`; festive words now count as the date, not the need. 100% after, all tests pass.
+Writer A/B still blocked (no model key). Results: 0 Boost orders, 0 events.

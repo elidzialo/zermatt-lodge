@@ -19,7 +19,7 @@ verified facts only (listing data, the host's own words, BookHomes area data, da
 3. Verified events for the area inside their search window (`EVENTS`: dated, sourced, no football fixtures). An event stops
    being offered 14 days before it ends (`MIN_DAYS_LEFT`): posts are reviewed and drip out about one a day, so a later post
    would go live too late to help anyone. Events with status `check` (date from a secondary source, or the organiser calls
-   it provisional) are never offered until confirmed. On the Waterfront 2027 (17 to 20 June, Pier Head) verified 4 Dec 2026. As of 2 Dec 2026: 18 events (Liverpool, Manchester incl. Tatton Park,
+   it provisional) are never offered until confirmed. On the Waterfront 2027 (17 to 20 June, Pier Head) verified 4 Dec 2026. Liverpool Biennial 2027 back to `check` 4 Dec 2026 (sources give 12 or 19 September as the end); Notting Hill Carnival 2027 (28 to 30 August) added as `check`. As of 2 Dec 2026: 18 events (Liverpool, Manchester incl. Tatton Park,
    London incl. RHS Chelsea, the Boat Race and Wimbledon (check), Gateshead), each with its source URL and the date we checked it.
    MIF27 (1 to 18 July 2027) verified on Factory International's own page on 2 Dec 2026.
 4. AI assistants asked what guests search for (Claude, plus ChatGPT, Gemini, Perplexity when keys exist).
@@ -55,6 +55,12 @@ targets get a bonus. Then the playbook:
   ("would you stay in Shoreditch or South Bank", "Northern Quarter or Ancoats for a quiet weekend"), that is the post it
   needs, even if it also names an event, friends or bars. "Wheelchair basketball Euros" stays an event.
 - Questions about which streets or parts of a town have "the most" or "lots of" Jewish or Orthodox people are blocked
+  (safety rule), like the population questions.
+- Christmas, New Year and bonfire words are the date of the stay, not the need (4 Dec 2026 run 11): "sleeps 9 for new years
+  eve" is a groups post, "tram from Salford Quays to the Christmas markets" a travel post, "visiting my dad at the Royal over
+  Christmas" a hospital visit. With no other need ("where to stay for Manchester Christmas markets") it is still an event post,
+  and a named event (Grand National, Notting Hill Carnival) still beats a group size.
+- Questions about which part or streets of a town are Jewish, or where the "biggest" Orthodox community is, are blocked
   (safety rule), like the population questions.
 - Short breaks ("mini break", "2 night break", "city break", "last minute weekend break", "January getaway") are stay
   searches (the home), not "other": short breaks were about half of UK holiday cottage bookings in Sykes' 2025 data
