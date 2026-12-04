@@ -30,6 +30,8 @@ and "tram from salford quays to the christmas markets" a travel post; named even
 word; camper vans are not work vans; "what's X like for a family stay" is area choice; "long weekend in" is a stay.
 h159 relabelled to groups under the same rule. Guard tests added ("the open at royal liverpool" stays events).
 
+Deployed: commit f23df78 (Vercel production READY); `bookhomes-seo` v23 pinned to f23df78 (verify_jwt off as before), `boost_packages` 200 via pg_net. No migrations.
+
 ## 4 Dec 2026 (run 10, Friday early)
 
 | # | Source (date on page) | Finding | What we change |

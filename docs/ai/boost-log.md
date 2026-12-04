@@ -192,3 +192,5 @@ added as `check`; Liverpool Biennial 2027 back to `check` (12 vs 19 September en
 Keyword engine: fresh held-out set h359 to h398 (voice-style, New Year, kosher stays): 70.0% before tuning, 2 safety misses
 fixed in the playbook and `BLOCK`; festive words now count as the date, not the need. 100% after, all tests pass.
 Writer A/B still blocked (no model key). Results: 0 Boost orders, 0 events.
+
+Deployed: f23df78 (Vercel production READY); `bookhomes-seo` v23 pinned to f23df78 (verify_jwt off as before): `boost_packages` 200 via pg_net. No migrations. Next: biennial.com and RBKC dates, writer A/B once a model key exists.
