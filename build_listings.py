@@ -495,6 +495,9 @@ def whats_on(n=5, today=None):
     return [g for *_, g in sorted(scored)[:n]]
 
 
+LIVE_PLACES = "Manchester and Liverpool"  # build() sets this from the areas that have live homes
+
+
 def footer():
     tel = PHONE.replace(" ", "")
     wo = whats_on()
@@ -508,7 +511,7 @@ def footer():
     <div><h2>Support</h2>{sup}<a href="/terms/guests">Guest terms</a><a href="/privacy">Privacy</a><a href="/how-we-rank">How we rank homes</a></div>
     {wo_html}
   </div>
-  <div class="ft-legal"><span>© 2026 Book Homes, UK holiday homes in Manchester, Liverpool, London and Gateshead</span><span>A booking platform. Each stay is provided by its host. No booking fees for guests.</span></div>
+  <div class="ft-legal"><span>© 2026 Book Homes, UK holiday homes in {esc(LIVE_PLACES)}</span><span>A booking platform. Each stay is provided by its host. No booking fees for guests.</span></div>
 </div></footer>
 <script src="/assets/bh-ui.js?v={asset_v('bh-ui.js')}" defer></script>
 """
@@ -872,7 +875,7 @@ def home_page(listings, guides, path="/", preset=None, title=HOME_TITLE, desc=HO
         org.setdefault("contactPoint", {})["email"] = EMAIL
     graph = [org,
              {"@type": "WebSite", "@id": DOMAIN + "/#website", "url": DOMAIN + "/", "name": "Book Homes", "publisher": {"@id": DOMAIN + "/#org"}, "inLanguage": "en-GB",
-              "description": "Holiday homes and kosher-friendly stays in Manchester, Liverpool, London and Gateshead, booked direct with the host."},
+              "description": f"Holiday homes and kosher-friendly stays in {LIVE_PLACES}, booked direct with the host."},
              {"@type": "CollectionPage", "@id": DOMAIN + path + "#page", "url": DOMAIN + path, "name": title, "description": desc,
               "isPartOf": {"@id": DOMAIN + "/#website"}, "inLanguage": "en-GB",
               "mainEntity": {"@type": "ItemList", "numberOfItems": len(shown), "itemListElement": [
@@ -1231,6 +1234,56 @@ def things_html(l, ex):
     return f'<section class="lp-sec" aria-labelledby="knowH"><h2 id="knowH">Things to know</h2><div class="know">{body}</div></section>'
 
 
+NEARBY = {}  # slug -> (heading, hub url or "", hub count, [listings]); build() fills it
+
+
+def nearby_homes(listings):
+    """optimiser 4 Dec 2026: 'More homes in <area>' on short-stay listing pages, so a guest who passes on one home sees
+    others nearby instead of leaving (25 Prestwich homes had no links to each other). Same town first, else the city.
+    Rank order, rotated by listing so the same 4 homes do not get every link. Not on Zermatt Lodge (Eli's own page)."""
+    import bh_areas
+    out = {}
+    pool = [x for x in listings if not is_long(x) and x.get("photos")]
+    for l in pool:
+        if l["slug"] == "zermatt-lodge":
+            continue
+        tags = listing_tags(l)
+        cands, area = [], None
+        for t in [t for t in tags if t.startswith("city-")]:
+            a = bh_areas.BY_SLUG.get(t[5:])
+            sub = [x for x in pool if x is not l and t in listing_tags(x) and x["title"].strip().lower() != l["title"].strip().lower()]
+            if len(sub) >= 2 and (not cands or len(sub) < len(cands)):
+                cands, area = sub, (a, t[5:])
+        if not cands:
+            continue
+        top = cands[:8]
+        k = int(hashlib.md5(l["slug"].encode()).hexdigest(), 16) % len(top)
+        pick = (top[k:] + top[:k])[:4]
+        a, aslug = area
+        name = a["name"] if a else aslug.replace("-", " ").title()
+        hub = bh_areas.url(a) if a and bh_areas.indexable(a, listings) else ""
+        out[l["slug"]] = (f"More homes in {name}", hub, len(cands) + 1, name, pick)
+    return out
+
+
+def nearby_html(l):
+    n = NEARBY.get(l.get("slug"))
+    if not n:
+        return ""
+    head, hub, total, name, pick = n
+    items = []
+    for x in pick:
+        facts = " · ".join(f for f in [f'Sleeps {x["max_guests"]}' if x.get("max_guests") else "",
+                                       plural(x["bedrooms"], "bedroom") if x.get("bedrooms") else ""] if f)
+        price = f'<span class="nb-p">From <b>{money(x["from_price"])}</b> night</span>' if x.get("from_price") else ""
+        where = area_name(x) or x.get("city") or name
+        items.append(f'<li><a href="{esc(listing_url(x))}"><img src="{esc(img(x["photos"][0]["url"], 480))}" alt="{esc(x["title"]) + ("" if where.lower() in x["title"].lower() else ", " + esc(where))}" width="480" height="320" loading="lazy" decoding="async">'
+                     f'<b class="nb-t">{esc(x["title"])}</b><span>{esc(facts)}</span>{price}</a></li>')
+    more = f'<a href="{hub}">See all {total} homes</a>' if hub else ""
+    return (f'<section class="lp-sec" aria-labelledby="nbH"><div class="rail-h"><h2 id="nbH">{esc(head)}</h2>{more}</div>'
+            f'<ul class="nbh">{"".join(items)}</ul></section>')
+
+
 def listing_body(l, reviews, guides, ex):
     import bh_longlet as LL
     long = is_long(l)
@@ -1331,6 +1384,7 @@ def listing_body(l, reviews, guides, ex):
   <section class="lp-sec lp-host2"><div class="hostcard"><span class="av big">{esc(host[:1].upper())}</span><div><h2>Hosted by {esc(host)}</h2><p class="muted">{esc(disclosure(l))}</p>{also_html}</div></div></section>
   {LL.things_html(l) if long else things_html(l, ex)}
   {faq_html}
+  {"" if long else nearby_html(l)}
   {guides_html}
 </div>
 </main>
@@ -1646,6 +1700,8 @@ def build():
     import bh_areas
     bh_areas.extend(all_listings)  # a hub for every town (and city centre) with homes, even if it isn't a focus area yet
     live = [a["name"] for a, n, _ in bh_areas.status(listings) if n][:4]
+    global LIVE_PLACES, NEARBY
+    LIVE_PLACES = bh_areas.join(bh_areas.live_names(listings)) or LIVE_PLACES
     soon = bh_areas.taking_names(listings)
     home_desc = cut_words(f"Holiday homes in {bh_areas.join(live)}, booked direct, no booking fees. Kosher-friendly."
                           + (f" Now taking hosts in {bh_areas.join(soon)}." if soon else ""), 155) if live else HOME_DESC
@@ -1671,6 +1727,7 @@ def build():
     import sys
     import bh_seo  # SEO Boost: published guide pages per listing (/<listing>/guide/<topic>) and extra listing FAQs
     seo = bh_seo.load(supabase_config())
+    NEARBY = nearby_homes(listings)
     for l in all_listings:
         ex = bh_seo.merge(l, extras.get(l["slug"]) or {}, seo)
         write(f"listings/{l['path']}/index.html", listing_page(l, reviews.get(l["slug"], []), guides_for(l, guides), ex))

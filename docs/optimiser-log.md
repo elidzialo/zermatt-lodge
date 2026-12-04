@@ -12,6 +12,7 @@ Scores: scripts/listing_quality.py (out of 100), run by build.py, writes data/li
 | 2026-12-01 | 32 | 72.9 |
 | 2026-12-02 | 32 | 72.9 |
 | 2026-12-03 | 32 | 72.9 |
+| 2026-12-04 | 32 | 72.9 |
 
 ## 2026-11-30 (Mon, first run)
 
@@ -105,3 +106,22 @@ Backlog:
 - Read search events once traffic produces some.
 - Guide hub /guides intro and h1 still lead with Liverpool; check wording now half the guides are Manchester.
 - Host and AI-search guides on listing pages are excluded; consider a "List your home" link on host-facing pages instead.
+
+## 2026-12-04 (Fri)
+
+Data: no listing edits since 29 Nov (32 approved, average score 72.9). Last 30 hours: 6 pageviews, 2 listing views, 2 reserve clicks (both Liverpool flats, same visitor), 1 search with no place, dates or filters (32 results), so still nothing to read on search drop-off.
+
+Shipped:
+1. **"More homes in <area>" on listing pages.** 31 short-stay listing pages now end with 4 other homes in the same town (photo, title, sleeps, bedrooms, from price) and "See all N homes" to the area hub, so a guest who passes on one home sees others instead of leaving. Smallest town with 2+ other homes first (Prestwich, Liverpool), else Manchester; rank order, rotated per listing so links spread across hosts; same-title duplicates left out; not on Zermatt Lodge. Liverpool homes show Zermatt Lodge as "Zermatt Lodge, Liverpool" only (build_listings.nearby_homes / nearby_html, CSS .nbh).
+2. **Guides hub rewritten for both regions.** /guides said "our guides start with Liverpool", pushed Zermatt Lodge in the intro, labelled itself "Liverpool guides" and linked empty noindex hubs (London, Golders Green, Stamford Hill, Gateshead). Now a neutral intro and meta description, "Homes by area" lists only live indexed hubs with home counts, a new "Greater Manchester guides" section (52 guides) with a jump link, "Guides by topic" heading, neutral breadcrumb and byline, and a "See homes" phone bar instead of the Zermatt one.
+3. **Footer and WebSite schema no longer claim homes in London and Gateshead.** Sitewide footer and the WebSite JSON-LD description said "UK holiday homes in Manchester, Liverpool, London and Gateshead"; London and Gateshead have no homes. Both now use the areas with live homes (currently "Manchester and Liverpool"), updated automatically when new areas go live.
+
+Checked: built output on a local server, home, Zermatt Lodge, 3 listing pages, /guides and /stays-in/prestwich at 390px and 1280px: no sideways scroll, one h1, alt on all images, no JS errors; JSON-LD valid on all pages (403 blocks); no broken internal links; no em/en dashes added.
+
+Findings for Eli: none new. Earlier ones stand (no calendar imports, duplicate listings 16/40 and 17/29, £199 placeholder prices, Fazakerley in guide slugs, all recent bookings cancelled, listing 42 names its street).
+
+Backlog:
+- Listing 4 ("Rental unit in Greater Manchester") and the two "my-home" pages show in "More homes" rails with weak titles; hosts' tips already say so.
+- /kosher-homes meta description still says "soon London and Gateshead"; check wording against the live area list.
+- Read search events once traffic produces some.
+

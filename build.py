@@ -132,13 +132,28 @@ def hub_body():
     if rest:
         items = "".join(f'<li><a href="/guides/{s}">{esc(pages[s][0]["title"])}</a></li>' for s in rest)
         secs.append(f'<h2 id="more">More guides</h2><ul class="hub-list">{items}</ul>')
+    # optimiser 4 Dec 2026: the hub used to say "our guides start with Liverpool" and list every focus area, including
+    # areas with no homes yet (noindex hubs). Most homes and half the guides are now Greater Manchester, so the intro is
+    # neutral, only areas with live, indexed hubs are linked, and Greater Manchester guides get their own section.
     import bh_areas
-    _fa = bh_areas.focus()
-    areas = " ".join(f'<a href="{bh_areas.url(a)}">{esc(a["name"])}</a>' + ("," if i < len(_fa) - 1 else ".") for i, a in enumerate(_fa))
-    return ('<p>Local guides from Book Homes. Our guides start with Liverpool, home of <a href="/zermatt-lodge">Zermatt Lodge, a large house to rent in Liverpool listed on Book Homes</a>. '
-            'Guides for our other areas follow as homes go live there.</p>'
-            f'<p>Homes by area: {areas}</p><h2 id="liverpool">Liverpool guides</h2><p>Pick a topic:</p>'
-            f'<ul class="hub-jump">{"".join(jump)}</ul>' + "".join(secs))
+    try:
+        _L = [dict(x) for x in json.load(open(os.path.join(ROOT, "data/listings.json"), encoding="utf-8"))["listings"]]
+    except Exception:
+        _L = []
+    bh_areas.extend(_L)
+    live = [(a, n) for a, n, idx in bh_areas.status(_L) if n and idx]
+    areas = ", ".join(f'<a href="{bh_areas.url(a)}">{esc(a["name"])}</a> ({build_listings.plural(n, "home")})' for a, n in live)
+    gm = [s for s in pages if guide_region(*pages[s]) == "manchester" and topics.get(s, {}).get("cluster") not in HOST_CLUSTERS]
+    gm_sec = ""
+    if gm:
+        items = "".join(f'<li><a href="/guides/{s}">{esc(pages[s][0]["title"])}</a><span>{esc(topics.get(s, {}).get("angle") or pages[s][0]["meta_description"])}</span></li>' for s in gm)
+        jump.insert(0, '<li><a href="#manchester">Greater Manchester guides</a></li>')
+        gm_sec = f'<h2 id="manchester">Greater Manchester guides</h2><ul class="hub-list">{items}</ul>'
+    return ('<p>Local stay guides from Book Homes for Greater Manchester and Liverpool, written for families, groups, '
+            'hospital visitors, work crews and hosts. Each guide links to homes you can book direct with the host.</p>'
+            + (f'<p>Homes by area: {areas}.</p>' if areas else "")
+            + f'<h2 id="liverpool">Guides by topic</h2><p>Pick a topic:</p>'
+            f'<ul class="hub-jump">{"".join(jump)}</ul>' + gm_sec + "".join(secs))
 
 def quick_answer_html(meta, body_html):
     """Short 'Quick answer' box at the top of a guide: front-matter quick_answer, else the first paragraph."""
@@ -340,7 +355,7 @@ for slug, (meta, body) in pages.items():
     urls.append(canon)
 
 # Guides hub page, built from the same template
-hub_meta_desc = "Stay guides from Book Homes hosts, starting with Liverpool: hospital visits, Grand National, match days, events, contractor and group stays."
+hub_meta_desc = "Stay guides for Greater Manchester and Liverpool: hospital visits, family events, match days, contractor and group stays, and guides for hosts."
 hub = (TPL.replace("{{TITLE}}", "Stay Guides for Groups, Families and Work Trips | Book Homes")
           .replace("{{META_DESCRIPTION}}", hub_meta_desc).replace("{{CANONICAL}}", f"{DOMAIN}/guides")
           .replace("{{H1}}", "Stay guides for groups, families and work trips")
@@ -360,6 +375,8 @@ hub = (TPL.replace("{{TITLE}}", "Stay Guides for Groups, Families and Work Trips
                   {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{DOMAIN}/"},
                   {"@type": "ListItem", "position": 2, "name": "Guides", "item": f"{DOMAIN}/guides"}]}]}, ensure_ascii=False).replace("</", "<\\/")))
 hub = strip_empty_faq(hub)
+hub = regionalise(hub, "general", "", "")  # neutral "Guides" labels, not "Liverpool guides"
+hub = _mbar(hub, "Homes to book direct", "No booking fees", "/", "See homes")
 hub = re.sub(r'\s*<section class="related sec".*?</section>', "", hub, count=1, flags=re.S)  # the hub lists every guide by topic above
 os.makedirs(os.path.join(ROOT, "guides"), exist_ok=True)
 open(os.path.join(ROOT, "guides/index.html"), "w", encoding="utf-8").write(hub)
