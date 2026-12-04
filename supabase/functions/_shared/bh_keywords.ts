@@ -27,8 +27,12 @@ type Fetch = typeof fetch;
 // deno-lint-ignore no-explicit-any
 type J = any;
 
-function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
-  return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+// The timer is cleared when the call settles, so finished research does not keep the worker (or a test run) alive for
+// up to 60 seconds waiting on idle timers.
+export function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  let t: ReturnType<typeof setTimeout> | undefined;
+  const timer = new Promise<T>((_, rej) => { t = setTimeout(() => rej(new Error("timeout")), ms); });
+  return Promise.race([p, timer]).finally(() => clearTimeout(t));
 }
 async function getJson(fetcher: Fetch, url: string, init: RequestInit = {}): Promise<J> {
   const r = await fetcher(url, init);

@@ -225,3 +225,12 @@ console.log("block list ok");
   for (const v of Object.values(K.compareTotals({ views: 999 }, { views: 10 }))) if (v) assert(!/[–—]/.test(v.label));
 }
 console.log("compareTotals ok");
+
+// withTimeout clears its timer (the run used to hang for 60 s after the last assertion)
+{
+  const { withTimeout } = await import("../supabase/functions/_shared/bh_keywords.ts");
+  assert.equal(await withTimeout(Promise.resolve(7), 60000), 7);
+  await assert.rejects(withTimeout(new Promise(() => {}), 5), /timeout/);
+  await assert.rejects(withTimeout(Promise.reject(new Error("boom")), 60000), /boom/);
+}
+console.log("withTimeout ok");

@@ -443,6 +443,27 @@ async function publicPages(): Promise<Response> {
   return jsonRes({ pages: out, made_with_ai: MADE_WITH_AI_LINE }, 200, { "Cache-Control": "public, max-age=300" });
 }
 
+// Event staleness per page (same rule as public_pages): answers citing an ended event, and whether the page is out of search.
+async function eventState(pages: { id: unknown; order_id: unknown }[]): Promise<Map<number, { stale: number; total: number; noindex: boolean }>> {
+  const out = new Map<number, { stale: number; total: number; noindex: boolean }>();
+  if (!pages.length) return out;
+  const ids = pages.map((p) => Number(p.id)), orderIds = [...new Set(pages.map((p) => String(p.order_id)))];
+  const ends = new Map<string, Record<string, string>>();
+  for (const o of await sql`select id, facts from bookhomes.seo_orders where id = any(${orderIds})`) ends.set(String(o.id), eventEnds(o.facts as Fact[]));
+  if (![...ends.values()].some((e) => Object.keys(e).length)) return out;
+  const by = new Map<number, Row[]>();
+  for (const it of await sql`select page_id, fact_ids from bookhomes.seo_items where page_id = any(${ids}) and not removed order by page_id, position, id`) {
+    const k = Number(it.page_id); if (!by.has(k)) by.set(k, []); by.get(k)!.push(it);
+  }
+  const now = Date.now();
+  for (const p of pages) {
+    const its = by.get(Number(p.id)) ?? [];
+    const st = staleEventItems(its, ends.get(String(p.order_id)) ?? {}, now);
+    if (st.stale) out.set(Number(p.id), { stale: st.stale, total: its.length, noindex: st.noindex });
+  }
+  return out;
+}
+
 // ============================================================================= BookHomes Boost (29 Nov 2026, docs/ai/BOOST.md)
 // Host:  boost_status, boost_save, boost_research, boost_checkout, boost_confirm, boost_results, boost_airbnb
 // Public: boost_packages, track (cookie-free post events from /api/boost)
@@ -650,7 +671,7 @@ async function track(req: Request, b: Record<string, unknown>) {
 async function boostResults(req: Request, b: Record<string, unknown>) {
   const user = await getUser(req, false);
   const l = await boostListing(user, bigint(b.listing_id));
-  const posts = await sql`select p.id, p.title, p.topic_slug, p.status, p.published_at, p.keyword,
+  const posts = await sql`select p.id, p.order_id, p.title, p.topic_slug, p.status, p.published_at, p.keyword,
       count(e.*) filter (where e.event = 'view')::int as views, count(e.*) filter (where e.event = 'click')::int as clicks,
       count(e.*) filter (where e.event = 'enquiry')::int as enquiries, count(e.*) filter (where e.event = 'booking')::int as bookings
     from bookhomes.seo_pages p left join bookhomes.boost_events e on e.page_id = p.id and e.created_at > now() - interval '30 days'
@@ -671,11 +692,17 @@ async function boostResults(req: Request, b: Record<string, unknown>) {
     from bookhomes.boost_events where listing_id = ${l.id} and created_at > now() - interval '60 days' and created_at <= now() - interval '30 days'`)[0] ?? {};
   const t = (k: string) => posts.reduce((n: number, p: Row) => n + (p[k] || 0), 0);
   const totals = { views: t("views"), clicks: t("clicks"), enquiries: t("enquiries"), bookings: t("bookings") };
+  const ev = await eventState(posts.filter((p: Row) => p.status === "published"));
   return jsonRes({
     listing: { id: Number(l.id), title: l.title, slug: l.slug },
     totals: { posts_live: posts.filter((p: Row) => p.status === "published").length, ...totals },
     previous: prev, change: compareTotals(totals, prev),
-    days, sources, posts: posts.map((p: Row) => ({ ...p, id: Number(p.id), url: p.status === "published" && l.slug ? `/${l.slug}/guide/${p.topic_slug}` : null })),
+    days, sources, posts: posts.map(({ order_id: _o, ...p }: Row) => {
+      // Live posts about an event that has ended: answers citing it are hidden; a mostly-event post is out of search.
+      const e = ev.get(Number(p.id));
+      return { ...p, id: Number(p.id), url: p.status === "published" && l.slug ? `/${l.slug}/guide/${p.topic_slug}` : null,
+        ...(e?.stale ? { event_ended: e.stale, hidden_from_search: e.noindex || e.stale >= e.total } : {}) };
+    }),
     queries: [], queries_note: "Top search queries appear here once Google Search Console or Bing Webmaster Tools is connected.",
     note: "Counts come from our own cookie-free tracking on the posts (no personal data). Enquiries and bookings count when a guest came from a post in the same visit.",
   });

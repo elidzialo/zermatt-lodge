@@ -49,6 +49,8 @@ Settings save by themselves (`boost_save`, debounced). Checkout: Stripe Checkout
 Actions: `boost_packages` (public), `track` (public, via `/api/boost`), `boost_status`, `boost_save`,
 `boost_research` (cached 6 h, 10 a day), `boost_checkout`, `boost_confirm`, `boost_results`, `boost_airbnb` (5 a day).
 Admins with 2-step can read and edit any listing; only the owner can buy.
+`boost_results` posts carry `event_ended` (answers hidden because the event they cite has ended) and
+`hidden_from_search` (the post is noindex and out of the sitemap, same rule as `public_pages`) only when that happens.
 
 Orders are `bookhomes.seo_orders` rows with package `boost30` / `boost90` (`period_days` 30 / 90). Worker
 (`?action=work`, pg_cron every 2 min) per batch of 30: paid -> facts -> researching (keyword engine) -> planning
