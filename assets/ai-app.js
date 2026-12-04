@@ -114,7 +114,9 @@ function drawSettings(){
   var box = $("#settings"), dd = ME.data; if (!box) return;
   if (!dd){ show(box, false); return; }
   show(box, true);
-  box.innerHTML = '<h2 id="setH">Settings</h2><label class="tog"><input type="checkbox" id="useData"' + (dd.use_data ? " checked" : "") + '><span><b>Use my data to improve BookHomes AI</b><small>We use your listing details and results, with personal details (names, emails, phone numbers, addresses, guest and payment details) removed, to train and improve BookHomes AI. Switch this off at any time: we stop collecting and remove your data from our training set.' + (dd.use_data ? "" : " Off since " + d(dd.opt_out_at) + ".") + ' <a href="/privacy">Privacy policy</a></small></span></label>';
+  // design pass (AGENT 3, 4 Dec 2026): short on phones. A switch, one plain line, the full explainer behind "What we use".
+  box.innerHTML = '<h2 id="setH">Settings</h2><label class="tog sw"><span><b>Use my data to improve BookHomes AI</b><small>' + (dd.use_data ? "On. Personal details are always removed." : "Off since " + d(dd.opt_out_at) + ".") + '</small></span><input type="checkbox" role="switch" id="useData" aria-describedby="useDataMore"' + (dd.use_data ? " checked" : "") + "></label>" +
+    '<details class="ai-more"><summary>What we use</summary><p id="useDataMore">We use your listing details and results, with personal details (names, emails, phone numbers, addresses, guest and payment details) removed, to train and improve BookHomes AI. Switch this off at any time: we stop collecting and remove your data from our training set. <a href="/privacy">Privacy policy</a></p></details>';
 }
 
 /* ---------------- dashboard: pick a listing, Boost ---------------- */

@@ -179,6 +179,18 @@ var CSS = "#boostToday{margin:0 0 18px}" +
   ".bb-src2 .bb-bar{height:8px;margin:6px 0 2px}.bb-src2 li:first-child .bb-bar i{background:var(--brand,#1f4d3a)}.bb-src2 li .bb-bar i{background:#7fa894}.bb-src2 .pc{font-size:11.5px;color:var(--muted,#6a6a6a)}" +
   "@media(min-width:601px){.bb-pls li.soon{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px}.bb-pls li.soon>.tt{grid-column:1;grid-row:1}.bb-pls li.soon>.ac{grid-column:2;grid-row:1;margin-top:0;justify-content:flex-end}.bb-pls li.soon>.bb-pvw{grid-column:1/-1}}" +
   "@media(max-width:600px){.bb-m{padding:0}.bb-box{border-radius:0;min-height:100vh}.bb-ft{border-radius:0}.bb-tiles{grid-template-columns:1fr 1fr}.bb-posts .hm{display:none}.bb-tiles2{grid-template-columns:1fr 1fr}.bb-src>div{grid-template-columns:96px 1fr 32px}}";
+/* design pass (AGENT 3, 4 Dec 2026): sheet header on every screen. Listing chooser as a calm card with a house tile and chevron,
+   tabs as a segmented control (equal width, 44px), header and tabs share one left edge (no edge-to-edge underline). */
+CSS += ".bb-hd{padding:18px 20px 14px;border-bottom:1px solid var(--line-2,#ebebeb)}.bb-hd h2{font-size:20px;letter-spacing:-.01em;margin:4px 0 12px}" +
+  ".bb-pick{margin:0 0 12px;position:relative}.bb-pick select{-webkit-appearance:none;appearance:none;flex:1 1 100%;min-height:56px;padding:8px 44px 8px 60px;border:1px solid #e1e4e2;border-radius:14px;background-color:#f7f8f7;font-weight:600;font-size:15.5px;color:var(--ink,#222);cursor:pointer;text-overflow:ellipsis;" +
+  "background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23e9f1ec'/%3E%3Cg fill='none' stroke='%231f4d3a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 17.5l8-6.2 8 6.2'/%3E%3Cpath d='M12 16.5v9h12v-9'/%3E%3Cpath d='M16.5 25.5v-5h3v5'/%3E%3C/g%3E%3C/svg%3E\"),url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 8l4 4 4-4' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\");" +
+  "background-repeat:no-repeat,no-repeat;background-position:10px center,right 14px center;background-size:36px 36px,18px 18px;transition:border-color .15s,background-color .15s}" +
+  ".bb-pick select:hover{border-color:#b9c4be;background-color:#fff}.bb-pick select:focus-visible{outline:2px solid var(--brand,#1f4d3a);outline-offset:2px}" +
+  ".bb-tabs{margin:0;padding:4px;gap:4px;border:0;background:#f1f3f2;border-radius:14px;overflow:visible}" +
+  ".bb-tabs button{flex:1 1 0;min-height:44px;padding:0 8px;border:0;border-radius:10px;font-size:14.5px;color:#4a5550;transition:background .15s,color .15s,box-shadow .15s}" +
+  ".bb-tabs button:hover{color:var(--ink,#222)}.bb-tabs button[aria-selected=true]{background:#fff;color:var(--brand,#1f4d3a);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.04)}" +
+  ".bb-bd{padding-top:20px}.bb-pls .tt a{display:inline-block;padding:12px 0;margin:-12px 0}" +
+  "@media(max-width:600px){.bb-hd{padding:14px 16px 12px}.bb-hd h2{font-size:18px;margin:6px 0 10px}.bb-bd{padding:18px 16px}.bb-ft{padding:12px 16px calc(12px + env(safe-area-inset-bottom))}.bb-tabs button{flex:1 1 auto;font-size:14px;padding:0 6px}}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
 var STATUS = {

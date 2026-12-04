@@ -127,3 +127,14 @@ Weakest three were all on /ai/app before the Boost sheet opens (ai-app.js render
 
 `ai-app.js?v=4`, `ai-app.css?v=4`.
 Next: the Settings data card is long on phones (could fold the explainer behind "What we use"); the /ai/app list does not refresh after the Boost sheet closes (status may lag until reload; engineering).
+
+## 2026-12-04 (eleventh run, about 14:00 UTC)
+
+Rebuilt the stubbed harness (example data only, no network) and shot every Boost screen (picker, no listings, error, loading, Tool, keywords loading, More options, Prompt, Results, low results, waiting, review, paused, checkout return, not live) and all six /ai pages at 390 and 1440. No sideways scroll, no JS errors before or after (the 500 on the error screen is the stub).
+
+Weakest three, now improved (CSS, one render function, one band argument; no logic, API, price or Stripe changes):
+- Sheet header (on every Boost screen): a bare native select and thin underlined tabs that ran edge to edge. Now the listing chooser is a calm card with a house tile and chevron (still a real select for keyboard and screen readers), and the tabs are a segmented control (44px, white selected segment in brand green), sharing the content's left edge. Tighter 16px gutters on phones, safe-area padding under the footer button. Queued post titles in "Going live soon" grew to a 44px tap area (were 19px).
+- /ai/app Settings: a long grey paragraph under a checkbox. Now a switch row ("On. Personal details are always removed." or "Off since ...") with the full explainer, unchanged word for word, folded behind "What we use" (role=switch, aria-describedby). The clipped "host@exa..." next to the logo is hidden on phones.
+- /ai/pricing closing band offered "Pricing" while on the pricing page. Second button is now "How it works" (/ai); `band()` in bh_ai.py takes the second link as an argument.
+
+Next: Tool tab is in good shape; Results could mark the day the Boost started on the chart.

@@ -153,3 +153,14 @@ label.f small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
 @keyframes aisk{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.ai-sk i{animation:none}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* design pass (AGENT 3, 4 Dec 2026): Settings as a switch row with the explainer folded; no clipped email next to the logo on phones */
+.tog.sw{justify-content:space-between;align-items:center;gap:16px;min-height:44px}
+.tog.sw input{-webkit-appearance:none;appearance:none;position:relative;flex:0 0 50px;width:50px;height:30px;margin:0;border-radius:999px;background:#cfd5d2;cursor:pointer;transition:background .15s}
+.tog.sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.tog.sw input:checked{background:#1f4d3a}.tog.sw input:checked::after{transform:translateX(20px)}
+.tog.sw input:focus-visible{outline:2px solid #1f4d3a;outline-offset:3px}.tog.sw input:disabled{opacity:.6}
+.ai-more{margin:4px 0 0;padding:0;border:0}.ai-more[open] p{margin-top:2px}.ai-more>summary:after,.ai-more[open]>summary:after{content:""}.ai-more summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:600;color:#1f4d3a;cursor:pointer;list-style:none}
+.ai-more summary::-webkit-details-marker{display:none}.ai-more summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 0 0 2px;transition:transform .15s}
+.ai-more[open] summary::after{transform:rotate(-135deg);margin-top:3px}.ai-more p{margin:0;font-size:13.5px;line-height:1.5;color:#555}
+@media(prefers-reduced-motion:reduce){.tog.sw input,.tog.sw input::after{transition:none}}
+@media(max-width:480px){.ai-who{display:none}}

@@ -111,9 +111,9 @@ def ctas(second=("See pricing", "/ai/pricing")):
     return f'<div class="ai-ctas"><a class="btn" href="{APP}">Boost your listing</a>{s}</div>'
 
 
-def band(h="List your home, then boost it", p="BookHomes AI writes guide and Q&A posts about your home and its area, published on bookhomes.co.uk and linking to your listing."):
+def band(h="List your home, then boost it", p="BookHomes AI writes guide and Q&A posts about your home and its area, published on bookhomes.co.uk and linking to your listing.", second=("Pricing", "/ai/pricing")):
     return (f'<section class="ai-sec"><div class="ai-w"><div class="ai-band"><h2>{esc(h)}</h2><p>{esc(p)}</p>'
-            f'{ctas(("Pricing", "/ai/pricing"))}</div></div></section>')
+            f'{ctas(second)}</div></div></section>')
 
 
 def page(path, title, desc, body, graph):
@@ -299,7 +299,7 @@ def ai_pricing():
 {pricing_cards()}
 <p class="ai-small" style="margin-top:6px">We use listing details and results, with personal details removed, to improve BookHomes AI. You can switch this off in Settings at any time. <a href="/privacy">Privacy policy</a>.</p></div></section>
 <section class="ai-sec alt"><div class="ai-w"><h2>Questions</h2>{faq_html(FAQ_PRICE)}</div></section>
-{band("Boost your listing", "Pick a listing, choose a Boost, done.")}"""
+{band("Boost your listing", "Pick a listing, choose a Boost, done.", ("How it works", "/ai"))}"""
     graph = [webpage(path, "BookHomes AI Boost pricing", desc), app_schema(), crumbs_schema(("Pricing", path)), faq_schema(FAQ_PRICE)]
     return page(path, f"BookHomes AI Boost Pricing | {gbp(P30['price_pence'])} for 30 Posts", desc, body, graph)
 
