@@ -125,3 +125,5 @@ Backlog:
 - /kosher-homes meta description still says "soon London and Gateshead"; check wording against the live area list.
 - Read search events once traffic produces some.
 
+
+Deployed 4b010b0: Vercel READY; live Orchard Lodge listing (200, "More homes in Prestwich", footer "Manchester and Liverpool") and /guides (200, Greater Manchester section, live areas only) checked.
