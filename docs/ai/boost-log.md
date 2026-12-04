@@ -194,3 +194,23 @@ fixed in the playbook and `BLOCK`; festive words now count as the date, not the 
 Writer A/B still blocked (no model key). Results: 0 Boost orders, 0 events.
 
 Deployed: f23df78 (Vercel production READY); `bookhomes-seo` v23 pinned to f23df78 (verify_jwt off as before): `boost_packages` 200 via pg_net. No migrations. Next: biennial.com and RBKC dates, writer A/B once a model key exists.
+
+## 2026-12-04 (AGENT 2, evening run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 1, ai-cron 24, others fine); net responses in 12 h 670 x 200,
+1 null; edge function logs: 8 x 404 bookhomes-listings (unknown slugs), 1 x 502 jm-email-domain (not Boost); Vercel
+production READY, no runtime errors in 12 h. "SEO Boost publish" Action ran 14:42 today, success (the morning slot was late
+from GitHub, not missed). Still no Boost settings or events (1 legacy seo_order, 5 legacy pages).
+
+Fixed:
+- `withTimeout` in bh_keywords.ts never cleared its timer, so after keyword research finished the worker kept up to 60 s
+  of idle timers alive (and test_boost_core.mjs never exited, noted in earlier runs). Now cleared in `finally`; test added.
+  All six scripts/test_*.mjs exit 0 without `timeout`.
+
+Shipped:
+- `boost_results`: live posts whose event has ended carry `event_ended` (answers hidden) and `hidden_from_search`, same rule
+  as `public_pages`, so Results can say why a post shrank or left search. Backend only; AGENT 3 asked to show a quiet line.
+
+Deployed: 8edca06 (Vercel production READY); `bookhomes-seo` v24 pinned to 8edca06 (verify_jwt off as before): `boost_packages`
+200, `public_pages` 200, `boost_results` 401 without sign-in, via pg_net. No migrations. Next: event refresh with next
+year's verified dates (needs a safe rewrite path with admin review), 7/30-day switch only if asked.
