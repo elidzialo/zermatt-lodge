@@ -204,3 +204,16 @@ console.log("boat race event tests passed");
   assert(!P.eventsFor("liverpool", new Date("2027-06-01")).some((e) => e.id === "liverpool-biennial-2027"));
   console.log("run 11 cluster, safety and event tests passed");
 }
+
+// 5 Dec run 12 guards: fixtures need two clubs, home features beat place words, parking a car is parking
+assert.equal(P.intentCluster("man city v arsenal weekend need somewhere to stay"), "events");
+assert.equal(P.intentCluster("is shoreditch or camden better to stay in for a first visit"), "area_choice");
+assert.equal(P.intentCluster("shoreditch vs camden for a first visit"), "area_choice");
+assert.equal(P.intentCluster("2 bed apartment with a balcony gateshead quayside"), "the_home");
+assert.equal(P.intentCluster("things to do near the quayside gateshead"), "things_to_do");
+assert.equal(P.intentCluster("is there anywhere to park a car overnight in central london"), "parking_arrival");
+assert.equal(P.intentCluster("gift voucher for a weekend away in london"), "the_home");
+assert.equal(P.isBlocked("which roads in stamford hill do the chassidim live on"), true);
+assert.equal(P.isBlocked("bookhomes complaints email"), true);
+assert.equal(P.isBlocked("chassidic friendly apartment with kosher kitchen"), false);
+console.log("run 12 guards ok");

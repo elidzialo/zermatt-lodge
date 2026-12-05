@@ -100,3 +100,6 @@ towards the site-wide rate with 300 views of pseudo-traffic (so a few lucky clic
 real views get no change, and the result is a score change of -5 to +6 points. It only reorders real candidates; it never
 adds keywords and never overrides relevance or the blocks. The research result shows it as the source "What worked in Boost
 Results". AGENT 1 also records the per-need rates in docs/ai/scoreboard.md each run.
+Since 5 Dec 2026 views from Google AI answers in the UK (`googsrc=ai-uk` with a Google Referer) count in the `ai` source, so
+once posts are live we can see which guest needs earn AI answer clicks, not only classic Google clicks. Search Console's new
+"Generative AI features" query groups (research-log #84) are read by hand as a seasonality hint when bookhomes.co.uk gets them.

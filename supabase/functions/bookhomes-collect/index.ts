@@ -75,6 +75,9 @@ const SOURCES: [RegExp, string, string][] = [
   [/(^|\.)(mail\.google\.com|outlook\.live\.com|outlook\.office\.com|mail\.yahoo\.com)$/, "Email", "email"],
 ];
 function classify(ref: string | null, us: string | null, um: string | null): [string, string] {
+  // bh-track.js sets utm_source "google-ai-uk" only for a click from a Google host carrying googsrc=ai-uk
+  // (AI Overviews, AI Mode, Discover AI features; UK users only; Search Central, 1 Dec 2026)
+  if (us === "google-ai-uk" && ref && /(^|\.)google\.[a-z.]+$/.test(ref)) return ["Google AI", "ai"];
   if (ref) for (const [re, name, type] of SOURCES) if (re.test(ref)) return [name, type];
   if (us) {
     const u = us.toLowerCase();

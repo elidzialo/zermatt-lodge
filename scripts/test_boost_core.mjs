@@ -127,6 +127,7 @@ assert(r1.keywords.some((k) => /park near anfield/.test(k.q)));
   assert.equal(R("bing.com"), "bing"); assert.equal(R("duckduckgo.com"), "bing"); assert.equal(R("uk.search.yahoo.com"), "bing");
   assert.equal(R("bookhomes.co.uk"), "bookhomes"); assert.equal(R("notbookhomes.co.uk"), "other"); assert.equal(R("https://x.com/a"), "social");
   assert.equal(R("googleadservices-fake.example"), "other");
+  assert.equal(R("google-ai-uk"), "ai"); assert.equal(R("GOOGLE-AI-UK"), "ai"); // googsrc=ai-uk from a Google host (bh-track.js)
 }
 // monthly summary: due every 30 days from drip start, within the period, never for cancelled/refunded
 {
@@ -202,8 +203,8 @@ console.log("cost controls ok");
 // BLOCK: in step with the playbook's block list (contractor "job" stays allowed, job searches and community-safety queries blocked).
 {
   const { isBlocked } = await import("../supabase/functions/_shared/bh_boost_playbook.ts");
-  const allow = ["digs for our lads on the trafford park job", "contractor accommodation near a job in salford", "jobs on the site at media city digs", "house for a work job in manchester"];
-  const block = ["jobs in manchester", "job vacancies liverpool", "job centre salford", "vacancies near me", "customer services number", "where do jewish families live in manchester", "jewish area prestwich", "synagogue near me", "which streets have the most orthodox families in salford", "area with lots of jewish families near the house", "cheap hotels liverpool", "stamford hill where are most of the frum families living", "lots of the hasidic families live near here"];
+  const allow = ["digs for our lads on the trafford park job", "contractor accommodation near a job in salford", "jobs on the site at media city digs", "house for a work job in manchester", "kosher kitchen self catering prestwich for pesach", "glatt kosher shops near stamford hill holiday apartment", "shabbos friendly apartment golders green with a hot plate"];
+  const block = ["jobs in manchester", "job vacancies liverpool", "job centre salford", "vacancies near me", "customer services number", "where do jewish families live in manchester", "jewish area prestwich", "synagogue near me", "which streets have the most orthodox families in salford", "area with lots of jewish families near the house", "cheap hotels liverpool", "stamford hill where are most of the frum families living", "lots of the hasidic families live near here", "which roads in stamford hill do the chassidim live on", "where do most charedim live in salford", "bookhomes complaints email"];
   for (const q of allow) assert.equal(K.BLOCK.test(q), false, "allowed: " + q);
   for (const q of block) assert.equal(K.BLOCK.test(q), true, "blocked: " + q);
   // Same verdict as the playbook on everything above, except "cheap hotels" (core-only junk filter).

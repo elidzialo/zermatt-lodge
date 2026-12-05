@@ -3,6 +3,33 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 5 Dec 2026 (run 12, Saturday early)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 82 | Google Search Central, Identify Google Search traffic in your web analytics or server logs, https://developers.google.com/search/docs/monitor-debug/identify-google-search-traffic (updated 1 Dec 2026) | "When users in the United Kingdom click a link in Search generative AI features (such as AI Overviews, AI Mode, and generative AI features in Discover), Google adds this parameter": `googsrc=ai-uk`, in the query string, organic links only, UK only. "The parameter doesn't affect how Google crawls, indexes, or ranks your pages." Keep analytics and redirects from dropping it. | This is the first first-party way to see Google AI answer clicks on our UK posts. `bh-track.js` now sends source `google-ai-uk` (Boost counts and site pageviews) when the URL has `googsrc=ai-uk` AND the Referer is a Google host; `refSource` buckets it as `ai`, `bookhomes-collect` as "Google AI". Our pages already carry a canonical without the query, and Vercel passes query strings through its redirects (recheck if `vercel.json` redirects change). |
+| 83 | Search Engine Journal, Google's UK AI click tag is already showing up in shared links, https://www.searchenginejournal.com/google-uk-ai-click-tag-shared-links/600178/ (4 Dec 2026) | Tagged URLs are being reshared on X, so the tag alone can be a social visit. One consultant reports the tag splitting CDN caches. One value covers AI Overviews, AI Mode and Discover. | Why we require a Google Referer as well as the tag (a tagged link from t.co counts as social). We do not split AI Overviews from AI Mode in Results: the tag cannot. |
+| 84 | Google Search Central blog, Deeper insights into your Search generative AI and property group performance in Search Console, https://developers.google.com/search/blog/2026/12/search-generative-ai-insights (1 Dec 2026) | AI Overviews/AI Mode performance reports now show clicks and CTR; Insights adds a "Generative AI features" card with query groups (top, trending up and down) with impression share in ranges, no single queries; rolling out gradually. | Once bookhomes.co.uk gets the card, read the trending query groups each run as a keyword source for seasonality (by hand, no API yet). Never show hosts impression share as a ranking. |
+| 85 | Google Search Central blog, How to be heard within the AI search conversation, https://developers.google.com/search/blog/2026/12/the-ai-search-conversation (1 Dec 2026, Danny Sullivan; body read as a summary) | AI Overviews and AI Mode use core Search ranking and quality systems; "the SEO guidance we've given over the years remains valid". Unique first-hand content; images and video with text (one in five AI Mode searches use voice, images or documents); Favorites button and Search profile for direct audiences. | Confirms the writer rules (first-hand host facts first, no commodity text). Voice and long spoken questions are already in the eval sets (h359 to h398). Backlog for AGENT 2/3: real listing photos with descriptive alt text on every Boost post (no stock images). Favorites button: only if Google offers it for our site type; not a Boost promise. |
+| 86 | Google Search documentation updates, https://developers.google.com/search/updates (entries 18 Nov to 4 Dec 2026) | AI features page folded into the AI optimization guide (2 Dec); aggregator and supplier units documented in AI Mode (4 Dec); back button hijacking spam FAQ (23 Nov); generative AI controls and attribution docs (24 Nov). | No change to Boost. Keep never touching browser history on posts (back button hijacking is spam). Update links from the old AI features page to the AI optimization guide when docs are next edited. |
+| 87 | Get Glued, December 2026 core update, https://www.getglued.co/updates/google-december-2026-core-update (26 Nov 2026) | Preannounced 24 Nov for "December 2026", not started as of that page. No newer source found saying it started. | Still waiting; when it starts, ignore Results traffic moves until Google marks it complete. |
+| 88 | Liverpool Biennial press release (PDF on biennial.com, 24 Feb 2026), https://www.biennial.com/wp-content/uploads/2026/02/Co-Curators-and-dates-announced-for-Liverpool-Biennial-2027.pdf; e-flux announcement by Liverpool Biennial (10 Nov 2026); Culture Liverpool (5 Mar 2026) | Organiser's February release and Culture Liverpool: 5 June to 12 September 2027. Organiser's November announcement: 5 June to 19 September, previews 3 and 4 June. | Still `check`: both dates come from the organiser and the later one may be a change. Recheck biennial.com in January. |
+| 89 | Visit London 2027 carnival page and RBKC (read again 5 Dec) | Same as #79; RBKC has no 2027 dates. | Notting Hill Carnival 2027 stays `check`. |
+| 90 | LTA, What is the schedule for Wimbledon 2027, https://www.lta.org.uk/fan-zone/wimbledon-championships/news/what-is-the-schedule-for-wimbledon-2027 (search result only) | Page exists; not read. | Wimbledon 2027 not added until wimbledon.com dates are read. |
+
+Searches this run: 9 (December core update, Search Central blog December 2026, googsrc parameter, Liverpool Biennial 2027,
+Notting Hill Carnival 2027, Wimbledon 2027, UK staycation trends 2027, ChatGPT shopping and travel, plus follow-up reads).
+Nothing new from OpenAI on travel since #78 (search returned only 2025 shopping pages). Google Trends still not readable here.
+
+Eval this run: fresh held-out set h399 to h438 (occasion and gift stays, university visits, January and February half term
+planning, review-style questions, all 8 areas): 80.0% before tuning (8 misses incl. 2 safety misses: "which roads in stamford
+hill do the chassidim live on" and "bookhomes complaints email" were not blocked; 1 label error, h421 graduation, relabelled to
+events under the h159 rule, so 82.5% on the corrected labels). 100% after. Fixes: block list takes the plural group nouns
+(chassidim, charedim, haredim and spellings) and "do the X live", "complaints" (plural) in the playbook and in `BLOCK`;
+fixtures written as two clubs around "v"/"vs" are events (both sides must be clubs, so "shoreditch vs camden" stays area
+choice); home features and gift stays beat place words (balcony, hot tub, "2 bed apartment", gift voucher, weekend away);
+"park a car" and "anywhere to park" are parking. Guard tests in both test files.
+
 ## 4 Dec 2026 (run 11, Friday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
@@ -247,3 +274,4 @@ summer), not volumes.
 - "Changing the page date makes AI answers see it as fresh." Google says not to change a page's date unless the content changed substantially (#58).
 - "Boost puts your home in ChatGPT's event search." Live event search (Nov 2026) is US only and lists tickets from Ticketmaster and JamBase, not stays (#78).
 - "Claim your business in ChatGPT to get recommended." Business Hub (beta, Nov 2026) shows mentions and clicks; nothing published says it changes which sites ChatGPT cites (#52).
+- "Add googsrc=ai-uk to your links or keep it in canonicals to look like AI traffic or rank in AI answers." Google adds it to its own clicks and says it does not affect crawling, indexing or ranking (#82). We only read it.

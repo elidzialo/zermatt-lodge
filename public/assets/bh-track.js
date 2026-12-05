@@ -52,6 +52,13 @@
   var stay = window.STAY || {};
   var slug = stay.slug || loc.pathname.replace(/^\//, "") || "home";
 
+  function googleAi() {
+    try {
+      if (new URLSearchParams(loc.search).get("googsrc") !== "ai-uk") return false;
+      var h = document.referrer ? new URL(document.referrer).hostname : "";
+      return /(^|\.)google\.[a-z.]+$/.test(h);
+    } catch (x) { return false; }
+  }
   function track(name, data) {
     try { window.va("event", { name: name, data: data || {} }); } catch (e) {}
     send({ e: name, p: loc.pathname, l: (data && data.listing) || null, d: data || null });
@@ -70,6 +77,9 @@
     } catch (e) { ref = ""; }
     var u = q.get("utm_source") || q.get("utm_medium") || q.get("utm_campaign")
       ? { s: q.get("utm_source"), m: q.get("utm_medium"), c: q.get("utm_campaign") } : null;
+    // Google adds googsrc=ai-uk to clicks from AI Overviews, AI Mode and Discover AI features for UK users (Search Central,
+    // 1 Dec 2026). Shared links keep the tag, so it only counts when the visit came from a Google host.
+    if (!u && googleAi()) u = { s: "google-ai-uk", m: "googsrc", c: null };
     send({ e: "pageview", id: pv, p: loc.pathname, r: ref || null, u: u, sw: screen.width || window.innerWidth, lg: nav.language, lt: lt });
     if (window.STAY) track("listing_view", { listing: slug });
   }
@@ -123,6 +133,7 @@
     // Referrer host only; AI assistants often send no Referer but add utm_source (chatgpt.com, perplexity, copilot).
     var r = ""; try { r = document.referrer ? new URL(document.referrer).hostname : ""; } catch (x) {}
     if (!r) try { r = (new URLSearchParams(loc.search).get("utm_source") || "").slice(0, 60); } catch (x) {}
+    if (googleAi()) r = "google-ai-uk";
     var body = JSON.stringify({ e: e, p: +p, r: r });
     try { if (!(nav.sendBeacon && nav.sendBeacon(BOOST, body))) fetch(BOOST, { method: "POST", body: body, keepalive: true, credentials: "omit" }); } catch (x) {}
   }

@@ -83,7 +83,9 @@ Cookie-free, no personal data: no IP, no visitor id. Post pages have `main[data-
 `view`, `click` (link to the listing), then `enquiry` (reserve click or viewing request) or `booking` (booked page)
 in the same tab within 2 hours, using only the post id in sessionStorage. Honours Do Not Track / GPC. Referrer is
 reduced to google / bing / ai / social / bookhomes / other / direct (`refSource` in bh_boost_core.ts, whole host labels:
-gemini.google.com is ai, microsoft.com is not t.co).
+gemini.google.com is ai, microsoft.com is not t.co). A click from Google that carries `googsrc=ai-uk` (Google adds it for UK
+users clicking from AI Overviews, AI Mode and Discover AI features, since 1 Dec 2026) is sent as `google-ai-uk` and counted as
+ai; the tag alone, without a Google Referer, is ignored because tagged links get reshared (research-log #82, #83).
 
 ## Monthly summary email (`boostSummaries` in the worker)
 
