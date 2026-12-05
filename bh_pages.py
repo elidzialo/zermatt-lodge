@@ -232,7 +232,7 @@ def how_we_rank():
 <h2>Questions</h2>
 <p>If you have a question about how homes are ranked,{contact}.</p>"""
     return text_page("/how-we-rank", "How We Rank Homes | Book Homes",
-                     "How Book Homes orders homes in search results: our own homes first (labelled Featured), new homes, then a score from bookings, reviews, listing quality, price and more.",
+                     "How Book Homes orders search results: our own homes first (labelled Featured), new homes, then a score from bookings, reviews, listing quality, price and more.",
                      body)
 
 

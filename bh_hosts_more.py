@@ -173,7 +173,7 @@ add("vrbo-hosts", "Vrbo hosts",
 
 add("multi-platform-hosts", "Hosts on several sites",
     title="List on Several Sites? Add Book Homes by iCal | Book Homes",
-    desc="Already on Airbnb, Booking.com and Vrbo, or using Guesty, Hostaway, Lodgify or Smoobu? Add Book Homes as one more channel by iCal. What syncs, and what does not.",
+    desc="On Airbnb, Booking.com or Vrbo, or using Guesty, Hostaway, Lodgify or Smoobu? Add Book Homes as one more channel by iCal. What syncs and what does not.",
     h1="On several sites already? Add Book Homes as one more channel",
     lead="If you list on Airbnb, Booking.com, Vrbo or your own site, or run everything through a channel manager, Book Homes plugs in with calendar links (iCal). Your other listings stay where they are.",
     sections=[
@@ -312,7 +312,7 @@ add("property-managers", "Property managers",
 
 add("serviced-accommodation", "Serviced accommodation",
     title="Serviced Accommodation Operators: Add Book Homes | Book Homes",
-    desc="Run serviced accommodation? Add your units to Book Homes as an extra channel for work, relocation and family stays. Weekly and monthly discounts, company receipts.",
+    desc="Run serviced accommodation? Add your units to Book Homes as an extra channel for work, relocation and family stays, with weekly discounts and company receipts.",
     h1="Serviced accommodation operators: add Book Homes as a channel",
     lead="Book Homes guests include contractors, relocation and work teams, and families who want a whole flat or house. Add your serviced units alongside your other channels and keep every calendar in step.",
     sections=[

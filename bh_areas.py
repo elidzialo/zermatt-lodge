@@ -174,10 +174,18 @@ def area_served():
 def chips_html(listings, heading="Explore by area", kosher_only=False, host=False):
     """Area cards: areas with live homes first, then the ones taking hosts."""
     rows = [(a, n) for a, n, _ in status(listings) if not kosher_only or a.get("kosher_focus")]
+    if kosher_only:
+        # count only homes with a host-declared kosher kitchen, Shabbat set-up or nearby shul (optimiser, 5 Dec 2026):
+        # "Prestwich 25 homes" under a kosher heading read as 25 kosher-friendly homes
+        kl = [l for l in listings if set(B.listing_tags(l)) & set(B.KOSHER_TAGS)]
+        rows = [(a, len(listings_in(a, kl))) for a, _ in rows]
     rows.sort(key=lambda x: (x[1] == 0, x[0].get("priority") or 99))
     items = []
     for a, n in rows:
-        badge = f'<span class="ac-n">{B.plural(n, "home")}</span>' if n else '<span class="ac-n soon">Now taking hosts</span>'
+        if kosher_only:
+            badge = (f'<span class="ac-n">{n} kosher-friendly</span>' if n else '<span class="ac-n soon">Taking kosher hosts</span>')
+        else:
+            badge = f'<span class="ac-n">{B.plural(n, "home")}</span>' if n else '<span class="ac-n soon">Now taking hosts</span>'
         sub = a["name"] if not a.get("parent") else f'{a["name"]}, {BY_SLUG[a["parent"]]["name"]}'
         href = host_href(a) if host else url(a)
         items.append(f'<li><a class="acard" href="{href}">{icon("pin")}<span><b>{B.esc(sub)}</b>{badge}</span></a></li>')

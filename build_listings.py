@@ -956,13 +956,26 @@ KOSHER_FAQ = [
 ]
 
 
+def kosher_desc(listings):
+    """Meta description for /kosher-homes naming only towns that have a live kosher-friendly home (optimiser, 5 Dec 2026)."""
+    towns = []
+    for l in listings:
+        if set(listing_tags(l)) & set(KOSHER_TAGS):
+            t = (l.get("city") or "").strip()
+            if t and t not in towns:
+                towns.append(t)
+    where = (" in " + (", ".join(towns[:-1]) + " and " + towns[-1] if len(towns) > 1 else towns[0])) if towns else " in the UK"
+    return no_dashes(f"Kosher-friendly homes{where}: kosher kitchen, Shabbat set-up or a shul nearby, as declared by the host. "
+                     "Not a certification. No booking fees.")
+
+
 def kosher_page(listings, guides):
     import bh_areas
     intro = ('<p class="lead-p">Whole homes with kosher kitchens, Shabbat set-ups and a shul in walking distance. Every detail is declared by the host '
              'and shown on the listing, so you can check before you book. Not a certification. No booking fees.</p>')
     return home_page(listings, guides, path="/kosher-homes", preset=list(KOSHER_TAGS),
                      title="Kosher-Friendly Holiday Homes in the UK | Book Homes",
-                     desc="Kosher-friendly homes in Manchester, Prestwich and Liverpool, soon London and Gateshead: host-declared kosher kitchen, Shabbat friendly. No booking fees.",
+                     desc=kosher_desc(listings),
                      h1="Kosher and Shabbat-friendly homes", intro=intro, faq=KOSHER_FAQ,
                      areas=bh_areas.chips_html(listings, "Kosher-friendly homes by area", kosher_only=True))
 POLICY = {
@@ -1234,7 +1247,7 @@ def things_html(l, ex):
     return f'<section class="lp-sec" aria-labelledby="knowH"><h2 id="knowH">Things to know</h2><div class="know">{body}</div></section>'
 
 
-NEARBY = {}  # slug -> (heading, hub url or "", hub count, [listings]); build() fills it
+NEARBY_HOMES = {}  # slug -> (heading, hub url or "", hub count, [listings]); build() fills it
 
 
 def nearby_homes(listings):
@@ -1267,7 +1280,7 @@ def nearby_homes(listings):
 
 
 def nearby_html(l):
-    n = NEARBY.get(l.get("slug"))
+    n = NEARBY_HOMES.get(l.get("slug"))
     if not n:
         return ""
     head, hub, total, name, pick = n
@@ -1501,19 +1514,45 @@ def listing_meta_desc(l, n=158):
     return lead + tail if len(lead + tail) <= n else lead
 
 
-def listing_seo_title(l, limit=70):
-    """<title> for a listing page: the fullest version that fits about 70 characters (Google cuts longer ones)."""
+def listing_seo_title(l, limit=62):
+    """<title> for a listing page: the fullest version that fits about 62 characters (Google cuts longer ones, about 600px)."""
     name = " ".join((l.get("title") or "Home").split())
     where = area_name(l) or l.get("city") or ""
     kind = f'{l["bedrooms"]}-bedroom {(l.get("property_type") or "home").lower()}' if l.get("bedrooms") else (l.get("property_type") or "home").lower()
     sleeps = f'sleeps {l["max_guests"]}' if l.get("max_guests") else ""
     place = "" if not where or where.lower() in name.lower() else f", {where}"
     end = " | Book Homes"
-    for t in (f"{name}{place}: {kind}, {sleeps}", f"{name}: {kind}, {sleeps}", f"{name}{place}", name):
+    if name[:1].islower():
+        name = name[:1].upper() + name[1:]  # display only: "single room..." reads as "Single room..." in search results
+    for t in (f"{name}{place}: {kind}, {sleeps}", f"{name}: {kind}, {sleeps}", f"{name}{place}: {kind}", f"{name}{place}", name):
         t = t.rstrip(", :")
         if len(t + end) <= limit:
             return t + end
-    return cut_words(name, limit - len(end)) + end
+    short = title_head(name, limit - len(end))
+    for t in (f"{short}{place}: {kind}", f"{short}{place}", short):
+        t = t.rstrip(", :")
+        if len(t + end) <= limit:
+            return t + end
+    return short + end
+
+
+def title_head(name, n):
+    """Shorten a host title for a <title> tag without an ellipsis: keep the part before a separator
+    (" - ", " | ", " / ", ", ") when it fits, else cut at a word and drop a dangling joining word."""
+    if len(name) <= n:
+        return name
+    best = ""
+    for m in re.finditer(r" [-|/+] |, | & ", name):
+        head = name[:m.start()].strip()
+        if len(head) <= n and len(head) >= 12:
+            best = head
+    if best:
+        return best
+    t = name[:n].rsplit(" ", 1)[0]
+    words = t.split()
+    while words and words[-1].lower().strip(",;:.") in ("with", "and", "&", "+", "-", "|", "/", "in", "of", "for", "the", "a", "near", "to", "from"):
+        words.pop()
+    return " ".join(words).rstrip(",;:.-+ ") or name[:n]
 
 
 def listing_page(l, reviews, guides, ex):
@@ -1700,7 +1739,7 @@ def build():
     import bh_areas
     bh_areas.extend(all_listings)  # a hub for every town (and city centre) with homes, even if it isn't a focus area yet
     live = [a["name"] for a, n, _ in bh_areas.status(listings) if n][:4]
-    global LIVE_PLACES, NEARBY
+    global LIVE_PLACES, NEARBY_HOMES
     LIVE_PLACES = bh_areas.join(bh_areas.live_names(listings)) or LIVE_PLACES
     soon = bh_areas.taking_names(listings)
     home_desc = cut_words(f"Holiday homes in {bh_areas.join(live)}, booked direct, no booking fees. Kosher-friendly."
@@ -1727,7 +1766,7 @@ def build():
     import sys
     import bh_seo  # SEO Boost: published guide pages per listing (/<listing>/guide/<topic>) and extra listing FAQs
     seo = bh_seo.load(supabase_config())
-    NEARBY = nearby_homes(listings)
+    NEARBY_HOMES = nearby_homes(listings)
     for l in all_listings:
         ex = bh_seo.merge(l, extras.get(l["slug"]) or {}, seo)
         write(f"listings/{l['path']}/index.html", listing_page(l, reviews.get(l["slug"], []), guides_for(l, guides), ex))

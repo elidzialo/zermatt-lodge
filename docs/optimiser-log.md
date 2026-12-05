@@ -13,6 +13,7 @@ Scores: scripts/listing_quality.py (out of 100), run by build.py, writes data/li
 | 2026-12-02 | 32 | 72.9 |
 | 2026-12-03 | 32 | 72.9 |
 | 2026-12-04 | 32 | 72.9 |
+| 2026-12-05 | 32 | 72.9 |
 
 ## 2026-11-30 (Mon, first run)
 
@@ -127,3 +128,23 @@ Backlog:
 
 
 Deployed 4b010b0: Vercel READY; live Orchard Lodge listing (200, "More homes in Prestwich", footer "Manchester and Liverpool") and /guides (200, Greater Manchester section, live areas only) checked.
+
+## 2026-12-05 (Sat)
+
+Data: no listing edits since 29 Nov (32 approved, average score 72.9). Last 30 hours: 4 pageviews, no listing views or searches. Calendar imports: still only the test listing.
+
+Shipped:
+1. **Fixed a home page script error I caused on 4 Dec.** The "More homes" code reused the name NEARBY, which also held the list of nearby places for the search box, so the home page and /kosher-homes threw "(D.nearby || []).forEach is not a function" when drawing place suggestions. Renamed to NEARBY_HOMES; suggestions render again (10 places), no JS errors on any checked page.
+2. **/kosher-homes says only what is true.** Meta description said "Manchester, Prestwich and Liverpool, soon London and Gateshead"; the 3 kosher-friendly homes are in Salford and Manchester. Now built from the live kosher-tagged homes (build_listings.kosher_desc), with "as declared by the host. Not a certification." The "Kosher-friendly homes by area" cards showed all homes (Prestwich 25, Manchester 29) under a kosher heading; they now count kosher-friendly homes only (Manchester 3, Salford 2) and show "Taking kosher hosts" elsewhere (bh_areas.chips_html).
+3. **Listing titles fit search results.** Listing <title> limit 70 to 62 characters, cut at the host's own separator ( - , | , / ) or a whole word without "..." or a dangling "with" or "&" (build_listings.title_head); a lowercase first letter is capitalised for display. 14 titles changed, none over 62. Host text unchanged.
+4. **Meta descriptions over 160 characters** trimmed on /how-we-rank, /hosts/serviced-accommodation and /hosts/multi-platform-hosts. Only /ai/chatgpt-visibility-for-holiday-lets is left (AI agent's page).
+
+Checked: built output on a local server, home, /kosher-homes, 2 listing pages, Zermatt Lodge, /how-we-rank, a host page and /stays-in/prestwich at 390px and 1280px: no sideways scroll, no JS errors, search suggestions work; JSON-LD valid on all pages; no duplicate titles or descriptions apart from the duplicate listings below; no em/en dashes added.
+
+Findings for Eli: none new. Earlier ones stand (no calendar imports, duplicate listings 16/40 and 17/29 also share titles and descriptions, £199 placeholder prices, Fazakerley in guide slugs, all recent bookings cancelled, listing 42 names its street).
+
+Backlog:
+- Add a JS error check (Playwright pageerror on home, a listing, a hub) to every run before pushing; this one shipped because 4 Dec checked pages without the search box open.
+- Organization areaServed JSON-LD still lists London, Golders Green, Stamford Hill and Gateshead with no homes; limit to live areas.
+- Listing 42's short <title> drops "Kosher Kitchen"; consider a seo_title in listing-extras that keeps it (host text untouched).
+- Read search events once traffic produces some.
