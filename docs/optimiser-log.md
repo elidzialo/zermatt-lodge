@@ -148,3 +148,6 @@ Backlog:
 - Organization areaServed JSON-LD still lists London, Golders Green, Stamford Hill and Gateshead with no homes; limit to live areas.
 - Listing 42's short <title> drops "Kosher Kitchen"; consider a seo_title in listing-extras that keeps it (host text untouched).
 - Read search events once traffic produces some.
+- Monday summary: tell Eli the home and /kosher-homes search box had a script error from 4 Dec 04:18 to 5 Dec (fixed, no action needed).
+
+Deployed 76468c1: Vercel READY; live /kosher-homes checked (200, new description, kosher-only area counts, nearby place list restored so the search box script runs).
