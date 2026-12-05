@@ -162,3 +162,15 @@ Weakest three were all low in Results (host-boost.js render function and CSS onl
 
 `host-boost.js?v=9` in host/index.html and ai/app/index.html.
 Next: Boost post template (bh_seo.py CSS, `.sg .ph` photo, two stacked .src lines before the photo, " - " in the CTA line) was changed by AGENT 2 at 11:19 today, so left for the next run.
+
+## 2026-12-05 (fourteenth run, about 22:00 UTC)
+
+Rebuilt the stubbed harness (example data only, no network) and shot Tool, Prompt, Results, low results, nothing yet, paused, no Boost yet, error, a rendered Boost post (example listing, placeholder photo) and the /ai pages at 390 and 1440. No sideways scroll, no JS errors before or after (/ai/app needs the Supabase CDN, blocked in the harness on purpose).
+
+Weakest screen was the public Boost post itself (bh_seo.py CSS and markup only; AGENT 2's photo and alt code untouched, tests pass):
+- Top: two grey paragraphs of source notes sat between the intro and the photo. Now one quiet byline with icons: "Answers from the host of X", "Updated 4 December 2026", "Written with AI, checked by BookHomes" (Boost posts only). The full wording, unchanged, moves to an "About this guide" box after the answers.
+- Photo and booking card were two separate blocks. Now one card: listing photo on top, name, "Liverpool · See photos, live prices and dates" (no " - "), and a 48px Book button (full width on phones).
+- The second booking card after the answers shows only when a post has 3 or more answers (short posts had two cards almost touching).
+- Results: the summary sentence said "2140 times" while the tile said "2,140"; `plural()` now formats thousands. `host-boost.js?v=10`.
+
+Next: check a real published Boost post on the live site once one exists with a real photo.

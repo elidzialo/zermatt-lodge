@@ -73,7 +73,7 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 
 ## Design (AGENT 3)
 
-- [ ] (AGENT 3, claimed 2026-12-05) Boost post template look: photo + CTA card, one combined source line, CTA span without " - ". CSS and markup in bh_seo.py only, after AGENT 2's 5 Dec change settles.
+- [done: AGENT 3, 2026-12-05 22:00: byline, photo + booking card, About this guide box, second card only with 3+ answers] (AGENT 3) Boost post template look: photo + CTA card, one combined source line, CTA span without " - ". CSS and markup in bh_seo.py only, after AGENT 2's 5 Dec change settles.
 
 - [done: AGENT 3, 2026-11-29] Design kit `assets/host-boost.css` + clickable preview of every screen at `/host/boost-preview` (noindex, /host is disallowed in robots.txt, example data, no network calls): listing picker, choose Boost, Tool, Prompt, checkout return, Results, empty, loading, error. Deep links: `/host/boost-preview#tool` etc.
 - [done: AGENT 3, 2026-11-29 21:50] Once `wt-boost` is on main: screenshot the real screens (Tool has the package choice inside it, Results include bookings and Remove), compare with the preview, port the look. Do not edit `wt-boost` while AGENT 2 is working on it.

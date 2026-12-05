@@ -81,16 +81,23 @@ CSS = """<style>
 .sg h1{font-size:32px;line-height:1.2;letter-spacing:-.01em;margin:0 0 14px}
 .sg .lead{font-size:17px;line-height:1.6;margin:0 0 10px}
 .sg .src{font-size:13.5px;color:var(--muted,#6a6a6a);margin:0 0 26px}
+.sg .by{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:13.5px;color:var(--muted,#6a6a6a);margin:4px 0 24px}
+.sg .by span{display:inline-flex;align-items:center;gap:6px}.sg .by svg{width:15px;height:15px;flex:0 0 15px}
 .sg .qa{border-top:1px solid var(--line,#ddd);padding:22px 0}
 .sg .qa h2{font-size:21px;line-height:1.3;margin:0 0 10px}
 .sg .qa p{font-size:16px;line-height:1.65;margin:0 0 10px}
 .sg .cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border:1px solid var(--line,#ddd);border-radius:16px;padding:18px 20px;margin:26px 0}
-.sg .cta b{font-size:17px}.sg .cta span{display:block;font-size:14px;color:var(--muted,#6a6a6a)}
-.sg .bk{display:inline-block;background:#1F4D3A;color:#fff;font-weight:700;text-decoration:none;padding:13px 22px;border-radius:12px}
+.sg .cta b{font-size:17px;display:block}.sg .cta span{display:block;font-size:14px;color:var(--muted,#6a6a6a);margin-top:2px}
+.sg .bk{display:inline-flex;align-items:center;justify-content:center;min-height:48px;background:#1F4D3A;color:#fff;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:12px}
+.sg .bk:hover{background:#173b2c}.sg .bk:focus-visible{outline:3px solid #1F4D3A;outline-offset:3px}
 .sg .more h2{font-size:20px;margin:30px 0 12px}
-.sg .ph{margin:0 0 22px}.sg .ph a{display:block}
-.sg .ph img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:16px;background:var(--line,#eee)}
-@media(max-width:600px){.sg h1{font-size:26px}}
+.sg .home{border:1px solid var(--line,#ddd);border-radius:18px;overflow:hidden;margin:0 0 30px;background:#fff}
+.sg .home .ph{margin:0}.sg .home .ph a{display:block}
+.sg .home .ph img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--line,#eee)}
+.sg .home .cta{border:0;border-radius:0;margin:0}
+.sg .how{background:#f6f6f4;border-radius:16px;padding:16px 18px;margin:26px 0 0;font-size:14px;line-height:1.55;color:var(--muted,#555)}
+.sg .how b{display:block;color:var(--ink,#222);font-size:14.5px;margin-bottom:4px}.sg .how p{margin:0 0 6px}.sg .how p:last-child{margin:0}
+@media(max-width:600px){.sg h1{font-size:26px}.sg .cta{padding:16px}.sg .cta .bk{width:100%}}
 </style>
 """
 
@@ -159,9 +166,11 @@ def write_pages(l, seo, bl):
         desc = p.get("meta_description") or bl.cut_words(f"{p['title']}: answers from the host of {name}" + (f", {where}" if where else "") + ".", 155)
         title = p["title"] if len(p["title"]) <= 58 else bl.cut_words(p["title"], 58)
         qa = "".join(f'<section class="qa"><h2>{esc(it["q"])}</h2>{_paras(it["a"])}</section>' for it in items)
-        cta = (f'<div class="cta"><div><b>{esc(name)}</b><span>{esc(where)}{" - " if where else ""}see photos, live prices and dates</span></div>'
+        sub = (f"{esc(where)} · " if where else "") + "See photos, live prices and dates"
+        cta = (f'<div class="cta"><div><b>{esc(name)}</b><span>{sub}</span></div>'
                f'<a class="bk" href="{esc(l["url"])}">Book {esc(name if len(name) <= 28 else "this home")}</a></div>')
         pic = photo_html(l, bl)
+        top = f'<div class="home">{pic}{cta}</div>' if pic else cta  # photo and booking card as one, when there is a photo
         others = [x for x in pages if x is not p and not x.get("noindex")]
         more = ('<section class="more"><h2>More about this home and area</h2><ul class="lguides">' +
                 "".join(f'<li><a href="{esc(_url(l, x))}">{bl.icon("book")}<span>{esc(x["title"])}</span></a></li>' for x in others) +
@@ -170,8 +179,10 @@ def write_pages(l, seo, bl):
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="{esc(l['url'])}">{esc(name)}</a> / {esc(p['title'])}</nav>
 <h1>{esc(p['title'])}</h1>
 {f'<p class="lead">{esc(p["intro"])}</p>' if p.get("intro") else ""}
-<p class="src">Answers based on what the host of {esc(name)} told us about the home and the area{f", updated {esc(_human(updated))}" if updated else ""}. Please check anything important with the host before you book.</p>
-{f'<p class="src">{esc(MADE_WITH_AI)}</p>' if p.get("boost") else ""}{pic}{cta}{qa}{cta}{more}
+<p class="by"><span>{bl.icon("user")}Answers from the host of {esc(name)}</span>{f"<span>{bl.icon('calendar')}Updated {esc(_human(updated))}</span>" if updated else ""}{f"<span>{bl.icon('sparkle')}Written with AI, checked by BookHomes</span>" if p.get("boost") else ""}</p>
+{top}{qa}{cta if len(items) >= 3 else ""}
+<aside class="how" aria-label="About this guide"><b>About this guide</b><p>Answers based on what the host of {esc(name)} told us about the home and the area. Please check anything important with the host before you book.</p>{f"<p>{esc(MADE_WITH_AI)}</p>" if p.get("boost") else ""}</aside>
+{more}
 </main>
 """
         og = None

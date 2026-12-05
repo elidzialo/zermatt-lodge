@@ -448,7 +448,7 @@ function loadResults(l){
 var SRCSUB = {ai: "ChatGPT, Google AI and others"};
 var SRC = {google: "Google", bing: "Bing", ai: "AI answers", social: "Social media", bookhomes: "BookHomes", other: "Other sites", direct: "Direct"};
 function shortDay(d){ var t = new Date(d + "T12:00:00Z"); return isNaN(t) ? esc(d) : t.getUTCDate() + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][t.getUTCMonth()]; }
-function plural(n, w){ return n + " " + w + (n === 1 ? "" : "s"); }
+function plural(n, w){ return (+n || 0).toLocaleString("en-GB") + " " + w + (+n === 1 ? "" : "s"); }
 // Just back from checkout: a calm confirmation with what happens next (full card when there are no results yet, a slim strip otherwise).
 function paidBox(r, full){
   var name = r ? (r.package === "boost90" ? "Boost 3 months" : "Boost 30") : "Boost";
