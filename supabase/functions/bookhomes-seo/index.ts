@@ -420,8 +420,10 @@ async function work(req: Request): Promise<Response> {
 
 // ----------------------------------------------------------------------------- public
 async function publicPages(): Promise<Response> {
-  const pages = await sql`select p.id, p.order_id, o.package, p.topic_slug, p.title, p.meta_description, p.intro, p.keyword, p.position, p.published_at, l.slug as listing_slug, l.id as listing_id, l.title as listing_title, l.area, l.city
+  const pages = await sql`select p.id, p.order_id, o.package, p.topic_slug, p.title, p.meta_description, p.intro, p.keyword, p.position, p.published_at, l.slug as listing_slug, l.id as listing_id, l.title as listing_title, l.area, l.city,
+                                  l.bedrooms as listing_bedrooms, l.property_type as listing_property_type, ph.url as listing_photo, ph.caption as listing_photo_caption
                            from bookhomes.seo_pages p join bookhomes.listings l on l.id = p.listing_id join bookhomes.seo_orders o on o.id = p.order_id
+                           left join lateral (select url, caption from bookhomes.listing_photos where listing_id = l.id and url is not null order by sort nulls last, id limit 1) ph on true
                            where p.status = 'published' and l.status = 'approved' and l.deleted_at is null and o.status in ('publishing', 'published')
                            order by l.id, p.published_at, p.position`;
   const ids = pages.map((p: { id: number }) => p.id);

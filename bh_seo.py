@@ -12,6 +12,7 @@ FAQPage + BreadcrumbList JSON-LD, clear Book button), adds up to 8 of the answer
 import html
 import json
 import os
+import re
 import urllib.request
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -87,6 +88,8 @@ CSS = """<style>
 .sg .cta b{font-size:17px}.sg .cta span{display:block;font-size:14px;color:var(--muted,#6a6a6a)}
 .sg .bk{display:inline-block;background:#1F4D3A;color:#fff;font-weight:700;text-decoration:none;padding:13px 22px;border-radius:12px}
 .sg .more h2{font-size:20px;margin:30px 0 12px}
+.sg .ph{margin:0 0 22px}.sg .ph a{display:block}
+.sg .ph img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:16px;background:var(--line,#eee)}
 @media(max-width:600px){.sg h1{font-size:26px}}
 </style>
 """
@@ -105,6 +108,32 @@ def _paras(t):
     return "".join(f"<p>{esc(x.strip())}</p>" for x in str(t).split("\n") if x.strip())
 
 
+def photo_alt(l, cap, bl):
+    """Alt text from listing facts only: the host's caption when there is one, then '<n>-bedroom <type> in <area>'."""
+    title = " ".join(re.sub(r"\s*\|\s*", ", ", str(l.get("title") or "this home")).split()).strip(" ,")
+    n = l.get("bedrooms") or 0
+    kind = (l.get("property_type") or "home").strip().lower()
+    where = bl.area_name(l) or l.get("city") or ""
+    desc = (f"{n}-bedroom {kind}" if n else kind) + (f" in {where}" if where else "")
+    desc = ("an " if desc[:1] in "aeiou" else "a ") + desc
+    cap = " ".join(str(cap or "").split())
+    if cap and cap.lower() != str(l.get("title") or "").strip().lower():
+        return cap if desc.lower() in cap.lower() else f"{cap}, {desc}"
+    return f"{title}, {desc}" if desc.lower() not in title.lower() else title
+
+
+def photo_html(l, bl):
+    """The listing's first real photo (never stock), linked to the listing so a tap counts as a click to the listing."""
+    photos = [p for p in (l.get("photos") or []) if p.get("url")]
+    if not photos:
+        return ""
+    p = photos[0]
+    ss = bl.srcset(p["url"], (480, 720, 1080))
+    return (f'<figure class="ph"><a href="{esc(l["url"])}"><img src="{esc(bl.img(p["url"], 1080))}"'
+            + (f' srcset="{esc(ss)}" sizes="(max-width:800px) 100vw, 760px"' if ss else "")
+            + f' alt="{esc(photo_alt(l, p.get("caption"), bl))}" width="1080" height="720" decoding="async"></a></figure>')
+
+
 def write_pages(l, seo, bl):
     """Writes this listing's published guide pages; returns their absolute URLs for the sitemap."""
     pages = seo.get(int(l["id"])) or []
@@ -119,7 +148,8 @@ def write_pages(l, seo, bl):
         graph = [
             {"@type": "FAQPage", "@id": canon + "#faq", "url": canon, "name": p["title"], "inLanguage": "en-GB",
              **({"dateModified": updated} if updated else {}),
-             "about": {"@type": "VacationRental", "name": name, "url": bl.DOMAIN + l["url"]},
+             "about": {"@type": "VacationRental", "name": name, "url": bl.DOMAIN + l["url"],
+                       **({"image": bl.og_img(l["photos"][0]["url"])} if (l.get("photos") or [{}])[0].get("url") else {})},
              "mainEntity": [{"@type": "Question", "name": it["q"], "acceptedAnswer": {"@type": "Answer", "text": it["a"]}} for it in items]},
             {"@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "Book Homes", "item": bl.DOMAIN + "/"},
@@ -131,6 +161,7 @@ def write_pages(l, seo, bl):
         qa = "".join(f'<section class="qa"><h2>{esc(it["q"])}</h2>{_paras(it["a"])}</section>' for it in items)
         cta = (f'<div class="cta"><div><b>{esc(name)}</b><span>{esc(where)}{" - " if where else ""}see photos, live prices and dates</span></div>'
                f'<a class="bk" href="{esc(l["url"])}">Book {esc(name if len(name) <= 28 else "this home")}</a></div>')
+        pic = photo_html(l, bl)
         others = [x for x in pages if x is not p and not x.get("noindex")]
         more = ('<section class="more"><h2>More about this home and area</h2><ul class="lguides">' +
                 "".join(f'<li><a href="{esc(_url(l, x))}">{bl.icon("book")}<span>{esc(x["title"])}</span></a></li>' for x in others) +
@@ -140,7 +171,7 @@ def write_pages(l, seo, bl):
 <h1>{esc(p['title'])}</h1>
 {f'<p class="lead">{esc(p["intro"])}</p>' if p.get("intro") else ""}
 <p class="src">Answers based on what the host of {esc(name)} told us about the home and the area{f", updated {esc(_human(updated))}" if updated else ""}. Please check anything important with the host before you book.</p>
-{f'<p class="src">{esc(MADE_WITH_AI)}</p>' if p.get("boost") else ""}{cta}{qa}{cta}{more}
+{f'<p class="src">{esc(MADE_WITH_AI)}</p>' if p.get("boost") else ""}{pic}{cta}{qa}{cta}{more}
 </main>
 """
         og = None
@@ -168,6 +199,7 @@ def write_unbuilt(listings, seo, bl):
         if slug in bl.RESERVED or os.path.exists(os.path.join(ROOT, slug)):
             continue
         l = {"id": lid, "slug": slug, "path": slug, "url": "/" + slug, "title": p0.get("listing_title") or "this home",
-             "area": p0.get("area"), "city": p0.get("city"), "photos": []}
+             "area": p0.get("area"), "city": p0.get("city"), "bedrooms": p0.get("listing_bedrooms"), "property_type": p0.get("listing_property_type"),
+             "photos": [{"url": p0["listing_photo"], "caption": p0.get("listing_photo_caption")}] if p0.get("listing_photo") else []}
         urls += write_pages(l, seo, bl)
     return urls
