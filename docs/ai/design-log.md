@@ -150,3 +150,15 @@ Improved (host-boost.js render functions and CSS only; no logic, API, price or S
 
 `host-boost.js?v=8` in host/index.html and ai/app/index.html.
 Next: "Top search queries" with no data is a heading plus a note about Search Console the host cannot act on; could fold into the fine print.
+
+## 2026-12-05 (thirteenth run, about 14:00 UTC)
+
+Rebuilt the stubbed harness (example data only, no network) and shot the picker, no listings, Tool, Prompt, Results, Results with nothing yet and not live, plus all six /ai pages at 390 and 1440. No sideways scroll, no JS or console errors before or after. /ai pages and Tool unchanged (already good).
+
+Weakest three were all low in Results (host-boost.js render function and CSS only; no logic, API, price or Stripe changes):
+- Where views came from: five separate bar rows, each with its own "x% of views" line (about 500px on a phone). Now one share bar across the top (screen reader label lists each share) and a compact legend: colour dot, source, views and share on the right, clicks and enquiries as a quiet second line. The `ai` source is now "AI answers" with "ChatGPT, Google AI and others" under it (AGENT 1's backlog item: it now includes Google AI Overviews and AI Mode).
+- Going live soon on phones: each queued post took about 100px (title, then a pill on its own line). Now one row like desktop: title, Read post pill and Remove on the same line (titles wrap to two lines when long).
+- End of Results: an empty "Top search queries" heading with a Search Console note the host cannot act on, a grey paragraph and an underlined CSV link. Now "Top search queries" shows only when there are queries; the counting note and the queries note fold behind "How we count"; CSV is a 44px "Download CSV" button with an icon.
+
+`host-boost.js?v=9` in host/index.html and ai/app/index.html.
+Next: Boost post template (bh_seo.py CSS, `.sg .ph` photo, two stacked .src lines before the photo, " - " in the CTA line) was changed by AGENT 2 at 11:19 today, so left for the next run.

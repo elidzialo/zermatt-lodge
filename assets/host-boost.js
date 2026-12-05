@@ -177,7 +177,14 @@ var CSS = "#boostToday{margin:0 0 18px}" +
   ".bb-cmp{font-size:12.5px;color:var(--muted,#6a6a6a);margin:6px 0 0}" +
   ".bb-src2{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:14px}.bb-src2 .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:14px}.bb-src2 .nm{font-weight:600}.bb-src2 .fg{color:var(--muted,#6a6a6a);font-size:13px}.bb-src2 .fg b{color:var(--ink,#222);font-weight:600}" +
   ".bb-src2 .bb-bar{height:8px;margin:6px 0 2px}.bb-src2 li:first-child .bb-bar i{background:var(--brand,#1f4d3a)}.bb-src2 li .bb-bar i{background:#7fa894}.bb-src2 .pc{font-size:11.5px;color:var(--muted,#6a6a6a)}" +
-  "@media(min-width:601px){.bb-pls li.soon{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px}.bb-pls li.soon>.tt{grid-column:1;grid-row:1}.bb-pls li.soon>.ac{grid-column:2;grid-row:1;margin-top:0;justify-content:flex-end}.bb-pls li.soon>.bb-pvw{grid-column:1/-1}}" +
+  ".bb-src3{margin:8px 0 4px}.bb-shr{display:flex;gap:2px;height:12px;border-radius:999px;overflow:hidden;background:#eee}.bb-shr i{min-width:3px}" +
+  ".bb-src3 ul{list-style:none;margin:10px 0 0;padding:0}.bb-src3 li{display:grid;grid-template-columns:12px 1fr auto;column-gap:10px;align-items:start;padding:10px 0;border-top:1px solid #f1f1f1;font-size:14.5px}.bb-src3 li:first-child{border-top:0}" +
+  ".bb-src3 .dt{width:10px;height:10px;border-radius:3px;margin-top:5px}.bb-src3 .nm{font-weight:600;min-width:0}.bb-src3 .nm small,.bb-src3 .fg small{display:block;font-weight:400;font-size:12.5px;color:var(--muted,#6a6a6a);margin-top:1px}" +
+  ".bb-src3 .fg{text-align:right;white-space:nowrap}.bb-src3 .fg b{font-weight:600}.bb-src3 .fg em{font-style:normal;color:var(--muted,#6a6a6a);font-size:13px;display:inline-block;min-width:38px;text-align:right}" +
+  ".bb-fin{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0 4px;padding-top:6px;border-top:1px solid #f1f1f1}.bb-abt{flex:1 1 0;min-width:0;border:0;padding:0}.bb-abt[open]{flex-basis:100%;order:2}.bb-abt summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600;font-size:14px;color:var(--ink,#222);cursor:pointer}.bb-abt .bb-fine{margin:0 0 8px}" +
+  ".bb-dl{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:1px solid #d6d6d6;border-radius:999px;background:#fff;font:inherit;font-weight:600;font-size:14px;color:var(--ink,#222);cursor:pointer}.bb-dl:hover{border-color:var(--brand,#1f4d3a)}" +
+  ".bb-pls li.soon .tt{min-width:0}.bb-pls li.soon>.ac{gap:4px}" +
+  "@media(min-width:0px){.bb-pls li.soon{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px}.bb-pls li.soon>.tt{grid-column:1;grid-row:1}.bb-pls li.soon>.ac{grid-column:2;grid-row:1;margin-top:0;justify-content:flex-end}.bb-pls li.soon>.bb-pvw{grid-column:1/-1}}" +
   "@media(max-width:600px){.bb-m{padding:0}.bb-box{border-radius:0;min-height:100vh}.bb-ft{border-radius:0}.bb-tiles{grid-template-columns:1fr 1fr}.bb-posts .hm{display:none}.bb-tiles2{grid-template-columns:1fr 1fr}.bb-src>div{grid-template-columns:96px 1fr 32px}}";
 /* design pass (AGENT 3, 4 Dec 2026): sheet header on every screen. Listing chooser as a calm card with a house tile and chevron,
    tabs as a segmented control (equal width, 44px), header and tabs share one left edge (no edge-to-edge underline). */
@@ -438,7 +445,8 @@ function loadResults(l){
   api({action: "boost_results", listing_id: l.id}).then(function(j){ RESULTS[l.id] = j; var b = $("#bbRes"); if (b && CUR === l.id && TAB === "results") b.innerHTML = resultsHtml(l, j); },
     function(e){ var b = $("#bbRes"); if (b) b.innerHTML = '<div class="msg err">' + esc(e.message) + "</div>"; });
 }
-var SRC = {google: "Google", bing: "Bing", ai: "AI assistants", social: "Social media", bookhomes: "BookHomes", other: "Other sites", direct: "Direct"};
+var SRCSUB = {ai: "ChatGPT, Google AI and others"};
+var SRC = {google: "Google", bing: "Bing", ai: "AI answers", social: "Social media", bookhomes: "BookHomes", other: "Other sites", direct: "Direct"};
 function shortDay(d){ var t = new Date(d + "T12:00:00Z"); return isNaN(t) ? esc(d) : t.getUTCDate() + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][t.getUTCMonth()]; }
 function plural(n, w){ return n + " " + w + (n === 1 ? "" : "s"); }
 // Just back from checkout: a calm confirmation with what happens next (full card when there are no results yet, a slim strip otherwise).
@@ -535,14 +543,19 @@ function resultsHtml(l, j){
   }
   var srcs = j.sources || [], stot = srcs.reduce(function(a, s){ return a + (+s.n || 0); }, 0);
   if (srcs.length && stot){
-    h += '<p class="bb-h">Where views came from</p><ul class="bb-src2">' + srcs.slice().sort(function(a, b){ return b.n - a.n; }).map(function(s){
-      var n = +s.n || 0, sc = +s.clicks || 0, se = +s.enquiries || 0, pc = Math.round(100 * n / stot);
-      return '<li><div class="r"><span class="nm">' + esc(SRC[s.source] || s.source) + '</span><span class="fg"><b>' + plural(n, "view") + "</b>" + (sc ? " · " + plural(sc, "click") : "") + (se ? " · " + plural(se, "enquiry").replace("enquirys", "enquiries") : "") + "</span></div>" +
-        '<div class="bb-bar" aria-hidden="true"><i style="width:' + Math.max(pc, 1) + '%"></i></div><span class="pc">' + pc + "% of views</span></li>"; }).join("") + "</ul>";
+    // design pass (AGENT 3, 5 Dec 2026): one share bar plus a legend with figures, instead of a bar per source.
+    var SC = ["var(--brand,#1f4d3a)", "#5f9a7f", "#a9cbb8", "#e3a35a", "#c9c9c9"], ss = srcs.slice().sort(function(a, b){ return b.n - a.n; });
+    var col = function(i){ return SC[Math.min(i, SC.length - 1)]; };
+    var pcs = ss.map(function(s){ return Math.round(100 * (+s.n || 0) / stot); });
+    h += '<p class="bb-h">Where views came from</p><div class="bb-src3"><div class="bb-shr" role="img" aria-label="' + esc(ss.map(function(s, i){ return (SRC[s.source] || s.source) + " " + pcs[i] + "%"; }).join(", ")) + '">' +
+      ss.map(function(s, i){ return '<i style="flex:' + (+s.n || 0) + " 1 0;background:" + col(i) + '"></i>'; }).join("") + '</div><ul>' + ss.map(function(s, i){
+      var n = +s.n || 0, sc = +s.clicks || 0, se = +s.enquiries || 0, sub = [sc ? plural(sc, "click") : "", se ? plural(se, "enquiry").replace("enquirys", "enquiries") : ""].filter(Boolean).join(" · ");
+      return '<li><i class="dt" style="background:' + col(i) + '" aria-hidden="true"></i><span class="nm">' + esc(SRC[s.source] || s.source) + (SRCSUB[s.source] ? "<small>" + SRCSUB[s.source] + "</small>" : "") + '</span><span class="fg"><b>' + plural(n, "view") + '</b><em>' + pcs[i] + "%</em>" + (sub ? "<small>" + sub + "</small>" : "") + "</span></li>"; }).join("") + "</ul></div>";
   }
-  h += '<p class="bb-h">Top search queries</p>' + ((j.queries || []).length ? '<div class="bb-qs">' + j.queries.map(function(q){ return "<span>" + esc(q) + "</span>"; }).join("") + "</div>" : '<p class="bb-fine">' + esc(j.queries_note || "None yet.") + "</p>");
-  h += '<p class="bb-fine" style="margin-top:14px">' + esc(j.note || "") + "</p>";
-  h += '<p class="bb-fine"><button type="button" class="bb-linkbtn" data-csv="1">Download results (CSV)</button></p>';
+  if ((j.queries || []).length) h += '<p class="bb-h">Top search queries</p><div class="bb-qs">' + j.queries.map(function(q){ return "<span>" + esc(q) + "</span>"; }).join("") + "</div>";
+  var fine = [j.note || "", (j.queries || []).length ? "" : (j.queries_note || "")].filter(Boolean);
+  h += '<div class="bb-fin">' + (fine.length ? '<details class="bb-abt"><summary>How we count</summary>' + fine.map(function(x){ return '<p class="bb-fine">' + esc(x) + "</p>"; }).join("") + "</details>" : "<span></span>") +
+    '<button type="button" class="bb-dl" data-csv="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download CSV</button></div>';
   return h;
 }
 // CSV of the Results tab: one row per post, then one row per day (no personal data: counts only).
