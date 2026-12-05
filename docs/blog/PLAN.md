@@ -55,12 +55,12 @@ Columns: # | month | cat | target keyword | working title | status
 | 5 | Dec | guests | newcastle gateshead christmas market | Christmas in Newcastle and Gateshead: markets and a whole-home base | done 2026-12-03 newcastle-gateshead-christmas-market-guide |
 | 6 | Dec | hosting | holiday let expenses allowable | Which holiday let costs can you claim? Allowable expenses explained | done 2026-12-04 holiday-let-allowable-expenses |
 | 7 | Dec | ai | how guests use chatgpt to plan trips | How guests now plan trips with AI assistants, and what hosts can learn | todo |
-| 8 | Dec | hosting | property allowance £1000 airbnb | The £1,000 property allowance for occasional hosts | todo |
-| 9 | Dec | guests | london new years eve fireworks tickets | London New Year's Eve fireworks: tickets, travel and staying in a home | todo |
+| 8 | Dec | hosting | property allowance £1000 airbnb | The £1,000 property allowance for occasional hosts | skip (covered in blog: holiday-let-self-assessment-tax-return, holiday-let-allowable-expenses) |
+| 9 | Dec | guests | london new years eve fireworks tickets | London New Year's Eve fireworks: tickets, travel and staying in a home | skip (no London homes live yet; Manchester NYE guide exists) |
 | 10 | Dec | hosting | winter holiday let maintenance | Winter checklist for holiday lets: pipes, heating and guest safety | todo |
-| 11 | Dec | hosting | holiday let business rates 140 days | Business rates or council tax for a holiday let in England | todo |
+| 11 | Dec | hosting | holiday let business rates 140 days | Business rates or council tax for a holiday let in England | skip (guide: liverpool-short-let-rules-for-hosts targets it) |
 | 12 | Dec | ai | bing places holiday let | Bing, Copilot and holiday homes: what hosts can and cannot do | todo |
-| 13 | Dec | hosting | second home council tax premium england | The second home council tax premium in England explained | todo |
+| 13 | Dec | hosting | second home council tax premium england | The second home council tax premium in England explained | done 2026-12-05 second-home-council-tax-premium-england |
 | 14 | Dec | guests | christmas holiday home with family uk | Christmas in a holiday home: planning a big family stay | todo |
 | 15 | Dec | hosting | january bookings holiday let | How to fill January and February at a holiday let | todo |
 | 16 | Dec | hosting | holiday let pricing strategy uk | Pricing a UK holiday let: a simple method that works | todo |
