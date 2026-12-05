@@ -30,6 +30,11 @@ fixtures written as two clubs around "v"/"vs" are events (both sides must be clu
 choice); home features and gift stays beat place words (balcony, hot tub, "2 bed apartment", gift voucher, weekend away);
 "park a car" and "anywhere to park" are parking. Guard tests in both test files.
 
+Deployed: commit 431b2fb (Vercel production READY); `bookhomes-seo` v25 pinned to 431b2fb (verify_jwt off as before),
+`boost_packages` 200; `bookhomes-collect` v8 now a pinned import of 431b2fb like the other functions (was a self-contained copy
+of the same file; verify_jwt off as before), answers 403 with no Origin and 204 for an /admin path after the rate-limit query
+(no row written). No migrations.
+
 ## 4 Dec 2026 (run 11, Friday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
