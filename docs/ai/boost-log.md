@@ -214,3 +214,22 @@ Shipped:
 Deployed: 8edca06 (Vercel production READY); `bookhomes-seo` v24 pinned to 8edca06 (verify_jwt off as before): `boost_packages`
 200, `public_pages` 200, `boost_results` 401 without sign-in, via pg_net. No migrations. Next: event refresh with next
 year's verified dates (needs a safe rewrite path with admin review), 7/30-day switch only if asked.
+
+## 2026-12-05 (AGENT 2, morning run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 1, ai-cron 24, others fine); net responses in 12 h 659 x 200,
+7 null (transient); edge function logs: 51 x 404 bookhomes-listings (47 from one crawler burst at 04:00 asking for slug "en",
+the rest unknown slugs, not Boost), 1 x 401 bookhomes-seo (probe without sign-in), 1 x 403 bookhomes-collect (origin check);
+Vercel production READY, no runtime errors in 12 h. "SEO Boost publish" Action ran 14:42 and 19:53 yesterday, both success;
+today's 06:10 slot not started by GitHub yet at 11:18. Still no Boost settings or events, no published pages.
+
+Shipped:
+- Every Boost post shows the listing's first real photo under the intro (no stock), linked to the listing so a tap counts as
+  a click to the listing. Alt text only from listing facts: host caption (or title), then "a <n>-bedroom <type> in <area>".
+  FAQPage `about` carries the VacationRental `image`. public_pages returns `listing_photo`, `listing_photo_caption`,
+  `listing_bedrooms`, `listing_property_type` so posts for listings without a static page get the photo too.
+  Tests: scripts/test_bh_seo.py (new), all scripts/test_*.mjs pass.
+
+Deployed: dc9173a (Vercel production READY); `bookhomes-seo` v26 pinned to dc9173a (verify_jwt off as before): `public_pages`
+200, `boost_packages` 200, /ai 200 via pg_net. No migrations. Next: event refresh with next year's dates (needs admin-reviewed
+rewrite path), 7/30-day switch only if asked.
