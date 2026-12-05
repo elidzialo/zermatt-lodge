@@ -29,7 +29,7 @@ export const CLUSTERS: { id: string; label: string; re: RegExp }[] = [
   // Kept narrow: "wheelchair basketball euros" stays events, "wheelchair friendly flat" still reaches accessible further down.
   { id: "accessible", label: "Accessible stays", re: /\b(wheelchair users?|uses? a wheelchair|in a wheelchair|step[- ]free (?:from|access|to|entrance)|level (?:access|shower)|ground floor bedroom)\b/ },
   { id: "getting_around", label: "Getting there and around", re: /\b(how long (?:does it|will it|would it) take to (?:get|walk|drive)|how long (?:is|does) the (?:train|tram|bus|tube|walk|drive)|how (?:do|can|would|should) (?:we|i|you) get (?:from|to|there)|can (?:you|we|i) (?:get|take) (?:the|a) (?:tram|train|bus|tube|metro|ferry) (?:from|to|into))\b/ },
-  { id: "area_choice", label: "Choosing the area", re: /\b(best areas? (?:of|in|to stay)|would you stay in|should (?:we|i) stay in|[a-z]+(?: [a-z]+)? or [a-z]+(?: [a-z]+)? for a (?:quiet|peaceful|first|relaxed)|what'?s [a-z ]{2,25} like for (?:a |an |our )?(?:family|families|kids|couples?|first|stay|visit|weekend))\b/ },
+  { id: "area_choice", label: "Choosing the area", re: /\b(best areas? (?:of|in|to stay)|which (?:areas?|parts?) of [a-z ]{2,25} (?:is|are) (?:quiet|quieter|best|safest|safe|nice|nicest|good|better)|would you stay in|should (?:we|i) stay in|[a-z]+(?: [a-z]+)? or [a-z]+(?: [a-z]+)? for a (?:quiet|peaceful|first|relaxed)|what'?s [a-z ]{2,25} like for (?:a |an |our )?(?:family|families|kids|couples?|first|stay|visit|weekend))\b/ },
   // Held-out h319 to h358 (stacked needs, 4 Dec run 10): an explicit let or rental length beats the guest's job ("2 month let for a
   // nurse"), and "best area of" beats a budget or family word ("best area of london with kids on a budget").
   { id: "long_stay", label: "Monthly and long stays", re: /\b((?:\d{1,2}|two|three|four|six) months? (?:furnished )?(?:let|rental|lease|stay)|monthly (?:let|rental))\b/ },
@@ -39,7 +39,7 @@ export const CLUSTERS: { id: string; label: string; re: RegExp }[] = [
   // Held-out h399 to h438 (5 Dec run 12): a fixture written as two clubs around "v" or "vs" ("man city v arsenal weekend").
   // Both sides must be clubs, so "shoreditch vs camden" stays an area choice.
   { id: "events", label: "Events, festive breaks, matches and concerts", re: /\b(?:man city|man utd|man united|manchester city|manchester united|city|united|liverpool|everton|arsenal|chelsea|spurs|tottenham|newcastle|sunderland|west ham|villa|aston villa|forest|leeds|brentford|fulham|palace|crystal palace|wolves|brighton|bournemouth|salford city|tranmere) (?:v|vs|versus)\.? (?:man city|man utd|man united|manchester city|manchester united|city|united|liverpool|everton|arsenal|chelsea|spurs|tottenham|newcastle|sunderland|west ham|villa|aston villa|forest|leeds|brentford|fulham|palace|crystal palace|wolves|brighton|bournemouth|salford city|tranmere)\b/ },
-  { id: "events", label: "Events, festive breaks, matches and concerts", re: /\b(boat race|grand national|aintree races?|racecourse|race day|ladies day|marathon|half marathon|great north run|tour de france|match|matches|fixture|derby|(?<!near )anfield|(?<!near (?:the )?)stadium|on the waterfront|pier head concerts?|concerts?|gig|festival|graduation|biennial|sound city|eurovision|open golf|the open|championships?|basketball|euros|tournament|carnival|notting hill carnival|wimbledon|flower show|rhs|sound city|science festival|fa cup|cup final|carabao cup|wembley|(?:reds|blues|toffees|city|united|toon) (?:game|match)|the game|glasshouse gig)\b/ },
+  { id: "events", label: "Events, festive breaks, matches and concerts", re: /\b(boat race|grand national|aintree races?|racecourse|race day|ladies day|marathon|half marathon|great north run|tour de france|match|matches|fixture|derby|(?<!near )anfield|(?<!near (?:the )?)stadium|on the waterfront|pier head concerts?|concerts?|gig|festival|graduation|biennial|sound city|eurovision|open golf|the open|championships?|basketball|euros|tournament|carnival|notting hill carnival|wimbledon|flower show|rhs|sound city|science festival|fa cup|cup final|carabao cup|wembley|(?:reds|blues|toffees|city|united|toon) (?:game|match)|the game|glasshouse gig|rugby|six nations|(?:at|to|for) twickenham|allianz stadium|(?:england|scotland|wales|ireland|france|italy) (?:v|vs) (?:england|scotland|wales|ireland|france|italy))\b/ },
   { id: "contractor", label: "Work, contractor and business stays", re: /\b(contractors?|work crews?|crew|digs|working (?:at|in) (?!a day)|monday to (?:thursday|friday)|mon(?:day)? ?- ?(?:thu|fri)\w*|weekdays only|site (?:manager|staff|team)|tradesm[ae]n|tradespeople|workers?|welders?|fitters?|electricians?|scaffolders?|labourers?|shipyard|engineers?|working (?:at|on|near) (?:a |the )?site|business (?:trip|travel|stay|accommodation)|work (?:accommodation|stays?|trips?)|corporate(?! (?:lets?|housing|rentals?))|site work|van parking|(?<!camper )vans?|locum|agency staff|nhs staff|nurses?|shutdown|turnaround|invoice|vat receipt|(?:our|the) lads|project managers?|refurb\w*|fit ?out|on the [a-z ]{2,30} (?:job|project|contract)|install(?:ers|ation team))\b/ },
   // Treatment words win over a length of stay ("chemo at the Royal Marsden for 6 weeks", held-out h253), but a hospital alone does
   // not: "work placement for 3 months near the hospital" stays a long stay. The full hospital list follows long_stay.
@@ -195,8 +195,10 @@ export const EVENTS: BoostEvent[] = [
   { id: "rhs-chelsea-flower-show-2027", name: "RHS Chelsea Flower Show", areas: ["london"], start: "2027-05-18", end: "2027-05-22", venue: "Royal Hospital Chelsea",
     lead_days: 120, status: "verified", source: "https://www.rhs.org.uk/shows-events/news/rhs-shows-2027", checked: "2026-12-01",
     searches: ["chelsea flower show where to stay", "chelsea flower show 2027 accommodation", "how to get to the chelsea flower show"] },
+  // 5 Dec run 13: LTA page read (27 May 2026): 28 June to 11 July 2027 but "provisional" and "subject to change"; wimbledon.com
+  // dates page did not render. Stays `check`.
   { id: "wimbledon-2027", name: "The Championships, Wimbledon", areas: ["london"], start: "2027-06-28", end: "2027-07-11", venue: "All England Lawn Tennis Club, Wimbledon",
-    lead_days: 150, status: "check", source: "https://www.lta.org.uk/fan-zone/wimbledon-championships/news/what-is-the-schedule-for-wimbledon-2027/", checked: "2026-12-01",
+    lead_days: 150, status: "check", source: "https://www.lta.org.uk/fan-zone/wimbledon-championships/news/what-is-the-schedule-for-wimbledon-2027/", checked: "2026-12-05",
     searches: ["where to stay for wimbledon", "wimbledon 2027 accommodation", "places to stay near wimbledon tennis"] },
   { id: "rhs-tatton-park-2027", name: "RHS Flower Show Tatton Park", areas: ["manchester"], start: "2027-07-21", end: "2027-07-25", venue: "Tatton Park, Knutsford, Cheshire",
     lead_days: 120, status: "verified", source: "https://www.rhs.org.uk/shows-events/news/rhs-shows-2027", checked: "2026-12-01",
@@ -207,6 +209,22 @@ export const EVENTS: BoostEvent[] = [
   { id: "boat-race-2027", name: "The Boat Race (Oxford and Cambridge, women's and men's races)", areas: ["london"], start: "2027-04-11", end: "2027-04-11",
     venue: "River Thames, Putney to Mortlake", lead_days: 120, status: "verified", source: "https://www.theboatrace.org/news/the-chanel-j12-boat-race-2027-date-confirmed", checked: "2026-12-02",
     searches: ["boat race weekend where to stay", "boat race 2027 accommodation putney", "best place to watch the boat race and stay nearby"] },
+  // 5 Dec run 13: Six Nations fixtures confirmed by the unions (IRFU, 9 Mar 2026: England v France Sun 14 Feb 15:10 GMT, England
+  // v Italy Sat 20 Feb 16:40 GMT, England v Scotland Sat 13 Mar 16:40 GMT). Allianz Stadium's own page states England v France
+  // is England's first home game, 14 Feb 2027, at Allianz Stadium; its England v Italy ticket page exists for 2027. England v
+  // Scotland: no page read names the venue yet, so `check`. Fixed fixtures, not TV-picked football, so dates are safe to state.
+  { id: "six-nations-england-v-france-2027", name: "Guinness Men's Six Nations: England play France at home (kick-off 15:10)", areas: ["london"], start: "2027-02-14", end: "2027-02-14",
+    venue: "Allianz Stadium, Twickenham", lead_days: 90, status: "verified",
+    source: "https://allianzstadiumtwickenham.com/hospitality/guinness-mens-six-nations-2027/england-v-france", checked: "2026-12-05",
+    searches: ["where to stay for england v france at twickenham", "six nations 2027 twickenham accommodation", "how to get to allianz stadium twickenham on match day"] },
+  { id: "six-nations-england-v-italy-2027", name: "Guinness Men's Six Nations: England play Italy at home (kick-off 16:40)", areas: ["london"], start: "2027-02-20", end: "2027-02-20",
+    venue: "Allianz Stadium, Twickenham", lead_days: 90, status: "verified",
+    source: "https://www.irishrugby.ie/2026/03/09/guinness-mens-six-nations-fixtures-confirmed-for-2027", checked: "2026-12-05",
+    searches: ["england v italy twickenham where to stay", "six nations weekend london accommodation"] },
+  { id: "six-nations-england-v-scotland-2027", name: "Guinness Men's Six Nations: England play Scotland at home (kick-off 16:40)", areas: ["london"], start: "2027-03-13", end: "2027-03-13",
+    venue: "venue to be confirmed (England home fixture)", lead_days: 90, status: "check",
+    source: "https://www.irishrugby.ie/2026/03/09/guinness-mens-six-nations-fixtures-confirmed-for-2027", checked: "2026-12-05",
+    searches: ["england v scotland six nations 2027 where to stay", "calcutta cup weekend london accommodation"] },
   { id: "great-north-run-2027", name: "Great North Run", areas: ["gateshead"], start: "2027-09-12", end: "2027-09-12", venue: "Newcastle to South Shields (passes through Gateshead)",
     lead_days: 150, status: "verified", source: "https://newcastlegateshead.com/great-north-run", checked: "2026-11-29",
     searches: ["great north run accommodation", "where to stay for the great north run", "gateshead accommodation great north run"] },

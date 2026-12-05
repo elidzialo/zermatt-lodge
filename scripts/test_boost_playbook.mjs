@@ -217,3 +217,20 @@ assert.equal(P.isBlocked("which roads in stamford hill do the chassidim live on"
 assert.equal(P.isBlocked("bookhomes complaints email"), true);
 assert.equal(P.isBlocked("chassidic friendly apartment with kosher kitchen"), false);
 console.log("run 12 guards ok");
+
+// 5 Dec run 13 guards (held-out h439 to h478, February 2027 planning): national rugby fixtures are events, a place called
+// Twickenham alone is not; "which area of X is quiet" is an area choice even when it names the tube.
+assert.equal(P.intentCluster("where to stay for england v france at twickenham"), "events");
+assert.equal(P.intentCluster("six nations weekend london accommodation for 6 lads"), "events");
+assert.equal(P.intentCluster("2 bed flat in twickenham for a week"), "the_home");
+assert.equal(P.intentCluster("which area of north london is quiet but close to the tube"), "area_choice");
+assert.equal(P.intentCluster("how do you get from richmond to twickenham stadium on match day"), "getting_around");
+assert.equal(P.isBlocked("which estates in stamford hill are mostly hasidic"), true);
+assert.equal(P.isBlocked("which parts of prestwich are jewish"), true);
+{
+  const ev = P.eventsFor("golders-green", new Date("2026-12-05T12:00:00Z")).map((e) => e.id);
+  assert.ok(ev.includes("six-nations-england-v-france-2027") && ev.includes("six-nations-england-v-italy-2027"));
+  assert.ok(!ev.includes("six-nations-england-v-scotland-2027"));
+  assert.ok(!P.eventsFor("london", new Date("2027-02-05T12:00:00Z")).some((e) => e.id === "six-nations-england-v-france-2027"));
+}
+console.log("run 13 guards ok");

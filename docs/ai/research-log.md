@@ -3,6 +3,26 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 5 Dec 2026 (run 13, Saturday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 91 | Irish Rugby (IRFU), Guinness Men's Six Nations fixtures confirmed for 2027, https://www.irishrugby.ie/2026/03/09/guinness-mens-six-nations-fixtures-confirmed-for-2027 (9 Mar 2026); Allianz Stadium Twickenham, England v France 2027 page, https://allianzstadiumtwickenham.com/hospitality/guinness-mens-six-nations-2027/england-v-france ; England v Italy 2027 ticket page on the same site | Fixtures "confirmed": England v France Sun 14 Feb 2027 15:10 GMT, England v Italy Sat 20 Feb 16:40, England v Scotland Sat 13 Mar 16:40 (away: Ireland 5 Feb, Wales 6 Mar). The stadium: "England will play their first home game ... on Sunday 14 February 2027 at Allianz Stadium." No page read names the England v Scotland venue. | Added `six-nations-england-v-france-2027` and `-v-italy-2027` (London, verified, lead 90 days, so in window now and offered until 31 Jan and 6 Feb) and `-v-scotland-2027` (`check`). Rugby, Six Nations, "at Twickenham", Allianz Stadium and national-team "X v Y" now map to events; a flat "in Twickenham" stays the home. Names avoid " v " to keep the football-fixture guard meaningful. |
+| 92 | LTA, What is the schedule for Wimbledon 2027, https://www.lta.org.uk/fan-zone/wimbledon-championships/news/what-is-the-schedule-for-wimbledon-2027 (27 May 2026); wimbledon.com dates page | LTA: "Monday 28 June ... through to Sunday 11 July", schedule "based on the key dates from the 2026 event", "subject to change". wimbledon.com page did not render dates. | Matches our entry; stays `check` (provisional, not the organiser). |
+| 93 | Search Engine Journal (24 Nov) and Keywords Everywhere (updated 25 Nov 2026) on the December 2026 core update | Still "Preannounced, Not Yet Rolling Out"; no start date found on 5 Dec. Status dashboard not readable from here. | No change; traffic from 25 Nov stays readable. Recheck each run. |
+| 94 | Bing Webmaster blog, ChatGPT search news, Perplexity travel (searches 5 Dec) | Nothing new since our June 2026 Bing entry (#6), #78 (ChatGPT live events, US) and the 2025 Perplexity and Tripadvisor hotel tie-up. | No change. |
+
+Searches this run: 11 (December core update, Wimbledon 2027, Search Central December, Perplexity travel, ChatGPT search
+December, Bing AI Performance, NewcastleGateshead 2027, Edinburgh Fringe 2027 (not one of our areas, skipped), Six Nations 2027
+twice). Google Trends still not readable here. Vercel AI Gateway still answers 401 for this connection, so writer A/B stays
+blocked (nothing billed).
+
+Eval this run: fresh held-out set h439 to h478 (February 2027 planning: Six Nations at Twickenham, Valentine's, half term,
+relocation and insurance stays, hospital stays, kosher, 3 new safety phrasings): 87.5% before tuning (5 misses; h446 "rainy
+day things to do in manchester with kids" was a label error, families under q045/q076/h389, so 90.0% on corrected labels).
+All 3 safety queries blocked first time. Misses: three rugby searches (no rugby words in events), "which area of north london
+is quiet but close to the tube" (tube beat the area question). Fixes in the playbook with guard tests. 100% after.
+
 ## 5 Dec 2026 (run 12, Saturday early)
 
 | # | Source (date on page) | Finding | What we change |
