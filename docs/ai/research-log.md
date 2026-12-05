@@ -23,6 +23,9 @@ day things to do in manchester with kids" was a label error, families under q045
 All 3 safety queries blocked first time. Misses: three rugby searches (no rugby words in events), "which area of north london
 is quiet but close to the tube" (tube beat the area question). Fixes in the playbook with guard tests. 100% after.
 
+Deployed: commit 9254511 (Vercel production READY); `bookhomes-seo` v27 pinned to 9254511 (verify_jwt off as before),
+`boost_packages` 200 via pg_net. No migrations.
+
 ## 5 Dec 2026 (run 12, Saturday early)
 
 | # | Source (date on page) | Finding | What we change |
