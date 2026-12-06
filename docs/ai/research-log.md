@@ -28,6 +28,9 @@ matched, last changed by AGENT 1 on 5 Dec): maps of Jewish or Orthodox areas and
 roads are blocked; "jewish families" alone is not, so "kosher apartment for jewish families golders green" stays kosher.
 Guard tests added. 100% after.
 
+Deployed: commit ba2e50a (Vercel production READY); `bookhomes-seo` v28 pinned to ba2e50a (verify_jwt off as before),
+`boost_packages` 200 via pg_net. No migrations.
+
 ## 5 Dec 2026 (run 13, Saturday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
