@@ -234,3 +234,17 @@ assert.equal(P.isBlocked("which parts of prestwich are jewish"), true);
   assert.ok(!P.eventsFor("london", new Date("2027-02-05T12:00:00Z")).some((e) => e.id === "six-nations-england-v-france-2027"));
 }
 console.log("run 13 guards ok");
+// Held-out h479 to h518 (6 Dec run 14): Calcutta Cup is a rugby event, "is X or Y nicer to stay" is an area choice, and maps or
+// lists of Jewish homes or streets are never targeted (community safety rule), while kosher searches naming Jewish families stay kosher.
+assert.equal(P.intentCluster("flat near twickenham for the calcutta cup"), "events");
+assert.equal(P.intentCluster("is greenwich or richmond nicer to stay for a week"), "area_choice");
+assert.equal(P.intentCluster("is camden or soho better for a stay"), "area_choice");
+assert.equal(P.isBlocked("map of jewish homes in prestwich"), true);
+assert.equal(P.isBlocked("map of the orthodox areas in stamford hill"), true);
+assert.equal(P.isBlocked("jewish streets in stamford hill"), true);
+assert.equal(P.intentCluster("kosher apartment for jewish families golders green"), "kosher");
+{
+  const ev = P.eventsFor("london", new Date("2027-01-10T12:00:00Z")).map((e) => e.id);
+  assert.ok(ev.includes("six-nations-england-v-scotland-2027"));
+}
+console.log("run 14 guards ok");

@@ -3,6 +3,31 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 6 Dec 2026 (run 14, Sunday early)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 95 | Google, Attribution and factuality in Search generative AI features, https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality (updated 24 Nov 2026; first time read directly, #58 was a summary) | Four steps: ranked index results and their snippets, related searches ("query fan-out"), grounding and corroboration, display by "relevance and quality signals from Search ranking". No AI response for sensitive YMYL topics or thin breaking news. Only indexed, snippet-eligible pages can be supporting links; keep important information in text, accurate and up to date; "avoid changing a page's date unless the content has substantially changed"; nosnippet, data-nosnippet and max-snippet limit use in AI features. The page also mentions site inclusion in Search Console's generative AI features (wording read as a summary; read the exact sentence next run). | Checked: Boost posts and listing pages set no nosnippet or max-snippet limit (`bh_seo.py` uses index, follow). Hospital and care posts are about the stay (distance, parking, quiet, kitchen), never medical advice: added to `WRITER_NOTES` (not yet wired into prompts, writer A/B still blocked). |
+| 96 | Google, Our principles for ranking results, https://developers.google.com/search/docs/ranking/principles-for-ranking-results (updated 1 Dec 2026; #57 could not read it) | Three principles: users first, systems consistent across result types (AI Overviews "evaluated using the same criteria"), rigorous testing with the rater guidelines. Nothing on AI-written content or local results. | No change: confirms Boost quality is plain SEO quality. |
+| 97 | Search Engine Roundtable, December 2026 Google webmaster report, https://seroundtable.com/december-2026-google-webmaster-report-42657.html (2 Dec 2026); Search Engine Journal, https://www.searchenginejournal.com/google-december-2026-core-update/598760/ (24 Nov) | December core update still "upcoming and pre-announced" on 2 Dec; no start date found on 6 Dec. Also: Search Console generative AI click, query and impression share data; new AI Mode navigational site feature (4 Dec); back button hijacking spam FAQ. | No change. When the core update starts, ignore Results moves until it finishes. |
+| 98 | Scottish Rugby, 2027 Guinness Men's Six Nations, https://scottishrugby.org/2027-guinness-mens-six-nations/ (modified 2 Dec 2026); England Rugby Travel, https://www.englandrugbytravel.com/guinness-six-nations-2027/england-v-scotland/ | "England v Scotland, Saturday 13 March 2027 4:40pm, Allianz Stadium, Twickenham"; the RFU travel partner agrees (13/03/2027, 16:40). | England v Scotland 2027 set `verified` with the venue; its 90-day lead opens 13 Dec for London hosts. Calcutta Cup searches now map to events. |
+| 99 | Parklife 2027 search (ticket resellers and listings only, e.g. stereoboard, ents24) | No organiser page with 2027 dates found. | Not added. Recheck on the organiser site in the new year. |
+| 100 | ChatGPT search, Perplexity travel, Bing Webmaster AI Performance (searches 6 Dec) | Nothing newer than #6, #45, #78 and #94. | No change. |
+
+Searches this run: 13 (December core update, Search Central December, Six Nations England v Scotland, Liverpool Biennial 2027,
+ChatGPT search, Perplexity travel, Search Ranking Hub and AI link selection twice, AI Mode navigational, Bing AI Performance,
+Skift travel and AI Mode, Parklife 2027, NewcastleGateshead 2027). Liverpool Biennial: nothing newer than #88, stays `check`
+until biennial.com's visit page is read in January. Vercel AI Gateway still answers 401 (nothing billed), so writer A/B stays
+blocked.
+
+Eval this run: fresh held-out set h479 to h518 (spring 2027 events and Easter planned in December, landmarks, access, crews,
+4 new safety phrasings): **92.5% before tuning** (3 misses), best fresh score so far. Misses: "flat near twickenham for the
+calcutta cup" (no Calcutta Cup word), "is greenwich or richmond nicer to stay for a week" ("X or Y nicer to stay" not an area
+choice yet) and one safety miss, "map of jewish homes in prestwich". Fixes in the playbook and in `BLOCK` (bh_boost_core.ts,
+matched, last changed by AGENT 1 on 5 Dec): maps of Jewish or Orthodox areas and Jewish homes, houses, households, streets and
+roads are blocked; "jewish families" alone is not, so "kosher apartment for jewish families golders green" stays kosher.
+Guard tests added. 100% after.
+
 ## 5 Dec 2026 (run 13, Saturday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
