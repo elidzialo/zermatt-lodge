@@ -248,3 +248,7 @@ Shipped:
   `admin_list` returns `event_refresh`; `admin_event_refresh_apply` (adds the new F9xx fact to the order, repoints the answer,
   `checkEdit`, audited); Admin > SEO Boost card "Event posts to refresh". Tests in test_boost_core.mjs and
   test_boost_playbook.mjs. No migration.
+
+Deployed: e3a06874 (Vercel production READY); `bookhomes-seo` v29 pinned to e3a06874 (verify_jwt off as before): `boost_packages`
+200, `public_pages` 200, `admin_list` 401 without sign-in, via pg_net. No migrations. Next: AGENT 1 to add
+manchester-christmas-markets-2027 once dated (2026 edition ends 22 Dec); 7/30-day switch only if asked.
