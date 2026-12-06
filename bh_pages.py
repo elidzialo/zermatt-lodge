@@ -185,7 +185,7 @@ def trips_page():
 
 NOT_FOUND = """<h1>This page could not be found</h1>
 <p>The link may be old or mistyped. Try one of these instead.</p>
-<p><a class="btn" href="/">See all homes</a> <a class="btn ghost" href="/guides">Guides</a></p>"""
+<p><a class="btn" href="/">See all homes</a> <a class="btn ghost" href="/guides">Guides</a> <a class="btn ghost" href="/contact">Help and contact</a></p>"""
 
 
 def how_we_rank():
@@ -236,6 +236,34 @@ def how_we_rank():
                      body)
 
 
+def contact_page():
+    """/contact (optimiser, 6 Dec 2026): one place for "how do I reach you" (there was no contact page; visitors tried
+    /contactus, /get-in-touch, /kontakt). Email only, no phone numbers; no reply-time promises."""
+    mail = f'<a href="mailto:{esc(EMAIL)}">{esc(EMAIL)}</a>' if EMAIL else "the email address in the footer"
+    body = f"""<h1>Help and contact</h1>
+<p>The quickest way to reach the Book Homes team is by email: {mail}. Please include the link to the home or your booking reference if your question is about one.</p>
+<h2>Guests</h2>
+<ul class="dots"><li><b>Before you book:</b> each home's page shows the total price for your dates, the house rules, check-in times and the cancellation policy. There are no booking fees for guests.</li>
+<li><b>Your bookings and messages:</b> see <a href="/trips">Your trips</a> and <a href="/trips/messages">Messages</a>.</li>
+<li><b>Cancellations and problems during a stay:</b> the <a href="/terms/guests">guest terms</a> explain what happens and what to do. Email us if you cannot resolve something with the host.</li>
+<li><b>Work crews and contractors:</b> see <a href="/contractors">contractor and crew stays</a> for homes with parking, workspace and flexible dates.</li>
+<li><b>Renting for months, not nights:</b> see <a href="/long-term-lets">long-term lets</a>.</li></ul>
+<h2>Hosts and landlords</h2>
+<ul class="dots"><li><b>List a home:</b> <a href="/become-a-host">list your property</a> or read <a href="/hosts">how hosting works</a>.</li>
+<li><b>Already listed:</b> <a href="/host">host login</a> to edit your listing, calendar and prices. The <a href="/terms/hosts">host terms</a> cover payouts and fees.</li></ul>
+<h2>Report a listing or a concern</h2>
+<p>If something on a listing looks wrong or unsafe, email {mail} with the link and what you noticed. For how we order homes, see <a href="/how-we-rank">how we rank homes</a>; for your personal data, see our <a href="/privacy">privacy notice</a>.</p>
+<p><a class="btn" href="/">See all homes</a> <a class="btn ghost" href="/guides">Guides</a></p>"""
+    schema = {"@context": "https://schema.org", "@type": "ContactPage", "name": "Help and contact", "url": DOMAIN + "/contact",
+              "isPartOf": {"@id": DOMAIN + "/#website"}}
+    if EMAIL:
+        schema["mainEntity"] = {"@type": "Organization", "@id": DOMAIN + "/#org", "name": "Book Homes",
+                                "contactPoint": {"@type": "ContactPoint", "email": EMAIL, "contactType": "customer support", "areaServed": "GB", "availableLanguage": "en-GB"}}
+    return text_page("/contact", "Help and Contact | Book Homes",
+                     "Contact Book Homes by email, find your trips and messages, read guest and host terms, list your property or report a listing.",
+                     body, schema=schema)
+
+
 def write_all(listings=None):
     # Served by Vercel with a real 404 status for any path that matches no file or rewrite (e.g. /guides/old-guide)
     write("404.html", text_page("/404", "Page not found | Book Homes", "This page could not be found.", NOT_FOUND, robots="noindex, nofollow"))
@@ -251,5 +279,6 @@ def write_all(listings=None):
     write("trips/index.html", trips_page())
     write("trips/messages/index.html", messages_page())
     write("how-we-rank/index.html", how_we_rank())
+    write("contact/index.html", contact_page())
     write("privacy/index.html", text_page("/privacy", "Privacy notice (draft) | Book Homes", "How Book Homes collects, uses and protects personal data for guests and hosts, who we share it with, how long we keep it, and your rights. Draft.", PRIVACY))
-    return host_urls + [f"{DOMAIN}/terms/hosts", f"{DOMAIN}/terms/guests", f"{DOMAIN}/privacy", f"{DOMAIN}/how-we-rank"]
+    return host_urls + [f"{DOMAIN}/terms/hosts", f"{DOMAIN}/terms/guests", f"{DOMAIN}/privacy", f"{DOMAIN}/how-we-rank", f"{DOMAIN}/contact"]

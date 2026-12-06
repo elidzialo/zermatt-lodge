@@ -56,7 +56,7 @@ EMAIL = _SITE_CONTACT.get("email", "")
 # Top-level paths a listing can never take (also enforced in the bookhomes-host / bookhomes-admin functions).
 RESERVED = {"guides", "host", "admin", "stays", "api", "terms", "privacy", "become-a-host", "booking", "booked", "review",
             "assets", "kosher", "kosher-homes", "login", "search", "about", "contact", "help", "sitemap", "robots", "llms",
-            "listing", "listings", "data", "public", "saved", "stays-in", "areas", "contractors", "long-term-lets", "wishlists", "trips", "hosts", "ai", "index", "booking-confirmed", "booking-cancelled", "favicon", "how-we-rank"}
+            "listing", "listings", "data", "public", "saved", "stays-in", "areas", "contractors", "long-term-lets", "wishlists", "trips", "hosts", "ai", "index", "booking-confirmed", "booking-cancelled", "favicon", "how-we-rank", "contact"}
 
 HOME_TITLE = "Holiday Homes in Manchester & Liverpool | Book Homes"  # build() rewrites from live areas
 HOME_DESC = ("Whole holiday homes in Manchester, Prestwich and Liverpool, booked direct. Kosher-friendly, no booking fees. "
@@ -508,7 +508,7 @@ def footer():
   <div class="ft-cols{' ft-4' if wo_html else ''}">
     <div><h2 class="ft-wm">Book<b>Homes</b></h2><a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a><a href="/long-term-lets">Long-term lets</a><a href="/zermatt-lodge">Zermatt Lodge, Liverpool</a><a href="/guides">Guides</a><a href="/blog">Blog</a></div>
     <div><h2>Hosting</h2><a href="/hosts">Host with us</a><a href="/become-a-host">List your property</a><a href="/hosts/landlords-long-term">Landlords: long-term lets</a><a href="/ai">BookHomes AI</a><a href="/host">Host login</a><a href="/terms/hosts">Host terms</a></div>
-    <div><h2>Support</h2>{sup}<a href="/terms/guests">Guest terms</a><a href="/privacy">Privacy</a><a href="/how-we-rank">How we rank homes</a></div>
+    <div><h2>Support</h2><a href="/contact">Help and contact</a>{sup}<a href="/terms/guests">Guest terms</a><a href="/privacy">Privacy</a><a href="/how-we-rank">How we rank homes</a></div>
     {wo_html}
   </div>
   <div class="ft-legal"><span>© 2026 Book Homes, UK holiday homes in {esc(LIVE_PLACES)}</span><span>A booking platform. Each stay is provided by its host. No booking fees for guests.</span></div>
@@ -1529,11 +1529,19 @@ def listing_seo_title(l, limit=62):
         if len(t + end) <= limit:
             return t + end
     short = title_head(name, limit - len(end))
+    # optimiser, 6 Dec 2026: when shortening would drop a search keyword the host wrote (" - Kosher Kitchen",
+    # "Free Parking") and the host title fits on its own, use it without the brand suffix (search results show the site name anyway)
+    lost = [k for k in KEEP_WORDS if k in name.lower() and k not in short.lower()]
+    if lost and len(name) <= limit and not place:  # only when the host title already names the area
+        return name
     for t in (f"{short}{place}: {kind}", f"{short}{place}", short):
         t = t.rstrip(", :")
         if len(t + end) <= limit:
             return t + end
     return short + end
+
+
+KEEP_WORDS = ("kosher", "parking", "hot tub", "pet friendly", "dog friendly", "garden")
 
 
 def title_head(name, n):

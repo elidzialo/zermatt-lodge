@@ -160,7 +160,10 @@ def join(names):
 def area_served():
     """Organization / WebSite areaServed (cities and neighbourhoods Book Homes serves)."""
     out = []
-    for a in sorted(AREAS, key=lambda a: _LIVE.get(a["slug"], 0) == 0):  # stable: live areas first, priority order kept
+    # optimiser, 6 Dec 2026: only areas with live homes (London, Gateshead and others had none but were claimed as served);
+    # falls back to every area before any home is live
+    live = [a for a in AREAS if _LIVE.get(a["slug"], 0) > 0]
+    for a in live or AREAS:
         node = {"@type": "City" if not a.get("parent") else "Place", "name": a["name"]}
         if a.get("parent"):
             node["containedInPlace"] = {"@type": "City", "name": BY_SLUG[a["parent"]]["name"]}

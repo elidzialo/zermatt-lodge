@@ -151,3 +151,23 @@ Backlog:
 - Monday summary: tell Eli the home and /kosher-homes search box had a script error from 4 Dec 04:18 to 5 Dec (fixed, no action needed).
 
 Deployed 76468c1: Vercel READY; live /kosher-homes checked (200, new description, kosher-only area counts, nearby place list restored so the search box script runs).
+
+## 2026-12-06 (Sun)
+
+Data: no listing edits since 29 Nov (32 approved, average score 72.9). Last 30 hours: 28 pageviews and 5 listing views (6 pageviews on Zermatt Lodge, 2 each on two Prestwich homes), no searches. Several hits on paths that do not exist (/contactus, /get-in-touch, /kontakt, /careers, /en), likely bots, but the site had no contact page at all.
+
+Shipped:
+1. **New /contact "Help and contact" page.** Email only (cs@zugati.co.uk), sections for guests (total prices and cancellation policy on each home, trips and messages, guest terms, contractor and long-term pages), hosts (list, login, host terms) and reporting a listing; ContactPage JSON-LD; in the sitemap; linked first in the footer Support column and from the 404 page. No phone number, no reply-time promise. "contact" added to reserved listing slugs.
+2. **Organization and hosts-page areaServed JSON-LD lists only areas with live homes** (Manchester, Liverpool and their live neighbourhoods); London, Golders Green, Stamford Hill and Gateshead are no longer claimed. Falls back to all areas only if nothing is live (bh_areas.area_served).
+3. **Listing titles keep a host's search keyword.** When shortening a <title> would drop "kosher", "parking", "hot tub", "pet/dog friendly" or "garden" and the host title already names the area and fits 62 characters, the host title is used without " | Book Homes". Only listing 42 changes: "Luxurious 2 Bedroom Flat In Salford City - Kosher Kitchen". Host text unchanged.
+4. **scripts/check_pages.mjs**: Playwright smoke check for every run (home, /stays, Zermatt Lodge, /kosher-homes, a hub, contractor, long-term, host pages, /guides, plus extra paths) at 390px and 1280px; opens the search box, fails on any JS error, sideways scroll, h1 count other than 1, or non-200. Run: serve public/ on 8765, then `NODE_PATH=$(npm root -g) node scripts/check_pages.mjs http://localhost:8765 /contact`.
+
+Checked: check_pages on 13 pages at both widths all ok (no JS errors, no sideways scroll, one h1, alt on all images); JSON-LD valid on all pages (406 blocks); no broken internal links; no em/en dashes added.
+
+Findings for Eli: none new. Earlier ones stand (no calendar imports, duplicate listings 16/40 and 17/29, £199 placeholder prices, Fazakerley in guide slugs, all recent bookings cancelled, listing 42 names its street).
+
+Backlog:
+- Consider vercel.json redirects /contact-us, /contactus, /get-in-touch to /contact if real visitors (not bots) keep trying them.
+- Listing 4 and the two "my-home" pages show in "More homes" rails with weak titles; hosts' tips already say so.
+- Read search events once traffic produces some.
+- Monday summary: tell Eli the home and /kosher-homes search box had a script error from 4 Dec 04:18 to 5 Dec (fixed, no action needed); this week's top 3 and score trend (72.9, flat since 29 Nov).
