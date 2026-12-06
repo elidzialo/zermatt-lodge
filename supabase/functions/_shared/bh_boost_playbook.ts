@@ -253,11 +253,39 @@ const fmt = (iso: string) => {
   const d = new Date(iso + "T12:00:00Z");
   return `${d.getUTCDate()} ${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 };
+export function eventFactText(e: BoostEvent): string {
+  return `${e.name}: ${e.start === e.end ? fmt(e.start) : `${fmt(e.start)} to ${fmt(e.end)}`}, ${e.venue}. Dates can change; check the organiser's website before you travel.`;
+}
+export function eventFactLabel(e: BoostEvent): string { return `Event: ${e.name} (dated source, checked ${e.checked})`; }
 export function eventFacts(area: string, now = new Date(), startId = 900): { id: string; label: string; text: string; source: string }[] {
-  return eventsFor(area, now).slice(0, 4).map((e, i) => ({
-    id: "F" + (startId + i), label: `Event: ${e.name} (dated source, checked ${e.checked})`, source: "events",
-    text: `${e.name}: ${e.start === e.end ? fmt(e.start) : `${fmt(e.start)} to ${fmt(e.end)}`}, ${e.venue}. Dates can change; check the organiser's website before you travel.`,
-  }));
+  return eventsFor(area, now).slice(0, 4).map((e, i) => ({ id: "F" + (startId + i), label: eventFactLabel(e), source: "events", text: eventFactText(e) }));
+}
+
+// Event refresh (research-log #16, AGENT 2 6 Dec): once an event a post cites has ended, its next verified edition can
+// replace the dates (admin applies it in Admin > SEO Boost). Same series = same id without the year ("x-2026" -> "x-2027")
+// or the same name. Only a verified edition that starts after the old one ended and has not ended itself.
+const ISO_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+function lastIso(text: string): string {
+  let last = "";
+  for (const m of String(text).matchAll(/\b(\d{1,2}) ([A-Za-z]+) (\d{4})\b/g)) {
+    const mo = ISO_MONTHS.indexOf(m[2].toLowerCase());
+    if (mo < 0) continue;
+    const iso = `${m[3]}-${String(mo + 1).padStart(2, "0")}-${String(Number(m[1])).padStart(2, "0")}`;
+    if (iso > last) last = iso;
+  }
+  return last;
+}
+const series = (id: string) => id.replace(/-\d{4}$/, "");
+export function eventSuccessor(oldText: string, now = new Date(), events: BoostEvent[] = EVENTS): { event: BoostEvent; label: string; text: string } | null {
+  const t = String(oldText ?? ""), oldEnd = lastIso(t);
+  if (!oldEnd) return null;
+  const named = events.filter((e) => t.startsWith(e.name + ": "));
+  if (!named.length) return null;
+  const names = new Set(named.map((e) => e.name)), sers = new Set(named.map((e) => series(e.id)));
+  const today = now.toISOString().slice(0, 10);
+  const next = events.filter((e) => e.status === "verified" && (names.has(e.name) || sers.has(series(e.id))) && e.start > oldEnd && e.end >= today)
+    .sort((a, b) => a.start.localeCompare(b.start))[0];
+  return next ? { event: next, label: eventFactLabel(next), text: eventFactText(next) } : null;
 }
 
 // ----------------------------------------------------------------------------- extra audiences (seeds only)

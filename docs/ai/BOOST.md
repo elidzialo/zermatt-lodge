@@ -105,6 +105,18 @@ Off switch: `bookhomes.settings` key `boost_summary_emails` = false.
   and pause for the day at the cap.
 - Both live in settings `seo_boost`; 0 switches a guard off. No migration (no status check constraint on seo_orders).
 
+## Event refresh (6 Dec 2026, admin applies)
+
+When an event a live Boost answer cites has ended, `public_pages` hides that answer (and may mark the post noindex). If the
+playbook `EVENTS` list has the next **verified** edition of the same event (same id without the year, or the same name;
+starts after the old one ended, not over yet: `eventSuccessor`), Admin > SEO Boost shows a card "Event posts to refresh"
+(from `admin_list.event_refresh`). It offers a clean date swap (`refreshEventAnswer`: every old full date maps to a new one,
+no old year, old day-and-month, weekday or old venue left) or asks the admin to write the answer. "Apply new dates"
+(`admin_event_refresh_apply`, audited) adds the new event fact to the order (next free F9xx, reused if already added),
+points the answer at it and runs `checkEdit`; the answer shows again after the next site build. `published_at` is not
+touched. Nothing changes without an admin. AGENT 1: add next year's edition to `EVENTS` as `verified` (e.g.
+`manchester-christmas-markets-2027`) and it appears here.
+
 ## Prices (the one config)
 
 `BOOST_PACKAGES` in `supabase/functions/_shared/bh_boost_core.ts` (price, posts, days, Stripe price). The build reads

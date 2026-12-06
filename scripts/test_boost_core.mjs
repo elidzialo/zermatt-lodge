@@ -235,3 +235,22 @@ console.log("compareTotals ok");
   await assert.rejects(withTimeout(Promise.reject(new Error("boom")), 60000), /boom/);
 }
 console.log("withTimeout ok");
+
+// event refresh: clean date swap only (AGENT 2, 6 Dec)
+{
+  const oldT = "Manchester Christmas Markets: 6 November 2026 to 22 December 2026, Piccadilly Gardens and city centre. Dates can change; check the organiser's website before you travel.";
+  const newT = "Manchester Christmas Markets: 5 November 2027 to 21 December 2027, Piccadilly Gardens and city centre. Dates can change; check the organiser's website before you travel.";
+  assert.equal(K.refreshEventAnswer("The markets run from 6 November 2026 to 22 December 2026, a short tram ride away.", oldT, newT),
+    "The markets run from 5 November 2027 to 21 December 2027, a short tram ride away.");
+  assert.equal(K.refreshEventAnswer("The markets run from 6 November to 22 December 2026.", oldT, newT), null, "old day and month left");
+  assert.equal(K.refreshEventAnswer("Stalls open until 22 December 2026 and the 2026 lights are lovely.", oldT, newT), null, "old year left");
+  assert.equal(K.refreshEventAnswer("Stalls close on Tuesday 22 December 2026.", oldT, newT), null, "weekday may be wrong");
+  assert.equal(K.refreshEventAnswer("The markets are in the city centre all winter.", oldT, newT), null, "no dates to swap");
+  const moved = newT.replace("Piccadilly Gardens and city centre", "Cathedral Gardens");
+  assert.equal(K.refreshEventAnswer("Until 22 December 2026 at Piccadilly Gardens and city centre stalls.", oldT, moved), null, "venue changed");
+  assert.equal(K.refreshEventAnswer("x", "no dates", newT), null);
+  // same day and month next year keeps the short form
+  const a = "Race day is 14 March 2027.", o2 = "Liverpool Half Marathon: 14 March 2027, city centre. Dates can change; check the organiser's website before you travel.";
+  assert.equal(K.refreshEventAnswer(a, o2, o2.replace("14 March 2027", "12 March 2028")), "Race day is 12 March 2028.");
+}
+console.log("event refresh ok");

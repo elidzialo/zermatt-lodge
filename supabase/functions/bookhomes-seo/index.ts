@@ -23,10 +23,10 @@ import {
   airbnbPrompt, type AreaInfo, areaFacts, BATCH, BOOST_AUDIENCES, BOOST_PACKAGES, boostPlanPrompt, type BoostSettings, cleanSettings, dedupeKey,
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
   refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
-  aiCaps, costHold, spendToday, compareTotals,
+  aiCaps, costHold, spendToday, compareTotals, refreshEventAnswer,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
-import { eventFacts } from "../_shared/bh_boost_playbook.ts";
+import { eventFacts, eventSuccessor } from "../_shared/bh_boost_playbook.ts";
 
 const ACTIVE = ["paid", "needs_setup", "researching", "planning", "writing", "host_review", "admin_review", "publishing", "published", "failed", "cost_hold"];
 const money = (p: number) => "£" + (p / 100).toFixed(2).replace(/\.00$/, "");
@@ -464,6 +464,67 @@ async function eventState(pages: { id: unknown; order_id: unknown }[]): Promise<
     if (st.stale) out.set(Number(p.id), { stale: st.stale, total: its.length, noindex: st.noindex });
   }
   return out;
+}
+
+// Event refresh (admin only): answers on live Boost posts that cite an event which has ended, when the playbook has the
+// next verified edition. `proposed` is a clean date swap (refreshEventAnswer) or null (admin writes it). Nothing changes
+// until an admin applies it; the order then gets the new event fact and the answer cites it, so the post is back in full.
+type RefreshRow = { item_id: number; page_id: number; order_id: string; page_title: string; listing_title: string; question: string; answer: string;
+  proposed: string | null; old_ids: string[]; facts: { id: string; label: string; text: string }[]; old_text: string };
+async function eventRefreshList(itemId?: number): Promise<RefreshRow[]> {
+  const its = await sql`select i.id, i.page_id, i.order_id, i.question, i.answer, i.fact_ids, p.title as page_title, l.title as listing_title, o.facts
+                        from bookhomes.seo_items i join bookhomes.seo_pages p on p.id = i.page_id join bookhomes.seo_orders o on o.id = i.order_id
+                        join bookhomes.listings l on l.id = o.listing_id
+                        where not i.removed and p.status = 'published' and o.package in ('boost30', 'boost90') and o.status in ('publishing', 'published')
+                          and exists (select 1 from unnest(i.fact_ids) f where f ~ '^F9[0-9][0-9]$') ${itemId ? sql`and i.id = ${itemId}` : sql``}
+                        order by i.order_id, i.page_id, i.position, i.id limit 500`;
+  const now = new Date(), out: RefreshRow[] = [];
+  for (const it of its) {
+    const facts = (it.facts || []) as Fact[], ends = eventEnds(facts);
+    const st = staleEventItems([it], ends, now.getTime());
+    if (st.keep[0]) continue;
+    const old_ids = (it.fact_ids as string[]).filter((id) => ends[id] && staleEventItems([{ fact_ids: [id] }], ends, now.getTime()).stale);
+    let answer: string | null = String(it.answer), old_text = "", missing = false;
+    const add: { id: string; label: string; text: string }[] = [];
+    for (const id of old_ids) {
+      const f = facts.find((x) => x.id === id), nx = f ? eventSuccessor(f.text, now) : null;
+      if (!f || !nx) { missing = true; break; }
+      old_text = f.text;
+      add.push({ id, label: nx.label, text: nx.text });
+      answer = answer === null ? null : refreshEventAnswer(answer, f.text, nx.text);
+    }
+    if (missing || !add.length) continue; // no verified next edition yet
+    out.push({ item_id: Number(it.id), page_id: Number(it.page_id), order_id: String(it.order_id), page_title: it.page_title, listing_title: it.listing_title,
+      question: it.question, answer: it.answer, proposed: answer, old_ids, facts: add, old_text });
+  }
+  return out;
+}
+async function eventRefreshApply(itemId: number | null, text: unknown): Promise<{ order_id: string; fact_ids: string[] }> {
+  if (!itemId) throw new HttpError(400, "Invalid item");
+  const r = (await eventRefreshList(itemId))[0];
+  if (!r) throw new HttpError(409, "Nothing to refresh for this answer (already done, or no verified next date yet).");
+  const answer = text == null || text === "" ? r.proposed : clean(text, 1900);
+  if (!answer) throw new HttpError(400, "Write the new answer with the new dates first.");
+  return await sql.begin(async (tx: typeof sql) => {
+    const o = (await tx`select facts from bookhomes.seo_orders where id = ${r.order_id} for update`)[0];
+    const facts = [...((o?.facts || []) as Fact[])];
+    const map = new Map<string, string>();
+    for (const nf of r.facts) {
+      const have = facts.find((f) => f.text === nf.text);
+      if (have) { map.set(nf.id, have.id); continue; }
+      const used = facts.map((f) => /^F(\d+)$/.exec(f.id)).filter(Boolean).map((m) => Number(m![1])).filter((n) => n >= 900);
+      const id = "F" + (Math.max(899, ...used) + 1);
+      facts.push({ id, label: nf.label, text: nf.text, source: "area" });
+      map.set(nf.id, id);
+    }
+    const why = checkEdit(r.question, answer, facts);
+    if (why) throw new HttpError(400, `This can't be published: ${why}.`);
+    const cur = (await tx`select fact_ids from bookhomes.seo_items where id = ${itemId} for update`)[0];
+    const next = [...new Set(((cur?.fact_ids || []) as string[]).map((id) => map.get(id) ?? id))];
+    await tx`update bookhomes.seo_orders set facts = ${tx.json(facts)}, updated_at = now() where id = ${r.order_id}`;
+    await tx`update bookhomes.seo_items set answer = ${answer}, fact_ids = ${next}, updated_at = now() where id = ${itemId}`;
+    return { order_id: r.order_id, fact_ids: next };
+  });
 }
 
 // ============================================================================= BookHomes Boost (29 Nov 2026, docs/ai/BOOST.md)
@@ -1021,7 +1082,9 @@ Deno.serve(handle(async (req) => {
           count(*) filter (where e.event = 'enquiry')::int as enquiries, count(*) filter (where e.event = 'booking')::int as bookings
         from bookhomes.boost_events e join bookhomes.seo_pages p on p.id = e.page_id join bookhomes.seo_orders o on o.id = p.order_id
         where o.package like 'boost%' and e.created_at > now() - interval '30 days'`)[0] ?? {};
-      return jsonRes({ orders: rows, boost: boostAdminSummary(rows, res30), settings: await settings(), key_set: !!optionalEnv("ANTHROPIC_API_KEY") });
+      const refresh = await eventRefreshList().catch((e) => { console.error("event refresh list", e); return [] as RefreshRow[]; });
+      return jsonRes({ orders: rows, boost: boostAdminSummary(rows, res30), settings: await settings(), key_set: !!optionalEnv("ANTHROPIC_API_KEY"),
+        event_refresh: refresh.map(({ old_ids: _i, facts, ...r }) => ({ ...r, new_text: facts.map((f) => f.text).join(" ") })) });
     }
     case "admin_order": {
       await requireAdmin(req);
@@ -1095,6 +1158,12 @@ Deno.serve(handle(async (req) => {
         : action === "admin_remove_item" ? await removeItem(bigint(b.item_id), b.removed !== false, { admin: true })
         : await removePage(bigint(b.page_id), b.removed !== false, { admin: true });
       await audit(admin, action, "seo_order", id, { item: b.item_id ?? null, page: b.page_id ?? null, removed: b.removed ?? null });
+      return jsonRes({ ok: true });
+    }
+    case "admin_event_refresh_apply": {
+      const admin = await requireAdmin(req);
+      const r = await eventRefreshApply(bigint(b.item_id), b.answer);
+      await audit(admin, action, "seo_order", r.order_id, { item: b.item_id, fact_ids: r.fact_ids, edited: !!b.answer });
       return jsonRes({ ok: true });
     }
     case "admin_settings": {

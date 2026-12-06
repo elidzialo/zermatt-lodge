@@ -40,7 +40,7 @@ function draw(){
   var paid = os.filter(function(o){ return o.paid_at && o.status !== "refunded"; });
   var rev = paid.reduce(function(a, o){ return a + (o.amount_paid_pence != null ? +o.amount_paid_pence : o.price_pence); }, 0), cost = paid.reduce(function(a, o){ return a + (+o.cost_usd || 0); }, 0);
   box.innerHTML = (D.key_set ? "" : '<div class="card"><div class="msg err"><b>ANTHROPIC_API_KEY is not set.</b> Paid orders wait as "Needs AI key" until it is added in Supabase > Edge Functions > Secrets, then they start on their own within 2 minutes.</div></div>') +
-    boostCard(D.boost) +
+    boostCard(D.boost) + refreshCard(D.event_refresh) +
     '<div class="card"><h2>SEO Boost orders</h2><p class="muted">' + paid.length + " paid, " + money(rev) + " taken, AI cost about $" + cost.toFixed(2) + ". " + todo + " to approve.</p>" +
     (os.length ? '<table class="sa-t"><thead><tr><th>Listing</th><th>Package</th><th>Status</th><th class="hm">Pages</th><th class="hm">Keywords</th><th class="hm">AI cost</th><th class="hm">Created</th></tr></thead><tbody>' +
       os.map(function(o){
@@ -68,6 +68,17 @@ function boostCard(b){
   return '<div class="card"><h2>Boost</h2><p class="muted">' + b.orders + " active or finished (" + b.paying + " paid, " + b.free + " free with a code), " + money(b.revenue_pence) + " taken, AI cost about $" + (+b.ai_cost_usd || 0).toFixed(2) + ". " +
     line("boost30", "Boost 30") + ", " + line("boost90", "Boost 3 months") + ". " + b.posts_live + " posts live, " + b.to_approve + " to approve, " + b.awaiting_payment + " checkouts not finished.</p>" +
     '<p class="muted">Last 30 days on Boost posts: ' + (r.views || 0) + " views, " + (r.clicks || 0) + " clicks to listings, " + (r.enquiries || 0) + " enquiries, " + (r.bookings || 0) + " bookings.</p></div>";
+}
+// Event posts whose event has ended but the playbook has the next verified dates: check the new answer, then apply.
+function refreshCard(rs){
+  if (!rs || !rs.length) return "";
+  return '<div class="card"><h2>Event posts to refresh</h2><p class="muted">These answers cite an event that has ended, so they are hidden on the live post. The next dates are verified. ' +
+    "Check the new answer (edit it if needed), then apply. It shows again after the next site build.</p>" +
+    rs.map(function(r){
+      return '<div class="sa-pg" data-rf="' + r.item_id + '"><p><b>' + esc(r.listing_title) + "</b>: " + esc(r.page_title) + '</p><p class="sa-f">New fact: ' + esc(r.new_text) + "</p><p><b>" + esc(r.question) + "</b></p>" +
+        '<p class="sa-f">Now: ' + esc(r.answer) + "</p>" + (r.proposed ? "" : '<p class="msg err">The dates could not be swapped cleanly. Write the new answer with the new dates.</p>') +
+        '<textarea style="width:100%;min-height:110px" maxlength="1900">' + esc(r.proposed || r.answer) + '</textarea><div class="sa-acts"><button class="btn sm" data-rfa>Apply new dates</button></div></div>';
+    }).join("") + "</div>";
 }
 function saveSettings(f){
   var v = function(n){ return f.elements[n].value; };
@@ -140,6 +151,13 @@ function onPanel(e){
 
 document.addEventListener("click", function(e){
   var r = e.target.closest("#seoAdmin tr[data-o]"); if (r) openOrder(r.getAttribute("data-o"));
+  var ap = e.target.closest("#seoAdmin [data-rfa]");
+  if (ap){
+    var box = ap.closest("[data-rf]"), id = +box.getAttribute("data-rf"), txt = $("textarea", box).value;
+    var row = (D.event_refresh || []).filter(function(x){ return x.item_id === id; })[0];
+    ap.disabled = true;
+    api({action: "admin_event_refresh_apply", item_id: id, answer: row && row.proposed === txt ? "" : txt}).then(function(){ toast("Applied. Rebuild the site to show it."); load(); }, function(er){ ap.disabled = false; toast(er.message); });
+  }
 });
 document.addEventListener("submit", function(e){ if (e.target.id === "saSet"){ e.preventDefault(); saveSettings(e.target); } });
 var tab = $('nav.tabs [data-tab="mpseo"]'); if (tab) tab.addEventListener("click", load);

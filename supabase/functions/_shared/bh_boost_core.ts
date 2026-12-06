@@ -399,6 +399,30 @@ export function staleEventItems(items: { fact_ids?: unknown }[], ends: Record<st
   return { keep, stale, noindex: stale > 0 && (stale * 2 >= items.length || left < 2) };
 }
 
+// Event refresh: swap an ended event's dates for its next verified edition's in one answer, only when that is a clean swap
+// (every old full date maps to a new one, no old year, old day and month, weekday or old venue left). Otherwise null and
+// the admin writes the new answer. Admin applies it either way (admin_event_refresh_apply), so nothing changes on its own.
+const FULL_DATE = /\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/gi;
+const venueOf = (s: string) => /\d{4}, (.*?)\. Dates can change/.exec(s)?.[1] ?? "";
+export function refreshEventAnswer(answer: string, oldText: string, newText: string): string | null {
+  const od = String(oldText ?? "").match(FULL_DATE) ?? [], nd = String(newText ?? "").match(FULL_DATE) ?? [];
+  if (!od.length || od.length !== nd.length) return null;
+  const a = String(answer ?? "");
+  const map = new Map(od.map((d, i) => [d.toLowerCase(), nd[i]]));
+  const out = a.replace(new RegExp(`\\b(?:${od.join("|")})\\b`, "gi"), (m) => map.get(m.toLowerCase()) ?? m);
+  if (out === a) return null;
+  const newYears = new Set(nd.map((d) => d.slice(-4)));
+  for (const y of new Set(od.map((d) => d.slice(-4)))) if (!newYears.has(y) && new RegExp(`\\b${y}\\b`).test(out)) return null;
+  for (const d of od) {
+    const dm = d.replace(/ \d{4}$/, "");
+    if (!nd.some((n) => n.toLowerCase().startsWith(dm.toLowerCase() + " ")) && new RegExp(`\\b${dm}\\b(?! \\d{4})`, "i").test(out)) return null;
+  }
+  if (/\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b/i.test(out)) return null;
+  const ov = venueOf(oldText), nv = venueOf(newText);
+  if (ov && nv && ov !== nv && out.includes(ov)) return null;
+  return out;
+}
+
 // Plain line on every Boost post: how it was made. True while BookHomes admins approve every batch (admin_review).
 export const MADE_WITH_AI_LINE = "How this guide was made: written with AI from the host's details and BookHomes area data, then checked by the BookHomes team before publishing.";
 

@@ -248,3 +248,28 @@ assert.equal(P.intentCluster("kosher apartment for jewish families golders green
   assert.ok(ev.includes("six-nations-england-v-scotland-2027"));
 }
 console.log("run 14 guards ok");
+
+// event successor (AGENT 2, 6 Dec): next verified edition of the same series, never a check one, never one already over
+{
+  const ev = [
+    { id: "xmas-markets-2026", name: "Xmas Markets", areas: ["manchester"], start: "2026-11-06", end: "2026-12-22", venue: "Square", lead_days: 60, status: "verified", source: "", checked: "2026-11-29", searches: [] },
+    { id: "xmas-markets-2027", name: "Xmas Markets", areas: ["manchester"], start: "2027-11-05", end: "2027-12-21", venue: "Square", lead_days: 60, status: "verified", source: "", checked: "2026-12-06", searches: [] },
+    { id: "xmas-markets-2028", name: "Xmas Markets", areas: ["manchester"], start: "2028-11-03", end: "2028-12-20", venue: "Square", lead_days: 60, status: "verified", source: "", checked: "2026-12-06", searches: [] },
+    { id: "rugby-v-x-2027", name: "Rugby: Home v X (kick-off 15:10)", areas: ["london"], start: "2027-02-14", end: "2027-02-14", venue: "Ground", lead_days: 60, status: "verified", source: "", checked: "", searches: [] },
+    { id: "rugby-v-x-2028", name: "Rugby: Home v X (kick-off 16:40)", areas: ["london"], start: "2028-02-12", end: "2028-02-12", venue: "Ground", lead_days: 60, status: "check", source: "", checked: "", searches: [] },
+  ];
+  const old = P.eventFactText(ev[0]);
+  assert.equal(old.startsWith("Xmas Markets: 6 November 2026 to 22 December 2026, Square."), true);
+  const s = P.eventSuccessor(old, new Date("2026-12-24T12:00:00Z"), ev);
+  assert.equal(s.event.id, "xmas-markets-2027"); assert.equal(s.text, P.eventFactText(ev[1])); assert.match(s.label, /^Event: Xmas Markets/);
+  assert.equal(P.eventSuccessor(old, new Date("2027-12-25T12:00:00Z"), ev).event.id, "xmas-markets-2028", "skips an edition already over");
+  assert.equal(P.eventSuccessor(P.eventFactText(ev[3]), new Date("2027-02-20T12:00:00Z"), ev), null, "check status is not used");
+  ev[4].status = "verified";
+  assert.equal(P.eventSuccessor(P.eventFactText(ev[3]), new Date("2027-02-20T12:00:00Z"), ev).event.id, "rugby-v-x-2028", "series by id when the name changes");
+  assert.equal(P.eventSuccessor("Unknown thing: 1 May 2026, x.", new Date(), ev), null);
+  assert.equal(P.eventSuccessor("", new Date(), ev), null);
+  // eventFacts unchanged in shape
+  const f = P.eventFacts("liverpool", new Date("2027-02-01T12:00:00Z"));
+  assert(f.every((x) => /^F9\d\d$/.test(x.id) && /^Event: /.test(x.label) && /Dates can change/.test(x.text)));
+}
+console.log("event successor ok");

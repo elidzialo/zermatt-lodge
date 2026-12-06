@@ -233,3 +233,18 @@ Shipped:
 Deployed: dc9173a (Vercel production READY); `bookhomes-seo` v26 pinned to dc9173a (verify_jwt off as before): `public_pages`
 200, `boost_packages` 200, /ai 200 via pg_net. No migrations. Next: event refresh with next year's dates (needs admin-reviewed
 rewrite path), 7/30-day switch only if asked.
+
+## 2026-12-06 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 1, ai-cron 24, others fine); net responses in 12 h 665 x 200,
+1 null; edge function logs 24 h: only 2 x 404 (bookhomes-listings, unknown slugs); Vercel production READY (a4de61f), no
+runtime errors in 24 h. "SEO Boost publish" Action ran 15:31 and 19:28 yesterday, success; today's slot not started by GitHub
+yet at 11:18. Probes via pg_net: /ai 200, /ai/app 200, `boost_packages` 200, `public_pages` 200. Stripe Boost 30 price active
+at £90 (read only). Still no Boost orders, settings or events (1 legacy seo_order, 5 legacy pages).
+
+Shipped:
+- Event refresh with next year's verified dates, admin applied (backlog "Next" since 1 Dec): `eventSuccessor`,
+  `eventFactText`, `eventFactLabel` in the playbook; `refreshEventAnswer` in bh_boost_core.ts (clean date swap or null);
+  `admin_list` returns `event_refresh`; `admin_event_refresh_apply` (adds the new F9xx fact to the order, repoints the answer,
+  `checkEdit`, audited); Admin > SEO Boost card "Event posts to refresh". Tests in test_boost_core.mjs and
+  test_boost_playbook.mjs. No migration.
