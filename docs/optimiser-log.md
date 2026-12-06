@@ -171,3 +171,5 @@ Backlog:
 - Listing 4 and the two "my-home" pages show in "More homes" rails with weak titles; hosts' tips already say so.
 - Read search events once traffic produces some.
 - Monday summary: tell Eli the home and /kosher-homes search box had a script error from 4 Dec 04:18 to 5 Dec (fixed, no action needed); this week's top 3 and score trend (72.9, flat since 29 Nov).
+
+Deployed af71dd6: Vercel READY; live /contact checked (200, ContactPage JSON-LD, footer "Help and contact" link).
