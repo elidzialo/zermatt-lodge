@@ -203,7 +203,14 @@ CSS += ".bb-evt{display:flex;gap:8px;align-items:flex-start;margin:8px 0 2px;pad
   ".bb-mk{position:absolute;top:0;bottom:0;border-left:2px dashed #8fb3a0;pointer-events:none}.bb-mk span{position:absolute;top:-2px;left:6px;white-space:nowrap;font-size:11.5px;font-weight:600;color:var(--brand,#1f4d3a);background:#fff;padding:0 4px;border-radius:4px;line-height:1.4}" +
   ".bb-mk.rt span{left:auto;right:6px}" +
   ".bb-based{column-gap:6px;row-gap:6px}.bb-based .bb-linkbtn{min-height:32px;position:relative}.bb-based .bb-linkbtn::after{content:\"\";position:absolute;inset:-6px -4px}.bb-tw{overflow:hidden}.bb-tw .ft{border-radius:0 0 13px 13px}";
-CSS += ".bb-pause{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:10px 0 4px}.bb-pause p{margin:0;flex:1 1 240px}.bb-pause.on{padding:10px 12px;border-radius:10px;background:#f6f4ee;color:#5a5243;font-size:14px;line-height:1.45}";
+// design pass (AGENT 3, 7 Dec 2026): pause lives inside the progress card; paused = amber card with a pause icon; inline confirm (no browser dialog).
+CSS += ".bb-pause{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:12px -14px -12px;padding:10px 14px;border-top:1px solid var(--line-2,#ebebeb)}" +
+  ".bb-pause p{margin:0;flex:1 1 220px;font-size:13.5px;line-height:1.45;color:var(--muted,#6a6a6a)}.bb-pause p b{color:var(--ink,#222);font-weight:600}.bb-pause .bb-ob{flex:0 0 auto}" +
+  ".bb-pause .ac{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bb-pause.ask{background:#fafaf7;border-radius:0 0 13px 13px}" +
+  ".bb-prog.pz{background:#fbf3e4;border-color:#f0dfbf}.bb-prog.pz .bb-ph b{color:#3b2c12}.bb-prog.pz .bb-ph span{display:inline-flex;align-items:center;gap:6px;color:#6b4a12;font-weight:600}" +
+  ".bb-prog.pz .bb-ph span svg{flex:0 0 auto}.bb-prog.pz .bb-bar{background:#f0e2c6}.bb-prog.pz .bb-bar i{background:#c08a2e}" +
+  ".bb-prog.pz .bb-pause{border-top-color:#f0dfbf}.bb-prog.pz .bb-pause p{color:#4a3a1e}.bb-prog.pz .bb-pause p b{color:#3b2c12}" +
+  ".bb-ob.pr{background:var(--brand,#1f4d3a);border-color:var(--brand,#1f4d3a);color:#fff}.bb-ob.pr:hover{background:#173b2c}.bb-ob[disabled]{opacity:.6;cursor:default}.bb-ob.br{border-color:var(--brand,#1f4d3a);color:var(--brand,#1f4d3a);border-width:1.5px}.bb-ob.br:hover{background:#fff8ea}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
 var STATUS = {
@@ -478,12 +485,16 @@ function evtNote(p){
 }
 // Host pause of new posts (drip control, AGENT 2, 7 Dec 2026; AGENT 3: restyle freely, classes .bb-pause).
 function shortDate(iso){ var t = new Date(iso); return isNaN(t) ? "" : t.getUTCDate() + " " + ["January","February","March","April","May","June","July","August","September","October","November","December"][t.getUTCMonth()]; }
+var PASK = "";  // order id whose "Pause new posts?" question is open (inline, replaces a browser confirm)
+var PICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>';
 function pauseBox(r){
   if (!r.drip_start && !r.paused_at) return "";
-  if (r.paused_at) return '<div class="bb-pause on" role="status"><p><b>New posts are paused.</b> Posts already live stay live. When you resume, posts carry on at the same pace and you still get all ' + (+r.posts || 0) + "." +
-    (r.pause_ends_at ? " If you do nothing, they start again on " + esc(shortDate(r.pause_ends_at)) + "." : "") + '</p><button type="button" class="btn sm" data-bbpause="' + esc(r.id) + '" data-on="0">Resume new posts</button></div>';
+  if (r.paused_at) return '<div class="bb-pause" role="status"><p>Posts already live stay live. When you resume, you still get all ' + (+r.posts || 0) + " at the same pace." +
+    (r.pause_ends_at ? " If you do nothing, new posts start again on <b>" + esc(shortDate(r.pause_ends_at)) + "</b>." : "") + '</p><button type="button" class="bb-ob sm br" data-bbpause="' + esc(r.id) + '" data-on="0">Resume new posts</button></div>';
   if (!(+r.pause_days_left > 0)) return "";
-  return '<div class="bb-pause"><p class="bb-fine">Fully booked or having work done? You can pause new posts for up to ' + plural(r.pause_days_left, "day") + ' and pick up where you left off.</p><button type="button" class="bb-linkbtn" data-bbpause="' + esc(r.id) + '" data-on="1">Pause new posts</button></div>';
+  if (PASK === r.id) return '<div class="bb-pause ask" role="group" aria-labelledby="bbPzQ"><p id="bbPzQ"><b>Pause new posts?</b> Posts already live stay live. You can resume at any time, for up to ' + plural(r.pause_days_left, "day") + ".</p>" +
+    '<div class="ac"><button type="button" class="bb-ob sm" data-bbpask="">Keep going</button><button type="button" class="bb-ob sm pr" data-bbpause="' + esc(r.id) + '" data-on="1">Pause</button></div></div>';
+  return '<div class="bb-pause"><p>Fully booked or having work done? Pause new posts and pick up where you left off.</p><button type="button" class="bb-ob sm" data-bbpask="' + esc(r.id) + '">' + PICON + "Pause new posts</button></div>";
 }
 function resultsHtml(l, j){
   var t = j.totals || {}, days = j.days || [], ps = j.posts || [], r = running(l);
@@ -503,9 +514,9 @@ function resultsHtml(l, j){
   var stats = !inRv || +t.views > 0 || ps.some(function(p){ return p.status === "published"; });
   if (r && r.posts && (!inRv || +r.live > 0)){
     var live = Math.min(+r.live || 0, r.posts);
-    h += '<div class="bb-prog"><div class="bb-ph"><b>' + live + " of " + r.posts + " posts live" + "</b><span>" + esc(stLabel(r)) + '</span></div><div class="bb-bar" role="progressbar" aria-label="Posts live" aria-valuemin="0" aria-valuemax="' + r.posts + '" aria-valuenow="' + live + '"><i style="width:' + Math.round(100 * live / r.posts) + '%"></i></div></div>';
-  }
-  if (r && l.own !== false) h += pauseBox(r);
+    h += '<div class="bb-prog' + (r.paused_at ? " pz" : "") + '"><div class="bb-ph"><b>' + live + " of " + r.posts + " posts live" + "</b><span>" + (r.paused_at ? PICON : "") + esc(stLabel(r)) + '</span></div><div class="bb-bar" role="progressbar" aria-label="Posts live" aria-valuemin="0" aria-valuemax="' + r.posts + '" aria-valuenow="' + live + '"><i style="width:' + Math.round(100 * live / r.posts) + '%"></i></div>' +
+      (l.own !== false ? pauseBox(r) : "") + "</div>";
+  } else if (r && l.own !== false) h += pauseBox(r);
   if (inRv) h += reviewHtml(drafts);
   if (!stats) return h;
   var v = +t.views || 0, c = +t.clicks || 0;
@@ -708,11 +719,13 @@ function onClick(e){
       function(e5){ b.disabled = false; b.textContent = "Send to Book Homes"; var o5 = $("#bbFt .msg.err"); if (o5) o5.remove();
         $("#bbFt").insertAdjacentHTML("afterbegin", '<div class="msg err" role="alert" style="margin-bottom:8px">' + esc(e5.message) + "</div>"); }); return; }
   var bp = b.getAttribute("data-bbpause");
+  if (b.hasAttribute("data-bbpask")){ PASK = b.getAttribute("data-bbpask"); var rj = RESULTS[l.id], rb = $("#bbRes");
+    if (rj && rb){ rb.innerHTML = resultsHtml(l, rj); var f = $(PASK ? ".bb-pause.ask [data-on='1']" : "[data-bbpask]", rb); if (f) f.focus(); } return; }
   if (bp){ var on = b.getAttribute("data-on") === "1";
-    if (on && !confirm("Pause new posts? Posts already live stay live.")) return;
-    b.disabled = true;
+    PASK = ""; b.disabled = true; b.textContent = on ? "Pausing..." : "Resuming...";
     api({action: "boost_pause", order_id: bp, paused: on}).then(function(){ load(true).then(function(){ draw(); }); },
-      function(e6){ b.disabled = false; alert(e6.message); }); return; }
+      function(e6){ b.disabled = false; b.textContent = on ? "Pause" : "Resume new posts"; var pz = b.closest(".bb-pause"), o6 = pz && $(".msg.err", pz); if (o6) o6.remove();
+        if (pz) pz.insertAdjacentHTML("beforeend", '<div class="msg err" role="alert" style="flex-basis:100%;margin:0">' + esc(e6.message) + "</div>"); }); return; }
   var rp = b.getAttribute("data-rmpost");
   if (rp){ if (!confirm("Remove this post? If it is live, it comes down with the next site update.")) return;
     api({action: "host_remove_page", page_id: +rp, removed: true}).then(function(){ loadResults(l); }, function(e3){ alert(e3.message); }); return; }

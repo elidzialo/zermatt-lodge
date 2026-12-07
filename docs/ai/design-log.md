@@ -174,3 +174,14 @@ Weakest screen was the public Boost post itself (bh_seo.py CSS and markup only; 
 - Results: the summary sentence said "2140 times" while the tile said "2,140"; `plural()` now formats thousands. `host-boost.js?v=10`.
 
 Next: check a real published Boost post on the live site once one exists with a real photo.
+
+## 2026-12-07 (fifteenth run, about 14:00 UTC)
+
+Rebuilt the stubbed harness (example data only, no network) and shot Results (running, paused by host), Tool and Prompt at 390 and 1440, then clicked through pause, keep going, pause, resume. No sideways scroll, no JS errors before or after. Tool and Prompt unchanged.
+
+Weakest screen was AGENT 2's new host pause (drip control) in Results (host-boost.js `pauseBox` markup, CSS and the click handler's UI only; `boost_pause` call and data unchanged):
+- Running: the pause offer was a loose grey paragraph plus an underlined link floating between the progress card and the summary. Now it is the footer row of the progress card: one plain line and a 44px "Pause new posts" pill with a pause icon.
+- Asking: the browser `confirm()` box is gone. Tapping Pause opens an inline question in the same card ("Pause new posts? Posts already live stay live. You can resume at any time, for up to N days.") with Keep going and Pause; focus moves to Pause, and back to the pill on Keep going. Buttons say "Pausing..." / "Resuming..." while saving; an error shows inline (role=alert) instead of `alert()`.
+- Paused: was a beige box under the card with a second filled green button competing with Done. Now the whole progress card turns amber (amber bar, pause icon, "New posts paused by you"), the date to restart is bold, and "Resume new posts" is a brand outline pill, so Done stays the one primary.
+
+Next: /ai/app listing row for a host-paused Boost could show the restart date.
