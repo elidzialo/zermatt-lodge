@@ -203,6 +203,7 @@ CSS += ".bb-evt{display:flex;gap:8px;align-items:flex-start;margin:8px 0 2px;pad
   ".bb-mk{position:absolute;top:0;bottom:0;border-left:2px dashed #8fb3a0;pointer-events:none}.bb-mk span{position:absolute;top:-2px;left:6px;white-space:nowrap;font-size:11.5px;font-weight:600;color:var(--brand,#1f4d3a);background:#fff;padding:0 4px;border-radius:4px;line-height:1.4}" +
   ".bb-mk.rt span{left:auto;right:6px}" +
   ".bb-based{column-gap:6px;row-gap:6px}.bb-based .bb-linkbtn{min-height:32px;position:relative}.bb-based .bb-linkbtn::after{content:\"\";position:absolute;inset:-6px -4px}.bb-tw{overflow:hidden}.bb-tw .ft{border-radius:0 0 13px 13px}";
+CSS += ".bb-pause{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:10px 0 4px}.bb-pause p{margin:0;flex:1 1 240px}.bb-pause.on{padding:10px 12px;border-radius:10px;background:#f6f4ee;color:#5a5243;font-size:14px;line-height:1.45}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
 var STATUS = {
@@ -211,6 +212,7 @@ var STATUS = {
   published: "All posts are live", failed: "Paused: Book Homes has been told", cost_hold: "Paused: Book Homes is checking", cancelled: "Cancelled", refunded: "Refunded"
 };
 
+function stLabel(o){ return o ? (o.paused_at ? "New posts paused by you" : STATUS[o.status] || o.status || "") : ""; }
 function load(force){
   if (!force && ST && Date.now() - LAST < 60000) return Promise.resolve(ST);
   if (LOADING) return LOADING;
@@ -244,7 +246,7 @@ function drawToday(){
   if (!live.length){ box.innerHTML = ""; return; }
   var on = live.filter(running)[0];
   box.innerHTML = '<div class="bb-card"><div><b>' + (on ? "Boost is running" : "Boost with AI") + "</b><p>" +
-    (on ? esc(on.title) + ": " + esc(STATUS[running(on).status] || "") + "." : "BookHomes AI writes guide and Q&A posts about your home and area on bookhomes.co.uk, linking to your listing. From " + money(ST.packages[0].price_pence) + ", one-off.") +
+    (on ? esc(on.title) + ": " + esc(stLabel(running(on))) + "." : "BookHomes AI writes guide and Q&A posts about your home and area on bookhomes.co.uk, linking to your listing. From " + money(ST.packages[0].price_pence) + ", one-off.") +
     '</p></div><button type="button" class="btn" data-boost="' + (on ? on.id : live[0].id) + '">' + (on ? "Open Boost" : "Boost a listing") + "</button></div>";
 }
 function edListing(){ var m = /edit=(\d+)/.exec(location.hash); return m ? +m[1] : null; }
@@ -256,7 +258,7 @@ function drawEd(){
   if (!box){ box = document.createElement("div"); box.id = "boostEd"; box.className = "bb-ed"; }
   if (side.nextSibling !== box) side.parentNode.insertBefore(box, side.nextSibling);
   var r = running(l);
-  box.innerHTML = "<b>Boost with AI</b><p>" + (l.boostable ? (r ? esc(STATUS[r.status] || r.status) + "." : "Guide and Q&A posts about this home and its area, linking to this listing.") : "Publish this listing first, then you can boost it.") + "</p>" +
+  box.innerHTML = "<b>Boost with AI</b><p>" + (l.boostable ? (r ? esc(stLabel(r)) + "." : "Guide and Q&A posts about this home and its area, linking to this listing.") : "Publish this listing first, then you can boost it.") + "</p>" +
     (l.boostable ? boostBtn(id, "sm") : "");
 }
 var edObs = null, cardObs = null;
@@ -335,7 +337,7 @@ function draw(){
     return;
   }
   var r = running(l);
-  var top = r ? '<div class="bb-run' + (r.status === "cost_hold" ? " hold" : "") + '"><b>' + esc(r.package === "boost90" ? "Boost 3 months" : "Boost 30") + ":</b> " + esc(STATUS[r.status] || r.status) + (r.live ? " · " + r.live + " of " + r.posts + " posts live" : "") + "</div>" : "";
+  var top = r ? '<div class="bb-run' + (r.status === "cost_hold" ? " hold" : "") + '"><b>' + esc(r.package === "boost90" ? "Boost 3 months" : "Boost 30") + ":</b> " + esc(stLabel(r)) + (r.live ? " · " + r.live + " of " + r.posts + " posts live" : "") + "</div>" : "";
   if (TAB === "tool") $("#bbBd").innerHTML = top + toolHtml(l, !!r);
   else if (TAB === "prompt") $("#bbBd").innerHTML = top + promptHtml(l);
   else { $("#bbBd").innerHTML = top + '<div id="bbRes">' + skel("results") + "</div>"; loadResults(l); }
@@ -474,6 +476,15 @@ function evtNote(p){
   return '<p class="bb-evt">' + CAL + "<span>" + (p.hidden_from_search ? "The event is over, so this post is out of search results. It stays online for anyone with the link."
     : "The event is over, so " + (n === 1 ? "1 answer about it is" : n + " answers about it are") + " hidden. The rest of the post stays live.") + "</span></p>";
 }
+// Host pause of new posts (drip control, AGENT 2, 7 Dec 2026; AGENT 3: restyle freely, classes .bb-pause).
+function shortDate(iso){ var t = new Date(iso); return isNaN(t) ? "" : t.getUTCDate() + " " + ["January","February","March","April","May","June","July","August","September","October","November","December"][t.getUTCMonth()]; }
+function pauseBox(r){
+  if (!r.drip_start && !r.paused_at) return "";
+  if (r.paused_at) return '<div class="bb-pause on" role="status"><p><b>New posts are paused.</b> Posts already live stay live. When you resume, posts carry on at the same pace and you still get all ' + (+r.posts || 0) + "." +
+    (r.pause_ends_at ? " If you do nothing, they start again on " + esc(shortDate(r.pause_ends_at)) + "." : "") + '</p><button type="button" class="btn sm" data-bbpause="' + esc(r.id) + '" data-on="0">Resume new posts</button></div>';
+  if (!(+r.pause_days_left > 0)) return "";
+  return '<div class="bb-pause"><p class="bb-fine">Fully booked or having work done? You can pause new posts for up to ' + plural(r.pause_days_left, "day") + ' and pick up where you left off.</p><button type="button" class="bb-linkbtn" data-bbpause="' + esc(r.id) + '" data-on="1">Pause new posts</button></div>';
+}
 function resultsHtml(l, j){
   var t = j.totals || {}, days = j.days || [], ps = j.posts || [], r = running(l);
   var h = "";
@@ -492,8 +503,9 @@ function resultsHtml(l, j){
   var stats = !inRv || +t.views > 0 || ps.some(function(p){ return p.status === "published"; });
   if (r && r.posts && (!inRv || +r.live > 0)){
     var live = Math.min(+r.live || 0, r.posts);
-    h += '<div class="bb-prog"><div class="bb-ph"><b>' + live + " of " + r.posts + " posts live" + "</b><span>" + esc(STATUS[r.status] || "") + '</span></div><div class="bb-bar" role="progressbar" aria-label="Posts live" aria-valuemin="0" aria-valuemax="' + r.posts + '" aria-valuenow="' + live + '"><i style="width:' + Math.round(100 * live / r.posts) + '%"></i></div></div>';
+    h += '<div class="bb-prog"><div class="bb-ph"><b>' + live + " of " + r.posts + " posts live" + "</b><span>" + esc(stLabel(r)) + '</span></div><div class="bb-bar" role="progressbar" aria-label="Posts live" aria-valuemin="0" aria-valuemax="' + r.posts + '" aria-valuenow="' + live + '"><i style="width:' + Math.round(100 * live / r.posts) + '%"></i></div></div>';
   }
+  if (r && l.own !== false) h += pauseBox(r);
   if (inRv) h += reviewHtml(drafts);
   if (!stats) return h;
   var v = +t.views || 0, c = +t.clicks || 0;
@@ -695,6 +707,12 @@ function onClick(e){
     api({action: "host_submit", order_id: hs}).then(function(){ load(true).then(function(){ draw(); }); },
       function(e5){ b.disabled = false; b.textContent = "Send to Book Homes"; var o5 = $("#bbFt .msg.err"); if (o5) o5.remove();
         $("#bbFt").insertAdjacentHTML("afterbegin", '<div class="msg err" role="alert" style="margin-bottom:8px">' + esc(e5.message) + "</div>"); }); return; }
+  var bp = b.getAttribute("data-bbpause");
+  if (bp){ var on = b.getAttribute("data-on") === "1";
+    if (on && !confirm("Pause new posts? Posts already live stay live.")) return;
+    b.disabled = true;
+    api({action: "boost_pause", order_id: bp, paused: on}).then(function(){ load(true).then(function(){ draw(); }); },
+      function(e6){ b.disabled = false; alert(e6.message); }); return; }
   var rp = b.getAttribute("data-rmpost");
   if (rp){ if (!confirm("Remove this post? If it is live, it comes down with the next site update.")) return;
     api({action: "host_remove_page", page_id: +rp, removed: true}).then(function(){ loadResults(l); }, function(e3){ alert(e3.message); }); return; }

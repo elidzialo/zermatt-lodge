@@ -254,3 +254,28 @@ console.log("withTimeout ok");
   assert.equal(K.refreshEventAnswer(a, o2, o2.replace("14 March 2027", "12 March 2028")), "Race day is 12 March 2028.");
 }
 console.log("event refresh ok");
+
+// host pause (AGENT 2, 7 Dec)
+{
+  const live = { package: "boost30", status: "publishing", drip_start: "2026-12-01T06:00:00Z", boost: {} };
+  assert.equal(K.pauseRefusal(live, true), "");
+  assert.match(K.pauseRefusal({ ...live, drip_start: null }, true), /first posts/);
+  assert.match(K.pauseRefusal({ ...live, status: "published" }, true), /finished/);
+  assert.match(K.pauseRefusal({ ...live, package: "mini" }, true), /Only Boost/);
+  assert.match(K.pauseRefusal({ ...live, boost: { paused_days: 60 } }, true), /60 days/);
+  assert.equal(K.pauseRefusal({ ...live, status: "published", boost: { paused_at: "2026-12-02T00:00:00Z" } }, true), "", "already paused is fine");
+  assert.match(K.pauseRefusal(live, false), /not paused/);
+  assert.equal(K.pauseRefusal({ ...live, boost: { paused_at: "2026-12-02T00:00:00Z" } }, false), "");
+  const r = K.resumeShift("2026-12-02T00:00:00Z", 1.5, Date.parse("2026-12-05T12:00:00Z"));
+  assert.equal(r.shiftMs, 3.5 * 86400000); assert.equal(r.pausedDays, 5);
+  assert.equal(K.resumeShift("bad", 2).shiftMs, 0);
+  // drip after resume keeps the pace: 4 days before the pause, 10 paused, 1 more after = target of day 5
+  const start = Date.parse("2026-12-01T06:00:00Z"), shifted = new Date(start + 10 * 86400000).toISOString();
+  assert.equal(K.dripTarget(30, 30, shifted, start + 14.5 * 86400000), K.dripTarget(30, 30, "2026-12-01T06:00:00Z", start + 4.5 * 86400000));
+  assert.equal(K.pauseEndsAt("2026-12-01T00:00:00Z", 50), "2026-12-11T00:00:00.000Z");
+  assert(!K.pauseExpired("2026-12-01T00:00:00Z", 50, Date.parse("2026-12-10T23:00:00Z")));
+  assert(K.pauseExpired("2026-12-01T00:00:00Z", 50, Date.parse("2026-12-11T00:00:00Z")));
+  assert(!K.pauseExpired(null, 0));
+  assert.equal(K.pausedDaysUsed({ paused_days: "2.5" }), 2.5); assert.equal(K.pausedDaysUsed(null), 0);
+}
+console.log("host pause ok");

@@ -472,3 +472,41 @@ export function compareTotals(cur: ResultTotals, prev: ResultTotals): Record<str
   }
   return out;
 }
+
+// ----------------------------------------------------------------------------- host pause (drip control, 7 Dec 2026)
+// The host can pause new posts going live (fully booked, works at the house...). Posts already live stay live; writing and
+// Book Homes checks carry on. On resume the drip start moves forward by the paused time, so the host still gets every post
+// they paid for at the same pace. At most MAX_PAUSE_DAYS in total per order, then it resumes by itself (worker).
+// State lives on seo_orders.boost: { paused_at: ISO while paused, paused_days: total days paused so far }.
+export const MAX_PAUSE_DAYS = 60;
+export const PAUSABLE = ["researching", "planning", "writing", "host_review", "admin_review", "publishing", "cost_hold"];
+const DAY_MS = 86400000;
+export function pausedDaysUsed(boost: { paused_days?: unknown } | null | undefined): number {
+  const n = Number(boost?.paused_days); return Number.isFinite(n) && n > 0 ? n : 0;
+}
+// Why this order cannot be paused/resumed now, or "" when it can.
+export function pauseRefusal(o: { package?: unknown; status?: unknown; drip_start?: unknown; boost?: { paused_at?: unknown; paused_days?: unknown } | null }, pause: boolean): string {
+  if (!isBoost(o.package)) return "Only Boost orders can be paused.";
+  if (!pause) return o.boost?.paused_at ? "" : "Your Boost is not paused.";
+  if (o.boost?.paused_at) return "";  // already paused: idempotent
+  if (!PAUSABLE.includes(String(o.status))) return "This Boost has finished, so there is nothing to pause.";
+  if (!o.drip_start) return "You can pause once your first posts start going live.";
+  if (pausedDaysUsed(o.boost) >= MAX_PAUSE_DAYS) return `This Boost has already been paused for ${MAX_PAUSE_DAYS} days, the most allowed.`;
+  return "";
+}
+// On resume: how far to move drip_start (ms) and the new paused_days total (2 decimals).
+export function resumeShift(pausedAtIso: string, usedDays: number, now = Date.now()): { shiftMs: number; pausedDays: number } {
+  const at = Date.parse(pausedAtIso);
+  const shiftMs = Number.isFinite(at) ? Math.max(0, now - at) : 0;
+  return { shiftMs, pausedDays: Math.round((Math.max(0, usedDays) + shiftMs / DAY_MS) * 100) / 100 };
+}
+// When a pause runs out on its own (ISO), from paused_at and the days already used before it.
+export function pauseEndsAt(pausedAtIso: string, usedDays: number, max = MAX_PAUSE_DAYS): string | null {
+  const at = Date.parse(pausedAtIso); if (!Number.isFinite(at)) return null;
+  return new Date(at + Math.max(0, max - Math.max(0, usedDays)) * DAY_MS).toISOString();
+}
+export function pauseExpired(pausedAtIso: string | null | undefined, usedDays: number, now = Date.now(), max = MAX_PAUSE_DAYS): boolean {
+  if (!pausedAtIso) return false;
+  const end = pauseEndsAt(pausedAtIso, usedDays, max);
+  return end !== null && now >= Date.parse(end);
+}

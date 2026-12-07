@@ -146,6 +146,7 @@ function lstate(l){
   if (!o) return {k: "new", t: "Not boosted yet"};
   var nm = o.package === "boost90" ? "Boost 3 months" : "Boost 30", live = Math.min(+o.live || 0, +o.posts || 0);
   if (o.status === "cost_hold") return {k: "hold", t: nm + ": paused for now", o: o, live: live};
+  if (o.paused_at && RUN.indexOf(o.status) >= 0) return {k: "hold", t: nm + ": new posts paused by you" + (live ? " (" + live + " of " + o.posts + " live)" : ""), o: o, live: live};
   if (o.status === "host_review") return {k: "on", t: nm + ": new posts ready for you to check", o: o, live: live};
   if (RUN.indexOf(o.status) >= 0) return {k: "on", t: live ? nm + ": " + live + " of " + o.posts + " posts live" : nm + ": first posts on the way", o: o, live: live};
   return {k: "done", t: nm + " finished: " + live + " posts live", o: o, live: live};

@@ -117,6 +117,16 @@ points the answer at it and runs `checkEdit`; the answer shows again after the n
 touched. Nothing changes without an admin. AGENT 1: add next year's edition to `EVENTS` as `verified` (e.g.
 `manchester-christmas-markets-2027`) and it appears here.
 
+## Host pause (7 Dec 2026, drip control)
+
+Results shows "Pause new posts" under the progress bar once posts are going live (own listing, running Boost). `boost_pause`
+{order_id, paused} (owner only, `pauseRefusal` in bh_boost_core.ts) sets `seo_orders.boost.paused_at`; `seo_publish_due`
+skips paused orders (migration `20261207120000_bookhomes_boost_pause.sql`). Live posts stay live; writing and checks carry
+on. Resume moves `drip_start` forward by the paused time (`resumeShift`), adds it to `boost.paused_days`, so the pace and
+the monthly summaries continue where they stopped and the host still gets every post. At most `MAX_PAUSE_DAYS` (60) in total;
+the worker resumes it by itself after that (`boostPauseTimeouts`, audited `boost_resume_timeout`). `boost_status` orders carry
+`paused_at`, `pause_ends_at`, `pause_days_left`. Both resume paths compare-and-set on the `paused_at` they read.
+
 ## Prices (the one config)
 
 `BOOST_PACKAGES` in `supabase/functions/_shared/bh_boost_core.ts` (price, posts, days, Stripe price). The build reads
