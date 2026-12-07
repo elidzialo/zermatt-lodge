@@ -32,7 +32,7 @@ with `center` and `radius_km`) its lat/lng is inside that circle. A city hub als
   (fetch `https://bookhomes.co.uk/api/bh/listings?action=list`, for example with the Vercel MCP `web_fetch_vercel_url`,
   keep the existing `reviews` key) or a newly live area stays noindex until the next refresh.
 
-Status at 30 Nov 2026: indexed = Manchester (29 incl. Prestwich, Crumpsall and Salford; priority 1), Liverpool (3; priority 2,
+Status at 7 Dec 2026 (unchanged from 30 Nov, 32 live homes): indexed = Manchester (29 incl. Prestwich, Crumpsall and Salford; priority 1), Liverpool (3; priority 2,
 kept above Prestwich because it gets most of the search visits), Prestwich (25), Salford (2). Noindex, now taking hosts = London,
 Golders Green, Stamford Hill, Gateshead. Home description now names the 4 live areas; Organization/WebSite areaServed lists
 live areas first.

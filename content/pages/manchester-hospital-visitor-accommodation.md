@@ -11,7 +11,7 @@ secondary_keywords:
   - "accommodation near the christie manchester"
   - "hospital family accommodation manchester"
   - "crumpsall accommodation"
-last_updated: 2026-11-23
+last_updated: 2026-12-07
 related:
   - serviced-accommodation-salford
   - serviced-accommodation-manchester
@@ -50,11 +50,15 @@ Book Homes has a **5-bedroom house in Crumpsall** with free parking, and family 
 
 ## Royal Manchester Children's Hospital, Oxford Road
 
+For car park charges, free parking for long-stay families and transport, see our [Royal Manchester Children's Hospital guide for families](/guides/royal-manchester-childrens-hospital-family-stay).
+
 - MFT describes it as **the largest children's hospital in the UK**, with **371 paediatric beds**, on the Oxford Road campus shared with the Trust's specialist adult hospitals and next to the University of Manchester.
 - **Saint Mary's** neonatal unit, with 60 cots, is in the same building.
 - **Ronald McDonald House Manchester** offers **65 en-suite bedrooms, free of charge**, for families of children at the Children's Hospital and Saint Mary's neonatal unit. Ask the ward or the charity about a room first. If it's full, or other family members are coming, a nearby home is the next option.
 
 ## The Christie, Withington
+
+For car parks, street parking rules and the tram, see our [guide to visiting The Christie](/guides/christie-hospital-manchester-visitor-guide).
 
 - The Christie describes itself as **the largest single-site cancer centre in Europe**, treating **more than 64,000 patients a year** from across Greater Manchester and Cheshire.
 - Its main site is on **Wilmslow Road, Withington**, in south Manchester.
@@ -77,6 +81,9 @@ Browse [homes in Manchester](/stays-in/manchester), [homes in Prestwich](/stays-
 
 ## Related guides
 
+- [Royal Manchester Children's Hospital: a guide for families](/guides/royal-manchester-childrens-hospital-family-stay)
+- [Visiting The Christie](/guides/christie-hospital-manchester-visitor-guide)
+- [Visiting Salford Royal](/guides/salford-royal-hospital-visitor-stay)
 - [Serviced accommodation in Salford](/guides/serviced-accommodation-salford)
 - [Long-stay accommodation in Manchester](/guides/long-stay-accommodation-manchester)
 - [Serviced accommodation in Manchester](/guides/serviced-accommodation-manchester)
