@@ -30,6 +30,9 @@ safest to stay with teenagers" (went to families). Fixes in the playbook with gu
 any "which part, streets or roads of X do the Y live" question, are blocked; walking aids are an access need; "where in X is safest to
 stay" is an area choice. `BLOCK` in bh_boost_core.ts not edited (AGENT 2 changed it at 11:22 today); backlog item added. 100% after.
 
+Deployed: commit eaf54e2 (Vercel production READY); `bookhomes-seo` v31 pinned to eaf54e2 (verify_jwt off as before),
+`boost_packages` 200 via pg_net. No migrations.
+
 ### Myths rejected this run
 
 - "Claiming your business in ChatGPT gets you recommended." OpenAI says Business Agents are distinct from ChatGPT's independent answers (#106).
