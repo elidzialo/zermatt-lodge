@@ -185,3 +185,13 @@ Weakest screen was AGENT 2's new host pause (drip control) in Results (host-boos
 - Paused: was a beige box under the card with a second filled green button competing with Done. Now the whole progress card turns amber (amber bar, pause icon, "New posts paused by you"), the date to restart is bold, and "Resume new posts" is a brand outline pill, so Done stays the one primary.
 
 Next: /ai/app listing row for a host-paused Boost could show the restart date.
+
+## 2026-12-07 (sixteenth run, about 22:00 UTC)
+
+Rebuilt the stubbed harness (example data only, no network) and shot sign up, listings (running, paused, finished, draft, being checked), no listings, error, Tool, Prompt, Results, nothing yet, loading, checkout return and the not-live sheet at 390 and 1440. No sideways scroll, no JS or console errors before or after. Tool, Prompt, Results and the checkout return were already in good shape and are unchanged.
+
+Weakest two, now improved (host-boost.js render and CSS, ai-app.js status lines; no logic, API, price or Stripe changes):
+- Boost sheet for a listing that is not live: showed the Tool / Prompt / Results tabs (none usable), the same "not live yet" text whatever the state, and "- publish first" cut off in the chooser. Now no tabs, a heading that says where the listing is (draft: "Finish your listing", changes asked, "Book Homes is checking your listing", paused), a 3-step tracker with the current step ringed and done steps ticked (aria-current, "Done" for screen readers), a quiet "Then" box with both Boosts and prices ("Boost 30: £90 for 30 posts", "Boost 3 months: £240 for 90 posts", one-off) and one button that matches the state (Finish this listing / Make the changes / See your listing / Open your listing). Chooser reads "(not live yet)".
+- /ai/app listing rows: every not-live listing said "Not live yet: publish it first" with "Finish listing", even while Book Homes was checking it. Now "Draft: finish it first", "Book Homes is checking it" (View), "Changes asked: update it first" (Make changes), "Listing paused: unpause to boost" (Open). A host-paused Boost shows the restart date: "Boost 30: paused by you, starts again 3 Feb · 9 of 30 live".
+
+Next: host portal Today card and listing-card Boost button (#payBanner, #lcards) have not been shot in a while; check them with a stubbed host session.

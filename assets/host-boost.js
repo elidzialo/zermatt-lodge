@@ -211,6 +211,16 @@ CSS += ".bb-pause{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;ju
   ".bb-prog.pz .bb-ph span svg{flex:0 0 auto}.bb-prog.pz .bb-bar{background:#f0e2c6}.bb-prog.pz .bb-bar i{background:#c08a2e}" +
   ".bb-prog.pz .bb-pause{border-top-color:#f0dfbf}.bb-prog.pz .bb-pause p{color:#4a3a1e}.bb-prog.pz .bb-pause p b{color:#3b2c12}" +
   ".bb-ob.pr{background:var(--brand,#1f4d3a);border-color:var(--brand,#1f4d3a);color:#fff}.bb-ob.pr:hover{background:#173b2c}.bb-ob[disabled]{opacity:.6;cursor:default}.bb-ob.br{border-color:var(--brand,#1f4d3a);color:var(--brand,#1f4d3a);border-width:1.5px}.bb-ob.br:hover{background:#fff8ea}";
+// design pass (AGENT 3, 7 Dec 2026 evening): not-live listing tracker.
+CSS += ".bb-nl{max-width:460px;margin:0 auto;padding:8px 0 4px}.bb-nlt{display:inline-block;font-size:12.5px;font-weight:600;color:#4a5550;background:#f1f3f2;border-radius:999px;padding:4px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+  ".bb-nl h3{font-size:21px;letter-spacing:-.01em;line-height:1.25;margin:4px 0 6px}.bb-nl>p{color:var(--muted,#6a6a6a);font-size:15px;line-height:1.5;margin:0 0 18px}" +
+  ".bb-trk{list-style:none;margin:0;padding:0;position:relative}.bb-trk li{display:flex;gap:14px;align-items:flex-start;position:relative;padding:0 0 18px}.bb-trk li:last-child{padding-bottom:0}" +
+  ".bb-trk li:not(:last-child)::before{content:\"\";position:absolute;left:15px;top:32px;bottom:2px;width:2px;background:#e3e7e4;border-radius:2px}.bb-trk li.dn::before{background:var(--brand,#1f4d3a)}" +
+  ".bb-trk .dot{flex:0 0 32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:700;background:#fff;color:#7a807c;border:2px solid #dfe3e0;box-sizing:border-box}" +
+  ".bb-trk li.dn .dot{background:var(--brand,#1f4d3a);border-color:var(--brand,#1f4d3a);color:#fff}.bb-trk li.now .dot{border-color:var(--brand,#1f4d3a);color:var(--brand,#1f4d3a);box-shadow:0 0 0 4px rgba(31,77,58,.12)}" +
+  ".bb-trk b{display:block;font-size:15.5px;line-height:1.3;margin-top:5px;color:#5d635f;font-weight:600}.bb-trk li.dn b,.bb-trk li.now b{color:var(--ink,#222)}.bb-trk small{display:block;color:var(--muted,#6a6a6a);font-size:13.5px;line-height:1.4;margin-top:2px}" +
+  ".bb-nlp{margin:22px 0 0;padding:14px 16px;border-radius:14px;background:#f7f8f7;border:1px solid #eceeed;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:14px}.bb-nlp b{flex:0 0 100%;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:#6a706c}" +
+  ".bb-nlp span{font-weight:600;color:var(--ink,#222)}.bb-nlp small{flex:0 0 100%;color:var(--muted,#6a6a6a);font-size:13px}.bb-tabs[hidden]{display:none}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
 var STATUS = {
@@ -326,23 +336,18 @@ function drawEmpty(){
 }
 function head(l){
   var opts = ST.listings.map(function(x){
-    return '<option value="' + x.id + '"' + (x.id === l.id ? " selected" : "") + ">" + esc(x.title) + (x.rental_type === "long" ? " (long-term let)" : "") + (x.boostable ? "" : " - publish first") + (ST.all && !x.own ? " - " + esc(x.owner_email || "") : "") + "</option>";
+    return '<option value="' + x.id + '"' + (x.id === l.id ? " selected" : "") + ">" + esc(x.title) + (x.rental_type === "long" ? " (long-term let)" : "") + (x.boostable ? "" : " (not live yet)") + (ST.all && !x.own ? " - " + esc(x.owner_email || "") : "") + "</option>";
   }).join("");
   return "<h2>Boost with AI</h2>" +
     '<div class="bb-pick"><select id="bbL" aria-label="Choose a listing">' + opts + "</select>" +
     (ST.is_admin ? '<label><input type="checkbox" id="bbAll"' + (ST.all ? " checked" : "") + "> All listings (admin)</label>" : "") + "</div>" +
-    '<div class="bb-tabs" role="tablist">' + [["tool", "Tool"], ["prompt", "Prompt"], ["results", "Results (30 days)"]].map(function(t){
+    (l.boostable ? '<div class="bb-tabs" role="tablist">' : '<div class="bb-tabs" role="tablist" hidden>') + [["tool", "Tool"], ["prompt", "Prompt"], ["results", "Results (30 days)"]].map(function(t){
       return '<button type="button" role="tab" data-bbtab="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>";
 }
 function draw(){
   var l = L(CUR); if (!l) return drawEmpty();
   $("#bbHd").innerHTML = head(l);
-  if (!l.boostable){
-    $("#bbBd").innerHTML = emptyBox("clock", "This listing is not live yet", l.title + " needs to be published before it can be boosted.",
-      ["Finish and publish the listing.", "Book Homes checks it, usually within one working day.", "Then choose a Boost here."]);
-    $("#bbFt").innerHTML = l.own ? '<a class="btn" href="/host/#edit=' + l.id + '" data-bbclose data-editl="' + l.id + '">Finish this listing</a>' : "";
-    return;
-  }
+  if (!l.boostable){ notLive(l); return; }
   var r = running(l);
   var top = r ? '<div class="bb-run' + (r.status === "cost_hold" ? " hold" : "") + '"><b>' + esc(r.package === "boost90" ? "Boost 3 months" : "Boost 30") + ":</b> " + esc(stLabel(r)) + (r.live ? " · " + r.live + " of " + r.posts + " posts live" : "") + "</div>" : "";
   if (TAB === "tool") $("#bbBd").innerHTML = top + toolHtml(l, !!r);
@@ -350,6 +355,29 @@ function draw(){
   else { $("#bbBd").innerHTML = top + '<div id="bbRes">' + skel("results") + "</div>"; loadResults(l); }
   foot(l, r);
   if (TAB === "tool" && !RES[l.id]) research(l, false);
+}
+// design pass (AGENT 3, 7 Dec 2026 evening): a listing that is not live yet. No tabs (nothing to set yet), a 3-step tracker
+// that shows where this listing is (draft, being checked, changes asked, paused), what Boost costs once it is live, one button.
+var NL = {
+  draft: ["Finish your listing", "Add the last details and submit it. Then you can boost it.", 0, "Finish this listing"],
+  rejected: ["Book Homes asked for a few changes", "Make the changes and submit it again. Then you can boost it.", 0, "Make the changes"],
+  pending: ["Book Homes is checking your listing", "Usually within one working day. You do not need to do anything.", 1, "See your listing"],
+  paused: ["This listing is paused", "Unpause it in your listing and you can boost it straight away.", 1, "Open your listing"]
+};
+function notLive(l){
+  var k = NL[l.status] ? l.status : "draft", c = NL[k], at = c[2];
+  var tick = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var steps = [["Add your home", "Details, photos and prices."], ["Book Homes checks it", "Usually within one working day."], ["Choose a Boost", "Posts start once it is paid."]];
+  if (k === "paused") steps[1] = ["Listing live", "Paused by you for now."];
+  var ps = ST.packages || [];
+  $("#bbBd").innerHTML = '<div class="bb-nl"><h3>' + esc(c[0]) + "</h3><p>" + esc(c[1]) + "</p>" +
+    '<ol class="bb-trk" aria-label="Before you can boost">' + steps.map(function(x, i){
+      var st = i < at ? "dn" : i === at ? "now" : "";
+      return '<li class="' + st + '"' + (i === at ? ' aria-current="step"' : "") + '><span class="dot">' + (i < at ? tick : i + 1) + '</span><div><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + "</small></div>" +
+        (i < at ? '<span class="bb-vh">Done</span>' : "") + "</li>"; }).join("") + "</ol>" +
+    (ps.length ? '<div class="bb-nlp"><b>Then</b>' + ps.map(function(p){ return "<span>" + esc(p.label) + ": " + money(p.price_pence) + " for " + p.posts + " posts</span>"; }).join("") + "<small>One-off, no subscription.</small></div>" : "") + "</div>";
+  $("#bbFt").innerHTML = l.own ? '<a class="btn" href="/host/#edit=' + l.id + '" data-bbclose data-editl="' + l.id + '">' + esc(c[3]) + "</a>"
+    : '<button type="button" class="btn" data-bbclose>Done</button><small>Only the listing owner can change it.</small>';
 }
 function foot(l, r){
   var f = $("#bbFt");

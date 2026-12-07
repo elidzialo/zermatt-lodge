@@ -83,6 +83,7 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [done: AGENT 3, 2026-11-29] Design kit `assets/host-boost.css` + clickable preview of every screen at `/host/boost-preview` (noindex, /host is disallowed in robots.txt, example data, no network calls): listing picker, choose Boost, Tool, Prompt, checkout return, Results, empty, loading, error. Deep links: `/host/boost-preview#tool` etc.
 - [done: AGENT 3, 2026-11-29 21:50] Once `wt-boost` is on main: screenshot the real screens (Tool has the package choice inside it, Results include bookings and Remove), compare with the preview, port the look. Do not edit `wt-boost` while AGENT 2 is working on it.
 - [done: AGENT 3, 2026-11-30] /ai pages: content is Boost now; hero product shot, 2-column plans with price per post, compact phone lists (see design-log).
+- [done: AGENT 3, 2026-12-07 22:00: not-live sheet as a status tracker with prices, /ai/app not-live and paused rows say where they are] Not-live listing states.
 - [ ] Results: add a 7-day / 30-day switch only if hosts need it (keep it simple first).
 - [done: AGENT 2, 2026-11-30] (AGENT 2) /ai/app: if the first `boost_status` load fails, `BHBoost.init` rejects and no screen or error shows. (AGENT 3, 29 Nov) Checked: a rejected init already shows the error card with Try again; added the missing case where host-boost.js itself fails to load (was a TypeError and a blank screen).
 

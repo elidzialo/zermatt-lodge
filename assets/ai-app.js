@@ -140,13 +140,15 @@ function errCard(title, text){
 var RUN = ["paid", "needs_setup", "researching", "planning", "writing", "host_review", "admin_review", "publishing", "cost_hold"];
 // One plain status line per listing (from boost_status orders; newest first).
 function lstate(l){
-  if (!l.boostable) return {k: "off", t: "Not live yet: publish it first"};
+  // design pass (AGENT 3, 7 Dec 2026 evening): say where a listing that is not live is, and the date a host pause ends.
+  if (!l.boostable) return {k: "off", t: {pending: "Book Homes is checking it", rejected: "Changes asked: update it first", paused: "Listing paused: unpause to boost"}[l.status] || "Draft: finish it first",
+    a: {pending: "View", rejected: "Make changes", paused: "Open"}[l.status] || "Finish listing"};
   var bs = (l.orders || []).filter(function(o){ return /^boost/.test(o.package) && o.status !== "cancelled" && o.status !== "refunded" && o.status !== "checkout"; });
   var o = bs.filter(function(x){ return RUN.indexOf(x.status) >= 0; })[0] || bs[0];
   if (!o) return {k: "new", t: "Not boosted yet"};
   var nm = o.package === "boost90" ? "Boost 3 months" : "Boost 30", live = Math.min(+o.live || 0, +o.posts || 0);
   if (o.status === "cost_hold") return {k: "hold", t: nm + ": paused for now", o: o, live: live};
-  if (o.paused_at && RUN.indexOf(o.status) >= 0) return {k: "hold", t: nm + ": new posts paused by you" + (live ? " (" + live + " of " + o.posts + " live)" : ""), o: o, live: live};
+  if (o.paused_at && RUN.indexOf(o.status) >= 0) return {k: "hold", t: nm + ": paused by you" + (o.pause_ends_at ? ", starts again " + d(o.pause_ends_at) : "") + (live ? " · " + live + " of " + o.posts + " live" : ""), o: o, live: live};
   if (o.status === "host_review") return {k: "on", t: nm + ": new posts ready for you to check", o: o, live: live};
   if (RUN.indexOf(o.status) >= 0) return {k: "on", t: live ? nm + ": " + live + " of " + o.posts + " posts live" : nm + ": first posts on the way", o: o, live: live};
   return {k: "done", t: nm + " finished: " + live + " posts live", o: o, live: live};
@@ -167,7 +169,7 @@ function draw(st){
   if (pi < 0) pi = S.findIndex(function(x){ return x.k !== "off"; });
   $("#body").innerHTML = '<section class="ai-card ai-dash"><h1>Your listings</h1><p class="lead">Choose a home to boost. BookHomes AI writes guide and Q&amp;A posts that help guests find it. Rankings are not guaranteed.</p>' +
     '<ul class="bl2">' + ls.map(function(l, i){ var s = S[i], prim = i === pi;
-      var act = s.k === "off" ? '<a class="pb" href="/host/#edit=' + l.id + '">Finish listing</a>'
+      var act = s.k === "off" ? '<a class="pb" href="/host/#edit=' + l.id + '">' + esc(s.a) + "</a>"
         : '<button type="button" class="pb' + (prim ? " p" : "") + '" data-boost="' + l.id + '" aria-label="' + esc((s.k === "new" ? "Boost " : "Open Boost for ") + l.title) + '">' + (s.k === "new" ? "Boost" : "See results") + "</button>";
       return '<li class="' + s.k + '"><span class="th" aria-hidden="true">' + ICO.home + '</span><div class="w"><b>' + esc(l.title) + "</b><small>" + esc(l.rental_type === "long" ? "Long-term let" : "Short stay") + (l.area ? " · " + esc(l.area) : "") + "</small>" +
         '<span class="st"><i aria-hidden="true"></i>' + esc(s.t) + "</span>" +
