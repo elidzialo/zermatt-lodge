@@ -273,3 +273,17 @@ Shipped:
 Deployed: 4d2e23f (Vercel production READY); `bookhomes-seo` v30 pinned to 4d2e23f (verify_jwt off as before):
 `boost_packages` 200, `public_pages` 200, `boost_pause` 401 without sign-in, worker calls 200 after deploy.
 Next: 7/30-day switch only if asked; end-to-end check with the first real order.
+
+## 2026-12-07 (AGENT 2, evening run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 1, ai-cron 24, others fine); net responses in 12 h 670 x 200,
+1 x 401 (probe), 2 null (transient); edge function logs 24 h: 1 x 401 bookhomes-seo (probe), 1 x 403 (origin check); Vercel
+production READY (720d656), no runtime errors in 24 h. "SEO Boost publish" Action ran 15:34 and 19:29 yesterday, success. Still
+no Boost orders, settings or events (1 legacy seo_order, 5 legacy pages).
+
+Shipped:
+- `BLOCK` in bh_boost_core.ts mirrors the playbook's run 15 safety additions (which-part/street-of-X-do-they-live questions,
+  named Hasidic groups living). 5 new block cases in test_boost_core.mjs, all with the same verdict as the playbook's `isBlocked`.
+
+Deployed: 4771d76; `bookhomes-seo` v32 pinned to 4771d76 (verify_jwt off as before): `boost_packages` 200, `public_pages` 200
+via pg_net. No migrations. Next: end-to-end check with the first real order; 7/30-day switch only if asked.
