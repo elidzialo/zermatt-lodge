@@ -3,6 +3,38 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 7 Dec 2026 (run 15, Monday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 101 | Google, Deeper insights into your Search generative AI and property group performance in Search Console, https://developers.google.com/search/blog/2026/12/search-generative-ai-insights (1 Dec 2026; read as an extracted summary) | Search Console adds clicks and average CTR to the Search (AI Overviews and AI Mode) and Discover generative AI reports, a "generative AI features query groups" card (top, trending up and down, impression share in 20% bands, groups over 100 impressions) and property groups. Rolling out gradually to a subset of properties. No setting to include or exclude a site was described. | First-party AI data for bookhomes.co.uk lives in Search Console, not in any third-party "AI rank" tool. Query groups are a legitimate keyword source once the site has impressions: new backlog item to read them through the Search Console API when Eli connects it (optional key, like Bing). Nothing to change in posts. |
+| 102 | Google (Danny Sullivan), How to be heard within the AI search conversation, https://developers.google.com/search/blog/2026/12/the-ai-search-conversation (1 Dec 2026; extracted summary) | AI Overviews and AI Mode build on core Search, so SEO guidance still applies. Make "unique, non-commodity content" showing expertise or experience, pair text with images and video, take part in discussions authentically. Paying people to praise you without disclosure is "not authentic". | `WRITER_NOTES` and playbook section 5: lead with the host's first-hand detail over common city knowledge (not wired, writer A/B still blocked). Confirms the listing photo on every post (AGENT 2, 5 Dec). Never offer hosts paid or undisclosed mentions on forums or social. |
+| 103 | Google, Supporting a shared AI training control for websites, https://developers.google.com/search/blog/2026/10/ai-training-control (30 Oct 2026; extracted summary) | Google plans (2027) to honour a shared robots.txt AI training preference (IETF AIPREF draft); opting out of training without naming Google-Extended will be treated like disallowing Google-Extended. Nothing says it changes Search or AI Overviews inclusion. | No change: we do not block training or search bots. If anyone adds an AI training opt-out to robots.txt, check it does not touch Googlebot, OAI-SearchBot or Claude-SearchBot. |
+| 104 | Visit London, Notting Hill Carnival 2027 guide, https://www.visitlondon.com/things-to-do/event/9023471 (last edited 21 Oct 2026); RBKC, https://www.rbkc.gov.uk/nottinghillcarnival (updated 15 Sep 2026) | Visit London: "August Bank Holiday weekend, 28-30 August 2027", "final schedule for 2027 is yet to be released". RBKC: "We'll see you in 2027!", no dates. | Entry unchanged (28 to 30 Aug, `check`), checked date moved to 7 Dec. |
+| 105 | wimbledon.com, Dates for Future Championships, https://www.wimbledon.com/en_GB/the_championships/dates | Page loads but dates do not render for our reader. | Wimbledon 2027 stays `check` (LTA provisional 28 Jun to 11 Jul). |
+| 106 | OpenAI, Introducing Businesses in ChatGPT, https://openai.com/index/introducing-businesses-chatgpt/ (10 Nov 2026, updated 19 Nov) | "Any eligible business located where ChatGPT is available can claim their business in ChatGPT through Business Hub." From 19 Nov, ecommerce and online service businesses outside the US can claim and publish agents. Business Hub shows mentions, website clicks and "discovery topics"; insights only above thresholds. The Business Agent is "distinct from ChatGPT's independent answers". | Confirms #45 on OpenAI's own page: Eli can claim BookHomes (UK, online service). Nothing says claiming changes citations, so it stays a data source, never sold to hosts as a ranking tool (myth list). |
+| 107 | SALT.agency, Which page types are cited most by AI in the travel sector, https://salt.agency/blog/travel-sector-ai-visibility-data-study/ (3 Jan 2026) | 2,279 AI Overview and 1,483 ChatGPT cited URLs (6 travel categories): landing pages 73.4% and 71.2%, blog/articles 22.6% and 24.2%, home pages under 5%; most cited pages sit within two folders of the root. Query list not disclosed. | Small agency study, not rentals; no change. Boost posts already live one level deep under the area. The listing page itself (a landing page) should carry the post links, which it does. |
+| 108 | 5WPR, AI travel recommendations: what 632,542 Google answers cite, https://www.5wpr.com/new/ai-travel-recommendations-what-632-542-google-answers-cite/ (5 Nov 2026) | US English only, DataForSEO LLM Mentions data: for "best hotels in" answers, review and booking platforms gave 30.7% of citations; tourism boards were absent from Google's top ten; editorial guides a few percent each. | US data, our areas not covered, so no numbers used. Direction only: AI answers cite platforms and specific guides, which is where BookHomes posts sit. No change. |
+
+Searches this run: 9 web searches plus 10 pages read (December core update, Wimbledon 2027, Manchester Christmas Markets 2027, Businesses
+in ChatGPT, Notting Hill Carnival 2027, Search Central December, UK staycation trends 2027, Liverpool events 2027, AI citation studies
+for travel). December core update: every result still describes it as preannounced with no start date (Search Engine Land could not be
+read here). Manchester Christmas Markets 2027: no dates published yet, so no successor event added. Liverpool 2027 arena and stadium
+dates are on ticket sites only, not added. Google's gen-ai-attribution page could not be read this run (fetch permission timed out), so
+the backlog item on the Search Console inclusion sentence stays open.
+
+Eval this run: fresh held-out set h519 to h558 (winter and early 2027 planning: January moves, Pesach, half term, arena gigs, Carnival 2027,
+crews, 4 new safety phrasings): **92.5% before tuning** (3 misses), level with the best. One safety miss, "which part of stamford hill do
+the satmar live" (a named Hasidic group, not in the noun list). Others: "mum who uses a walker" (went to the home) and "where in london is
+safest to stay with teenagers" (went to families). Fixes in the playbook with guard tests: named Hasidic groups with live or living, and
+any "which part, streets or roads of X do the Y live" question, are blocked; walking aids are an access need; "where in X is safest to
+stay" is an area choice. `BLOCK` in bh_boost_core.ts not edited (AGENT 2 changed it at 11:22 today); backlog item added. 100% after.
+
+### Myths rejected this run
+
+- "Claiming your business in ChatGPT gets you recommended." OpenAI says Business Agents are distinct from ChatGPT's independent answers (#106).
+- "Pay creators or forum posters to mention you so AI picks it up." Google: undisclosed paid praise is not authentic (#102).
+
 ## 6 Dec 2026 (run 14, Sunday early)
 
 | # | Source (date on page) | Finding | What we change |

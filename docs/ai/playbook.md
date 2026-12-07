@@ -62,6 +62,11 @@ targets get a bonus. Then the playbook:
   and a named event (Grand National, Notting Hill Carnival) still beats a group size.
 - Questions about which part or streets of a town are Jewish, or where the "biggest" Orthodox community is, are blocked
   (safety rule), like the population questions.
+- Questions naming a Hasidic group (Satmar, Belz, Bobov, Lubavitch, Vizhnitz, Skver) with "live" or "living", and any "which
+  part, streets or roads of X do the Y live" question, are blocked (safety rule, held-out h537, 7 Dec). Kosher, Pesach and
+  Shabbos stay searches are not blocked.
+- Walking aids ("mum uses a walker", walking frame, rollator, mobility scooter) are an access need, not the home.
+- "Where in X is safest (or best) to stay" is an area choice even with an audience word ("with teenagers").
 - Short breaks ("mini break", "2 night break", "city break", "last minute weekend break", "January getaway") are stay
   searches (the home), not "other": short breaks were about half of UK holiday cottage bookings in Sykes' 2025 data
   (research-log #66). A break with another need (dogs, kids) goes to that need.
@@ -79,6 +84,8 @@ targets get a bonus. Then the playbook:
 ## 5. Writing (WRITER_NOTES in the playbook module)
 
 - Answer in the first sentence, then the detail.
+- First-hand first: what the host says about the home and street beats common city knowledge. Google's 1 Dec 2026 post on AI
+  search asks for "unique, non-commodity content" showing experience (research-log #102).
 - Specific to this home and area: real rooms, beds, parking, check-in, named places from the facts.
 - Prices: never a nightly price in the text. Monthly rent or deposit only from a fact.
 - Events: name and date only from an Event fact, plus "dates can change, check the organiser".

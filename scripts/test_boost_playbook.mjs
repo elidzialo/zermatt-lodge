@@ -248,6 +248,20 @@ assert.equal(P.intentCluster("kosher apartment for jewish families golders green
   assert.ok(ev.includes("six-nations-england-v-scotland-2027"));
 }
 console.log("run 14 guards ok");
+// Held-out h519 to h558 (7 Dec run 15): named Hasidic groups and "which part of X do the Y live" are never targeted (community
+// safety rule); kosher, Pesach and Shabbos stays still map to kosher. Walking aids are an access need. "Where in X is safest to
+// stay" is an area choice even with an audience word.
+assert.equal(P.isBlocked("which part of stamford hill do the satmar live"), true);
+assert.equal(P.isBlocked("where do the belz families live in stamford hill"), true);
+assert.equal(P.isBlocked("which streets of golders green do the orthodox live on"), true);
+assert.equal(P.isBlocked("lubavitch community living in prestwich"), true);
+assert.equal(P.intentCluster("kosher kitchen apartment golders green for pesach 2027"), "kosher");
+assert.equal(P.intentCluster("shomer shabbos friendly rental stamford hill with hot plate and urn"), "kosher");
+assert.equal(P.intentCluster("ground floor apartment manchester for my mum who uses a walker"), "accessible");
+assert.equal(P.intentCluster("dog walker recommendations liverpool"), "pets");
+assert.equal(P.intentCluster("where in london is safest to stay with teenagers"), "area_choice");
+assert.equal(P.intentCluster("half term in london with teenagers"), "families");
+console.log("run 15 guards ok");
 
 // event successor (AGENT 2, 6 Dec): next verified edition of the same series, never a check one, never one already over
 {
