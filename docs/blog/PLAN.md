@@ -59,7 +59,7 @@ Columns: # | month | cat | target keyword | working title | status
 | 9 | Dec | guests | london new years eve fireworks tickets | London New Year's Eve fireworks: tickets, travel and staying in a home | skip (no London homes live yet; Manchester NYE guide exists) |
 | 10 | Dec | hosting | winter holiday let maintenance | Winter checklist for holiday lets: pipes, heating and guest safety | done 2026-12-06 winter-holiday-let-maintenance-checklist |
 | 11 | Dec | hosting | holiday let business rates 140 days | Business rates or council tax for a holiday let in England | skip (guide: liverpool-short-let-rules-for-hosts targets it) |
-| 12 | Dec | ai | bing places holiday let | Bing, Copilot and holiday homes: what hosts can and cannot do | todo |
+| 12 | Dec | ai | bing places holiday let | Bing, Copilot and holiday homes: what hosts can and cannot do | done 2026-12-07 bing-copilot-holiday-let-visibility |
 | 13 | Dec | hosting | second home council tax premium england | The second home council tax premium in England explained | done 2026-12-05 second-home-council-tax-premium-england |
 | 14 | Dec | guests | christmas holiday home with family uk | Christmas in a holiday home: planning a big family stay | todo |
 | 15 | Dec | hosting | january bookings holiday let | How to fill January and February at a holiday let | todo |
