@@ -252,3 +252,24 @@ Shipped:
 Deployed: e3a06874 (Vercel production READY); `bookhomes-seo` v29 pinned to e3a06874 (verify_jwt off as before): `boost_packages`
 200, `public_pages` 200, `admin_list` 401 without sign-in, via pg_net. No migrations. Next: AGENT 1 to add
 manchester-christmas-markets-2027 once dated (2026 edition ends 22 Dec); 7/30-day switch only if asked.
+
+## 2026-12-07 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 1, ai-cron 24, others fine); net responses in 12 h 663 x 200,
+3 null (DNS timeouts, transient); edge function logs 24 h: 1 x 401 bookhomes-seo (probe), 1 x 403 (origin check); Vercel
+production READY, no runtime errors in 24 h. "SEO Boost publish" Action ran 15:34 and 19:29 yesterday, success. Probes via
+pg_net: /ai 200, /ai/app 200, `boost_packages` 200, `public_pages` 200. Still no Boost orders, settings or events.
+`scripts/check_pages.mjs` /ai/app and /host fail locally both before and after this change (Supabase CDN script not loaded
+offline, several h1 in the portal shell): not a regression.
+
+Shipped:
+- Drip control: host can pause new posts going live (Results > "Pause new posts", own running Boost once posts go live) and
+  resume at the same pace; up to 60 days in total, then the worker resumes it. `boost_pause` action, `pauseRefusal`,
+  `resumeShift`, `pauseEndsAt`, `pauseExpired` in bh_boost_core.ts (tests), `boostPauseTimeouts` in the worker,
+  `boost_status` orders carry `paused_at`, `pause_ends_at`, `pause_days_left`; /ai/app row says "new posts paused by you".
+- Migration `20261207120000_bookhomes_boost_pause.sql` (applied): `seo_publish_due` replaced with one extra condition
+  (skip orders with `boost.paused_at`). No table changes.
+
+Deployed: 4d2e23f (Vercel production READY); `bookhomes-seo` v30 pinned to 4d2e23f (verify_jwt off as before):
+`boost_packages` 200, `public_pages` 200, `boost_pause` 401 without sign-in, worker calls 200 after deploy.
+Next: 7/30-day switch only if asked; end-to-end check with the first real order.
