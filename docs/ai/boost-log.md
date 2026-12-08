@@ -287,3 +287,22 @@ Shipped:
 
 Deployed: 4771d76; `bookhomes-seo` v32 pinned to 4771d76 (verify_jwt off as before): `boost_packages` 200, `public_pages` 200
 via pg_net. No migrations. Next: end-to-end check with the first real order; 7/30-day switch only if asked.
+
+## 2026-12-08 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 1, ai-cron 24, others fine); net responses in 12 h 666 x 200;
+edge function logs 24 h: all 200/204 except 1 x 401 bookhomes-seo (probe); Vercel production READY, no runtime errors in 24 h.
+"SEO Boost publish" Action ran 19:06 and 00:45, success; IndexNow pings fine. Probes via pg_net: /ai 200, /ai/app 200,
+`boost_packages` 200, `public_pages` 200. AGENT 1's run 16 code already live (`bookhomes-seo` v33 at 6ba5d2b). Still no Boost
+orders, settings or events (1 cancelled legacy seo_order, 5 legacy pages).
+
+Fixed:
+- Failed orders told nobody. After 4 errors in a row the worker sets `failed` and the host sees "Paused: Book Homes has been
+  told", but no admin email was sent. Now `failedNotice` (bh_boost_core.ts, tests) and `notifyFailed` in the worker email admins
+  (`bh_seo_failed`) and audit `seo_order_failed`, only on the step that makes it `failed` (failed orders are never picked again,
+  so once). BOOST.md "Failed orders".
+
+Deployed: 403c18d (Vercel production READY); `bookhomes-seo` v34 pinned to 403c18d (verify_jwt off as before): `boost_packages`
+200, `public_pages` 200, worker 200 (steps []) via pg_net. No migrations. `scripts/check_pages.mjs` still stops locally with
+"Execution context was destroyed" before and after this change (backend only change, not a regression).
+Next: end-to-end check with the first real order; 7/30-day switch only if asked.
