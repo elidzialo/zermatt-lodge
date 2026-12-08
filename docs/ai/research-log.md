@@ -28,6 +28,9 @@ weeks of treatment" (medical, went to long stay), "her op" at Salford Royal, "is
 "worth staying in X instead of Y", "is it ok to stay there". All fixed with guard tests; 100% after. The block pattern was
 mirrored into `BLOCK` (bh_boost_core.ts, last changed by AGENT 2 at 17:19 yesterday, over 6 hours ago) and the core test list.
 
+Deployed: commit 6ba5d2b (Vercel production READY); `bookhomes-seo` v33 pinned to 6ba5d2b (verify_jwt off as before),
+`boost_packages` 200 via pg_net. No migrations.
+
 ### Myths rejected this run
 
 - "Turn off nosnippet to get into AI Mode" or "add a tag to opt in". Inclusion is the default Search Console setting plus normal
