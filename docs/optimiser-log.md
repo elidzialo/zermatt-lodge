@@ -14,6 +14,8 @@ Scores: scripts/listing_quality.py (out of 100), run by build.py, writes data/li
 | 2026-12-03 | 32 | 72.9 |
 | 2026-12-04 | 32 | 72.9 |
 | 2026-12-05 | 32 | 72.9 |
+| 2026-12-06 | 32 | 72.9 |
+| 2026-12-08 | 33 | 72.4 (new Halifax home scores 56; the other 32 unchanged) |
 
 ## 2026-11-30 (Mon, first run)
 
@@ -173,3 +175,25 @@ Backlog:
 - Monday summary: tell Eli the home and /kosher-homes search box had a script error from 4 Dec 04:18 to 5 Dec (fixed, no action needed); this week's top 3 and score trend (72.9, flat since 29 Nov).
 
 Deployed af71dd6: Vercel READY; live /contact checked (200, ContactPage JSON-LD, footer "Help and contact" link).
+
+## 2026-12-08 (Tue)
+
+No log entry for Mon 7 Dec, so that run (and its Monday summary to Eli) seems not to have happened; Tuesday rules apply, so no message sent today.
+
+Data: one new home approved 7 Dec 11:40: listing 43, "Adorable guest house in a stunning location", a 1-bedroom annexe in Halifax (first home outside Greater Manchester and Liverpool), £60 a night, 6 photos, no calendar import. Last 50 hours: 27 pageviews, 7 listing views, 1 reserve click, 1 search; /my-home-ead51 was viewed once on the noindex fallback page.
+
+Shipped:
+1. **Halifax home gets its built page.** Added listing 43 to data/listings.json (from public_listings, photos, 90-day from price and current listing_rank, as the bookhomes-listings function does) and refreshed rank, featured and is_new on all 33. Now 33 listing pages, sitemap 392 URLs, Halifax hub and contractor pages exist (noindex, 1 home), footer and WebSite/Organization schema say "Manchester, Liverpool and Halifax".
+2. **Town name in every listing <title>.** 9 titles had no town (e.g. "Adorable guest house in a stunning location | Book Homes", "Spacious Room with Private Kitchen & Balcony | Book Homes", "Apartment in Merseyside: ..."). listing_seo_title now prefers versions with the town: host title + town + type; else a cut at the host's own " - ", " | ", " / " separator + town (when no keyword like parking is lost); else full host title + town without " | Book Homes". All 33 titles now name the town, none over 62 characters. Host text unchanged.
+3. **Sharper host tips.** listing_quality.py: hosts with short house rules are told which topics are missing (e.g. "Say what you allow for pets and quiet hours") instead of the generic "Add house rules"; a new lowest-priority tip "Add your town to your title, for example ..." for host titles without their town (12 listings show it within the 4-tip cap). Scores unchanged.
+
+Checked: check_pages on home, /stays, Zermatt Lodge, /kosher-homes, a hub, contractor, long-term, host pages, /guides, the Halifax home and 2 retitled homes at 390px and 1280px: no JS errors, no sideways scroll, one h1, alt on all images; JSON-LD valid on all pages (414 blocks); no broken internal links; no em/en dashes added.
+
+Findings for Eli: listing 43 (Halifax) went live with a "my-home" slug, 6 photos and no calendar import (tips cover the photos and calendar). Earlier ones stand (no calendar imports elsewhere, duplicate listings 16/40 and 17/29, £199 placeholder prices, Fazakerley in guide slugs, all recent bookings cancelled, listing 42 names its street).
+
+Backlog:
+- "What's on this month" footer shows Manchester and Liverpool events on every page, including the Halifax home; consider region-aware picks once more areas go live.
+- Listing slugs "my-home-xxxxx" (3 homes) are weak for search and sharing; needs a slug change in the host/admin flow (not mine to change); flag to Eli on Monday.
+- Monday summary (14 Dec): include the 4 to 5 Dec search box script error (fixed), this week's top 3 and score trend.
+- Read search events once traffic produces some.
+

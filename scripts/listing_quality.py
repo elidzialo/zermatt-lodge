@@ -37,6 +37,12 @@ def score(l, sig):
         tp = min(tp, 4)
         tips.append(f"Your title says studio but the details say {l['bedrooms']} bedrooms. Please make them match.")
     pts["title"] = tp
+    town = (l.get("area") or l.get("city") or "").strip()
+    if town and tp == 10 and town.lower() not in t.lower() and len(t) + len(town) + 2 <= 60:
+        # optimiser, 8 Dec 2026: guests search "<town> + holiday home"; no score change, tip only
+        town_tip = f"Add your town to your title, for example \"{t}, {town}\". Guests search by place."
+    else:
+        town_tip = None
     d = len(l.get("description") or "")
     pts["description"] = 15 if d >= 600 else 10 if d >= 300 else 5 if d >= 150 else 2
     if d < 300:
@@ -48,7 +54,14 @@ def score(l, sig):
     r = len(l.get("house_rules") or "")
     pts["house_rules"] = 10 if r >= 40 else 4 if r else 0
     if r < 40:
-        tips.append("Add house rules (parties, pets, smoking, quiet hours) so guests know what to expect.")
+        # optimiser, 8 Dec 2026: name only the topics the rules do not cover yet
+        hr = (l.get("house_rules") or "").lower()
+        miss = [w for w, keys in (("parties", ("part", "event")), ("pets", ("pet", "dog", "animal")), ("smoking", ("smok", "vap")),
+                                  ("quiet hours", ("quiet", "noise", "loud"))) if not any(k in hr for k in keys)]
+        if not r:
+            tips.append("Add house rules (parties, pets, smoking, quiet hours) so guests know what to expect.")
+        elif miss:
+            tips.append(f"Your house rules are short. Say what you allow for {', '.join(miss[:-1]) + ' and ' + miss[-1] if len(miss) > 1 else miss[0]}, so guests know what to expect.")
     b = l.get("business") or {}
     crew = sum(1 for k in ("desk", "wifi_mbps", "separate_beds", "van_parking") if k in b)
     pts["work_details"] = 5 if crew >= 3 else 2 if crew else 0
@@ -67,6 +80,8 @@ def score(l, sig):
         tips.append("Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date.")
     rv = (l.get("reviews") or {}).get("count") or 0
     pts["reviews"] = 5 if rv else 0
+    if town_tip:
+        tips.append(town_tip)  # lowest priority, after photos, rules, price and calendar
     return sum(pts.values()), pts, tips[:4]
 
 

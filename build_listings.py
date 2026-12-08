@@ -1524,7 +1524,28 @@ def listing_seo_title(l, limit=62):
     end = " | Book Homes"
     if name[:1].islower():
         name = name[:1].upper() + name[1:]  # display only: "single room..." reads as "Single room..." in search results
-    for t in (f"{name}{place}: {kind}, {sleeps}", f"{name}: {kind}, {sleeps}", f"{name}{place}: {kind}", f"{name}{place}", name):
+    for t in (f"{name}{place}: {kind}, {sleeps}", f"{name}{place}: {kind}", f"{name}{place}"):
+        t = t.rstrip(", :")
+        if len(t + end) <= limit:
+            return t + end
+    if place:
+        # optimiser, 8 Dec 2026: keep the town in the <title> (people search "<town> holiday home"). First try a clean cut of the
+        # host title at its own separator plus the town; if that would drop a keyword or is not clean, the full host title
+        # plus the town without the brand suffix (search results show the site name anyway).
+        for t in ((f"{name}{place}: {kind}, {sleeps}", f"{name}{place}: {kind}") if "bedroom" in kind else ()):
+            if len(t) <= limit:
+                return t
+        heads = [name[:m.start()].strip() for m in re.finditer(r" [-|/+] ", name)]
+        heads = [h for h in heads if 12 <= len(h) <= limit - len(end) - len(place)]
+        head2 = heads[-1] if heads else ""
+        lost2 = [k for k in KEEP_WORDS if k in name.lower() and k not in head2.lower()]
+        if head2 and not lost2:
+            for t in (f"{head2}{place}: {kind}", f"{head2}{place}"):
+                if len(t + end) <= limit:
+                    return t + end
+        if len(name + place) <= limit:
+            return name + place
+    for t in (f"{name}: {kind}, {sleeps}", name):
         t = t.rstrip(", :")
         if len(t + end) <= limit:
             return t + end

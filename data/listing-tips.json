@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-23T09:00:00.000Z",
- "average": 72.9,
+ "updated": "2026-12-08T04:00:00.000Z",
+ "average": 72.4,
  "listings": {
   "42": {
    "slug": "my-home-e97e0",
@@ -19,7 +19,27 @@
    },
    "tips": [
     "Add more photos: you have 8. Homes with 12 or more (every bedroom, bathroom, kitchen and outside) get more clicks.",
-    "Add house rules (parties, pets, smoking, quiet hours) so guests know what to expect.",
+    "Your house rules are short. Say what you allow for pets and quiet hours, so guests know what to expect.",
+    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
+   ]
+  },
+  "14": {
+   "slug": "apartment-in-merseyside-merseyside-321cd",
+   "score": 79,
+   "parts": {
+    "photos": 20,
+    "title": 4,
+    "description": 15,
+    "amenities": 10,
+    "house_rules": 10,
+    "work_details": 5,
+    "area": 5,
+    "price": 10,
+    "calendar": 0,
+    "reviews": 0
+   },
+   "tips": [
+    "Make your title specific: say what makes it special, for example bedrooms, parking or a garden.",
     "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
    ]
   },
@@ -43,9 +63,9 @@
     "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
    ]
   },
-  "14": {
-   "slug": "apartment-in-merseyside-merseyside-321cd",
-   "score": 79,
+  "1": {
+   "slug": "zermatt-lodge",
+   "score": 89,
    "parts": {
     "photos": 20,
     "title": 4,
@@ -55,12 +75,11 @@
     "work_details": 5,
     "area": 5,
     "price": 10,
-    "calendar": 0,
+    "calendar": 10,
     "reviews": 0
    },
    "tips": [
-    "Make your title specific: say what makes it special, for example bedrooms, parking or a garden.",
-    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
+    "Make your title specific: say what makes it special, for example bedrooms, parking or a garden."
    ]
   },
   "4": {
@@ -85,23 +104,26 @@
     "Add house rules (parties, pets, smoking, quiet hours) so guests know what to expect."
    ]
   },
-  "1": {
-   "slug": "zermatt-lodge",
-   "score": 89,
+  "43": {
+   "slug": "my-home-ead51",
+   "score": 56,
    "parts": {
-    "photos": 20,
-    "title": 4,
-    "description": 15,
-    "amenities": 10,
-    "house_rules": 10,
+    "photos": 5,
+    "title": 10,
+    "description": 10,
+    "amenities": 7,
+    "house_rules": 4,
     "work_details": 5,
     "area": 5,
     "price": 10,
-    "calendar": 10,
+    "calendar": 0,
     "reviews": 0
    },
    "tips": [
-    "Make your title specific: say what makes it special, for example bedrooms, parking or a garden."
+    "Add more photos: you have 6. Homes with 12 or more (every bedroom, bathroom, kitchen and outside) get more clicks.",
+    "Your house rules are short. Say what you allow for pets and quiet hours, so guests know what to expect.",
+    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date.",
+    "Add your town to your title, for example \"Adorable guest house in a stunning location, Halifax\". Guests search by place."
    ]
   },
   "32": {
@@ -144,51 +166,11 @@
     "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
    ]
   },
-  "30": {
-   "slug": "studio-flat-a-safe-place-to-call-your-own-prestwich-653d3",
-   "score": 82,
-   "parts": {
-    "photos": 20,
-    "title": 10,
-    "description": 15,
-    "amenities": 7,
-    "house_rules": 10,
-    "work_details": 5,
-    "area": 5,
-    "price": 10,
-    "calendar": 0,
-    "reviews": 0
-   },
-   "tips": [
-    "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
-    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
-   ]
-  },
   "36": {
    "slug": "vintage-1910-prestwich-duplex-free-parking-prestwich-f2720",
    "score": 85,
    "parts": {
     "photos": 20,
-    "title": 10,
-    "description": 15,
-    "amenities": 10,
-    "house_rules": 10,
-    "work_details": 5,
-    "area": 5,
-    "price": 10,
-    "calendar": 0,
-    "reviews": 0
-   },
-   "tips": [
-    "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
-    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
-   ]
-  },
-  "39": {
-   "slug": "the-manchester-hideaway-boutique-feel-sleeps-6-prestwich-99ea7",
-   "score": 80,
-   "parts": {
-    "photos": 15,
     "title": 10,
     "description": 15,
     "amenities": 10,
@@ -221,7 +203,29 @@
    },
    "tips": [
     "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
-    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
+    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date.",
+    "Add your town to your title, for example \"Large Victorian luxury home from home, Prestwich\". Guests search by place."
+   ]
+  },
+  "39": {
+   "slug": "the-manchester-hideaway-boutique-feel-sleeps-6-prestwich-99ea7",
+   "score": 80,
+   "parts": {
+    "photos": 15,
+    "title": 10,
+    "description": 15,
+    "amenities": 10,
+    "house_rules": 10,
+    "work_details": 5,
+    "area": 5,
+    "price": 10,
+    "calendar": 0,
+    "reviews": 0
+   },
+   "tips": [
+    "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
+    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date.",
+    "Add your town to your title, for example \"The Manchester Hideaway - boutique feel, sleeps 6, Prestwich\". Guests search by place."
    ]
   },
   "26": {
@@ -244,14 +248,14 @@
     "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
    ]
   },
-  "27": {
-   "slug": "double-bedroom-in-victorian-home-prestwich-cb535",
-   "score": 77,
+  "20": {
+   "slug": "norwood-house-4-bedroom-house-in-prestwich-prestwich-2497d",
+   "score": 85,
    "parts": {
-    "photos": 15,
+    "photos": 20,
     "title": 10,
     "description": 15,
-    "amenities": 7,
+    "amenities": 10,
     "house_rules": 10,
     "work_details": 5,
     "area": 5,
@@ -260,7 +264,6 @@
     "reviews": 0
    },
    "tips": [
-    "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
     "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
    ]
   },
@@ -283,14 +286,14 @@
     "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
    ]
   },
-  "20": {
-   "slug": "norwood-house-4-bedroom-house-in-prestwich-prestwich-2497d",
-   "score": 85,
+  "30": {
+   "slug": "studio-flat-a-safe-place-to-call-your-own-prestwich-653d3",
+   "score": 82,
    "parts": {
     "photos": 20,
     "title": 10,
     "description": 15,
-    "amenities": 10,
+    "amenities": 7,
     "house_rules": 10,
     "work_details": 5,
     "area": 5,
@@ -299,7 +302,9 @@
     "reviews": 0
    },
    "tips": [
-    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
+    "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
+    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date.",
+    "Add your town to your title, for example \"Studio Flat - a safe place to call your own, Prestwich\". Guests search by place."
    ]
   },
   "35": {
@@ -323,14 +328,14 @@
     "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
    ]
   },
-  "22": {
-   "slug": "orchard-lodge-heaton-park-prestwich-5ad46",
-   "score": 75,
+  "27": {
+   "slug": "double-bedroom-in-victorian-home-prestwich-cb535",
+   "score": 77,
    "parts": {
-    "photos": 10,
+    "photos": 15,
     "title": 10,
     "description": 15,
-    "amenities": 10,
+    "amenities": 7,
     "house_rules": 10,
     "work_details": 5,
     "area": 5,
@@ -339,29 +344,9 @@
     "reviews": 0
    },
    "tips": [
-    "Add more photos: you have 10. Homes with 12 or more (every bedroom, bathroom, kitchen and outside) get more clicks.",
     "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
-    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
-   ]
-  },
-  "19": {
-   "slug": "luxury-5br-house-pool-table-free-parking-crumpsall-461a7",
-   "score": 79,
-   "parts": {
-    "photos": 20,
-    "title": 10,
-    "description": 15,
-    "amenities": 10,
-    "house_rules": 4,
-    "work_details": 5,
-    "area": 5,
-    "price": 10,
-    "calendar": 0,
-    "reviews": 0
-   },
-   "tips": [
-    "Add house rules (parties, pets, smoking, quiet hours) so guests know what to expect.",
-    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
+    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date.",
+    "Add your town to your title, for example \"Double bedroom in Victorian home, Prestwich\". Guests search by place."
    ]
   },
   "24": {
@@ -381,7 +366,73 @@
    },
    "tips": [
     "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
-    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
+    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date.",
+    "Add your town to your title, for example \"Stylish Luxury Stay | Calm & Contemporary, Prestwich\". Guests search by place."
+   ]
+  },
+  "19": {
+   "slug": "luxury-5br-house-pool-table-free-parking-crumpsall-461a7",
+   "score": 79,
+   "parts": {
+    "photos": 20,
+    "title": 10,
+    "description": 15,
+    "amenities": 10,
+    "house_rules": 4,
+    "work_details": 5,
+    "area": 5,
+    "price": 10,
+    "calendar": 0,
+    "reviews": 0
+   },
+   "tips": [
+    "Your house rules are short. Say what you allow for parties, so guests know what to expect.",
+    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date.",
+    "Add your town to your title, for example \"Luxury 5BR House | Pool Table | Free Parking, Crumpsall\". Guests search by place."
+   ]
+  },
+  "22": {
+   "slug": "orchard-lodge-heaton-park-prestwich-5ad46",
+   "score": 75,
+   "parts": {
+    "photos": 10,
+    "title": 10,
+    "description": 15,
+    "amenities": 10,
+    "house_rules": 10,
+    "work_details": 5,
+    "area": 5,
+    "price": 10,
+    "calendar": 0,
+    "reviews": 0
+   },
+   "tips": [
+    "Add more photos: you have 10. Homes with 12 or more (every bedroom, bathroom, kitchen and outside) get more clicks.",
+    "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
+    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date.",
+    "Add your town to your title, for example \"Orchard Lodge - Heaton Park, Prestwich\". Guests search by place."
+   ]
+  },
+  "40": {
+   "slug": "stylish-spacious-stay-sleeps-6-prestwich-93368",
+   "score": 65,
+   "parts": {
+    "photos": 15,
+    "title": 10,
+    "description": 10,
+    "amenities": 10,
+    "house_rules": 0,
+    "work_details": 5,
+    "area": 5,
+    "price": 10,
+    "calendar": 0,
+    "reviews": 0
+   },
+   "tips": [
+    "Add house rules (parties, pets, smoking, quiet hours) so guests know what to expect.",
+    "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
+    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date.",
+    "Add your town to your title, for example \"Stylish & Spacious Stay / Sleeps 6, Prestwich\". Guests search by place."
    ]
   },
   "37": {
@@ -405,27 +456,6 @@
     "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
    ]
   },
-  "40": {
-   "slug": "stylish-spacious-stay-sleeps-6-prestwich-93368",
-   "score": 65,
-   "parts": {
-    "photos": 15,
-    "title": 10,
-    "description": 10,
-    "amenities": 10,
-    "house_rules": 0,
-    "work_details": 5,
-    "area": 5,
-    "price": 10,
-    "calendar": 0,
-    "reviews": 0
-   },
-   "tips": [
-    "Add house rules (parties, pets, smoking, quiet hours) so guests know what to expect.",
-    "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
-    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
-   ]
-  },
   "31": {
    "slug": "ensuite-room-near-heaton-park-prestwich-63883",
    "score": 67,
@@ -443,6 +473,49 @@
    },
    "tips": [
     "Add house rules (parties, pets, smoking, quiet hours) so guests know what to expect.",
+    "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
+    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date.",
+    "Add your town to your title, for example \"Ensuite room near Heaton Park, Prestwich\". Guests search by place."
+   ]
+  },
+  "21": {
+   "slug": "luxury-5-quiet-home-close-to-city-free-parking-prestwich-54f41",
+   "score": 85,
+   "parts": {
+    "photos": 20,
+    "title": 10,
+    "description": 15,
+    "amenities": 10,
+    "house_rules": 10,
+    "work_details": 5,
+    "area": 5,
+    "price": 10,
+    "calendar": 0,
+    "reviews": 0
+   },
+   "tips": [
+    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date.",
+    "Add your town to your title, for example \"Luxury 5* quiet home close to city + free parking, Prestwich\". Guests search by place."
+   ]
+  },
+  "28": {
+   "slug": "single-room-with-pull-out-desk-prestwich-62f32",
+   "score": 63,
+   "parts": {
+    "photos": 10,
+    "title": 10,
+    "description": 10,
+    "amenities": 3,
+    "house_rules": 10,
+    "work_details": 5,
+    "area": 5,
+    "price": 10,
+    "calendar": 0,
+    "reviews": 0
+   },
+   "tips": [
+    "Add more photos: you have 11. Homes with 12 or more (every bedroom, bathroom, kitchen and outside) get more clicks.",
+    "Tick every amenity you have: only 6 are set. Guests filter by wifi, parking, washer, workspace and more.",
     "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
     "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
    ]
@@ -491,25 +564,6 @@
     "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
    ]
   },
-  "21": {
-   "slug": "luxury-5-quiet-home-close-to-city-free-parking-prestwich-54f41",
-   "score": 85,
-   "parts": {
-    "photos": 20,
-    "title": 10,
-    "description": 15,
-    "amenities": 10,
-    "house_rules": 10,
-    "work_details": 5,
-    "area": 5,
-    "price": 10,
-    "calendar": 0,
-    "reviews": 0
-   },
-   "tips": [
-    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
-   ]
-  },
   "17": {
    "slug": "prestwich-4-bedroom-home-amazing-for-groups-prestwich-9b22c",
    "score": 80,
@@ -526,50 +580,6 @@
     "reviews": 0
    },
    "tips": [
-    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
-   ]
-  },
-  "28": {
-   "slug": "single-room-with-pull-out-desk-prestwich-62f32",
-   "score": 63,
-   "parts": {
-    "photos": 10,
-    "title": 10,
-    "description": 10,
-    "amenities": 3,
-    "house_rules": 10,
-    "work_details": 5,
-    "area": 5,
-    "price": 10,
-    "calendar": 0,
-    "reviews": 0
-   },
-   "tips": [
-    "Add more photos: you have 11. Homes with 12 or more (every bedroom, bathroom, kitchen and outside) get more clicks.",
-    "Tick every amenity you have: only 6 are set. Guests filter by wifi, parking, washer, workspace and more.",
-    "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
-    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
-   ]
-  },
-  "33": {
-   "slug": "spacious-room-with-private-kitchen-balcony-prestwich-200d6",
-   "score": 59,
-   "parts": {
-    "photos": 10,
-    "title": 10,
-    "description": 2,
-    "amenities": 7,
-    "house_rules": 10,
-    "work_details": 5,
-    "area": 5,
-    "price": 10,
-    "calendar": 0,
-    "reviews": 0
-   },
-   "tips": [
-    "Add more photos: you have 8. Homes with 12 or more (every bedroom, bathroom, kitchen and outside) get more clicks.",
-    "Write a fuller description, a few short paragraphs: the beds in each room, parking, check-in and what is nearby.",
-    "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
     "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
    ]
   },
@@ -593,6 +603,28 @@
     "Tick every amenity you have: only 5 are set. Guests filter by wifi, parking, washer, workspace and more.",
     "Add house rules (parties, pets, smoking, quiet hours) so guests know what to expect.",
     "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere."
+   ]
+  },
+  "33": {
+   "slug": "spacious-room-with-private-kitchen-balcony-prestwich-200d6",
+   "score": 59,
+   "parts": {
+    "photos": 10,
+    "title": 10,
+    "description": 2,
+    "amenities": 7,
+    "house_rules": 10,
+    "work_details": 5,
+    "area": 5,
+    "price": 10,
+    "calendar": 0,
+    "reviews": 0
+   },
+   "tips": [
+    "Add more photos: you have 8. Homes with 12 or more (every bedroom, bathroom, kitchen and outside) get more clicks.",
+    "Write a fuller description, a few short paragraphs: the beds in each room, parking, check-in and what is nearby.",
+    "Check your nightly price: £199 is the same on many imported homes. Make sure it matches what you charge elsewhere.",
+    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
    ]
   },
   "38": {
@@ -634,7 +666,8 @@
    },
    "tips": [
     "Add house rules (parties, pets, smoking, quiet hours) so guests know what to expect.",
-    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date."
+    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date.",
+    "Add your town to your title, for example \"Stylish & Spacious Stay / Sleeps 6, Prestwich\". Guests search by place."
    ]
   },
   "15": {
