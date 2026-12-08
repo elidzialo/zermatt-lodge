@@ -127,6 +127,13 @@ the monthly summaries continue where they stopped and the host still gets every 
 the worker resumes it by itself after that (`boostPauseTimeouts`, audited `boost_resume_timeout`). `boost_status` orders carry
 `paused_at`, `pause_ends_at`, `pause_days_left`. Both resume paths compare-and-set on the `paused_at` they read.
 
+## Failed orders (8 Dec 2026)
+
+A worker step that throws adds 1 to `attempts`; at `MAX_ATTEMPTS` (4) in a row the order becomes `failed` (host label "Paused:
+Book Homes has been told"). That change, and only that one, emails admins (`bh_seo_failed`, `failedNotice` in bh_boost_core.ts:
+listing, stage, last error cut to 200 characters) and is audited as `seo_order_failed`. Admin > SEO Boost > Retry starts again
+from the same stage; nothing is charged again.
+
 ## Prices (the one config)
 
 `BOOST_PACKAGES` in `supabase/functions/_shared/bh_boost_core.ts` (price, posts, days, Stripe price). The build reads

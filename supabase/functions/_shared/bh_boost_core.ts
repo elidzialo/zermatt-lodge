@@ -510,3 +510,22 @@ export function pauseExpired(pausedAtIso: string | null | undefined, usedDays: n
   const end = pauseEndsAt(pausedAtIso, usedDays, max);
   return end !== null && now >= Date.parse(end);
 }
+
+// Failed orders (AGENT 2, 8 Dec): the worker marks an order `failed` after MAX_ATTEMPTS errors in a row. The host sees
+// "Paused: Book Homes has been told", so admins must be emailed once, on that change only.
+export const MAX_ATTEMPTS = 4;
+const STAGE: Record<string, string> = { paid: "starting", needs_setup: "starting", researching: "keyword research", planning: "planning posts", writing: "writing posts" };
+export function failedNotice(o: { title: unknown; status: unknown; error: unknown; attempts: unknown; boost: boolean }): { subject: string; lines: string[] } {
+  const title = String(o.title ?? "").replace(/\s+/g, " ").trim().slice(0, 80) || "A listing";
+  const stage = STAGE[String(o.status)] ?? String(o.status ?? "work");
+  const err = String(o.error ?? "").replace(/\s+/g, " ").replace(/[\u2013\u2014]/g, "-").trim().slice(0, 200) || "no message";
+  const kind = o.boost ? "Boost" : "SEO Boost";
+  return {
+    subject: `${kind} order failed: ${title}`.slice(0, 120),
+    lines: [
+      `A paid ${kind} order for ${title} stopped at ${stage} after ${Number(o.attempts) || MAX_ATTEMPTS} tries in a row.`,
+      `Last error: ${err}`,
+      "The host sees \"Paused: Book Homes has been told\". Open Admin > SEO Boost, fix the cause, then press Retry. Nothing is charged again.",
+    ],
+  };
+}

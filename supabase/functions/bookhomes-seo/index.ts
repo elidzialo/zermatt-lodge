@@ -24,6 +24,7 @@ import {
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
   refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
   aiCaps, costHold, spendToday, compareTotals, refreshEventAnswer, pauseRefusal, resumeShift, pauseEndsAt, pauseExpired, pausedDaysUsed, MAX_PAUSE_DAYS,
+  failedNotice, MAX_ATTEMPTS,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
 import { eventFacts, eventSuccessor } from "../_shared/bh_boost_playbook.ts";
@@ -377,6 +378,14 @@ async function step(o: any, s: SeoSettings, key: string | undefined): Promise<st
   return "idle";
 }
 
+// deno-lint-ignore no-explicit-any
+async function notifyFailed(o: any, msg: string, attempts: unknown) {
+  const l = (await sql`select title from bookhomes.listings where id = ${o.listing_id}`)[0];
+  const n = failedNotice({ title: l?.title, status: o.status, error: msg, attempts, boost: isBoost(o.package) });
+  await audit(null, "seo_order_failed", "seo_order", o.id, { status: o.status, attempts: Number(attempts) || MAX_ATTEMPTS });
+  await sendToAdmins(adminClient(), "bh_seo_failed", adminNotice(n.subject, n.lines, siteUrl(), "/admin/"));
+}
+
 async function work(req: Request): Promise<Response> {
   const given = req.headers.get("x-cron-secret") ?? "";
   const row = await sql`select value #>> '{}' as v from bookhomes.settings where key = 'cron_secret'`;
@@ -408,8 +417,11 @@ async function work(req: Request): Promise<Response> {
     catch (e) {
       const msg = (e as Error).message.slice(0, 500);
       console.error("seo step failed", o.id, o.status, msg);
-      await sql`update bookhomes.seo_orders set attempts = attempts + 1, last_error = ${msg},
-                  status = case when attempts + 1 >= 4 then 'failed' else status end, updated_at = now() where id = ${o.id}`;
+      const r = await sql`update bookhomes.seo_orders set attempts = attempts + 1, last_error = ${msg},
+                  status = case when attempts + 1 >= ${MAX_ATTEMPTS} then 'failed' else status end, updated_at = now()
+                  where id = ${o.id} returning status, attempts`;
+      // Only the step that turns it into `failed` tells admins (the worker never picks failed orders, so once only).
+      if (r[0]?.status === "failed") await notifyFailed(o, msg, r[0].attempts).catch((e2) => console.error("failed notice", (e2 as Error).message));
       done.push("error");
     } finally {
       await sql`update bookhomes.seo_orders set locked_until = null where id = ${o.id}`;

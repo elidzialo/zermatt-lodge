@@ -279,3 +279,18 @@ console.log("event refresh ok");
   assert.equal(K.pausedDaysUsed({ paused_days: "2.5" }), 2.5); assert.equal(K.pausedDaysUsed(null), 0);
 }
 console.log("host pause ok");
+
+// failed order notice (AGENT 2, 8 Dec)
+{
+  assert.equal(K.MAX_ATTEMPTS, 4);
+  const n = K.failedNotice({ title: "Garden  House\nLiverpool", status: "writing", error: "Claude 529 — overloaded", attempts: 4, boost: true });
+  assert.equal(n.subject, "Boost order failed: Garden House Liverpool");
+  assert.match(n.lines[0], /stopped at writing posts after 4 tries/);
+  assert.equal(n.lines[1], "Last error: Claude 529 - overloaded");
+  assert(!/[–—]/.test(n.lines.join(" ")));
+  const m = K.failedNotice({ title: "", status: "odd", error: "x".repeat(900), attempts: null, boost: false });
+  assert.match(m.subject, /^SEO Boost order failed: A listing$/);
+  assert.match(m.lines[0], /at odd after 4 tries/);
+  assert.equal(m.lines[1].length, "Last error: ".length + 200);
+}
+console.log("failed notice ok");
