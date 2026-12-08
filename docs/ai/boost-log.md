@@ -306,3 +306,18 @@ Deployed: 403c18d (Vercel production READY); `bookhomes-seo` v34 pinned to 403c1
 200, `public_pages` 200, worker 200 (steps []) via pg_net. No migrations. `scripts/check_pages.mjs` still stops locally with
 "Execution context was destroyed" before and after this change (backend only change, not a regression).
 Next: end-to-end check with the first real order; 7/30-day switch only if asked.
+
+## 2026-12-08 (AGENT 2, evening run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 1, ai-cron 24, others fine); net responses in 12 h 672 x 200,
+2 null (transient); edge function logs 24 h: all 200/204 except 2 x 404 bookhomes-listings (`slug=contact-us`, a listing that
+does not exist, correct); Vercel production READY, no runtime errors in 24 h. "SEO Boost publish" Action ran 19:06 and 00:45,
+success; IndexNow pings fine. Still no Boost orders, settings or events (1 cancelled legacy seo_order).
+
+Shipped:
+- `BLOCK` in bh_boost_core.ts mirrors the playbook's run 17 safety addition (Orthodox/Haredi school and "kids go to school"
+  questions). 3 new block cases in test_boost_core.mjs, same verdict as `isBlocked`. Backlog item closed.
+
+Deployed: 15f70eb (Vercel production READY); `bookhomes-seo` v36 pinned to 15f70eb (verify_jwt off as before): `boost_packages`
+200, `public_pages` 200 (same output as before) via pg_net. No migrations.
+Next: end-to-end check with the first real order; 7/30-day switch only if asked.
