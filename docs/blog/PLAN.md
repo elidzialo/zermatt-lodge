@@ -61,8 +61,8 @@ Columns: # | month | cat | target keyword | working title | status
 | 11 | Dec | hosting | holiday let business rates 140 days | Business rates or council tax for a holiday let in England | skip (guide: liverpool-short-let-rules-for-hosts targets it) |
 | 12 | Dec | ai | bing places holiday let | Bing, Copilot and holiday homes: what hosts can and cannot do | done 2026-12-07 bing-copilot-holiday-let-visibility |
 | 13 | Dec | hosting | second home council tax premium england | The second home council tax premium in England explained | done 2026-12-05 second-home-council-tax-premium-england |
-| 14 | Dec | guests | christmas holiday home with family uk | Christmas in a holiday home: planning a big family stay | todo |
-| 15 | Dec | hosting | january bookings holiday let | How to fill January and February at a holiday let | todo |
+| 14 | Dec | guests | christmas holiday home with family uk | Christmas in a holiday home: planning a big family stay | skip (guides: booking-holiday-home-christmas-liverpool, christmas-family-stay-liverpool, christmas-dinner-holiday-house-liverpool) |
+| 15 | Dec | hosting | january bookings holiday let | How to fill January and February at a holiday let | done 2026-12-08 fill-january-february-holiday-let-bookings |
 | 16 | Dec | hosting | holiday let pricing strategy uk | Pricing a UK holiday let: a simple method that works | todo |
 | 17 | Dec | ai | ai photo enhancement listing rules | Editing listing photos with AI: what is fair and what platforms allow | todo |
 | 18 | Dec | hosting | holiday let fire safety england | Fire safety for small holiday lets in England | todo |
@@ -73,7 +73,7 @@ Columns: # | month | cat | target keyword | working title | status
 | 23 | Dec | hosting | electrical safety holiday let | Electrical safety in holiday lets: PAT testing and EICRs | todo |
 | 24 | Dec | guests | winter walks lake district holiday home | (only if we have homes there; else skip) | todo |
 | 25 | Dec | hosting | holiday let insurance what to check | Holiday let insurance: questions to ask your insurer | todo |
-| 26 | Dec | hosting | how to get more bookings airbnb alternative channels | Getting more bookings in a quiet season without dropping your price | todo |
+| 26 | Dec | hosting | how to get more bookings airbnb alternative channels | Getting more bookings in a quiet season without dropping your price | todo (angle must differ from fill-january-february-holiday-let-bookings, e.g. non-winter quiet weeks, or skip) |
 | 27 | Dec | ai | ai assistants and guest reviews | How reviews shape what AI assistants say about your home | todo |
 | 28 | Dec | hosting | holiday let welcome book | What to put in a holiday let welcome book | todo |
 | 29 | Dec | guests | new year family break uk whole house | A New Year break in a whole house: what to book early | todo |
