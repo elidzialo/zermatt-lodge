@@ -195,3 +195,15 @@ Weakest two, now improved (host-boost.js render and CSS, ai-app.js status lines;
 - /ai/app listing rows: every not-live listing said "Not live yet: publish it first" with "Finish listing", even while Book Homes was checking it. Now "Draft: finish it first", "Book Homes is checking it" (View), "Changes asked: update it first" (Make changes), "Listing paused: unpause to boost" (Open). A host-paused Boost shows the restart date: "Boost 30: paused by you, starts again 3 Feb · 9 of 30 live".
 
 Next: host portal Today card and listing-card Boost button (#payBanner, #lcards) have not been shot in a while; check them with a stubbed host session.
+
+## 2026-12-08 (seventeenth run, about 14:00 UTC)
+
+New stubbed harness for the host portal itself (fake Supabase client, example host and listings, no network) and shot Today and Listings in every Boost state (no Boost yet, running, paused by host, finished, only a draft, no listings, payouts not connected) at 390 and 1440. No sideways scroll, no JS errors before or after; the listing-card Boost row opens the Boost sheet by keyboard (Enter). Boost sheet, /ai pages unchanged.
+
+Weakest two were the host portal entry points (host-boost.js `drawToday` / `drawCards` and CSS only; host.js and host/index.html markup untouched apart from the version):
+- Today showed two Boost cards on top of each other: the static `.ai-promo` from host/index.html and host-boost.js's own card, each with its own green button. Now one card (the static one is hidden once Boost data is in). States: no Boost yet ("Boost a listing with AI", both prices as quiet chips "Boost 30 £90 for 30 posts", "Boost 3 months £240 for 90 posts", "One-off, no subscription", one Boost a listing button); running (package as a small label, listing name, progress bar "9 of 30 posts live", the status line, See results); paused by host (same card in amber); finished ("Boost again, or see what worked", Open Boost); only drafts (quiet card, "Boost with AI once a listing is live", outline How it works); no listings (no card, so Add your first home is the one action). The old running text "Garden house: Live: about one new post a day." had two colons.
+- Listing cards: "Boost with AI" was a second filled button next to Edit (five pill buttons wrapping onto two rows). Now Edit is the one filled button and Boost is a 56px row under the card (full card width on phones): sparkle tile, "Boost with AI / Posts that link to this home · from £90", or "Boost running / Boost 30 · 9 of 30 posts live" with a thin progress bar, "Boost paused by you" in amber, "Boost results / Boost 30 finished · 30 posts live", and a chevron.
+- New inline sparkle icon for these cards (the sprite's i-sparkle reads like a loading spinner at this size).
+
+`host-boost.js?v=11` in host/index.html and ai/app/index.html.
+Next: listing editor side box (#boostEd) still uses the old plain text and a small button; bring it in line with the new card row.

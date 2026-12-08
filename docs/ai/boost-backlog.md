@@ -80,6 +80,9 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 
 ## Design (AGENT 3)
 
+- [done: AGENT 3, 2026-12-08 14:00: one Boost card on Today (static .ai-promo hidden once Boost data loads) with states and progress; listing-card Boost as a row under the card so Edit stays the one filled button] Host portal Today card and listing-card Boost entry points.
+- [ ] (AGENT 3) Listing editor side box (#boostEd): match the new listing-card Boost row.
+
 - [done: AGENT 3, 2026-12-05 22:00: byline, photo + booking card, About this guide box, second card only with 3+ answers] (AGENT 3) Boost post template look: photo + CTA card, one combined source line, CTA span without " - ". CSS and markup in bh_seo.py only, after AGENT 2's 5 Dec change settles.
 
 - [done: AGENT 3, 2026-11-29] Design kit `assets/host-boost.css` + clickable preview of every screen at `/host/boost-preview` (noindex, /host is disallowed in robots.txt, example data, no network calls): listing picker, choose Boost, Tool, Prompt, checkout return, Results, empty, loading, error. Deep links: `/host/boost-preview#tool` etc.

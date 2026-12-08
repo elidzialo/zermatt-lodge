@@ -34,8 +34,24 @@ var EXAMPLES = [
 ];
 
 var CSS = "#boostToday{margin:0 0 18px}" +
-  ".bb-card{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line-2,#ebebeb);border-radius:18px;padding:18px 20px;background:#fff}" +
-  ".bb-card b{font-size:16.5px;display:block;margin-bottom:3px}.bb-card p{margin:0;color:var(--muted,#6a6a6a);font-size:14.5px;max-width:560px}" +
+  ".bb-td{display:flex;gap:16px;align-items:center;border:1px solid var(--line-2,#ebebeb);border-radius:18px;padding:18px 20px;background:linear-gradient(180deg,#fff,#fafcfb)}" +
+  ".bb-tdi{flex:0 0 48px;width:48px;height:48px;border-radius:14px;background:var(--brand-tint,#e9f1ec);color:var(--brand,#1f4d3a);display:grid;place-items:center;align-self:flex-start}.bb-tdi .ic{width:24px;height:24px}" +
+  ".bb-tdt{flex:1 1 auto;min-width:0}.bb-tdk{display:block;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--brand,#1f4d3a);margin-bottom:2px}" +
+  ".bb-tdt>b{display:block;font-size:17px;line-height:1.3}.bb-tdt p{margin:4px 0 0;color:var(--muted,#6a6a6a);font-size:14.5px;line-height:1.45;max-width:560px}" +
+  ".bb-tdp{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px;color:var(--muted,#6a6a6a)}.bb-tdp b{color:var(--ink,#222)}" +
+  ".bb-tdb,.bb-lcb{flex:1 1 auto;max-width:260px;height:8px;border-radius:99px;background:#e7ece9;overflow:hidden;display:block}.bb-tdb i,.bb-lcb i{display:block;height:100%;border-radius:99px;background:var(--brand,#1f4d3a)}" +
+  ".bb-tdpr{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.bb-tdpr span{font-size:13px;border:1px solid var(--line-2,#e3e3e3);border-radius:999px;padding:4px 10px;background:#fff;color:var(--muted,#6a6a6a)}.bb-tdpr span b{color:var(--ink,#222)}" +
+  ".bb-tdpr span:last-child{border:0;background:none;padding-left:2px}" +
+  ".bb-td>.btn{flex:0 0 auto;min-height:44px}.bb-td.quiet{background:#fff}" +
+  ".bb-td.hold{background:#fbf3e4;border-color:#f0dfbf}.bb-td.hold .bb-tdi{background:#f5e3c2;color:#7a4e0e}.bb-td.hold .bb-tdk{color:#7a4e0e}.bb-td.hold .bb-tdb i,.bb-lc.hold .bb-lcb i{background:#b7791f}" +
+  "@media (max-width:640px){.bb-td{flex-wrap:wrap;padding:16px;position:relative}.bb-tdi{position:absolute;right:14px;top:14px;width:38px;height:38px;border-radius:11px}.bb-tdi .ic{width:20px;height:20px}" +
+  ".bb-tdt{flex:1 1 100%}.bb-tdk,.bb-tdt>b{padding-right:46px}.bb-td>.btn{width:100%}.bb-tdb{max-width:none}" +
+  ".lcard>.bb-lc{grid-column:1/-1;margin-top:0}}" +
+  ".bb-lc{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;min-height:52px;padding:8px 10px 8px 8px;border:1px solid var(--line-2,#e3e3e3);border-radius:14px;background:#fff;font:inherit;color:inherit;text-align:left;cursor:pointer}" +
+  ".bb-lc:hover{border-color:var(--brand,#1f4d3a);background:#fafcfb}.bb-lc:focus-visible{outline:2px solid var(--brand,#1f4d3a);outline-offset:2px}" +
+  ".bb-lci{flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:var(--brand-tint,#e9f1ec);color:var(--brand,#1f4d3a);display:grid;place-items:center}.bb-lci .ic{width:18px;height:18px}" +
+  ".bb-lct{flex:1 1 auto;min-width:0}.bb-lct b{display:block;font-size:14.5px}.bb-lct small{display:block;font-size:12.5px;color:var(--muted,#6a6a6a);line-height:1.35}.bb-lc .bb-lcb{max-width:none;height:5px;margin-top:5px}" +
+  ".bb-lc>.ic{flex:0 0 18px;width:18px;height:18px;color:#8a8a8a}.bb-lc.hold{background:#fbf3e4;border-color:#f0dfbf}.bb-lc.hold .bb-lci{background:#f5e3c2;color:#7a4e0e}" +
   ".bb-ed{border:1px solid var(--line-2,#ebebeb);border-radius:14px;padding:14px;margin:14px 0}.bb-ed b{display:block;font-size:15px}.bb-ed p{margin:4px 0 10px;font-size:13.5px;color:var(--muted,#6a6a6a)}" +
   ".bb-m{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px 10px}" +
   ".bb-box{background:#fff;border-radius:20px;max-width:760px;width:100%;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.25);display:flex;flex-direction:column;min-height:min(640px,calc(100vh - 32px))}" +
@@ -245,6 +261,15 @@ function lastBoost(l){ return (l.orders || []).filter(function(o){ return /^boos
 
 /* ---------------- host portal entry points ---------------- */
 function boostBtn(id, cls){ return '<button type="button" class="btn ' + (cls || "sm") + '" data-boost="' + id + '">Boost with AI</button>'; }
+function ico(n){
+  if (n === "spark") return '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2.5c.5 3.9 2.6 6 6.5 6.5-3.9.5-6 2.6-6.5 6.5-.5-3.9-2.6-6-6.5-6.5 3.9-.5 6-2.6 6.5-6.5z"/><path d="M18 13.5c.3 2.1 1.4 3.2 3.5 3.5-2.1.3-3.2 1.4-3.5 3.5-.3-2.1-1.4-3.2-3.5-3.5 2.1-.3 3.2-1.4 3.5-3.5z" opacity=".55"/></svg>';
+  return '<svg class="ic" aria-hidden="true"><use href="/assets/bh-icons.svg#i-' + n + '"/></svg>';
+}
+function pkgLabel(o){ var p = ((ST && ST.packages) || []).filter(function(x){ return x.key === o.package; })[0]; return p ? p.label : "Boost"; }
+function liveOf(o){ var n = Math.min(+o.live || 0, +o.posts || 0); return {n: n, of: +o.posts || 0, pct: o.posts ? Math.round(100 * n / o.posts) : 0}; }
+function fromPrice(){ var p = (ST && ST.packages) || []; return p.length ? money(p[0].price_pence) : ""; }
+function bar(o, cls){ var v = liveOf(o); return '<span class="' + cls + '" role="img" aria-label="' + v.n + " of " + v.of + ' posts live"><i style="width:' + Math.max(v.pct, v.n ? 3 : 0) + '%"></i></span>'; }
+/* Listing cards: one quiet Boost row under the card's buttons (Edit stays the card's one filled button) */
 function drawCards(){
   var box = $("#lcards"); if (!box || !ST) return;
   $$(".lcard", box).forEach(function(c){
@@ -252,19 +277,43 @@ function drawCards(){
     var b = $("[data-edit],[data-calfor]", c); if (!b) return;
     var id = +(b.getAttribute("data-edit") || b.getAttribute("data-calfor")), l = L(id);
     if (!l || !l.boostable) return;
-    var acts = $(".acts", c); if (acts) acts.insertAdjacentHTML("beforeend", boostBtn(id, "sm"));
+    var r = running(l), o = r || lastBoost(l), sub;
+    if (r) sub = pkgLabel(r) + " · " + liveOf(r).n + " of " + liveOf(r).of + " posts live";
+    else if (o && o.status === "published") sub = pkgLabel(o) + " finished · " + liveOf(o).n + " posts live";
+    else sub = "Posts that link to this home · from " + fromPrice();
+    var bd = $(".bd2", c);
+    if (bd) bd.insertAdjacentHTML("afterend", '<button type="button" class="bb-lc' + (r ? " on" : "") + (r && r.paused_at ? " hold" : "") + '" data-boost="' + id + '">' +
+      '<span class="bb-lci">' + ico("spark") + '</span><span class="bb-lct"><b>' + (r ? (r.paused_at ? "Boost paused by you" : "Boost running") : o && o.status === "published" ? "Boost results" : "Boost with AI") + "</b><small>" + esc(sub) + "</small>" +
+      (r ? bar(r, "bb-lcb") : "") + "</span>" + ico("chev_r") + "</button>");
   });
 }
+/* Today: one Boost card (replaces the static .ai-promo once Boost data is in) */
 function drawToday(){
   var host = $("#payBanner"); if (!host || !ST) return;
   var box = $("#boostToday");
   if (!box){ box = document.createElement("div"); box.id = "boostToday"; host.parentNode.insertBefore(box, host.nextSibling); }
-  var live = ST.listings.filter(function(l){ return l.boostable; });
-  if (!live.length){ box.innerHTML = ""; return; }
-  var on = live.filter(running)[0];
-  box.innerHTML = '<div class="bb-card"><div><b>' + (on ? "Boost is running" : "Boost with AI") + "</b><p>" +
-    (on ? esc(on.title) + ": " + esc(stLabel(running(on))) + "." : "BookHomes AI writes guide and Q&A posts about your home and area on bookhomes.co.uk, linking to your listing. From " + money(ST.packages[0].price_pence) + ", one-off.") +
-    '</p></div><button type="button" class="btn" data-boost="' + (on ? on.id : live[0].id) + '">' + (on ? "Open Boost" : "Boost a listing") + "</button></div>";
+  $$("#panel-today > .ai-promo").forEach(function(a){ a.style.display = "none"; });
+  var all = ST.listings.filter(function(l){ return l.own !== false; }), live = all.filter(function(l){ return l.boostable; });
+  var on = live.filter(running), done = live.filter(function(l){ var o = lastBoost(l); return !running(l) && o && o.status === "published"; });
+  var pk = ST.packages || [];
+  var prices = pk.map(function(p){ return "<span><b>" + esc(p.label) + "</b> " + money(p.price_pence) + " for " + (+p.posts) + " posts</span>"; }).join("");
+  var h;
+  if (on.length){
+    var l = on[0], r = running(l), v = liveOf(r), paused = !!r.paused_at;
+    h = '<div class="bb-td' + (paused ? " hold" : "") + '"><span class="bb-tdi">' + ico("spark") + '</span><div class="bb-tdt"><span class="bb-tdk">' + esc(pkgLabel(r)) + (on.length > 1 ? " · " + on.length + " listings boosting" : "") + "</span><b>" + esc(l.title) + "</b>" +
+      '<div class="bb-tdp">' + bar(r, "bb-tdb") + "<span><b>" + v.n + " of " + v.of + "</b> posts live</span></div><p>" + esc(stLabel(r)) + "</p></div>" +
+      '<button type="button" class="btn" data-boost="' + l.id + '">See results</button></div>';
+  } else if (live.length){
+    var l2 = done[0] || live[0];
+    h = '<div class="bb-td"><span class="bb-tdi">' + ico("spark") + '</span><div class="bb-tdt"><span class="bb-tdk">BookHomes AI</span><b>' + (done.length ? "Boost again, or see what worked" : "Boost a listing with AI") + "</b>" +
+      "<p>Guide and Q&amp;A posts about your home and area on bookhomes.co.uk, each linking to your listing.</p>" + (prices ? '<div class="bb-tdpr">' + prices + "<span>One-off, no subscription</span></div>" : "") + "</div>" +
+      '<button type="button" class="btn" data-boost="' + l2.id + '">' + (done.length ? "Open Boost" : "Boost a listing") + "</button></div>";
+  } else if (all.length){
+    h = '<div class="bb-td quiet"><span class="bb-tdi">' + ico("spark") + '</span><div class="bb-tdt"><span class="bb-tdk">BookHomes AI</span><b>Boost with AI once a listing is live</b>' +
+      "<p>When Book Homes has approved your listing, AI can write guide and Q&amp;A posts that link to it. From " + fromPrice() + ", one-off.</p></div>" +
+      '<button type="button" class="btn ghost" data-boost="' + all[0].id + '">How it works</button></div>';
+  } else h = "";
+  box.innerHTML = h;
 }
 function edListing(){ var m = /edit=(\d+)/.exec(location.hash); return m ? +m[1] : null; }
 function drawEd(){
