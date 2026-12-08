@@ -197,3 +197,5 @@ Backlog:
 - Monday summary (14 Dec): include the 4 to 5 Dec search box script error (fixed), this week's top 3 and score trend.
 - Read search events once traffic produces some.
 
+
+Deployed 19f628e: Vercel READY; live /my-home-ead51 checked (200, built page with index, canonical, VacationRental, new title with Halifax).
