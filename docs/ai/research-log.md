@@ -3,6 +3,39 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 8 Dec 2026 (run 17, Tuesday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 118 | Google Search Status Dashboard, ranking history, https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history (copy of 7 Dec) | November 2026 core update 10 to 24 Nov ("The rollout was complete as of November 24, 2026"). December 2026 core update listed as "Preannounced ... scheduled to be released in December 2026", no start. Rank Math's tracker (updated 25 Nov) agrees: "hasn't started rolling out yet". | Unchanged: when it starts, ignore Results moves during the rollout. |
+| 119 | Search Engine Land, Google releases December 2026 spam update, https://searchengineland.com/google-releases-december-2026-spam-update-503892 (8 Dec; not readable from here) and Wisevoter, https://wisevoter.com/world/2026/12/08/google-december-2026-spam-update (8 Dec) | Several outlets report a December 2026 spam update started 8 Dec (the fifth this year). Not yet on the dashboard copy we could read (7 Dec), so the wording and policies are unconfirmed. | Treat as started until the dashboard says otherwise; nothing to fix because Boost already avoids scaled content, doorway pages and keyword stuffing. Ignore Results moves for about 2 weeks. Recheck the dashboard next run. |
+| 120 | PPC Land, UK regulator forces Google to give publishers AI opt-out rights, https://ppc.land/uk-regulator-forces-google-to-give-publishers-ai-opt-out-rights-today/ (3 Jun 2026) and Resultsense, https://www.resultsense.com/news/2026-12-02-google-googsrc-ai-uk-parameter-cma-deadline/ (2 Dec 2026) | CMA Publisher Conduct Requirement: controls, transparency, attribution. Obligations apply from 3 Dec 2026; Google "shall not ... penalise them for using the controls ... for example by downranking"; per-publisher AI impressions, clicks and CTR "disaggregated from organic search"; page or directory level grounding controls from 3 Mar 2027; first compliance report 3 Jan 2027. Secondary reporting of the CMA text, not read on gov.uk. | Explains the Search Console AI setting (#109) and the AI click data (#101). We keep Include; Boost Results can later read per-page AI clicks via the Search Console API (backlog item). Page-level grounding control in March 2027: never use it to hide posts from AI answers. |
+| 121 | PPC Land, Google reacts to UK order with a Search Console AI opt-out toggle, https://ppc.land/google-reacts-to-uk-order-with-a-search-console-ai-opt-out-toggle/ (3 Jun 2026) | The toggle decides whether pages appear in AI Overviews, AI Mode and Discover AI; opted-out sites "will not receive traffic or impressions from generative AI features"; "will not be used as a ranking signal" outside those features. | Same Eli check as #109. Nothing to build. |
+| 122 | Let's Manage Global, aggregator features in AI Mode (EEA only), https://letsmanageglobal.com/news/google-aggregator-supplier-ecosystem-carousel-ai-mode-eea-who-it-affects (4 Dec 2026) | Aggregator and supplier features and the ecosystem carousel can now show in AI Mode and AI Overviews for EEA users; UK not included. | Nothing for UK hosts. Never sell Boost as getting a home into an AI Mode carousel. |
+| 123 | AI Wiz, Google AI Mode ads in the UK, https://aiwiz.uk/ai-mode-ads-uk/ (updated 7 Nov 2026), citing Google's 28 Oct post | Google plans to "expand to additional locales, including ... the United Kingdom"; no confirmed UK date. Ads do not affect organic AI answers. | Context only. Boost never buys ads and never claims AI placement. |
+| 124 | Short Term Rentalz, Holidaycottages.co.uk bookings rise 11%, https://shorttermrentalz.com/news/holidaycottages-co-uk-bookings-rise-11-percent-2027-tax/ (8 Dec 2026) | Company figures: bookings +11% Jan to Oct 2026, Sept +20%. VisitBritain (cited): 103 million domestic overnight trips by British residents in 2025. Reported policy: 2% property income tax charge from April 2027; Small Business Rates Relief threshold £12,000 to £18,000 from April 2027. | Context for Eli; not quoted to hosts or guests (company figures). Tax items are not Boost's business and are never put in posts. |
+| 125 | Search: Liverpool and NewcastleGateshead 2027 event pages (Visit Liverpool, NewcastleGateshead events list, Songkick) | No new 2027 event with an organiser page and dates beyond what we hold. Manchester Christmas Markets 2027 still undated. | No event added; `EVENTS` unchanged (22). |
+
+Searches this run: 11 web searches plus 9 pages read (4 pages refused automated reading: TUI and Omio 2027 trend pages, SN Travel, Search Engine Land). Results data: 1 order in `bookhomes.seo_orders` (cancelled test), 0 `boost_events`, 0 `boost_settings`, 5 `seo_pages`: nothing to learn from yet.
+
+Eval this run: fresh held-out set h599 to h638 (Christmas week and New Year stays, January moves and deals, Boxing Day football,
+panto, winter heating, 3 new safety phrasings): **72.5% before tuning** (11 misses). The main cause was one rule: the festive
+catch-all sat above families, pets, access, parking, transport and the home, so "dog friendly cottage over christmas" or "step free
+flat for my mum with a wheelchair at christmas" became festive event posts. One safety miss: "where do the haredi kids go to school
+in stamford hill" (went to families). Fixes: festive catch-all moved below every concrete need, the home's features and things to do;
+a narrow festive rule keeps "where to stay for NYE" and "boxing day stay with family" as events; panto and Christmas markets are named
+events; heating, bath and fast wifi are home features; "metro from X airport to Y" is getting around; meat and dairy sinks are kosher;
+Orthodox or Haredi schools and "kids go to school" questions are blocked. 100% after; guard tests in test_boost_playbook.mjs. The
+block pattern is not yet in `BLOCK` (bh_boost_core.ts changed by AGENT 2 today, under 6 hours ago): backlog item for AGENT 2;
+the keyword engine already drops these with `isBlocked`.
+
+### Myths rejected this run
+
+- "Opting out of AI Overviews hurts your normal Google ranking" or "opting in boosts it". The CMA order forbids downranking for
+  using the controls and Google says the toggle is not a ranking signal outside AI features (#120, #121). We keep Include.
+- "A spam update means Boost posts are at risk." Spam updates target policies Boost already follows; a moving Results graph
+  during a rollout is not a verdict on a post (#119).
+
 ## 8 Dec 2026 (run 16, Tuesday early morning)
 
 | # | Source (date on page) | Finding | What we change |

@@ -314,3 +314,20 @@ console.log("run 16 guards ok");
   for (const q of ["x", "", "?"]) assert.equal(typeof P.guideFit(q), "number");
 }
 console.log("guideFit ok");
+
+// Held-out h599 to h638 (8 Dec run 17): Christmas week searches. A concrete need, a home feature or things to do beats the
+// festive date; panto and Christmas markets are events; a bare festive stay, "where to stay for NYE" and "boxing day stay with
+// family" stay events. Questions about where Orthodox or Haredi children go to school are never targeted.
+{
+  for (const q of ["where do the haredi kids go to school in stamford hill", "orthodox schools in prestwich", "which school do frum children go to school in golders green"]) assert.equal(P.isBlocked(q), true, q);
+  for (const q of ["kosher house near good schools for a family visit", "family flat near a primary school in salford", "kids go to school in january, house for half term"]) assert.equal(P.isBlocked(q), false, q);
+  const exp = { "dog friendly cottage near gateshead over christmas": "pets", "step free flat for my mum with a wheelchair at christmas": "accessible",
+    "parking near the house on new years eve": "parking_arrival", "kids room with bunk beds holiday house for christmas": "families",
+    "is the heating good, house for christmas week": "the_home", "flat with a bath and fast wifi over christmas": "the_home",
+    "what's open in newcastle between christmas and new year": "things_to_do", "liverpool empire panto and where to stay nearby": "events",
+    "manchester christmas markets 2027 dates": "events", "tram from salford quays to the christmas markets": "getting_around", "christmas cottage in liverpool": "events", "new year's eve in liverpool where to stay": "events",
+    "boxing day stay in london with family": "events", "metro from newcastle airport to gateshead with luggage": "getting_around",
+    "self catering prestwich with a separate meat and dairy sink": "kosher", "sleeps 9 for new years eve": "groups" };
+  for (const [q, c] of Object.entries(exp)) assert.equal(P.intentCluster(q), c, q);
+}
+console.log("run 17 guards ok");

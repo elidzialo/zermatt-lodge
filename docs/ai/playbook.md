@@ -60,6 +60,11 @@ targets get a bonus. Then the playbook:
   eve" is a groups post, "tram from Salford Quays to the Christmas markets" a travel post, "visiting my dad at the Royal over
   Christmas" a hospital visit. With no other need ("where to stay for Manchester Christmas markets") it is still an event post,
   and a named event (Grand National, Notting Hill Carnival) still beats a group size.
+- Christmas week searches (8 Dec 2026 run 17): a pet, a wheelchair or step-free need, parking, kids' beds, a home feature
+  (heating, a bath, fast wifi) or things to do ("what's open between Christmas and New Year") all beat the festive date. A bare
+  festive stay ("christmas cottage in liverpool"), "where to stay for NYE" and "boxing day stay with family" stay event posts;
+  panto and the Christmas markets are named events (a tram or train to the markets is still a travel post).
+- Questions about where Orthodox, Haredi or Jewish children go to school, or lists of Orthodox schools, are blocked (safety rule).
 - Questions about which part or streets of a town are Jewish, or where the "biggest" Orthodox community is, are blocked
   (safety rule), like the population questions.
 - Questions naming a Hasidic group (Satmar, Belz, Bobov, Lubavitch, Vizhnitz, Skver) with "live" or "living", and any "which
