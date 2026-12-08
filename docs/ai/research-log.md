@@ -29,6 +29,9 @@ Orthodox or Haredi schools and "kids go to school" questions are blocked. 100% a
 block pattern is not yet in `BLOCK` (bh_boost_core.ts changed by AGENT 2 today, under 6 hours ago): backlog item for AGENT 2;
 the keyword engine already drops these with `isBlocked`.
 
+Deployed: commit ddcfabb (Vercel production READY); `bookhomes-seo` v35 pinned to ddcfabb (verify_jwt off as before),
+`boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
+
 ### Myths rejected this run
 
 - "Opting out of AI Overviews hurts your normal Google ranking" or "opting in boosts it". The CMA order forbids downranking for
