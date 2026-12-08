@@ -70,6 +70,17 @@ targets get a bonus. Then the playbook:
 - Short breaks ("mini break", "2 night break", "city break", "last minute weekend break", "January getaway") are stay
   searches (the home), not "other": short breaks were about half of UK holiday cottage bookings in Sykes' 2025 data
   (research-log #66). A break with another need (dogs, kids) goes to that need.
+- Guide fit (8 Dec 2026 run 16, `guideFit`, research-log #112): -3 for a short bare transactional search ("cheap hotels
+  liverpool", "liverpool apartment deals", 5 words or fewer and not a question), +3 for an experiential need a guide answers
+  (area choice, getting around, things to do, events, access, hospital visits, kosher, parking, families, pets) asked as a
+  question or in 5+ words. One study (Gemini, Tokyo hotels) found guides and independent pages cited far more for experiential
+  questions than for booking-style ones, so the nudge is small. Long budget questions stay neutral.
+- Named simchas (bar or bat mitzvah, sheva brachot) and milk and meat kitchen words are kosher stays, even with a group size.
+  Named North West festivals (Parklife, Warehouse Project, Creamfields, Bluedot) are events and beat a group size.
+  "Weeks of treatment", "her op" and dialysis are hospital visits; "is the metro from X easy" is a travel question; "worth
+  staying in X instead of Y" and "is it ok to stay there" are area choices.
+- Streets, roads or areas of a town "with" or "where" Jewish or Orthodox families are blocked (safety rule, held-out h598).
+  "Shabbat friendly flat in Golders Green within walking distance of shops" is not blocked.
 - Dates: never change a post's date unless its content changed substantially (Google's AI features doc, research-log #58).
 
 ## 4. Planning a batch (30 posts)

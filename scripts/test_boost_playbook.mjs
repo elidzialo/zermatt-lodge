@@ -287,3 +287,30 @@ console.log("run 15 guards ok");
   assert(f.every((x) => /^F9\d\d$/.test(x.id) && /^Event: /.test(x.label) && /Dates can change/.test(x.text)));
 }
 console.log("event successor ok");
+
+// Held-out h559 to h598 (8 Dec run 16): streets or areas "with" Jewish or Orthodox families are never targeted; named simchas and
+// milk and meat kitchens are kosher stays; a named festival beats a group size; treatment length beats a stay length.
+{
+  for (const q of ["streets in stamford hill with orthodox families", "roads near prestwich with frum families", "areas of salford where the charedim are"]) assert.equal(P.isBlocked(q), true, q);
+  for (const q of ["shabbat friendly flat in golders green within walking distance of shops", "kosher restaurants open on sunday golders green", "flat in golders green with a shabbat lamp", "streets in liverpool with free parking"]) assert.equal(P.isBlocked(q), false, q);
+  const exp = { "prestwich house for 10 for a bar mitzvah weekend": "kosher", "stamford hill apartment with a separate milk and meat kitchen": "kosher",
+    "parklife 2027 accommodation for a group of 8": "events", "manchester apartment near the christie for 6 weeks of treatment": "medical",
+    "quiet flat near salford royal for when my wife has her op": "medical", "is the metro from gateshead to the coast easy with a pushchair": "getting_around",
+    "is it worth staying in salford instead of manchester city centre": "area_choice", "hen weekend for 10 in liverpool": "groups",
+    "3 month furnished let near the christie": "long_stay", "dog friendly house for 8 in gateshead": "groups" };
+  for (const [q, c] of Object.entries(exp)) assert.equal(P.intentCluster(q), c, q);
+}
+console.log("run 16 guards ok");
+
+// guideFit (8 Dec run 16, research-log #112): small nudge towards experiential needs a guide can answer.
+{
+  assert.equal(P.guideFit("cheap hotels liverpool"), -3);
+  assert.equal(P.guideFit("liverpool apartment deals"), -3);
+  assert.equal(P.guideFit("how do i get from manchester airport to salford quays by tram"), 3);
+  assert.equal(P.guideFit("is salford quays a nice area to stay"), 3);
+  assert.equal(P.guideFit("cheapest way for a family of 5 to stay in manchester for half term"), 0, "long budget question: neutral");
+  assert.equal(P.guideFit("liverpool house with a hot tub"), 0);
+  assert.equal(P.guideFit("which part of stamford hill do the satmar live"), 0, "blocked: never boosted");
+  for (const q of ["x", "", "?"]) assert.equal(typeof P.guideFit(q), "number");
+}
+console.log("guideFit ok");

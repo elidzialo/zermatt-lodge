@@ -16,7 +16,7 @@ import {
   aiKeywordPrompt, type AreaInfo, type BoostSettings, type KwCandidate, type KwScored, parseBing, parseDataForSeo, parseLines, parseSerpApi,
   scoreKeywords, seedsFor, siteCandidates, SOURCE_LABELS, type SourceNote,
 } from "./bh_boost_core.ts";
-import { clusterLift, diversify, eventCandidates, extraSeeds, intentCluster, isBlocked, type ResultRow, seasonAdjust } from "./bh_boost_playbook.ts";
+import { clusterLift, diversify, eventCandidates, extraSeeds, guideFit, intentCluster, isBlocked, type ResultRow, seasonAdjust } from "./bh_boost_playbook.ts";
 
 export interface KeywordKeys {
   provider?: string; providerKey?: string; bing?: string; trends?: string;
@@ -152,7 +152,7 @@ export async function research(l: J, s: BoostSettings, nearby: string[], area: A
   const scored = scoreKeywords(all, {
     area: String(l.area || l.city || ""), city, nearby, audiences: s.audiences, targets: s.targets, excludes: s.excludes, type: l.property_type,
   }).filter((k) => !isBlocked(k.q)) // playbook safety list (community safety rule, junk), also for host targets
-    .map((k) => ({ ...k, score: Math.max(0, Math.min(100, k.score + Math.round(100 * seasonAdjust(k.q, now)) + (lift[intentCluster(k.q)] ?? 0))) }))
+    .map((k) => ({ ...k, score: Math.max(0, Math.min(100, k.score + Math.round(100 * seasonAdjust(k.q, now)) + (lift[intentCluster(k.q)] ?? 0) + guideFit(k.q))) }))
     .sort((a, b) => b.score - a.score || a.q.localeCompare(b.q));
   // One guest need per post: the planner sees at most 6 keywords per intent cluster first (Google: no pages per query variant).
   const keywords = diversify(scored, 6);

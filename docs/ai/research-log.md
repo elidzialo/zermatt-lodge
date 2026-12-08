@@ -3,6 +3,38 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 8 Dec 2026 (run 16, Tuesday early morning)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 109 | Google Search Console Help, Search generative AI control, https://support.google.com/webmasters/answer/16908024 (no date shown; says "As of August 31, 2026, we've rolled out this control to all websites worldwide") | Settings > Search generative AI: "Include my site's links and content" is the default; Exclude keeps links and content out of AI Overviews, AI Mode and Discover generative AI features. "If you exclude your site, links to your site and your site's content won't appear in Search generative AI features." It does not affect AI training (Google-Extended does). Takes 1 to 2 days. | Closes the backlog item from #95: it is a setting. Eli item: check bookhomes.co.uk is set to Include (default). Guide "Google AI Overviews and Short Lets" FAQ was out of date (named only nosnippet and noindex): updated with the setting and its source. |
+| 110 | Google, Optimizing your website for generative AI features, https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (last updated 2 Dec 2026, read via the ai-features URL which now serves it) | "a site must be included in Search generative AI features in Search Console to be eligible for display in generative AI features on Google Search", plus indexed and snippet-eligible. | Same Eli check. No change to posts; our pages stay indexable with snippets. |
+| 111 | Search Engine Roundtable, December 2026 core update preannounced, https://www.seroundtable.com/google-december-2026-core-update-42615.html (24 Nov) and December webmaster report, https://seroundtable.com/december-2026-google-webmaster-report-42657.html (2 Dec) | Google: the update "focuses on ... longer and more complex questions, as well as improving personalized results"; "We don't have a date yet ... It's not imminent." No rollout reported by 7 Dec. | Still preannounced only. When it starts, ignore Results moves during the rollout window (as for November). Long-question work in the clusters stays the right bet. |
+| 112 | Zhu and Chang, The End of Rented Discovery: How AI Search Redistributes Power Between Hotels and Intermediaries, arXiv 2603.20062v2 (30 Mar 2026) | Gemini 2.5 Flash with Search grounding, 156 Tokyo hotel queries (EN and JA), 1,357 citations: non-OTA sources (hotel sites, editorial, blogs) were 55.9% of citations for experiential queries vs 30.8% for transactional ones. Cited hotels scored 8.6/15 on content depth vs 3.4/15 for uncited (14 hotels, exploratory). One platform, one city, one moment, correlational. | `guideFit` in the playbook: -3 for short bare transactional searches, +3 for experiential needs asked as questions or in 5+ words (small on purpose). Supports our deep, specific posts. Never quote these numbers on the site. |
+| 113 | BrightEdge, AI Overviews at the one-year mark, https://brightedge.com/resources/weekly-ai-search-insights/ai-overviews-one-year-presence-size-citing (12 Feb 2026; vendor data) | AIO presence about 30% to 48% of tracked queries; about 17% of AIO citations also rank top 10; travel overlap rose from about 6% to 18%. | Context only: AI answers cite beyond page one, so a specific, well-grounded post can be cited without ranking first. Not a promise; never sold as one. |
+| 114 | Seer Interactive, The listicle window is closing in AI search, https://www.seerinteractive.com/insights/the-listicle-window-is-closing-in-ai-search-30-decline-mom (25 Feb 2026; 2M+ citations, URLs with "best" or "top") | ChatGPT listicle citations fell about 30% Dec 2025 to Jan 2026; flat or up in AI Overviews. One month, crude URL test. | No "best X" or "top 10" titles as a tactic; the writer already answers one guest need per post. No change. |
+| 115 | Search Engine Roundtable, AI Mode navigational site card (4 Dec) https://seroundtable.com/google-ai-mode-navigational-site-feature-42688.html; Gemini 4 Neon in AI Mode for Pro and Ultra subscribers (3 Dec) https://seroundtable.com/google-ai-mode-gemini-4-neon-42681.html | Brand searches in AI Mode can show a site card with sitelinks; a faster model for "tougher, multi-step" questions for subscribers. Regions not stated. | Nothing to build. Clear site names and page titles already help. |
+| 116 | PhocusWire, Short-term rental sector bets on AI search to drive direct bookings, https://www.phocuswire.com/news/short-term-rental-sector-bets-ai-search-drive-direct-bookings (date not shown, early 2026) | UK operators quote AI traffic shares (Forge Holiday Group about 7% incl. AI Overviews; Pass the Keys 8 to 10% zero-click); Hospitable: "favors detail over brand awareness". Company claims, not audited. | Context for Eli only; not quoted to hosts. Detail over brand matches WRITER_NOTES. |
+| 117 | wimbledon.com dates page (again) and Manchester's Finest, https://www.manchestersfinest.com/christmas/manchester-christmas-markets-to-return-across-10-city-centre-locations-for-2026/ (11 Sep 2026) | Wimbledon page still renders metadata only. Markets 2026: 6 Nov to 22 Dec, Albert Square and Cathedral Gardens to 3 Jan; no 2027 dates anywhere. | Wimbledon 2027 stays `check`. No 2027 markets successor yet. |
+
+Searches this run: 11 web searches plus 13 pages read. Results data: 1 order in `seo_orders` (cancelled test order, 25 Nov),
+0 `boost_events`, so nothing to learn from yet.
+
+Eval this run: fresh held-out set h559 to h598 (experiential vs transactional, AI Mode style follow-ups, the smaller areas:
+Salford, Prestwich, Golders Green, Stamford Hill, Gateshead): **75.0% before tuning** (10 misses), the lowest since run 7 because
+this set leaned on words the regexes had never seen. One safety miss: "streets in stamford hill with orthodox families" (went to
+families). Others: bar mitzvah and milk and meat kitchen (kosher), Parklife and Warehouse Project (events, went to groups), "6
+weeks of treatment" (medical, went to long stay), "her op" at Salford Royal, "is the metro from X easy with a pushchair",
+"worth staying in X instead of Y", "is it ok to stay there". All fixed with guard tests; 100% after. The block pattern was
+mirrored into `BLOCK` (bh_boost_core.ts, last changed by AGENT 2 at 17:19 yesterday, over 6 hours ago) and the core test list.
+
+### Myths rejected this run
+
+- "Turn off nosnippet to get into AI Mode" or "add a tag to opt in". Inclusion is the default Search Console setting plus normal
+  indexing; there is nothing to add (#109, #110).
+- "Write best-of listicles for ChatGPT." Listicle citations fell in ChatGPT in early 2026 (#114); we write one need per post.
+- "Ranking first is needed to be cited." Most AI Overview citations come from outside the top 10 (#113), but that is no promise either way.
+
 ## 7 Dec 2026 (run 15, Monday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
