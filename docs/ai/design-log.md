@@ -207,3 +207,15 @@ Weakest two were the host portal entry points (host-boost.js `drawToday` / `draw
 
 `host-boost.js?v=11` in host/index.html and ai/app/index.html.
 Next: listing editor side box (#boostEd) still uses the old plain text and a small button; bring it in line with the new card row.
+
+## 2026-12-08 (eighteenth run, about 22:00 UTC)
+
+New stubbed harness (fake Supabase client, example host and listings, repo files served from Playwright's router, no network) and shot the listing editor for a running Boost, no Boost yet, a listing waiting for approval and a finished Boost at 390 and 1440, then opened the Boost sheet from the editor by keyboard (Enter) in each. No sideways scroll, no JS errors before or after (only the blocked font and CDN requests).
+
+Weakest screen was the listing editor's Boost box (#boostEd, host-boost.js `drawEd` and CSS only; host.js untouched):
+- Before: a bordered box with "Boost with AI" as the heading and again as a filled green button, so the side column had a second filled button next to "Preview as guest", under 44px tall. A running Boost only said "Live: about one new post a day." with no progress; a finished Boost looked like no Boost at all; a listing waiting for approval was told "Publish this listing first".
+- Now the same tappable row as the listing cards (one shared `lcRow`): sparkle tile, "Boost running / Boost 30 · 9 of 30 posts live" with a thin progress bar, "Boost results / Boost 3 months finished · 90 posts live", "Boost with AI / Posts that link to this home · from £90", amber for paused by you or Book Homes checking. Not-live listings get a quiet dashed row that says where they are ("Once Book Homes approves it", "Submit this listing first", "Make the changes first", "Unpause this listing first", each "· from £90") and opens the status tracker sheet with prices. 60px tall, chevron, no second filled button.
+- Listing cards now also show the amber row for `cost_hold` ("Boost paused: Book Homes is checking") instead of "Boost running".
+
+`host-boost.js?v=12` in host/index.html and ai/app/index.html.
+Next: Admin > SEO Boost "Event posts to refresh" card (admin-seo.js `refreshCard`) has not been shot yet.
