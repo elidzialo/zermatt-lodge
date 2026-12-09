@@ -15,6 +15,9 @@ ships them. Never quote a study's numbers on the site as if they were ours.
 | 131 | AO Arena, C2C Festival, https://www.ao-arena.com/events/detail/c2c-festival (live page, 9 Dec) and Music Week (12 Mar 2026, promoter SJM) | C2C Country to Country comes to Manchester for the first time, 12 to 14 March 2027 at AO Arena, also New Century Hall; tickets on sale. | Added `c2c-manchester-2027` (verified, lead 90 days, so live for Manchester, Salford and Prestwich hosts now). Named arenas are an events signal in `intentCluster`. |
 | 132 | wimbledon.com dates page (stub only, 8 Dec copy) and RBKC Notting Hill Carnival page, https://www.rbkc.gov.uk/nottinghillcarnival (updated 15 Sep 2026: "We'll see you in 2027!") | Neither page shows 2027 dates in text we can read. | Wimbledon stays on the LTA provisional dates; Notting Hill Carnival 2027 stays `check`. Backlog items kept open. |
 
+Deployed: commit d9b9be6 (Vercel production READY); `bookhomes-seo` v37 pinned to d9b9be6 (verify_jwt off as before),
+`boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Results: 0 Boost orders, 0 events.
+
 Myth reconfirmed: "an FAQ block and more schema get you cited by AI". The largest observational study this run (#129) finds those
 effects vanish within a site; what matters is answering the real question near the top of a page from a site people trust.
 
