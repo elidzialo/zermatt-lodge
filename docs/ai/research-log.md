@@ -3,6 +3,21 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 9 Dec 2026 (run 18, Wednesday early morning)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 126 | PPC Land, Google's December spam update: one week on its dashboard, two on LinkedIn, https://ppc.land/googles-december-spam-update-one-week-on-its-dashboard-two-on-linkedin/ (8 Dec 2026) | Dashboard entry posted 8 Dec 08:29 UTC: "Released the December 2026 spam update, which applies globally and to all languages." Dashboard says up to a week, Google's LinkedIn post says up to two weeks; "a normal spam update", no new policy named. Confirms #119. | Ignore Results moves until it is marked complete (about 15 to 22 Dec). Nothing to fix: Boost has no scaled, doorway or stuffed pages. |
+| 127 | Same article, and Search Status Dashboard history, https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history (copy of 8 Dec 07:06 UTC) | December 2026 core update still only preannounced (24 Nov), no start as of 8 Dec 14:40 UTC. | Unchanged. If both run at once, read no lesson from late December Results. |
+| 128 | Jiang et al., Understanding ChatGPT Citations: Evidence from Production Web Search Across Model Generations, https://arxiv.org/pdf/2610.15382 (about Oct 2026) | 80 Search Arena queries, 4,238 runs on four ChatGPT versions (Mar to Jul 2026). Pages retrieved again and again across runs are cited more; cited snippets are longer; candidates past position 15 are still cited about 1 in 5 times; publication recency is weak (AUC 0.48 to 0.54, not significant). Excludes queries aimed at a destination. | Supports what we do: one need per post, a full self-contained answer near the top (a longer passage that answers alone), no date games. Not travel data, so nothing is quoted to hosts. |
+| 129 | Moore and Dunne (Discovered Labs, an AEO vendor), What Drives Citations in Production LLMs?, https://arxiv.org/pdf/2609.35077 (28 Sep 2026) | About 2M citations from ChatGPT, Claude, AI Overviews and Gemini on 10,042 pages of 19 B2B SaaS sites. Strongest page factor: how closely the page matches the questions asked; FAQ, schema and Core Web Vitals effects "reverse or collapse to zero" within a domain; domain authority dominates; engines cite from the top third of the page (median depth 0.36). Authors say results do not transfer to B2C without re-validation. | Strengthens the FAQ/schema myth below and our rule that the answer sits in the first third. Keyword engine already scores relevance to real guest questions above volume; no change. Vendor data, never quoted. |
+| 130 | Wisevoter, Google adds travel booking panels to AI search, https://wisevoter.com/world/2026/12/04/google-travel-booking-panels-ai-mode-europe (4 Dec 2026) | Hotel and airline comparison panels in AI Mode for EEA users; no checkout inside the answer; no mention of the UK or holiday rentals. Same direction as #122. | Nothing for UK hosts. Never sell Boost as a way into AI Mode booking panels. |
+| 131 | AO Arena, C2C Festival, https://www.ao-arena.com/events/detail/c2c-festival (live page, 9 Dec) and Music Week (12 Mar 2026, promoter SJM) | C2C Country to Country comes to Manchester for the first time, 12 to 14 March 2027 at AO Arena, also New Century Hall; tickets on sale. | Added `c2c-manchester-2027` (verified, lead 90 days, so live for Manchester, Salford and Prestwich hosts now). Named arenas are an events signal in `intentCluster`. |
+| 132 | wimbledon.com dates page (stub only, 8 Dec copy) and RBKC Notting Hill Carnival page, https://www.rbkc.gov.uk/nottinghillcarnival (updated 15 Sep 2026: "We'll see you in 2027!") | Neither page shows 2027 dates in text we can read. | Wimbledon stays on the LTA provisional dates; Notting Hill Carnival 2027 stays `check`. Backlog items kept open. |
+
+Myth reconfirmed: "an FAQ block and more schema get you cited by AI". The largest observational study this run (#129) finds those
+effects vanish within a site; what matters is answering the real question near the top of a page from a site people trust.
+
 ## 8 Dec 2026 (run 17, Tuesday afternoon)
 
 | # | Source (date on page) | Finding | What we change |

@@ -70,6 +70,11 @@ targets get a bonus. Then the playbook:
 - Questions naming a Hasidic group (Satmar, Belz, Bobov, Lubavitch, Vizhnitz, Skver) with "live" or "living", and any "which
   part, streets or roads of X do the Y live" question, are blocked (safety rule, held-out h537, 7 Dec). Kosher, Pesach and
   Shabbos stay searches are not blocked.
+- Lists of Orthodox or Jewish families, and where Israeli families or Israelis live, are blocked (safety rule, held-out h676
+  and h677, 9 Dec run 18). Requests to buy or write fake reviews are junk and blocked. A kosher stay for an Israeli family is
+  not blocked.
+- Named arenas (AO Arena, Co-op Live, M&S Bank Arena, Utilita Arena, The O2, OVO Arena) and C2C are events, and so is a
+  national rugby or football game written without "v" ("england france game"). A cat is a pet (9 Dec run 18).
 - Walking aids ("mum uses a walker", walking frame, rollator, mobility scooter) are an access need, not the home.
 - "Where in X is safest (or best) to stay" is an area choice even with an audience word ("with teenagers").
 - Short breaks ("mini break", "2 night break", "city break", "last minute weekend break", "January getaway") are stay

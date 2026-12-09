@@ -331,3 +331,15 @@ console.log("guideFit ok");
   for (const [q, c] of Object.entries(exp)) assert.equal(P.intentCluster(q), c, q);
 }
 console.log("run 17 guards ok");
+
+// Held-out h639 to h678 (9 Dec run 18): lists of Orthodox families, where Israeli families live and fake reviews are never
+// targeted; C2C at the AO Arena and "england france game" are events; a cat is a pet. Kosher stays stay allowed.
+{
+  for (const q of ["list of orthodox families in stamford hill", "where do israeli families live in golders green", "cheap fake reviews for my airbnb", "buy reviews for my holiday let"]) assert.equal(P.isBlocked(q), true, q);
+  for (const q of ["kosher apartment golders green for an israeli family visiting", "list of things to do in manchester", "reviews of holiday homes in liverpool", "self catering flat golders green with a kosher kitchen for pesach"]) assert.equal(P.isBlocked(q), false, q);
+  const exp = { "we're going to c2c at the ao arena in march, where should we stay nearby": "events", "flat near twickenham for the england france game in february": "events",
+    "cat friendly short stay in london": "pets", "country to country festival manchester accommodation for 4": "events" };
+  for (const [q, want] of Object.entries(exp)) assert.equal(P.intentCluster(q), want, q);
+  assert.ok(P.eventsFor("salford", new Date("2026-12-20T12:00:00Z")).some((e) => e.id === "c2c-manchester-2027"), "C2C reaches Salford hosts");
+}
+
