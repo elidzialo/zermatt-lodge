@@ -219,3 +219,14 @@ Weakest screen was the listing editor's Boost box (#boostEd, host-boost.js `draw
 
 `host-boost.js?v=12` in host/index.html and ai/app/index.html.
 Next: Admin > SEO Boost "Event posts to refresh" card (admin-seo.js `refreshCard`) has not been shot yet.
+
+## 2026-12-09 (nineteenth run, about 14:00 UTC)
+
+New stubbed harness for Admin > SEO Boost (admin/index.html with its scripts stripped, a fake `BHAdmin.fn` returning example orders and two example event refresh rows, no network) and shot the tab with data, with nothing and with a load error at 390 and 1440. No sideways scroll, no JS errors before or after. Clicked through: edit the row that could not be swapped, Apply turns on, Apply removes the row.
+
+Weakest screens were the admin Boost cards (assets/admin-seo.js markup and CSS only; same data, same `admin_event_refresh_apply` call):
+- Event posts to refresh: each row was five lines of mixed bold and grey text over an unstyled, unlabelled textarea, so you could not see what the date swap changed. Now: listing and post as a small line, the question as the heading, the verified "Next dates" in a green strip, then "Now (hidden)" with the replaced words struck in red beside a labelled "New answer" box (stacked on phones), and the new words as small chips under it ("Changed: 13 21 2027"). A count badge sits by the heading. When the dates could not be swapped, an amber note asks for the new dates and the button reads "Apply new answer", off until the answer is edited.
+- Boost summary: two grey paragraphs of numbers are now four tiles (Taken, Orders, Posts live, To approve in amber when there is something to approve) and one 30-day line (views, clicks to listings, enquiries, bookings, with thousands separators).
+- Orders table shows "Boost 30" / "Boost 3 months" instead of `boost30` / `boost90`; settings inputs are 44px with a border and focus ring, the switch is a 20px checkbox.
+
+Next: the admin order panel (`drawOrder`) still uses " - " separators and prompt()/confirm() for send back and cancel.

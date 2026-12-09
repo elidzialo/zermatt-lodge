@@ -19,13 +19,31 @@ var CSS = ".sa-t{width:100%;border-collapse:collapse;font-size:14px}.sa-t th,.sa
   ".sa-st.warn{background:#fff3e0;color:#8a4b00}.sa-st.bad{background:#fdeceb;color:#b42318}.sa-acts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}" +
   ".sa-pg{border:1px solid #e6e6e6;border-radius:12px;padding:12px 14px;margin:10px 0}.sa-pg.off,.sa-it.off{opacity:.5}.sa-it{border-top:1px solid #f2f2f2;padding:8px 0}" +
   ".sa-it p{margin:4px 0;white-space:pre-line;font-size:14px;line-height:1.5}.sa-f{font-size:12.5px;color:#6a6a6a}.sa-kw{columns:3;font-size:13px;margin:6px 0}.sa-kw li{break-inside:avoid}" +
-  ".sa-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.sa-g label{display:block;font-size:13.5px;font-weight:600}.sa-g input{width:100%;margin-top:4px}" +
+  ".sa-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}.sa-g label{display:block;font-size:13.5px;font-weight:600}.sa-g input{width:100%;margin-top:4px}" +
+  ".sa-g input[type=number],.sa-g input[type=text]{height:44px;border:1px solid #c4c4c4;border-radius:10px;padding:0 12px;background:#fff;font-variant-numeric:tabular-nums}.sa-g input:focus{border-color:var(--brand,#1f4d3a);outline:2px solid var(--brand-tint,#e9f1ec);outline-offset:0}" +
+  ".sa-g label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;min-height:44px}.sa-g input[type=checkbox]{width:20px!important;height:20px;margin:0;accent-color:var(--brand,#1f4d3a)}.sa-g .btn{min-height:44px}" +
   "#seoPanel{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.4);overflow:auto;padding:20px}#seoPanel .card{max-width:980px;margin:0 auto}" +
-  "@media(max-width:760px){.sa-t .hm{display:none}.sa-kw{columns:1}}";
+  ".sa-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 14px}.sa-tile{border:1px solid var(--line,#e6e6e6);border-radius:12px;padding:12px 14px;min-width:0}" +
+  ".sa-tile small{display:block;font-size:12.5px;font-weight:600;color:var(--muted,#6a6a6a)}.sa-tile b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px}" +
+  ".sa-tile span{display:block;font-size:12.5px;color:var(--muted,#6a6a6a);margin-top:2px}.sa-tile.hot{border-color:var(--accent,#c8873a);background:var(--accent-tint,#f8efe3)}.sa-tile.hot b{color:var(--accent-ink,#8a5a1f)}" +
+  ".sa-sub{font-size:12.5px;font-weight:700;color:var(--muted,#6a6a6a);margin:0 0 8px;text-transform:none}.sa-funnel{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink-2,#3d3d3d)}.sa-funnel b{font-variant-numeric:tabular-nums;color:var(--ink,#222)}" +
+  ".sa-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}.sa-hd h2{margin:0!important}.sa-n{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:999px;background:var(--accent,#c8873a);color:#1b1307;font-size:12.5px;font-weight:800;padding:0 7px}" +
+  ".sa-rf{border:1px solid var(--line,#e6e6e6);border-radius:14px;padding:16px;margin-top:12px}.sa-rf .sa-where{font-size:12.5px;color:var(--muted,#6a6a6a);margin:0 0 2px}.sa-rf .sa-q{font-size:15.5px;font-weight:700;margin:0 0 12px;line-height:1.35}" +
+  ".sa-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.sa-col{min-width:0}.sa-lab{display:block;font-size:12.5px;font-weight:700;color:var(--muted,#6a6a6a);margin-bottom:6px}" +
+  ".sa-old{background:var(--soft,#f7f7f7);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.55;color:var(--ink-2,#3d3d3d);margin:0}.sa-old del{background:#fdeceb;color:#b42318;text-decoration:line-through;border-radius:3px;padding:0 2px}" +
+  ".sa-rf textarea{display:block;width:100%;min-height:120px;border:1px solid #c4c4c4;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.55;resize:vertical;background:#fff}.sa-rf textarea:focus{border-color:var(--brand,#1f4d3a);outline:2px solid var(--brand-tint,#e9f1ec);outline-offset:0}" +
+  ".sa-fact{display:flex;gap:8px;align-items:flex-start;background:var(--brand-tint,#e9f1ec);color:var(--brand-ink,#163a2b);border-radius:10px;padding:9px 12px;font-size:13.5px;line-height:1.45;margin:0 0 12px}.sa-fact b{white-space:nowrap}" +
+  ".sa-chg{font-size:12.5px;color:var(--muted,#6a6a6a);margin:8px 0 0}.sa-chg mark{background:var(--brand-tint,#e9f1ec);color:var(--brand-ink,#163a2b);font-weight:700;border-radius:4px;padding:1px 5px;margin-right:4px;display:inline-block}" +
+  ".sa-warn{background:var(--accent-tint,#f8efe3);color:var(--accent-ink,#8a5a1f);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:8px 0 0}.sa-rf .sa-acts{margin:12px 0 0;align-items:center}.sa-rf .sa-acts .btn{min-height:44px}.sa-rf .sa-acts small{font-size:12.5px;color:var(--muted,#6a6a6a)}" +
+  "@media(max-width:900px){.sa-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.sa-two{grid-template-columns:1fr}}" +
+  "@media(max-width:760px){.sa-t .hm{display:none}.sa-kw{columns:1}.sa-tile b{font-size:21px}.sa-rf{padding:14px 12px}.sa-rf .sa-acts .btn{width:100%}}";
 var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
 var WARN = {needs_setup: 1, failed: 1, admin_review: 1, cost_hold: 1}, BAD = {failed: 1, refunded: 1, cancelled: 1};
 var LABEL = {checkout: "Paying", expired: "Not paid", paid: "Paid", needs_setup: "Needs AI key", researching: "Keyword research", planning: "Planning",
   writing: "Writing", host_review: "Host checking", admin_review: "To approve", publishing: "Going live", published: "All live", failed: "Failed", cost_hold: "Paused: AI cost cap", cancelled: "Cancelled", refunded: "Refunded"};
+var PKG = {boost30: "Boost 30", boost90: "Boost 3 months", mini: "Mini", max: "Max"};
+function pkg(k){ return PKG[k] || k; }
+function nf(n){ return new Intl.NumberFormat("en-GB").format(+n || 0); }
 function badge(s){ return '<span class="sa-st' + (BAD[s] ? " bad" : WARN[s] ? " warn" : "") + '">' + esc(LABEL[s] || s) + "</span>"; }
 var D = null;
 
@@ -44,7 +62,7 @@ function draw(){
     '<div class="card"><h2>SEO Boost orders</h2><p class="muted">' + paid.length + " paid, " + money(rev) + " taken, AI cost about $" + cost.toFixed(2) + ". " + todo + " to approve.</p>" +
     (os.length ? '<table class="sa-t"><thead><tr><th>Listing</th><th>Package</th><th>Status</th><th class="hm">Pages</th><th class="hm">Keywords</th><th class="hm">AI cost</th><th class="hm">Created</th></tr></thead><tbody>' +
       os.map(function(o){
-        return '<tr data-o="' + esc(o.id) + '"><td><b>' + esc(o.listing_title) + '</b><br><span class="sa-f">' + esc(o.host_email) + "</span></td><td>" + esc(o.package) + " " + (o.paid_at && o.promo_code ? money(o.amount_paid_pence) + ' <span class="sa-f">(' + esc(o.promo_code) + ")</span>" : money(o.price_pence)) + "</td><td>" + badge(o.status) +
+        return '<tr data-o="' + esc(o.id) + '"><td><b>' + esc(o.listing_title) + '</b><br><span class="sa-f">' + esc(o.host_email) + "</span></td><td>" + esc(pkg(o.package)) + " " + (o.paid_at && o.promo_code ? money(o.amount_paid_pence) + ' <span class="sa-f">(' + esc(o.promo_code) + ")</span>" : money(o.price_pence)) + "</td><td>" + badge(o.status) +
           (o.last_error ? '<br><span class="sa-f">' + esc(o.last_error.slice(0, 80)) + "</span>" : "") + '</td><td class="hm">' + o.live + " live / " + o.pages + " of " + o.pages_target + " (" + o.items + ' Q&As)</td><td class="hm">' + esc(o.keyword_source || "-") +
           '</td><td class="hm">$' + (+o.cost_usd || 0).toFixed(3) + '</td><td class="hm">' + tfmt(o.created_at) + "</td></tr>";
       }).join("") + "</tbody></table>" : '<p class="muted">No orders yet.</p>') + "</div>" +
@@ -63,21 +81,48 @@ function draw(){
 // Boost 30 / Boost 3 months at a glance: money actually taken (FREEAI orders count 0), posts live, 30-day results.
 function boostCard(b){
   if (!b) return "";
-  var pk = b.by_package || {}, line = function(k, name){ var x = pk[k]; return x ? name + ": " + x.orders + " (" + money(x.revenue_pence) + ")" : name + ": 0"; };
-  var r = b.results_30d || {};
-  return '<div class="card"><h2>Boost</h2><p class="muted">' + b.orders + " active or finished (" + b.paying + " paid, " + b.free + " free with a code), " + money(b.revenue_pence) + " taken, AI cost about $" + (+b.ai_cost_usd || 0).toFixed(2) + ". " +
-    line("boost30", "Boost 30") + ", " + line("boost90", "Boost 3 months") + ". " + b.posts_live + " posts live, " + b.to_approve + " to approve, " + b.awaiting_payment + " checkouts not finished.</p>" +
-    '<p class="muted">Last 30 days on Boost posts: ' + (r.views || 0) + " views, " + (r.clicks || 0) + " clicks to listings, " + (r.enquiries || 0) + " enquiries, " + (r.bookings || 0) + " bookings.</p></div>";
+  var pk = b.by_package || {}, r = b.results_30d || {};
+  var n = function(k){ return pk[k] ? pk[k].orders : 0; };
+  var tile = function(label, big, sub, hot){ return '<div class="sa-tile' + (hot ? " hot" : "") + '"><small>' + label + "</small><b>" + big + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</div>"; };
+  return '<div class="card"><h2>Boost</h2><div class="sa-tiles">' +
+    tile("Taken", esc(money(b.revenue_pence)), b.paying + " paid" + (b.free ? ", " + b.free + " free with a code" : "")) +
+    tile("Orders", nf(b.orders), "Boost 30: " + n("boost30") + " · 3 months: " + n("boost90")) +
+    tile("Posts live", nf(b.posts_live), "AI cost about $" + (+b.ai_cost_usd || 0).toFixed(2)) +
+    tile("To approve", nf(b.to_approve), b.awaiting_payment ? b.awaiting_payment + " checkout" + (b.awaiting_payment === 1 ? "" : "s") + " not finished" : "No checkouts waiting", b.to_approve > 0) +
+    '</div><p class="sa-sub">Boost posts, last 30 days</p><div class="sa-funnel"><span><b>' + nf(r.views) + "</b> views</span><span><b>" + nf(r.clicks) + "</b> clicks to listings</span><span><b>" + nf(r.enquiries) + "</b> enquiries</span><span><b>" + nf(r.bookings) + "</b> bookings</span></div></div>";
 }
+// Word-level diff (small LCS): which words of a are not in b, in order. Used to show what the date swap changes.
+function wdiff(a, b){
+  var A = String(a || "").split(/(\s+)/), B = String(b || "").split(/(\s+)/), m = A.length, n = B.length;
+  if (m * n > 250000) return {a: A.map(function(w){ return {w: w}; }), add: []};
+  var L = []; for (var i = 0; i <= m; i++){ L.push(new Uint16Array(n + 1)); }
+  for (i = m - 1; i >= 0; i--) for (var j = n - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  var out = [], add = [], run = [], flush = function(){ if (run.join("").trim()) add.push(run.join("").trim()); run = []; };
+  i = 0; j = 0;
+  while (i < m || j < n){
+    if (i < m && j < n && A[i] === B[j]){ out.push({w: A[i]}); flush(); i++; j++; }
+    else if (j < n && (i >= m || L[i][j + 1] >= L[i + 1][j])){ run.push(B[j]); j++; }
+    else { out.push({w: A[i], del: /\S/.test(A[i])}); i++; }
+  }
+  flush();
+  return {a: out, add: add};
+}
+function oldHtml(d){ return d.a.map(function(x){ return x.del ? "<del>" + esc(x.w) + "</del>" : esc(x.w); }).join(""); }
 // Event posts whose event has ended but the playbook has the next verified dates: check the new answer, then apply.
 function refreshCard(rs){
   if (!rs || !rs.length) return "";
-  return '<div class="card"><h2>Event posts to refresh</h2><p class="muted">These answers cite an event that has ended, so they are hidden on the live post. The next dates are verified. ' +
-    "Check the new answer (edit it if needed), then apply. It shows again after the next site build.</p>" +
+  return '<div class="card"><div class="sa-hd"><h2>Event posts to refresh</h2><span class="sa-n" aria-label="' + rs.length + ' to check">' + rs.length + "</span></div>" +
+    '<p class="muted">The event in these answers has ended, so they are hidden on the live post. The next dates are verified. Check the new answer, edit it if needed, then apply. It shows again after the next site build.</p>' +
     rs.map(function(r){
-      return '<div class="sa-pg" data-rf="' + r.item_id + '"><p><b>' + esc(r.listing_title) + "</b>: " + esc(r.page_title) + '</p><p class="sa-f">New fact: ' + esc(r.new_text) + "</p><p><b>" + esc(r.question) + "</b></p>" +
-        '<p class="sa-f">Now: ' + esc(r.answer) + "</p>" + (r.proposed ? "" : '<p class="msg err">The dates could not be swapped cleanly. Write the new answer with the new dates.</p>') +
-        '<textarea style="width:100%;min-height:110px" maxlength="1900">' + esc(r.proposed || r.answer) + '</textarea><div class="sa-acts"><button class="btn sm" data-rfa>Apply new dates</button></div></div>';
+      var d = r.proposed ? wdiff(r.answer, r.proposed) : null, tid = "rf" + r.item_id;
+      return '<div class="sa-rf" data-rf="' + r.item_id + '"><p class="sa-where">' + esc(r.listing_title) + " · " + esc(r.page_title) + '</p><p class="sa-q">' + esc(r.question) + "</p>" +
+        '<p class="sa-fact"><b>Next dates</b><span>' + esc(r.new_text) + "</span></p>" +
+        '<div class="sa-two"><div class="sa-col"><span class="sa-lab">Now (hidden)</span><p class="sa-old">' + (d ? oldHtml(d) : esc(r.answer)) + "</p></div>" +
+        '<div class="sa-col"><label class="sa-lab" for="' + tid + '">New answer</label><textarea id="' + tid + '" maxlength="1900"' + (r.proposed ? "" : ' data-orig="' + esc(r.answer) + '"') + ">" + esc(r.proposed || r.answer) + "</textarea>" +
+        (d && d.add.length ? '<p class="sa-chg">Changed: ' + d.add.map(function(w){ return "<mark>" + esc(w) + "</mark>"; }).join("") + "</p>" : "") +
+        (r.proposed ? "" : '<p class="sa-warn">The dates could not be swapped by themselves. Write the new dates into the answer.</p>') + "</div></div>" +
+        '<div class="sa-acts"><button class="btn" type="button" data-rfa' + (r.proposed ? "" : " disabled") + ">" + (r.proposed ? "Apply new dates" : "Apply new answer") + "</button>" +
+        (r.proposed ? "" : "<small>Turns on once you edit the answer.</small>") + "</div></div>";
     }).join("") + "</div>";
 }
 function saveSettings(f){
@@ -158,6 +203,11 @@ document.addEventListener("click", function(e){
     ap.disabled = true;
     api({action: "admin_event_refresh_apply", item_id: id, answer: row && row.proposed === txt ? "" : txt}).then(function(){ toast("Applied. Rebuild the site to show it."); load(); }, function(er){ ap.disabled = false; toast(er.message); });
   }
+});
+document.addEventListener("input", function(e){
+  var t = e.target; if (!t.matches || !t.matches("#seoAdmin [data-rf] textarea[data-orig]")) return;
+  var bt = t.closest("[data-rf]").querySelector("[data-rfa]"), same = t.value.trim() === t.getAttribute("data-orig").trim() || !t.value.trim();
+  bt.disabled = same; var h = bt.parentNode.querySelector("small"); if (h) h.classList.toggle("hidden", !same);
 });
 document.addEventListener("submit", function(e){ if (e.target.id === "saSet"){ e.preventDefault(); saveSettings(e.target); } });
 var tab = $('nav.tabs [data-tab="mpseo"]'); if (tab) tab.addEventListener("click", load);
