@@ -219,3 +219,6 @@ Backlog:
 - Read the new search "cat" field once there are a few searches.
 - "What's on this month" footer region-aware picks once more areas go live.
 - Monday summary (14 Dec): 4 to 5 Dec search box script error (fixed), this week's top 3 (town in titles, Halifax home page, min-stay note), score trend 72.9 to 72.4 (new home, not a drop in quality).
+
+
+Deployed 5c9d4eb: Vercel READY; live /contact-us redirects to /contact (200, new bh.css version, ContactPage JSON-LD).
