@@ -199,3 +199,23 @@ Backlog:
 
 
 Deployed 19f628e: Vercel READY; live /my-home-ead51 checked (200, built page with index, canonical, VacationRental, new title with Halifax).
+
+## 2026-12-09 (Wed)
+
+Data: no listing edits since 7 Dec (33 approved, average score 72.4; was 72.9 before the Halifax home joined on 7 Dec). Last 26 hours: 15 pageviews, 3 Zermatt Lodge views, 2 searches, 1 pageview on /contact-us. One visitor journey: Google to /guides/nhs-agency-booking-accommodation-guide, then Zermatt Lodge, then a home page search for Liverpool, 1 night, 1 guest: 2 results, then left. Zermatt Lodge was hidden because its minimum stay is 2 nights, and nothing said so.
+
+Shipped:
+1. **Search says when homes need a longer stay.** After a dated search, if homes match everything except a minimum stay longer than the dates chosen, a short note above the results says "1 more home in Liverpool needs a stay of at least 2 nights" with a button "Search 2 nights from 12 Dec" that reruns the search (assets/stays.js minStayNote; min_nights now in the page data). Uses the host's own minimum, no API change. Also shown under the "No homes free" empty state.
+2. **Long-term lets quick chip no longer looks selected.** The chip row set aria-pressed on the /long-term-lets link too, so it showed dark (selected) next to "All" on every search. Only the filter buttons get a pressed state now.
+3. **/contact-us, /contactus, /get-in-touch and /contact-me redirect to /contact** (vercel.json, 308). /contact-us had a real visit today and landed on the listing fallback.
+4. **Search events record the category or quick chip** (cat, in place of the redundant page key; collect keeps 8 keys), so searches like yesterday's "3 results, no place" can be read.
+
+Checked: check_pages on 12 pages at 390px and 1280px all ok (no JS errors, no sideways scroll, one h1, alt on all images); minimum-stay note tested with a mocked search at both widths (note shown, button extends to 2 nights, note goes, URL updated, no errors); JSON-LD valid on all pages (415 blocks); no broken internal links; no em/en dashes added.
+
+Findings for Eli: none new. Earlier ones stand (no calendar imports apart from the test listing, duplicate listings 16/40 and 17/29, £199 placeholder prices, Fazakerley in guide slugs, all recent bookings cancelled, listing 42 names its street, "my-home" slugs on 3 homes).
+
+Backlog:
+- The NHS agency guide is the top Google entry page; consider a clear "Work and hospital stays" homes block near the top of work-stay guides (only homes with work details), not just Zermatt Lodge.
+- Read the new search "cat" field once there are a few searches.
+- "What's on this month" footer region-aware picks once more areas go live.
+- Monday summary (14 Dec): 4 to 5 Dec search box script error (fixed), this week's top 3 (town in titles, Halifax home page, min-stay note), score trend 72.9 to 72.4 (new home, not a drop in quality).

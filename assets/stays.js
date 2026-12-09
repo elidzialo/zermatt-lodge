@@ -267,18 +267,30 @@ function emptyHtml(){
   return '<div class="empty"><h2>No homes match' + w + '</h2><p>' + (S.where && !S.listings.some(whereMatch) ? "There are no homes listed" + w + " yet. New homes appear as soon as hosts are approved." : "Try other dates, fewer filters or another category.") +
     '</p><p><button type="button" class="btn ghost" id="resetAll">Clear search and filters</button> <a class="btn" href="/become-a-host">List your property</a></p></div>';
 }
+function minStayNote(){
+  /* homes that match everything but are hidden only because the stay is shorter than their minimum */
+  if (!(S.ci && S.co) || !S.results || S.results === "loading") return "";
+  var n = Math.round((parse(S.co) - parse(S.ci)) / 864e5), r = S.results;
+  var m = dateMisses().filter(function(l){ var x = r[l.id]; return (!x || !x.available) && (+l.min_nights || 1) > n; });
+  if (!m.length) return "";
+  var need = Math.min.apply(null, m.map(function(l){ return +l.min_nights; }));
+  var w = S.where ? " in " + esc(S.where.replace(/(^|[\s-])([a-z])/g, function(a, b, c){ return b + c.toUpperCase(); })) : "";
+  return '<div class="minstay" id="minStay"><p>' + (m.length === 1 ? "1 more home" : m.length + " more homes") + w + " " + (m.length === 1 ? "needs" : "need") + " a stay of at least " + plural(need, "night") + ".</p>" +
+    '<button type="button" class="chipbtn" id="minStayBtn" data-n="' + need + '">' + icon("calendar") + "Search " + plural(need, "night") + " from " + esc(fmtShort.format(parse(S.ci))) + "</button></div>";
+}
 function render(){
   var v = visible();
   var loading = S.results === "loading";
   grid.setAttribute("aria-busy", loading ? "true" : "false");
-  grid.innerHTML = loading ? skeletons(Math.max(1, Math.min(v.length || 3, 8))) : v.length ? v.map(card).join("") : emptyHtml();
+  grid.innerHTML = loading ? skeletons(Math.max(1, Math.min(v.length || 3, 8))) : v.length ? minStayNote() + v.map(card).join("") : emptyHtml() + minStayNote();
+  var ms = $("#minStayBtn"); if (ms) ms.addEventListener("click", function(){ var d = parse(S.ci); d.setDate(d.getDate() + (+ms.getAttribute("data-n"))); S.co = iso(d); searchPending = 1; pushUrl(); search(); });
   var rb = $("#resetAll"); if (rb) rb.addEventListener("click", resetAll);
   var tf = $("#tryFlex"); if (tf) tf.addEventListener("click", function(){ setMode("flex"); openSearch("when"); });
   var ea = $("#emptyAlert"); if (ea) ea.addEventListener("submit", sendAlert);
   var c = $("#count");
   c.textContent = loading ? "Checking availability..." : plural(v.length, "home") + (S.ci && S.co ? " available " + fmtShort.format(parse(S.ci)) + " to " + fmtShort.format(parse(S.co)) : S.flex && S.results ? " free " + flexTxt() : "");
   $$("button.cat").forEach(function(b){ b.setAttribute("aria-pressed", (b.getAttribute("data-tag") || "") === S.tag ? "true" : "false"); });
-  $$(".qchip").forEach(function(b){ b.setAttribute("aria-pressed", (b.getAttribute("data-for") || "") === S.forKey ? "true" : "false"); });
+  $$("button.qchip").forEach(function(b){ b.setAttribute("aria-pressed", (b.getAttribute("data-for") || "") === S.forKey ? "true" : "false"); });
   var fc = filterCount();
   $$(".fcount").forEach(function(x){ x.textContent = fc; x.hidden = !fc; });
   paintSearch();
@@ -425,7 +437,7 @@ function trackSearch(n){
   searchPending = 0;
   if (!window.bhTrack) return;
   var nights = S.ci && S.co ? Math.round((parse(S.co) - parse(S.ci)) / 864e5) : 0;
-  try { window.bhTrack("search", {page: location.pathname, where: (S.where || "").toLowerCase().slice(0, 40), nights: nights, flex: S.flex && S.flex.kind ? S.flex.kind : "", guests: (S.adults || 0) + (S.children || 0), pets: S.pets ? 1 : 0, results: n, filters: filterCount()}); } catch (e) {}
+  try { window.bhTrack("search", {cat: (S.tag || S.forKey || "").slice(0, 30), where: (S.where || "").toLowerCase().slice(0, 40), nights: nights, flex: S.flex && S.flex.kind ? S.flex.kind : "", guests: (S.adults || 0) + (S.children || 0), pets: S.pets ? 1 : 0, results: n, filters: filterCount()}); } catch (e) {}
 }
 function runSearch(){
   searchPending = 1;

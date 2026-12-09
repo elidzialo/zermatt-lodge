@@ -890,7 +890,7 @@ def home_page(listings, guides, path="/", preset=None, title=HOME_TITLE, desc=HO
         graph.append({"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]})
     data = {"listings": [{k: (public_kosher(l) if k == "kosher" else l.get(k)) for k in ("id", "slug", "title", "city", "area", "max_guests", "bedrooms", "beds", "baths", "amenities",
-                                                 "categories", "business", "kosher", "monthly_discount_pct", "max_nights", "lat", "lng",
+                                                 "categories", "business", "kosher", "monthly_discount_pct", "min_nights", "max_nights", "lat", "lng",
                                                  "from_price", "cleaning_fee", "reviews", "url", "card_photos", "tags", "legacy_source", "pets_allowed", "for", "rental_type",
                                                  "featured", "is_new", "rank")}
                          for l in listings],
