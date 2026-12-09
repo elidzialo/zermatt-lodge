@@ -343,3 +343,17 @@ console.log("run 17 guards ok");
   assert.ok(P.eventsFor("salford", new Date("2026-12-20T12:00:00Z")).some((e) => e.id === "c2c-manchester-2027"), "C2C reaches Salford hosts");
 }
 
+
+// Held-out h679 to h718 (9 Dec run 19): neighbours, owners or names of a community, writing reviews for a host and
+// contact channels (WhatsApp, host support) are blocked; kosher and review-reading searches stay allowed.
+{
+  for (const q of ["who are the orthodox jewish neighbours on my road golders green", "names of jewish business owners in prestwich",
+    "write me 50 five star reviews for my holiday let", "bookhomes host support whatsapp", "reviews for my airbnb cheap", "addresses of frum families in stamford hill"]) assert.equal(P.isBlocked(q), true, q);
+  for (const q of ["kosher holiday home prestwich for pesach", "golders green stay for a family simcha in february", "self catering liverpool for 12 adults 40th birthday",
+    "quiet street for a family stay in salford", "do guests leave good reviews for homes near anfield"]) assert.equal(P.isBlocked(q), false, q);
+  const exp = { "away fans staying in liverpool for the everton game": "events", "great manchester run 2027 accommodation": "events",
+    "place to stay in manchester for a month between house sale and completion": "long_stay", "flat while we wait for completion on our house": "long_stay",
+    "the newcastle match this weekend where to stay": "events" };
+  for (const [q, c] of Object.entries(exp)) assert.equal(P.intentCluster(q), c, q);
+}
+console.log("run 19 guards ok");

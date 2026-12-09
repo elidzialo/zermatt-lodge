@@ -3,6 +3,24 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 9 Dec 2026 (run 19, Wednesday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 133 | Search Engine Roundtable, Google December 2026 Spam Update Is Done Rolling Out, https://www.seroundtable.com/google-december-2026-spam-update-done-42721.html (9 Dec 2026) | Google: "The rollout was complete as of December 9, 2026" (about 12:43 UTC). Started 8 Dec. No named target, no share of queries; Google's docs say recovery can take "many months". Google's X post could not be read (robots). | Spam update window closed (8 to 9 Dec). Nothing on bookhomes.co.uk to change: Boost already avoids scaled, thin and doorway pages. Results read after 9 Dec are not spam-update noise. |
+| 134 | Relevant Audience, Google December 2026 spam update: dates and what to check, https://www.relevantaudience.com/seo/google-december-2026-spam-update/ (9 Dec 2026) | Dashboard entry 8 Dec 08:29 UTC; Google named no spam type. Scaled content abuse and site reputation abuse are listed only as background. | Myth guard: never tell hosts the update "targeted AI content". Unchanged rules. |
+| 135 | Mike the SEO Guy, December 2026 core update, https://www.miketheseoguy.com/blog/december-2026-core-update (updated 9 Dec 2026) | Core update still not started on 9 Dec. Preannouncement (24 Nov) quoted: "multiple improvements to how our systems understand and rank relevant content (including for longer and more complex questions)" and personalised results for people with personalisation on. Any 15 Dec date on that page is the author's guess. | Supports `guideFit` (+3 for long experiential questions, run 16). If the core update lands in late December, read no lesson from late December Results (same as #127). |
+| 136 | Search Engine Journal, ChatGPT citations changed after GPT-5.5, SISTRIX data, https://www.searchenginejournal.com/chatgpt-citations-changed-after-gpt-5-5-sistrix-data-shows/577694/ (2 Jun 2026) | 3.8M German-language ChatGPT answers (SISTRIX, which sells the tracking tool). After the 22 to 23 May model change day-to-day citation variation went from 1 to 2% to 47%; Reddit +59%; big travel aggregators lost about half their citations. Correlation only. | AI citations swing with each model change, so Results learning (`clusterLift`) keeps its 100-view minimum and never reads one week. Never promise ChatGPT citations; never compare BookHomes with other platforms in copy. |
+| 137 | Search Engine Journal, ChatGPT search is citing fewer sites (Resoneo), https://www.searchenginejournal.com/chatgpt-search-is-citing-fewer-sites-data-shows/571219/ (6 Apr 2026) | 400 prompts a day for 14 weeks: unique domains per answer fell from 19 to 15 after GPT-5.3 Instant; still about 1 URL per domain. | One clear page per need stays right (diversity cap). No change. |
+| 138 | Manchester Marathon (organiser), https://www.manchestermarathon.co.uk/news/how-to-get-a-place-in-the-2027-adidas-manchester-marathon/ (modified 27 Oct 2026) | "the 2027 adidas Manchester Marathon will take place on Sunday 18th April". | `manchester-marathon-2027` stays verified, checked date 9 Dec. |
+| 139 | Let's Do This (ticketing), AJ Bell Great Manchester Run 2027, https://www.letsdothis.com/gb/e/aj-bell-great-manchester-run-2027-248323 | Sat 22 to Sun 23 May 2027; half marathon and 10k on Sunday. Not an organiser page. | Added `great-manchester-run-2027` as `check` (no posts until greatrun.org confirms). |
+
+Searches this run: December core update, December spam update completion, AI Mode UK, ChatGPT search citations, Perplexity
+travel, Bing Webmaster and Copilot, Google structured data changes, Manchester Christmas Markets 2027, UK staycation trends 2027,
+Liverpool 2027 events, Manchester Marathon 2027, Great Manchester Run 2027, NewcastleGateshead 2027 events. Nothing new from
+Perplexity, Bing or Google structured data since the last runs; Manchester Christmas Markets 2027 still undated; no new
+NewcastleGateshead 2027 event with an organiser date.
+
 ## 9 Dec 2026 (run 18, Wednesday early morning)
 
 | # | Source (date on page) | Finding | What we change |

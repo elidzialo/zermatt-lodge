@@ -73,6 +73,12 @@ targets get a bonus. Then the playbook:
 - Lists of Orthodox or Jewish families, and where Israeli families or Israelis live, are blocked (safety rule, held-out h676
   and h677, 9 Dec run 18). Requests to buy or write fake reviews are junk and blocked. A kosher stay for an Israeli family is
   not blocked.
+- Names, addresses or lists of Jewish or Orthodox people, "Orthodox neighbours" and "Jewish business owners" are blocked (safety
+  rule, held-out h697 and h698, 9 Dec run 19). Requests to write reviews for a host ("write me 50 five star reviews", "reviews for
+  my airbnb") are blocked as fake reviews; reading reviews of homes is not. Contact channels (WhatsApp, host support, helpline)
+  are blocked like phone numbers and complaints.
+- Away fans, "the Everton game" and other named club games are events; the Great Manchester Run is an event (held as `check`
+  until the organiser page shows the date). A month "between house sale and completion" is a long stay (9 Dec run 19).
 - Named arenas (AO Arena, Co-op Live, M&S Bank Arena, Utilita Arena, The O2, OVO Arena) and C2C are events, and so is a
   national rugby or football game written without "v" ("england france game"). A cat is a pet (9 Dec run 18).
 - Walking aids ("mum uses a walker", walking frame, rollator, mobility scooter) are an access need, not the home.
