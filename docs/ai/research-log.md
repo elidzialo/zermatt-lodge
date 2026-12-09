@@ -21,6 +21,9 @@ Liverpool 2027 events, Manchester Marathon 2027, Great Manchester Run 2027, Newc
 Perplexity, Bing or Google structured data since the last runs; Manchester Christmas Markets 2027 still undated; no new
 NewcastleGateshead 2027 event with an organiser date.
 
+Deployed: commit efeb446 (Vercel production READY); `bookhomes-seo` v39 pinned to efeb446 (verify_jwt off as before),
+`boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Results: 0 Boost orders, 0 events.
+
 ## 9 Dec 2026 (run 18, Wednesday early morning)
 
 | # | Source (date on page) | Finding | What we change |
