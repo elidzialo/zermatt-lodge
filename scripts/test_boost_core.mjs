@@ -294,3 +294,21 @@ console.log("host pause ok");
   assert.equal(m.lines[1].length, "Last error: ".length + 200);
 }
 console.log("failed notice ok");
+
+// old checkout rows when a new payment page opens: never two payable pages (AGENT 2, 9 Dec)
+{
+  const now = Date.parse("2026-12-09T12:00:00Z");
+  const fresh = { stripe_session_id: null, created_at: "2026-12-09T11:59:30Z" };
+  const dead = { stripe_session_id: null, created_at: "2026-12-09T11:00:00Z" };
+  const withS = { stripe_session_id: "cs_1", created_at: "2026-12-09T11:00:00Z" };
+  assert.equal(K.oldCheckoutStep(fresh, null, null, now), "wait");
+  assert.equal(K.oldCheckoutStep(dead, null, null, now), "expire");
+  assert.equal(K.oldCheckoutStep({ stripe_session_id: null, created_at: "nonsense" }, null, null, now), "expire");
+  assert.equal(K.oldCheckoutStep(withS, true, null, now), "expire");
+  assert.equal(K.oldCheckoutStep(withS, false, { status: "complete", payment_status: "paid" }, now), "settle");
+  assert.equal(K.oldCheckoutStep(withS, false, { status: "complete", payment_status: "no_payment_required" }, now), "settle");
+  assert.equal(K.oldCheckoutStep(withS, false, { status: "expired", payment_status: "unpaid" }, now), "expire");
+  assert.equal(K.oldCheckoutStep(withS, false, { status: "open", payment_status: "unpaid" }, now), "wait");
+  assert.equal(K.oldCheckoutStep(withS, false, null, now), "wait");
+}
+console.log("old checkout rows ok");

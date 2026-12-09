@@ -529,3 +529,20 @@ export function failedNotice(o: { title: unknown; status: unknown; error: unknow
     ],
   };
 }
+
+// Older checkout rows for a listing, met when the host opens a new payment page (AGENT 2, 9 Dec 2026).
+// Never leave two payable Stripe pages for one listing: an old row is only marked expired once Stripe has expired it
+// (or it never got a session and is old enough to be a dead request). A row whose session is still being created,
+// or whose expire failed while Stripe still shows it open, makes the new request wait instead of opening a second page.
+//   expireOk: Stripe's expire call succeeded; sess: the session retrieved after a failed expire (null if that failed too).
+export const CHECKOUT_OPENING_MS = 2 * 60 * 1000;
+export function oldCheckoutStep(o: { stripe_session_id?: unknown; created_at?: unknown }, expireOk: boolean | null, sess: { status?: unknown; payment_status?: unknown } | null, now = Date.now()): "expire" | "settle" | "wait" {
+  if (!o.stripe_session_id) {
+    const t = Date.parse(String(o.created_at ?? ""));
+    return Number.isFinite(t) && now - t < CHECKOUT_OPENING_MS ? "wait" : "expire";
+  }
+  if (expireOk) return "expire";
+  if (sess && (sess.payment_status === "paid" || (sess.payment_status === "no_payment_required" && sess.status === "complete"))) return "settle";
+  if (sess && sess.status === "expired") return "expire";
+  return "wait"; // still open, or Stripe could not be asked: do not risk a second payable page
+}

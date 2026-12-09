@@ -134,6 +134,16 @@ Book Homes has been told"). That change, and only that one, emails admins (`bh_s
 listing, stage, last error cut to 200 characters) and is audited as `seo_order_failed`. Admin > SEO Boost > Retry starts again
 from the same stage; nothing is charged again.
 
+## Checkout safety (9 Dec 2026)
+
+Never two payable Stripe pages for one listing. When `boost_checkout` opens a new page it expires older `checkout` rows for the
+listing in Stripe first; a row is only marked `expired` once Stripe has expired it (`oldCheckoutStep` in bh_boost_core.ts, tests).
+If Stripe still shows the old page open after a failed expire, or the old row is under 2 minutes old with no session yet, the
+host gets 409 "A payment page for this listing is already opening" instead. Unique index `seo_orders_one_boost_checkout`
+(migration `20261209120000_bookhomes_boost_one_checkout.sql`) allows one Boost `checkout` row per listing, so two tabs racing
+get one page and a 409. If a row was expired while its Stripe page was still being created, that page is expired at once.
+A late payment on an `expired` row still counts (`settlePaid` accepts it), so money is never lost.
+
 ## Prices (the one config)
 
 `BOOST_PACKAGES` in `supabase/functions/_shared/bh_boost_core.ts` (price, posts, days, Stripe price). The build reads

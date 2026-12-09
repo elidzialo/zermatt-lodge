@@ -321,3 +321,19 @@ Shipped:
 Deployed: 15f70eb (Vercel production READY); `bookhomes-seo` v36 pinned to 15f70eb (verify_jwt off as before): `boost_packages`
 200, `public_pages` 200 (same output as before) via pg_net. No migrations.
 Next: end-to-end check with the first real order; 7/30-day switch only if asked.
+
+## 2026-12-09 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 1, ai-cron 24, others fine); net responses in 12 h 664 x 200,
+2 null (transient); edge function logs 24 h: all 200/204 except 2 x 403 (origin check) and 2 x 404 bookhomes-listings (missing
+slug, correct); Vercel production READY (60686c3), no runtime errors in 24 h. "SEO Boost publish" Action ran 18:10 and 22:37,
+success; IndexNow fine. `bookhomes-seo` v37 already pinned to AGENT 1's d9b9be6. Still no Boost orders, settings or events.
+
+Fixed (no double charging):
+- Checkout race. `boost_checkout` marked an older `checkout` row expired even when Stripe's expire failed and the page was still
+  open, and a row whose Stripe page was still being created (no session id yet) was expired without closing that page. Two tabs
+  could so end with two payable pages for one listing (and `settlePaid` accepts `expired` rows). Now `oldCheckoutStep`
+  (bh_boost_core.ts, 9 tests) decides expire / settle / wait; wait returns 409 "A payment page for this listing is already
+  opening"; a page created for a row expired meanwhile is expired at once; HttpErrors are no longer turned into 502.
+- Migration `20261209120000_bookhomes_boost_one_checkout.sql` (applied): partial unique index `seo_orders_one_boost_checkout`
+  (one Boost `checkout` row per listing); the insert maps 23505 to the same 409. BOOST.md "Checkout safety".

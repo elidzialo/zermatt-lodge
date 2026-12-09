@@ -23,7 +23,7 @@ import {
   airbnbPrompt, type AreaInfo, areaFacts, BATCH, BOOST_AUDIENCES, BOOST_PACKAGES, boostPlanPrompt, type BoostSettings, cleanSettings, dedupeKey,
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
   refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
-  aiCaps, costHold, spendToday, compareTotals, refreshEventAnswer, pauseRefusal, resumeShift, pauseEndsAt, pauseExpired, pausedDaysUsed, MAX_PAUSE_DAYS,
+  aiCaps, costHold, spendToday, compareTotals, refreshEventAnswer, pauseRefusal, oldCheckoutStep, resumeShift, pauseEndsAt, pauseExpired, pausedDaysUsed, MAX_PAUSE_DAYS,
   failedNotice, MAX_ATTEMPTS,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
@@ -732,17 +732,29 @@ async function boostCheckout(req: Request, b: Record<string, unknown>) {
   await sql`insert into bookhomes.boost_settings (listing_id, settings, updated_by, updated_at) values (${l.id}, ${sql.json(s)}, ${user.id}, now())
             on conflict (listing_id) do update set settings = excluded.settings, updated_by = excluded.updated_by, updated_at = now()`;
   const stripe = stripeClient();
-  for (const o of await sql`select id, stripe_session_id from bookhomes.seo_orders where listing_id = ${l.id} and status = 'checkout'`) {
-    try { if (o.stripe_session_id) await stripe.checkout.sessions.expire(o.stripe_session_id); }
-    catch (_e) {
-      const sess = o.stripe_session_id ? await stripe.checkout.sessions.retrieve(o.stripe_session_id).catch(() => null) : null;
-      if (sessionSettled(sess)) { await settlePaid(o.id, sess); throw new HttpError(409, "A payment for this listing has just gone through. Refresh the page."); }
+  // Older payment pages for this listing: never leave two payable (oldCheckoutStep, tests in test_boost_core.mjs).
+  const opening = "A payment page for this listing is already opening. Please wait a minute and try again.";
+  for (const o of await sql`select id, stripe_session_id, created_at from bookhomes.seo_orders where listing_id = ${l.id} and status = 'checkout'`) {
+    let ok: boolean | null = null, sess = null;
+    if (o.stripe_session_id) {
+      try { await stripe.checkout.sessions.expire(o.stripe_session_id); ok = true; }
+      catch (_e) { ok = false; sess = await stripe.checkout.sessions.retrieve(o.stripe_session_id).catch(() => null); }
     }
+    const step = oldCheckoutStep(o, ok, sess);
+    if (step === "settle") { await settlePaid(o.id, sess); throw new HttpError(409, "A payment for this listing has just gone through. Refresh the page."); }
+    if (step === "wait") throw new HttpError(409, opening);
     await sql`update bookhomes.seo_orders set status = 'expired', updated_at = now() where id = ${o.id} and status = 'checkout'`;
   }
-  const order = (await sql`insert into bookhomes.seo_orders (listing_id, host_id, user_id, package, pages_target, price_pence, answers, model, period_days, boost)
-                           values (${l.id}, ${l.host_id}, ${user.id}, ${pkg.key}, ${pkg.posts}, ${pkg.price_pence}, ${sql.json(await prevAnswers(l.id))}, ${(await settings()).model}, ${pkg.days}, ${sql.json(promo ? { ...s, promo_code: promo.code } : s)})
-                           returning id`)[0];
+  // One checkout row per Boost listing (unique index seo_orders_one_boost_checkout): a second tab racing this one gets 409.
+  let order;
+  try {
+    order = (await sql`insert into bookhomes.seo_orders (listing_id, host_id, user_id, package, pages_target, price_pence, answers, model, period_days, boost)
+                       values (${l.id}, ${l.host_id}, ${user.id}, ${pkg.key}, ${pkg.posts}, ${pkg.price_pence}, ${sql.json(await prevAnswers(l.id))}, ${(await settings()).model}, ${pkg.days}, ${sql.json(promo ? { ...s, promo_code: promo.code } : s)})
+                       returning id`)[0];
+  } catch (e) {
+    if ((e as { code?: string }).code === "23505") throw new HttpError(409, opening);
+    throw e;
+  }
   const base = returnBase(req);
   const back = String(b.return_to || "") === "ai" ? "/ai/app" : "/host/";
   const meta: Record<string, string> = { app: "bookhomes_boost", bh_kind: "seo_boost", seo_order_id: order.id, listing_id: String(l.id), package: pkg.key, user_id: user.id };
@@ -757,11 +769,18 @@ async function boostCheckout(req: Request, b: Record<string, unknown>) {
       expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
       custom_text: { submit: { message: "One-off payment. Posts are written from your facts and published on bookhomes.co.uk. Rankings are not guaranteed." } },
     }, { idempotencyKey: `bh-boost-${order.id}` });
-    await sql`update bookhomes.seo_orders set stripe_session_id = ${session.id}, updated_at = now() where id = ${order.id}`;
+    const kept = await sql`update bookhomes.seo_orders set stripe_session_id = ${session.id}, updated_at = now() where id = ${order.id} and status = 'checkout' returning id`;
+    if (!kept.length) {
+      // Another request expired this row while Stripe was creating the page: close the page so it can never be paid.
+      await stripe.checkout.sessions.expire(session.id).catch(() => {});
+      await sql`update bookhomes.seo_orders set stripe_session_id = coalesce(stripe_session_id, ${session.id}), updated_at = now() where id = ${order.id}`;
+      throw new HttpError(409, opening);
+    }
     await audit(user, "boost_checkout", "seo_order", order.id, { listing_id: l.id, package: pkg.key, price_pence: pkg.price_pence, promo_code: promo?.code ?? null, amount_total: session.amount_total });
     return jsonRes({ url: session.url, order_id: order.id, amount_total: session.amount_total });
   } catch (e) {
-    await sql`update bookhomes.seo_orders set status = 'expired', last_error = 'stripe_error', updated_at = now() where id = ${order.id}`;
+    if (e instanceof HttpError) throw e;
+    await sql`update bookhomes.seo_orders set status = 'expired', last_error = 'stripe_error', updated_at = now() where id = ${order.id} and status = 'checkout'`;
     console.error("boost checkout failed", (e as Error).message);
     throw new HttpError(502, "The payment page could not be opened. You have not been charged. Please try again.");
   }
