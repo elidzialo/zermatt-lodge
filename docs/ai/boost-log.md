@@ -337,3 +337,7 @@ Fixed (no double charging):
   opening"; a page created for a row expired meanwhile is expired at once; HttpErrors are no longer turned into 502.
 - Migration `20261209120000_bookhomes_boost_one_checkout.sql` (applied): partial unique index `seo_orders_one_boost_checkout`
   (one Boost `checkout` row per listing); the insert maps 23505 to the same 409. BOOST.md "Checkout safety".
+
+Deployed: 96be2b9 (Vercel production READY); `bookhomes-seo` v38 pinned to 96be2b9 (verify_jwt off as before): `boost_packages`
+200, `public_pages` 200 (empty: all 5 legacy pages removed), `boost_checkout` 401 without sign-in, via pg_net.
+Next: end-to-end check with the first real order; 7/30-day switch only if asked.
