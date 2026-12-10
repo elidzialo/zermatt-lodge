@@ -357,3 +357,18 @@ console.log("run 17 guards ok");
   for (const [q, c] of Object.entries(exp)) assert.equal(P.intentCluster(q), c, q);
 }
 console.log("run 19 guards ok");
+
+// Held-out h719 to h758 (10 Dec run 20): stadium concerts by artist or venue are events, "how do we get back" and "can we walk
+// to" are travel, "X or Y ... which is better" is area choice, any fake reviews are blocked.
+{
+  for (const q of ["give me 20 fake guest reviews for my apartment", "fake google reviews for my holiday let"]) assert.equal(P.isBlocked(q), true, q);
+  for (const q of ["reviews of holiday homes in liverpool", "oasis etihad where to stay"]) assert.equal(P.isBlocked(q), false, q);
+  const exp = { "oasis at the etihad june 2027 where should we stay": "events", "bruno mars manchester july accommodation": "events",
+    "sam fender st james park 2027 staying in gateshead": "events", "how do you get back from the etihad after a concert": "getting_around",
+    "can you walk from gateshead to st james park": "getting_around", "parking near the etihad": "parking_arrival",
+    "ancoats or northern quarter for a girls weekend which is better": "area_choice", "january sale stays in liverpool": "budget_value",
+    "what should i do in liverpool in 48 hours": "things_to_do" };
+  for (const [q, c] of Object.entries(exp)) assert.equal(P.intentCluster(q), c, q);
+  for (const id of ["sam-fender-st-james-park-2027", "fontaines-dc-st-james-park-2027", "bruno-mars-etihad-2027", "oasis-etihad-2027"]) assert(P.EVENTS.some((e) => e.id === id), id);
+}
+console.log("run 20 guards ok");

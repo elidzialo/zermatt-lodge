@@ -3,6 +3,28 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 10 Dec 2026 (run 20, Thursday early morning)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 140 | Google Search Central Blog, Generative AI performance data and platform properties in the Search Console API, https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms (9 Dec 2026, Daniel Waisberg) | `searchanalytics.query` takes an optional `scope` set to `generativeAi`: clicks, impressions and CTR for AI Overviews and AI Mode (and Discover), by page, country, device and date, back to 18 May 2026. No average position and no query-level breakdown for the AI data. Sites API adds `platformProperty` (YouTube, Instagram, TikTok, X). | First-party, per-page AI numbers we can read for each Boost post URL. It is not a keyword source (no queries). Backlog item rewritten: when Eli adds Search Console API access, Results can show "seen in Google AI answers" per post from this data, read only, skipped when no key. |
+| 141 | Google Search Central Blog, Deeper insights into your Search generative AI and property group performance, https://developers.google.com/search/blog/2026/12/search-generative-ai-insights (1 Dec 2026) | Insights "Queries leading to your site" gains a "Generative AI features" card with query groups (top, trending up and down) and impression share ranges for groups over 100 impressions; rolling out to a subset of properties first. | Query groups stay UI only (no API named), so they are a manual check for Eli, not an input to the keyword engine. No change. |
+| 142 | Google Search Central Blog, How to be heard within the AI search conversation, https://developers.google.com/search/blog/2026/12/the-ai-search-conversation (1 Dec 2026, Danny Sullivan) | "The SEO guidance we've given over the years remains valid"; "unique, non-commodity content that demonstrates your expertise"; "including high-quality images and videos alongside text content on your pages may help". Nothing on special AI markup or llms.txt. | Confirms what we do: one post per guest need from listing facts, a real listing photo on every post (AGENT 2, 5 Dec). No new markup. |
+| 143 | Broadplace (agency), AI Mode ads in the UK, https://broadplace.com/blog/ai-mode-ads-uk/ (1 Dec 2026, updated 2 Dec) | Google announced ads in AI Mode for the UK in Q4 2026 (28 Oct) with no date; as of 2 Dec the UK is not yet on Google's market list. | Note only. Paid placements may push organic links in AI Mode lower; never tell hosts Boost competes with ads or guarantees a place. |
+| 144 | Newcastle United, Sam Fender returns to St James' Park in June 2027, https://www.newcastleunited.com/en/news/sam-fender-st-james-park-june-2027 (21 Oct 2026) | "Thursday 3rd June and Saturday 5th June 2027". | Added `sam-fender-st-james-park-2027` (verified, Gateshead). |
+| 145 | Newcastle United, St James' Park to host Fontaines D.C. stadium concert in summer 2027, https://www.newcastleunited.com/en/news/st-james-park-to-host-fontaines-d-c-stadium-concert-in-summer-2027 (3 Sep 2026) | "Thursday 1 July 2027". | Added `fontaines-dc-st-james-park-2027` (verified, Gateshead). |
+| 146 | Ticketmaster UK Discover, Bruno Mars announces UK stadium shows for summer 2027, https://discover.ticketmaster.co.uk/music/bruno-mars-announces-uk-stadium-shows-for-summer-2027-82464/ (3 Dec 2026) | Etihad Stadium, Manchester, Saturday 3 and Sunday 4 July 2027. Ticket seller's editorial, not the venue or artist. | Added `bruno-mars-etihad-2027` as `check`. |
+| 147 | The Manc, Oasis announce Manchester stadium residency for 2027, https://themanc.com/audio/oasis-manchester-2027-etihad-stadium/ (14 Sep 2026) | 11 nights at the Etihad: 4, 6, 8, 11, 12, 15, 18, 19, 22, 25 and 26 June 2027; registration only. News site. | Added `oasis-etihad-2027` as `check` (no posts until mancity.com or the band's page is read). |
+| 148 | Liverpool Biennial press release PDF, https://www.biennial.com/wp-content/uploads/2026/02/Co-Curators-and-dates-announced-for-Liverpool-Biennial-2027.pdf (24 Feb 2026) and e-flux announcement, https://www.e-flux.com/announcements/6787883/the-age-of-magical-thinking (10 Nov 2026) | The PDF says "5 June to 12 September 2027"; the later e-flux text says June 5 to September 19, with previews 3 and 4 June. | Still a conflict: stays `check`. A post may say "opens 5 June 2027" only after biennial.com's own page is read. |
+| 149 | RHS, RHS Shows confirmed for 2027, https://www.rhs.org.uk/shows-events/news/rhs-shows-2027 (reread) | Chelsea 18 to 22 May, Tatton Park 21 to 25 July 2027, unchanged. | No change (already verified, #35). |
+
+Searches this run: December core update status, AI Mode UK, ChatGPT search December, Wimbledon 2027, Liverpool Biennial 2027,
+Perplexity travel, Bing Webmaster and Copilot, Google Search Central December posts, Chelsea Flower Show 2027,
+NewcastleGateshead 2027 events, Etihad 2027 stadium concerts, Anfield 2027 concerts, St James' Park 2027 concerts. December
+core update still not started on any page found (only the 24 Nov preannouncement). No new Perplexity, Bing or Wimbledon dates
+(LTA provisional 28 June to 11 July stays). No Anfield 2027 concert announced on liverpoolfc.com results. A Search Engine Land
+piece on ChatGPT citation drops could not be read (fetch rate limit); not used.
+
 ## 9 Dec 2026 (run 19, Wednesday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
@@ -476,3 +498,4 @@ summer), not volumes.
 - "Boost puts your home in ChatGPT's event search." Live event search (Nov 2026) is US only and lists tickets from Ticketmaster and JamBase, not stays (#78).
 - "Claim your business in ChatGPT to get recommended." Business Hub (beta, Nov 2026) shows mentions and clicks; nothing published says it changes which sites ChatGPT cites (#52).
 - "Add googsrc=ai-uk to your links or keep it in canonicals to look like AI traffic or rank in AI answers." Google adds it to its own clicks and says it does not affect crawling, indexing or ranking (#82). We only read it.
+- "The Search Console API now shows which AI questions cite your page." The 9 Dec 2026 `generativeAi` scope gives clicks, impressions and CTR by page, country, device and date only; no queries and no position (#140).
