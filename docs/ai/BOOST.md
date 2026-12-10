@@ -72,7 +72,7 @@ also Claude web search for "people also ask" style questions). Optional secrets,
 `KEYWORDS_PROVIDER` = `dataforseo` | `serpapi` with `KEYWORDS_API_KEY` (DataForSEO "login:password": UK volume and
 competition + PAA; SerpApi: PAA, related searches, Google Trends related queries), `BING_WEBMASTER_API_KEY`
 (GetRelatedKeywords), `OPENAI_API_KEY` / `GEMINI_API_KEY` / `PERPLEXITY_API_KEY` (asked what guests search for).
-`GOOGLE_TRENDS_API_KEY`: the official Trends API is invite-only, noted and skipped. Search Console: "not connected yet".
+`GOOGLE_TRENDS_API_KEY`: the official Trends API is invite-only, noted and skipped. Search Console: Results only for now (see "Search Console" below).
 Scoring: intent (stay words high, area words medium) 38%, relevance (area, nearby, chosen guests, targets) 40%, low
 competition 14%, plus volume and multi-source bonuses; deduped by word set; excludes, community-safety terms
 (seo/next-posts.md), junk and kosher terms (unless Kosher is ticked) are dropped.
@@ -144,6 +144,19 @@ host gets 409 "A payment page for this listing is already opening" instead. Uniq
 get one page and a 409. If a row was expired while its Stripe page was still being created, that page is expired at once.
 A late payment on an `expired` row still counts (`settlePaid` accepts it), so money is never lost.
 
+## Search Console (10 Dec 2026, read only, waiting for Eli's access)
+
+`supabase/functions/_shared/bh_gsc.ts`, tests `scripts/test_gsc.mjs`. Off until both are set as edge function secrets:
+`GSC_SERVICE_ACCOUNT_JSON` (a Google Cloud service account key; add the service account email as a Restricted user on the
+bookhomes.co.uk property) and optionally `GSC_SITE_URL` (default `sc-domain:bookhomes.co.uk`; use `https://bookhomes.co.uk/`
+for a URL-prefix property). Scope `webmasters.readonly`. Without them nothing runs and Results look as before.
+Once a UTC day the worker (`gscRefresh`) saves settings row `boost_gsc`: last 28 days ending 3 days ago, Boost post URLs only
+(`/<listing>/guide/<topic>`): clicks and impressions per post (web), top 10 queries per post (queries with @, long digit runs
+or links dropped), and the same per post for Google AI Overviews and AI Mode (`scope: "generativeAi"`, no queries). If Google
+refuses the AI scope, web data is still saved (`ai_error`); if the token or query fails, the last good numbers stay (`error`),
+one try a day. `boost_results` then adds `search` per live post (`google_clicks`, `google_impressions`, `ai_clicks`,
+`ai_impressions`), fills `queries` (top 10 strings for the listing, already shown as chips) and `search_range`. Counts only.
+
 ## Prices (the one config)
 
 `BOOST_PACKAGES` in `supabase/functions/_shared/bh_boost_core.ts` (price, posts, days, Stripe price). The build reads
@@ -160,4 +173,4 @@ existing orders keep running). Old BookHomes AI accounts still sign in.
 
 No em or en dashes. No phone numbers. Contact cs@zugati.co.uk. Never promise rankings. No fake stats, reviews or
 urgency. Zermatt Lodge is only ever "a 4-bedroom house in Liverpool". Never log in to or edit Airbnb. Approve batches
-in Admin > SEO Boost only after reading them. Tests: `node --experimental-strip-types scripts/test_boost_core.mjs`.
+in Admin > SEO Boost only after reading them. Tests: `node --experimental-strip-types scripts/test_boost_core.mjs` and `scripts/test_gsc.mjs`.

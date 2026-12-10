@@ -28,6 +28,7 @@ import {
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
 import { eventFacts, eventSuccessor } from "../_shared/bh_boost_playbook.ts";
+import { gscConfig, gscDue, gscMerge, gscSnapshot, type GscSnapshot, listingQueries, postSearch } from "../_shared/bh_gsc.ts";
 
 const ACTIVE = ["paid", "needs_setup", "researching", "planning", "writing", "host_review", "admin_review", "publishing", "published", "failed", "cost_hold"];
 const money = (p: number) => "£" + (p / 100).toFixed(2).replace(/\.00$/, "");
@@ -396,6 +397,7 @@ async function work(req: Request): Promise<Response> {
   await boostSummaries().catch((e) => console.error("boost summaries", (e as Error).message));
   await boostReviewTimeouts().catch((e) => console.error("boost review timeouts", (e as Error).message));
   await boostPauseTimeouts().catch((e) => console.error("boost pause timeouts", (e as Error).message));
+  await gscRefresh().catch((e) => console.error("gsc refresh", (e as Error).message));
   for (const o of await sql`select id, package, pages_target, price_pence, paid_at, boost from bookhomes.seo_orders where paid_at is not null and receipt_sent_at is null limit 5`) {
     await sql`update bookhomes.seo_orders set receipt_sent_at = now() where id = ${o.id}`;
     await sendReceipt(o);
@@ -824,6 +826,9 @@ async function boostResults(req: Request, b: Record<string, unknown>) {
   const t = (k: string) => posts.reduce((n: number, p: Row) => n + (p[k] || 0), 0);
   const totals = { views: t("views"), clicks: t("clicks"), enquiries: t("enquiries"), bookings: t("bookings") };
   const ev = await eventState(posts.filter((p: Row) => p.status === "published"));
+  const gsc = gscConfig(optionalEnv) ? await getSetting<Partial<GscSnapshot> | null>("boost_gsc", null) : null;
+  const urlOf = (p: Row) => (p.status === "published" && l.slug ? `/${l.slug}/guide/${p.topic_slug}` : null);
+  const queries = listingQueries(gsc, posts.map(urlOf).filter(Boolean) as string[]);
   return jsonRes({
     listing: { id: Number(l.id), title: l.title, slug: l.slug },
     totals: { posts_live: posts.filter((p: Row) => p.status === "published").length, ...totals },
@@ -831,10 +836,14 @@ async function boostResults(req: Request, b: Record<string, unknown>) {
     days, sources, posts: posts.map(({ order_id: _o, ...p }: Row) => {
       // Live posts about an event that has ended: answers citing it are hidden; a mostly-event post is out of search.
       const e = ev.get(Number(p.id));
-      return { ...p, id: Number(p.id), url: p.status === "published" && l.slug ? `/${l.slug}/guide/${p.topic_slug}` : null,
+      const search = postSearch(gsc, urlOf(p));
+      return { ...p, id: Number(p.id), url: urlOf(p), ...(search ? { search } : {}),
         ...(e?.stale ? { event_ended: e.stale, hidden_from_search: e.noindex || e.stale >= e.total } : {}) };
     }),
-    queries: [], queries_note: "Top search queries appear here once Google Search Console or Bing Webmaster Tools is connected.",
+    queries, queries_note: gsc?.ok_day
+      ? `Top Google searches that showed your posts, ${gsc.start} to ${gsc.end} (Google Search Console, a few days behind).`
+      : "Top search queries appear here once Google Search Console or Bing Webmaster Tools is connected.",
+    ...(gsc?.ok_day ? { search_range: { start: gsc.start, end: gsc.end } } : {}),
     note: "Counts come from our own cookie-free tracking on the posts (no personal data). Enquiries and bookings count when a guest came from a post in the same visit.",
   });
 }
