@@ -3,6 +3,21 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 10 Dec 2026 (run 21, Thursday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 150 | Our own design, from Google's guidance on not making many pages per query variant (#1, scaled content abuse) and the `boost_gsc` snapshot (AGENT 2, 10 Dec) | Search Console queries are the only keyword source that is what real Google users typed to reach our posts. Used naively (one new post per query) they would create near-duplicates of the post that already ranks. | `gscSignals` (playbook): a query only becomes a candidate when it belongs to a guest need that no post in the town covers yet ("parking near anfield" reaching a families post); needs with 50+ / 200+ Google impressions in the area get +2 / +4. Wired into `research()` as `opts.gsc`; AGENT 2 passes the snapshot (backlog). |
+| 151 | Manchester City, Oasis to stage Etihad Stadium residency, https://www.mancity.com/news/club/oasis-to-stage-etihad-stadium-residency-63924997 (no date shown) | 11 nights: 4, 6, 8, 11, 12, 15, 18, 19, 22, 25 and 26 June 2027. Music Week (14 Sep 2026) gives the same list plus Celtic Park and Knebworth (not our areas). | `oasis-etihad-2027` now `verified`, source the venue. |
+| 152 | Manchester City, Bruno Mars Etihad concert dates, https://www.mancity.com/news/club/bruno-mars-etihad-concert-dates-63931881 (3 Dec 2026) | Saturday 3 and Sunday 4 July 2027. | `bruno-mars-etihad-2027` now `verified`. |
+| 153 | Official Charts, Sam Fender Proper Massive Stadium Tour 2027, https://www.officialcharts.com/chart-news/sam-fender-tour-2027-locations-dates-tickets-london-manchester-newcastle-support-acts/ (29 Oct 2026) | Etihad 15 and 17 July; Wembley 18 and 20 June and 2 September 2027 (also Cardiff, Murrayfield, St James' Park). Chart company editorial, not the venue. | Added `sam-fender-etihad-2027`, `sam-fender-wembley-2027`, `sam-fender-wembley-september-2027` as `check`. |
+| 154 | Wembley Park, Harry Styles Wembley Stadium 2027 fan guide, https://wembleypark.com/attractions/wembley-stadium/harry-styles-wembley-stadium-2027-complete-fan-guide/ (4 Dec 2026) | Wednesday 25, Friday 27 and Saturday 28 August 2027 (28th sold out). Wembley Park is the estate around the stadium. | Added `harry-styles-wembley-2027` as `verified`; "harry styles" and "noah kahan" are event words. |
+| 155 | Official Charts, Noah Kahan 2027 UK tour, https://www.officialcharts.com/chart-news/noah-kahan-2027-uk-tour-wembley-stadium-dates-tickets-ireland-scotland/ (20 Aug 2026) | Wembley Stadium Friday 23 July 2027 (Hampden Park 13 July). | Added `noah-kahan-wembley-2027` as `check`. |
+| 156 | Liverpool FC, Concerts and events (local residents), https://www.liverpoolfc.com/local-residents/concerts-and-events (read 10 Dec 2026) | Says it will be updated "ahead of the summer 2027 shows"; no 2027 dates listed in the page text. | No Anfield 2027 event yet; recheck. |
+| 157 | Search Engine Journal, Google December 2026 core update, https://www.searchenginejournal.com/google-december-2026-core-update/ (24 Nov 2026) and Search Engine Roundtable December 2026 webmaster report, https://seroundtable.com/december-2026-google-webmaster-report-42657.html (2 Dec 2026) | Google: "scheduled to be released in December 2026"; focus on "longer and more complex questions" and personalised results. No rollout start found as of 10 Dec. The Google status page itself was not readable from here. | Nothing to change: long, specific guest questions are already the writer's target. Keep watching; never promise outcomes from it. |
+
+Not done this run: Perplexity and Bing/Copilot searches returned only 2025 to mid-2026 items already logged (#52, Bing AI Performance), nothing new to act on.
+
 ## 10 Dec 2026 (run 20, Thursday early morning)
 
 | # | Source (date on page) | Finding | What we change |

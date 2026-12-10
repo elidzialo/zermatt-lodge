@@ -372,3 +372,24 @@ console.log("run 19 guards ok");
   for (const id of ["sam-fender-st-james-park-2027", "fontaines-dc-st-james-park-2027", "bruno-mars-etihad-2027", "oasis-etihad-2027"]) assert(P.EVENTS.some((e) => e.id === id), id);
 }
 console.log("run 20 guards ok");
+
+// gscSignals (run 21): Search Console queries for other needs become candidates; own-need queries and blocked ones do not.
+{
+  const P2 = await import("../supabase/functions/_shared/bh_boost_playbook.ts");
+  const snap = { ok_day: "2026-12-10", queries: {
+    "/liverpool/guide/family-stay-near-sefton-park": [["family house liverpool sefton park", 3, 260], ["parking near anfield on match day", 1, 12], ["synagogue near sefton park", 0, 9], ["dog friendly house liverpool", 0, 2]],
+    "/liverpool/guide/dog-friendly-liverpool-walks": [["dog friendly holiday let liverpool", 0, 40]],
+    "/manchester/guide/etihad-concert-stays": [["hospital stays manchester royal infirmary", 0, 30]],
+  } };
+  const g = P2.gscSignals(snap, "liverpool");
+  const qs = g.cands.map((c) => c.q);
+  if (g.posts !== 2) throw new Error("gsc posts " + g.posts);
+  if (!qs.includes("parking near anfield on match day")) throw new Error("gsc adjacent need missing " + qs);
+  if (qs.includes("family house liverpool sefton park")) throw new Error("gsc own need kept");
+  if (qs.some((q) => /synagogue/.test(q))) throw new Error("gsc blocked kept");
+  if (qs.some((q) => /dog/.test(q))) throw new Error("gsc covered need kept (pets post exists)");
+  if (qs.some((q) => /hospital/.test(q))) throw new Error("gsc other town kept");
+  if (g.lift.families !== 4 || g.lift.parking_arrival !== undefined) throw new Error("gsc lift " + JSON.stringify(g.lift));
+  if (P2.gscSignals(null, "liverpool").cands.length || P2.gscSignals({ queries: {} }, "liverpool").posts) throw new Error("gsc empty");
+  console.log("gscSignals ok");
+}

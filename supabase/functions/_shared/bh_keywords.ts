@@ -8,7 +8,8 @@
 //   BING_WEBMASTER_API_KEY: Bing Webmaster Tools related keywords (UK, last 3 months)
 //   GOOGLE_TRENDS_API_KEY: the official Google Trends API is invite-only (alpha); noted, not called (no public spec yet)
 //   OPENAI_API_KEY / GEMINI_API_KEY / PERPLEXITY_API_KEY: also asked what guests search for
-//   Search Console: not connected yet (noted). When it is, add its queries as source "search_console".
+//   Search Console (GSC_SERVICE_ACCOUNT_JSON, read by bh_gsc.ts): pass the `boost_gsc` snapshot as opts.gsc; real queries for
+//     other guest needs become candidates and needs with Google impressions rank a little higher (playbook `gscSignals`).
 // No Deno or npm imports: runs under Node for tests with a mocked fetch.
 import { autocomplete, claude } from "./bh_seo_core.ts";
 import { askChatGPT, askClaude, askGemini, askPerplexity } from "./bh_ai_core.ts";
@@ -16,7 +17,7 @@ import {
   aiKeywordPrompt, type AreaInfo, type BoostSettings, type KwCandidate, type KwScored, parseBing, parseDataForSeo, parseLines, parseSerpApi,
   scoreKeywords, seedsFor, siteCandidates, SOURCE_LABELS, type SourceNote,
 } from "./bh_boost_core.ts";
-import { clusterLift, diversify, eventCandidates, extraSeeds, guideFit, intentCluster, isBlocked, type ResultRow, seasonAdjust } from "./bh_boost_playbook.ts";
+import { clusterLift, diversify, eventCandidates, extraSeeds, gscSignals, guideFit, intentCluster, isBlocked, type ResultRow, seasonAdjust } from "./bh_boost_playbook.ts";
 
 export interface KeywordKeys {
   provider?: string; providerKey?: string; bing?: string; trends?: string;
@@ -41,7 +42,7 @@ async function getJson(fetcher: Fetch, url: string, init: RequestInit = {}): Pro
   return JSON.parse(t);
 }
 
-export async function research(l: J, s: BoostSettings, nearby: string[], area: AreaInfo | null, keys: KeywordKeys, fetcher: Fetch = fetch, opts: { delayMs?: number; claudeModel?: string; now?: Date; results?: ResultRow[] } = {}): Promise<Research> {
+export async function research(l: J, s: BoostSettings, nearby: string[], area: AreaInfo | null, keys: KeywordKeys, fetcher: Fetch = fetch, opts: { delayMs?: number; claudeModel?: string; now?: Date; results?: ResultRow[]; gsc?: Parameters<typeof gscSignals>[0] } = {}): Promise<Research> {
   const seeds = seedsFor(l, s, nearby);
   const notes: SourceNote[] = [];
   const all: KwCandidate[] = [];
@@ -141,7 +142,11 @@ export async function research(l: J, s: BoostSettings, nearby: string[], area: A
   if (!keys.providerKey || !["dataforseo", "serpapi"].includes(provider)) note("provider", false, 0, "skipped: no KEYWORDS_PROVIDER / KEYWORDS_API_KEY");
   if (provider !== "serpapi" || !keys.providerKey) note("trends", false, 0, keys.trends ? "skipped: the official Google Trends API is invite-only and not wired yet" : "skipped: no Trends access (works through SerpApi when set)");
   if (!keys.bing) note("bing", false, 0, "skipped: no BING_WEBMASTER_API_KEY");
-  note("search_console", false, 0, "not connected yet");
+  const gs = gscSignals(opts.gsc, area?.slug || String(l.city || l.area || ""));
+  all.push(...gs.cands);
+  const gsLift = Object.keys(gs.lift).length;
+  if (!opts.gsc?.ok_day) note("search_console", false, 0, opts.gsc ? "connected, no data yet" : "skipped: not connected (GSC_SERVICE_ACCOUNT_JSON)");
+  else note("search_console", gs.cands.length + gsLift > 0, gs.cands.length, gs.posts ? `${gs.cands.length} real Google searches for needs without a post yet; ${gsLift} needs with Google impressions ranked up` : "no Boost posts in this area in Google data yet");
   if (s.targets.length) note("host", true, s.targets.length, "your target keywords");
 
   // Results feedback (AGENT 1): guest needs whose live Boost posts send more guests to listings rank a little higher.
@@ -152,7 +157,7 @@ export async function research(l: J, s: BoostSettings, nearby: string[], area: A
   const scored = scoreKeywords(all, {
     area: String(l.area || l.city || ""), city, nearby, audiences: s.audiences, targets: s.targets, excludes: s.excludes, type: l.property_type,
   }).filter((k) => !isBlocked(k.q)) // playbook safety list (community safety rule, junk), also for host targets
-    .map((k) => ({ ...k, score: Math.max(0, Math.min(100, k.score + Math.round(100 * seasonAdjust(k.q, now)) + (lift[intentCluster(k.q)] ?? 0) + guideFit(k.q))) }))
+    .map((k) => ({ ...k, score: Math.max(0, Math.min(100, k.score + Math.round(100 * seasonAdjust(k.q, now)) + (lift[intentCluster(k.q)] ?? 0) + (gs.lift[intentCluster(k.q)] ?? 0) + guideFit(k.q))) }))
     .sort((a, b) => b.score - a.score || a.q.localeCompare(b.q));
   // One guest need per post: the planner sees at most 6 keywords per intent cluster first (Google: no pages per query variant).
   const keywords = diversify(scored, 6);
