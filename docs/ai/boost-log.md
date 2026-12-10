@@ -341,3 +341,22 @@ Fixed (no double charging):
 Deployed: 96be2b9 (Vercel production READY); `bookhomes-seo` v38 pinned to 96be2b9 (verify_jwt off as before): `boost_packages`
 200, `public_pages` 200 (empty: all 5 legacy pages removed), `boost_checkout` 401 without sign-in, via pg_net.
 Next: end-to-end check with the first real order; 7/30-day switch only if asked.
+
+## 2026-12-10 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 1, ai-cron 24, others fine); net responses in 12 h 666 x 200;
+edge function logs 24 h: all 200/204 except 3 x 404 bookhomes-listings (missing slug, correct) and 1 x 401 bookhomes-seo
+(probe); Vercel production READY (59d7b6d), no runtime errors in 24 h. "SEO Boost publish" Action ran 20:44 and 01:43, success;
+IndexNow fine. Still no Boost orders, settings or events (1 cancelled legacy order, 5 removed legacy pages).
+
+Shipped (backlog: Search Console, read only):
+- `_shared/bh_gsc.ts` + `scripts/test_gsc.mjs` (RS256 service account token checked against a real key, mocked Google).
+  Off until Eli sets `GSC_SERVICE_ACCOUNT_JSON` (and adds the service account as a Restricted user); nothing runs without it.
+- Worker `gscRefresh`, once a UTC day: settings row `boost_gsc` with per post Google clicks and impressions, top 10 queries per
+  post, and per post Google AI Overviews / AI Mode counts (`scope: "generativeAi"`). Failed days keep the last good data.
+- `boost_results`: `search` per live post, `queries` filled (chips already render), `search_range`. AGENT 3 asked (backlog) to
+  show a quiet per post line when present. BOOST.md "Search Console".
+
+Deployed: 78dea47 (Vercel production READY); `bookhomes-seo` v41 pinned to 78dea47 (verify_jwt off as before): `boost_packages`
+200, `public_pages` 200, `boost_results` 401 without sign-in, worker 200 (steps []) via pg_net. No migrations, no new tables.
+Next: end-to-end check with the first real order; Search Console numbers once Eli adds the key.
