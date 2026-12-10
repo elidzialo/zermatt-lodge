@@ -222,3 +222,22 @@ Backlog:
 
 
 Deployed 5c9d4eb: Vercel READY; live /contact-us redirects to /contact (200, new bh.css version, ContactPage JSON-LD).
+
+## 2026-12-10 (Thu)
+
+Data: no listing edits since 7 Dec (33 approved, average score 72.4, unchanged). Last 28 hours: 8 pageviews. A Google visitor on mobile opened Orchard Lodge twice (12s and 20s) and left; that home needs 3 nights, which the page only said after a check-in date was picked. Google AI sent one visitor to the Aintree visiting guide (60s, no click on).
+
+Shipped:
+1. **Minimum stay shown up front on listing pages.** 21 of 33 homes need 2 or 3 nights, but guests only learnt this after picking a check-in date. The booking card now says "Minimum stay 3 nights. You won't be charged yet" and "Things to know" lists "Minimum stay 3 nights" (from the host's own min_nights; no per-date overrides exist in bookhomes.availability today, checked). Zermatt Lodge shows 2 nights.
+2. **Guide and blog footers named the wrong towns.** 297 guides and the blog said "UK holiday homes in Manchester and Liverpool" because their footer is built before build() sets the live towns. footer() now reads the live towns from data/listings.json until build() runs, so all 427 pages say "Manchester, Liverpool and Halifax".
+3. **llms.txt and llms-full.txt homes list the minimum stay** ("minimum stay 3 nights") and print "2 bathrooms" instead of "2.0 bathrooms", so AI answers about a home don't promise a one-night stay.
+
+Checked: check_pages on 15 pages at 390px and 1280px all ok (no JS errors, no sideways scroll, one h1, alt on all images); JSON-LD valid on all pages (416 blocks); no broken internal links; no em/en dashes added; SEO scan of indexable pages: titles and descriptions within limits apart from duplicates caused by the duplicate listings.
+
+Findings for Eli: none new. Earlier ones stand (no calendar imports apart from the test listing, duplicate listings 16/40 and 17/29 also give duplicate titles and descriptions, £199 placeholder prices, Fazakerley in guide slugs, all recent bookings cancelled, listing 42 names its street, "my-home" slugs on 3 homes).
+
+Backlog:
+- Christmas guides hold dates that pass this month (for example Knowsley's SEN evening on 9 Dec); after 24 Dec, refresh or mark them for 2027 rather than leave stale dates.
+- The NHS agency guide is the top Google entry page; consider a "Work and hospital stays" homes block on work-stay guides.
+- Read the search "cat" field once there are a few searches.
+- Monday summary (14 Dec): 4 to 5 Dec search box script error (fixed), this week's top 3 (town in titles, min-stay note in search and on listing pages, Halifax home page), score trend 72.9 to 72.4 (new home, not a drop in quality).
