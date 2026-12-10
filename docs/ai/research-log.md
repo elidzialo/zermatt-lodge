@@ -16,6 +16,8 @@ ships them. Never quote a study's numbers on the site as if they were ours.
 | 156 | Liverpool FC, Concerts and events (local residents), https://www.liverpoolfc.com/local-residents/concerts-and-events (read 10 Dec 2026) | Says it will be updated "ahead of the summer 2027 shows"; no 2027 dates listed in the page text. | No Anfield 2027 event yet; recheck. |
 | 157 | Search Engine Journal, Google December 2026 core update, https://www.searchenginejournal.com/google-december-2026-core-update/ (24 Nov 2026) and Search Engine Roundtable December 2026 webmaster report, https://seroundtable.com/december-2026-google-webmaster-report-42657.html (2 Dec 2026) | Google: "scheduled to be released in December 2026"; focus on "longer and more complex questions" and personalised results. No rollout start found as of 10 Dec. The Google status page itself was not readable from here. | Nothing to change: long, specific guest questions are already the writer's target. Keep watching; never promise outcomes from it. |
 
+Deployed: commit 6b7af85 (Vercel production READY); `bookhomes-seo` v42 pinned to 6b7af85 (verify_jwt off as before), `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Results: 0 Boost orders, 0 events.
+
 Not done this run: Perplexity and Bing/Copilot searches returned only 2025 to mid-2026 items already logged (#52, Bing AI Performance), nothing new to act on.
 
 ## 10 Dec 2026 (run 20, Thursday early morning)
