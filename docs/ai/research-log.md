@@ -25,6 +25,9 @@ core update still not started on any page found (only the 24 Nov preannouncement
 (LTA provisional 28 June to 11 July stays). No Anfield 2027 concert announced on liverpoolfc.com results. A Search Engine Land
 piece on ChatGPT citation drops could not be read (fetch rate limit); not used.
 
+Deployed: commit ead4d74 (Vercel production READY); `bookhomes-seo` v40 pinned to ead4d74 (verify_jwt off as before),
+`boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Results: 0 Boost orders, 0 events.
+
 ## 9 Dec 2026 (run 19, Wednesday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
