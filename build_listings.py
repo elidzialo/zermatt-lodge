@@ -496,6 +496,27 @@ def whats_on(n=5, today=None):
 
 
 LIVE_PLACES = "Manchester and Liverpool"  # build() sets this from the areas that have live homes
+_LIVE_FROM_CACHE = False
+
+
+def _live_places():
+    """optimiser, 10 Dec 2026: guides and blog build their footer before build() runs, so they still said
+    "Manchester and Liverpool" after Halifax went live. Until build() sets LIVE_PLACES, read it from the cached listings."""
+    global LIVE_PLACES, _LIVE_FROM_CACHE
+    if not _LIVE_FROM_CACHE:
+        _LIVE_FROM_CACHE = True
+        try:
+            import bh_areas
+            ls = [dict(x) for x in json.load(open(CACHE, encoding="utf-8"))["listings"]]
+            ls = [l for l in ls if not is_long(l)]
+            for l in ls:
+                bh_town.clean(l)
+                l["tags"] = listing_tags(l)
+            bh_areas.extend(ls)
+            LIVE_PLACES = bh_areas.join(bh_areas.live_names(ls)) or LIVE_PLACES
+        except Exception:
+            pass
+    return LIVE_PLACES
 
 
 def footer():
@@ -511,7 +532,7 @@ def footer():
     <div><h2>Support</h2><a href="/contact">Help and contact</a>{sup}<a href="/terms/guests">Guest terms</a><a href="/privacy">Privacy</a><a href="/how-we-rank">How we rank homes</a></div>
     {wo_html}
   </div>
-  <div class="ft-legal"><span>© 2026 Book Homes, UK holiday homes in {esc(LIVE_PLACES)}</span><span>A booking platform. Each stay is provided by its host. No booking fees for guests.</span></div>
+  <div class="ft-legal"><span>© 2026 Book Homes, UK holiday homes in {esc(_live_places())}</span><span>A booking platform. Each stay is provided by its host. No booking fees for guests.</span></div>
 </div></footer>
 <script src="/assets/bh-ui.js?v={asset_v('bh-ui.js')}" defer></script>
 """
@@ -1121,6 +1142,12 @@ def amenity_items(l, ex):
     return [(a if a in ICONS else "check", AMENITY_LABELS.get(a, a)) for a in (l.get("amenities") or [])]
 
 
+def min_stay_note(l):
+    """optimiser, 10 Dec 2026: 21 of 33 homes need 2 or 3 nights, but guests only found out after picking a check-in date."""
+    mn = int(l.get("min_nights") or 1)
+    return f"Minimum stay {mn} nights. " if mn > 1 else ""
+
+
 def booking_card(l, ex=None):
     ex = ex or {}
     opts = "".join(f'<option value="{i}"{" selected" if i == min(2, l["max_guests"]) else ""}>{i} guest{"s" if i > 1 else ""}</option>'
@@ -1159,7 +1186,7 @@ def booking_card(l, ex=None):
     <button class="btn block sbtn" type="submit" id="reserveBtn">Reserve</button>
     <div class="bk-err" id="bkErr" role="alert" hidden></div>
   </form>
-  <p class="fine">You won't be charged yet</p>
+  <p class="fine">{min_stay_note(l)}You won't be charged yet</p>
   <p class="bd-empty" id="bdEmpty">Choose your dates to see the total price.</p>
   <div class="bd" id="breakdown" hidden></div>
   <ul class="trustlist"><li>{icon('bolt')}Instant confirmation</li><li>{icon('lock')}Secure Stripe checkout, dates held while you pay</li><li>{icon('tag')}No booking fees, the total includes cleaning</li></ul>
@@ -1242,6 +1269,9 @@ def things_html(l, ex):
             items.append(("list", l["house_rules"]))
         cols.append(("House rules", items))
         cols.append(("Safety and property", [("shield", "The exact address is shared after booking"), ("check", disclosure(l))]))
+    mn = int(l.get("min_nights") or 1)
+    if mn > 1 and cols and not any("minimum stay" in t.lower() for _, t in cols[0][1]):
+        cols[0][1].insert(min(2, len(cols[0][1])), ("calendar", f"Minimum stay {mn} nights"))  # optimiser, 10 Dec 2026: was only shown after picking a check-in date
     cols.append(("Cancellation policy", [("calendar", POLICY.get(l.get("cancellation_policy"), POLICY["moderate"]))]))
     body = "".join(f'<div><h3>{esc(h)}</h3><ul>' + "".join(f'<li>{icon(i)}<span>{esc(t)}</span></li>' for i, t in items) + '</ul></div>' for h, items in cols)
     return f'<section class="lp-sec" aria-labelledby="knowH"><h2 id="knowH">Things to know</h2><div class="know">{body}</div></section>'
@@ -1720,8 +1750,9 @@ def write_llms_homes(listings):
     rows = []
     for l in sorted(listings, key=lambda x: x["id"]):
         bits = [f'{l["bedrooms"]}-bedroom {(l.get("property_type") or "home").lower()}' if l.get("bedrooms") else "",
-                f'{l["baths"]} bathroom{"" if float(l["baths"]) == 1 else "s"}' if l.get("baths") else "", f'sleeps {l["max_guests"]}' if l.get("max_guests") else "",
-                area_name(l) or l.get("city") or ""]
+                f'{float(l["baths"]):g} bathroom{"" if float(l["baths"]) == 1 else "s"}' if l.get("baths") else "", f'sleeps {l["max_guests"]}' if l.get("max_guests") else "",
+                area_name(l) or l.get("city") or "",
+                f'minimum stay {int(l["min_nights"])} nights' if int(l.get("min_nights") or 1) > 1 else ""]  # optimiser, 10 Dec 2026
         rows.append((" ".join((l.get("title") or "Home").split()), DOMAIN + listing_url(l), ", ".join(b for b in bits if b)))
     sec = {"llms.txt": "## Homes on Book Homes\n\n" + "\n".join(f"- [{t}]({u}): {d}" for t, u, d in rows),
            "llms-full.txt": "## Homes on Book Homes\n\n" + "\n".join(f"- {t}: {u}\n  {d}. Live prices and availability are on the listing page." for t, u, d in rows)}
@@ -1768,7 +1799,8 @@ def build():
     import bh_areas
     bh_areas.extend(all_listings)  # a hub for every town (and city centre) with homes, even if it isn't a focus area yet
     live = [a["name"] for a, n, _ in bh_areas.status(listings) if n][:4]
-    global LIVE_PLACES, NEARBY_HOMES
+    global LIVE_PLACES, NEARBY_HOMES, _LIVE_FROM_CACHE
+    _LIVE_FROM_CACHE = True
     LIVE_PLACES = bh_areas.join(bh_areas.live_names(listings)) or LIVE_PLACES
     soon = bh_areas.taking_names(listings)
     home_desc = cut_words(f"Holiday homes in {bh_areas.join(live)}, booked direct, no booking fees. Kosher-friendly."
