@@ -316,11 +316,11 @@
   var ci = document.getElementById("gCi"), co = document.getElementById("gCo"), gs = document.getElementById("gGs");
   if (!ci || !co || !gs) return;  // guides without the Zermatt Lodge date form (Manchester guides show a nearby home instead)
   var today = iso(new Date());
-  ci.min = today; co.min = addDays(today, 1);
+  ci.min = today; co.min = addDays(today, 2);  // Zermatt Lodge has a 2-night minimum (optimiser, 10 Dec 2026)
   ci.addEventListener("change", function(){
     if (!ci.value) return;
-    co.min = addDays(ci.value, 1);
-    if (!co.value || co.value <= ci.value) co.value = addDays(ci.value, 1);
+    co.min = addDays(ci.value, 2);
+    if (!co.value || co.value < co.min) co.value = addDays(ci.value, 2);
   });
   document.getElementById("stayForm").addEventListener("submit", function(e){
     e.preventDefault();

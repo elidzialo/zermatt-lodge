@@ -231,6 +231,7 @@ Shipped:
 1. **Minimum stay shown up front on listing pages.** 21 of 33 homes need 2 or 3 nights, but guests only learnt this after picking a check-in date. The booking card now says "Minimum stay 3 nights. You won't be charged yet" and "Things to know" lists "Minimum stay 3 nights" (from the host's own min_nights; no per-date overrides exist in bookhomes.availability today, checked). Zermatt Lodge shows 2 nights.
 2. **Guide and blog footers named the wrong towns.** 297 guides and the blog said "UK holiday homes in Manchester and Liverpool" because their footer is built before build() sets the live towns. footer() now reads the live towns from data/listings.json until build() runs, so all 427 pages say "Manchester, Liverpool and Halifax".
 3. **llms.txt and llms-full.txt homes list the minimum stay** ("minimum stay 3 nights") and print "2 bathrooms" instead of "2.0 bathrooms", so AI answers about a home don't promise a one-night stay.
+4. **Guide date form matches Zermatt Lodge's 2-night minimum.** The "Stay at Zermatt Lodge" form on Liverpool guides filled in a 1-night checkout, which the listing then rejected. It now fills in and allows 2 nights at least (design/guide-template.html; tested: 15 Jan check-in gives 17 Jan checkout and lands on /zermatt-lodge with both dates).
 
 Checked: check_pages on 15 pages at 390px and 1280px all ok (no JS errors, no sideways scroll, one h1, alt on all images); JSON-LD valid on all pages (416 blocks); no broken internal links; no em/en dashes added; SEO scan of indexable pages: titles and descriptions within limits apart from duplicates caused by the duplicate listings.
 
@@ -241,3 +242,5 @@ Backlog:
 - The NHS agency guide is the top Google entry page; consider a "Work and hospital stays" homes block on work-stay guides.
 - Read the search "cat" field once there are a few searches.
 - Monday summary (14 Dec): 4 to 5 Dec search box script error (fixed), this week's top 3 (town in titles, min-stay note in search and on listing pages, Halifax home page), score trend 72.9 to 72.4 (new home, not a drop in quality).
+
+Deployed 1c5c858 and the guide form fix: Vercel READY; live Orchard Lodge shows "Minimum stay 3 nights. You won't be charged yet" and the Aintree guide footer says "Manchester, Liverpool and Halifax" (both 200).
