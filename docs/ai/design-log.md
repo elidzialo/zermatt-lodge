@@ -230,3 +230,13 @@ Weakest screens were the admin Boost cards (assets/admin-seo.js markup and CSS o
 - Orders table shows "Boost 30" / "Boost 3 months" instead of `boost30` / `boost90`; settings inputs are 44px with a border and focus ring, the switch is a 20px checkbox.
 
 Next: the admin order panel (`drawOrder`) still uses " - " separators and prompt()/confirm() for send back and cancel.
+
+## 2026-12-10 (twentieth run, about 14:00 UTC)
+
+New stubbed harnesses (example data only, no network): Results with and without AGENT 2's new Search Console data, and Admin > SEO Boost order panel, at 390 and 1440. No sideways scroll, no JS errors before or after.
+
+- Results, Google Search Console (host-boost.js `gscNote` / `gscCard` and CSS only; same `boost_results` data): each live post gets one quiet line under its bar, "Shown in Google 1,240 times · 14 clicks" and "In Google AI answers 56 times", only when the count is above 0. The loose "Top search queries" chips became one "In Google search" card with the date range ("10 Nov to 7 Dec"), two figure tiles (Search results; AI Overviews and AI Mode: times shown and clicks), "Searches that showed your posts" as chips and one honest line: "Shown means your post appeared on a Google page, not that someone opened it." Without Search Console the screen is unchanged. Class names avoid the site's global `.lb` and `.hd`.
+- Admin order panel (admin-seo.js, same calls): Send back, Cancel and refund, and Cancel with no refund no longer use browser `prompt()` / `confirm()`. An inline amber question opens under the buttons (labelled textarea for the note to the host, "Keep it" returns focus), 44px buttons. Header and meta lines use " · " instead of " - " and say "Boost 30" / "Boost 3 months".
+
+`host-boost.js?v=13`.
+Next: CSV could add the Google columns once real Search Console data exists.

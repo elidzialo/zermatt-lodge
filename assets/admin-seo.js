@@ -23,6 +23,9 @@ var CSS = ".sa-t{width:100%;border-collapse:collapse;font-size:14px}.sa-t th,.sa
   ".sa-g input[type=number],.sa-g input[type=text]{height:44px;border:1px solid #c4c4c4;border-radius:10px;padding:0 12px;background:#fff;font-variant-numeric:tabular-nums}.sa-g input:focus{border-color:var(--brand,#1f4d3a);outline:2px solid var(--brand-tint,#e9f1ec);outline-offset:0}" +
   ".sa-g label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;min-height:44px}.sa-g input[type=checkbox]{width:20px!important;height:20px;margin:0;accent-color:var(--brand,#1f4d3a)}.sa-g .btn{min-height:44px}" +
   "#seoPanel{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.4);overflow:auto;padding:20px}#seoPanel .card{max-width:980px;margin:0 auto}" +
+  ".sa-ask{border:1px solid #f0dfbf;background:#fbf6ec;border-radius:14px;padding:14px 16px;margin:0 0 12px;max-width:560px}.sa-ask b{display:block;font-size:15.5px}.sa-ask p{margin:4px 0 0;font-size:14px;color:#4a3a1e;line-height:1.45}" +
+  ".sa-ask label{display:block;font-size:13.5px;font-weight:600;margin:8px 0 4px}.sa-ask textarea{width:100%;min-height:96px;border:1px solid #d9d4c7;border-radius:10px;padding:10px;font:inherit;font-size:14.5px;box-sizing:border-box}.sa-ask textarea:focus{outline:2px solid var(--brand,#1f4d3a);outline-offset:1px}" +
+  ".sa-ask .sa-acts{margin:12px 0 0}.sa-ask .btn{min-height:44px}" +
   ".sa-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 14px}.sa-tile{border:1px solid var(--line,#e6e6e6);border-radius:12px;padding:12px 14px;min-width:0}" +
   ".sa-tile small{display:block;font-size:12.5px;font-weight:600;color:var(--muted,#6a6a6a)}.sa-tile b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px}" +
   ".sa-tile span{display:block;font-size:12.5px;color:var(--muted,#6a6a6a);margin-top:2px}.sa-tile.hot{border-color:var(--accent,#c8873a);background:var(--accent-tint,#f8efe3)}.sa-tile.hot b{color:var(--accent-ink,#8a5a1f)}" +
@@ -151,13 +154,13 @@ function drawOrder(j){
   if (o.status === "cost_hold") acts.push('<button class="btn ghost" data-a="admin_retry">Resume (allow the same AI spend again)</button>');
   if (o.status !== "cancelled" && o.status !== "refunded" && o.status !== "expired") acts.push((o.stripe_payment_intent ? '<button class="btn red" data-a="refund">Cancel and refund ' + money(o.price_pence) + "</button>" : "") + '<button class="btn ghost" data-a="cancel">Cancel, no refund</button>');
   var live = o.slug ? "/" + o.slug + "/guide/" : null;
-  panel('<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h2 style="margin:0">' + esc(o.listing_title) + "</h2><p class='muted'>" + esc(o.host_email) + " - " + esc(o.package) + " " + money(o.price_pence) + " - " + o.pages_target + " pages - " + badge(o.status) + "</p></div><button class='btn ghost sm' data-x>Close</button></div>" +
+  panel('<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h2 style="margin:0">' + esc(o.listing_title) + "</h2><p class='muted'>" + esc(o.host_email) + " · " + esc(o.package === "boost90" ? "Boost 3 months" : o.package === "boost30" ? "Boost 30" : o.package) + " " + money(o.price_pence) + " · " + o.pages_target + " pages · " + badge(o.status) + "</p></div><button class='btn ghost sm' data-x>Close</button></div>" +
     (o.last_error ? '<div class="msg err">' + esc(o.last_error) + "</div>" : "") +
-    '<div class="sa-acts">' + acts.join("") + "</div>" +
-    '<p class="sa-f">Paid ' + tfmt(o.paid_at) + " - model " + esc(o.model || "-") + " - tokens " + o.tokens_in + " in / " + o.tokens_out + " out - cost $" + (+o.cost_usd || 0).toFixed(3) + " - Stripe " + esc(o.stripe_payment_intent || o.stripe_session_id || "-") + "</p>" +
+    '<div class="sa-acts" id="saActs">' + acts.join("") + '</div><div id="saAsk"></div>' +
+    '<p class="sa-f">Paid ' + tfmt(o.paid_at) + " · model " + esc(o.model || "none") + " · tokens " + o.tokens_in + " in / " + o.tokens_out + " out · cost $" + (+o.cost_usd || 0).toFixed(3) + " · Stripe " + esc(o.stripe_payment_intent || o.stripe_session_id || "none") + "</p>" +
     "<details><summary><b>Host answers and facts</b> (" + facts.length + ")</summary><ul>" + facts.map(function(f){ return "<li><b>" + esc(f.id) + "</b> " + esc(f.label) + ": " + esc(f.text) + "</li>"; }).join("") + "</ul>" +
     (facts.length ? "" : "<pre style='white-space:pre-wrap'>" + esc(JSON.stringify(a, null, 1)) + "</pre>") + "</details>" +
-    "<details><summary><b>Keyword set</b> - " + esc(o.keyword_source || "not yet") + " (" + ((kw.suggestions || []).length) + " suggestions)</summary><p class='sa-f'>" + esc(kw.note || "") + "</p>" +
+    "<details><summary><b>Keyword set</b> · " + esc(o.keyword_source || "not yet") + " (" + ((kw.suggestions || []).length) + " suggestions)</summary><p class='sa-f'>" + esc(kw.note || "") + "</p>" +
     ((kw.suggestions || []).length ? "<ul class='sa-kw'>" + kw.suggestions.map(function(k){ return "<li>" + esc(k.q) + "</li>"; }).join("") + "</ul>" : "") +
     ((kw.questions || []).length ? "<p><b>AI candidate searches</b> (Autocomplete was blocked)</p><ul class='sa-kw'>" + kw.questions.map(function(q){ return "<li>" + esc(q) + "</li>"; }).join("") + "</ul>" : "") + "</details>" +
     "<h3>Pages (" + j.pages.length + ")</h3>" +
@@ -165,7 +168,7 @@ function drawOrder(j){
       var off = p.status === "removed" || p.status === "unpublished";
       return '<div class="sa-pg' + (off ? " off" : "") + '" data-page="' + p.id + '"><b>' + esc(p.title) + "</b> " + badge(p.status === "published" ? "published" : p.status) +
         (p.status === "published" && live ? ' <a href="' + esc(live + p.topic_slug) + '" target="_blank" rel="noopener">open</a>' : "") +
-        '<div class="sa-f">/' + esc(o.slug) + "/guide/" + esc(p.topic_slug) + (p.keyword ? " - search: " + esc(p.keyword) : "") + (p.meta_description ? " - " + esc(p.meta_description) : "") + "</div>" +
+        '<div class="sa-f">/' + esc(o.slug) + "/guide/" + esc(p.topic_slug) + (p.keyword ? " · search: " + esc(p.keyword) : "") + (p.meta_description ? " · " + esc(p.meta_description) : "") + "</div>" +
         p.items.map(function(it){
           return '<div class="sa-it' + (it.removed ? " off" : "") + '" data-item="' + it.id + '"><b>' + esc(it.question) + "</b>" + (it.on_listing ? ' <span class="sa-st">on listing</span>' : "") + (it.edited_by_host ? ' <span class="sa-st warn">edited by host</span>' : "") +
             "<p>" + esc(it.answer) + '</p><div class="sa-f">Facts: ' + (it.fact_ids || []).map(function(id){ return esc(id) + (fmap[id] ? " (" + esc(fmap[id].label) + ")" : ""); }).join(", ") + "</div>" +
@@ -175,6 +178,20 @@ function drawOrder(j){
     }).join("") +
     "<details><summary><b>History</b></summary><ul>" + j.history.map(function(h){ return "<li>" + tfmt(h.at) + " " + esc(h.actor_email || "system") + " " + esc(h.action) + " <span class='sa-f'>" + esc(JSON.stringify(h.details || {}).slice(0, 300)) + "</span></li>"; }).join("") + "</ul></details>");
 }
+var ASKS = {
+  refund: ["Cancel and refund in full?", "The order is cancelled, its pages come down and the host gets the full amount back through Stripe.", "Yes, cancel and refund", "red"],
+  cancel: ["Cancel with no refund?", "The order is cancelled and its pages come down. The host gets nothing back.", "Yes, cancel, no refund", "red"],
+  admin_send_back: ["Send back to the host?", "", "Send back", ""]
+};
+function ask(k, from){
+  var q = ASKS[k], box = $("#saAsk"); if (!box) return;
+  box.innerHTML = '<div class="sa-ask" role="group" aria-labelledby="saAskT"><b id="saAskT">' + q[0] + "</b>" + (q[1] ? "<p>" + q[1] + "</p>" : "") +
+    (k === "admin_send_back" ? '<label for="saAskNote">What should the host change? It is emailed to them.</label><textarea id="saAskNote" maxlength="1500"></textarea>' : "") +
+    '<div class="sa-acts"><button type="button" class="btn ghost sm" data-ask-no>Keep it</button><button type="button" class="btn sm ' + q[3] + '" data-ask-go="' + k + '">' + q[2] + "</button></div></div>";
+  box.setAttribute("data-from", from.getAttribute("data-a"));
+  var f = $("#saAskNote") || $("[data-ask-go]", box); if (f) f.focus();
+}
+function closeAsk(){ var box = $("#saAsk"); if (!box) return; var k = box.getAttribute("data-from"); box.innerHTML = ""; var b = k && $('#saActs [data-a="' + k + '"]'); if (b) b.focus(); }
 function onPanel(e){
   var p = $("#seoPanel");
   if (e.target === p || e.target.closest("[data-x]")) return closePanel();
@@ -182,10 +199,16 @@ function onPanel(e){
   var it = b.closest("[data-item]"), pg = b.closest("[data-page]");
   var run = function(body, msg){ b.disabled = true; api(body).then(function(r){ toast(msg + (r && r.published_now != null ? " (" + r.published_now + " pages live now; rebuild the site to show them)" : "")); openOrder(CUR); load(); }, function(er){ b.disabled = false; toast(er.message); }); };
   var a = b.getAttribute("data-a");
-  if (a === "refund"){ if (confirm("Cancel this order, take its pages down and refund the host in full through Stripe?")) run({action: "admin_cancel", order_id: CUR, refund: "full"}, "Refunded"); }
-  else if (a === "cancel"){ if (confirm("Cancel this order and take its pages down, with NO refund?")) run({action: "admin_cancel", order_id: CUR, refund: "none"}, "Cancelled"); }
-  else if (a === "admin_send_back"){ var note = prompt("What should the host change? (emailed to them)"); if (note !== null) run({action: a, order_id: CUR, note: note}, "Sent back"); }
-  else if (a) run({action: a, order_id: CUR}, "Done");
+  // design pass (AGENT 3, 10 Dec 2026): inline question under the actions instead of browser confirm()/prompt(); same calls.
+  if (a === "refund" || a === "cancel" || a === "admin_send_back") return ask(a, b);
+  if (b.hasAttribute("data-ask-no")) return closeAsk();
+  if (b.hasAttribute("data-ask-go")){
+    var k = b.getAttribute("data-ask-go");
+    if (k === "refund") return run({action: "admin_cancel", order_id: CUR, refund: "full"}, "Refunded");
+    if (k === "cancel") return run({action: "admin_cancel", order_id: CUR, refund: "none"}, "Cancelled");
+    var nt = $("#saAskNote"); return run({action: "admin_send_back", order_id: CUR, note: nt ? nt.value : ""}, "Sent back");
+  }
+  if (a) run({action: a, order_id: CUR}, "Done");
   else if (b.hasAttribute("data-rm")) run({action: "admin_remove_item", item_id: +it.getAttribute("data-item"), removed: b.getAttribute("data-rm") === "1"}, "Saved");
   else if (b.hasAttribute("data-rmp")) run({action: "admin_remove_page", page_id: +pg.getAttribute("data-page"), removed: b.getAttribute("data-rmp") === "1"}, "Saved");
   else if (b.hasAttribute("data-ed")){

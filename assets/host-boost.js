@@ -240,6 +240,13 @@ CSS += ".bb-nl{max-width:460px;margin:0 auto;padding:8px 0 4px}.bb-nlt{display:i
 // design pass (AGENT 3, 8 Dec 2026 evening): listing editor Boost box = the same row as the listing cards (no second filled button).
 CSS += ".bb-ed{margin:12px 0 4px;padding:0;border:0}.bb-ed .bb-lc{margin:0;min-height:60px;padding:10px 12px 10px 10px;border-radius:16px}" +
   ".bb-lc.nl{background:#f7f8f7;border-style:dashed;border-color:#d9dedb}.bb-lc.nl .bb-lci{background:#eceeed;color:#5d635f}.bb-lc.nl:hover{background:#f2f4f3}";
+// design pass (AGENT 3, 10 Dec 2026): Google Search Console line per post and card.
+CSS += ".bb-gsn{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;font-size:12.5px;line-height:1.4;color:#4a5550}.bb-gsn span{display:inline-flex;align-items:center;gap:5px}.bb-gsn svg{flex:0 0 14px;color:#6b8f7c}.bb-gsn .a svg{color:#b27a2e}" +
+  ".bb-gsc{margin:22px 0 4px;border:1px solid var(--line-2,#ebebeb);border-radius:16px;padding:16px;background:#fbfcfb}.bb-gsc .gh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.bb-gsc .gh .bb-h{margin:0}.bb-gsc .gh span{font-size:13px;color:var(--muted,#6a6a6a)}" +
+  ".bb-gsc .fg{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.bb-gsc .fg li{display:grid;grid-template-columns:32px 1fr;column-gap:10px;align-items:center;min-width:0;background:#fff;border:1px solid #eef0ef;border-radius:12px;padding:12px}" +
+  ".bb-gsc .fg .ic{grid-row:1/4;width:32px;height:32px;border-radius:10px;background:var(--brand-tint,#e9f1ec);color:var(--brand,#1f4d3a);display:grid;place-items:center}.bb-gsc .fg li+li .ic{background:#fbf1e2;color:#9a6420}.bb-gsc .fg svg{width:16px;height:16px}" +
+  ".bb-gsc .gl{font-size:13px;color:var(--muted,#6a6a6a)}.bb-gsc .fg b{font-size:22px;line-height:1.2;letter-spacing:-.01em}.bb-gsc .fg small{font-size:12.5px;color:var(--muted,#6a6a6a)}" +
+  ".bb-gsc .sub{font-size:13.5px;font-weight:600;margin:14px 0 2px}.bb-gsc .bb-qs span{background:#fff;border:1px solid #e6e9e7}.bb-gsc .bb-fine{margin:10px 0 0}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
 var STATUS = {
@@ -565,6 +572,29 @@ function evtNote(p){
   return '<p class="bb-evt">' + CAL + "<span>" + (p.hidden_from_search ? "The event is over, so this post is out of search results. It stays online for anyone with the link."
     : "The event is over, so " + (n === 1 ? "1 answer about it is" : n + " answers about it are") + " hidden. The rest of the post stays live.") + "</span></p>";
 }
+// Google Search Console (AGENT 2, 10 Dec 2026: posts[].search, queries, search_range; only once connected).
+// design pass (AGENT 3, 10 Dec 2026): one quiet line per live post, one "In Google search" card. "Shown" = impressions, never a ranking.
+var GIC = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+var AIC = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2.5c.5 3.9 2.6 6 6.5 6.5-3.9.5-6 2.6-6.5 6.5-.5-3.9-2.6-6-6.5-6.5 3.9-.5 6-2.6 6.5-6.5z"/><path d="M18 13.5c.3 2.1 1.4 3.2 3.5 3.5-2.1.3-3.2 1.4-3.5 3.5-.3-2.1-1.4-3.2-3.5-3.5 2.1-.3 3.2-1.4 3.5-3.5z" opacity=".55"/></svg>';
+function times(n){ n = +n || 0; return n === 1 ? "once" : n === 2 ? "twice" : n.toLocaleString("en-GB") + " times"; }
+function gscNote(p){
+  var g = p.search; if (!g) return "";
+  var gi = +g.google_impressions || 0, ai = +g.ai_impressions || 0, out = [];
+  if (gi) out.push('<span class="g">' + GIC + "Shown in Google " + times(gi) + (+g.google_clicks ? " · " + plural(g.google_clicks, "click") : "") + "</span>");
+  if (ai) out.push('<span class="a">' + AIC + "In Google AI answers " + times(ai) + "</span>");
+  return out.length ? '<p class="bb-gsn">' + out.join("") + "</p>" : "";
+}
+function gscCard(j){
+  var qs = j.queries || [], rg = j.search_range;
+  if (!rg) return qs.length ? '<p class="bb-h">Searches that found your posts</p><div class="bb-qs">' + qs.map(function(q){ return "<span>" + esc(q) + "</span>"; }).join("") + "</div>" : "";
+  var lv = (j.posts || []).filter(function(p){ return p.search; }), sum = function(k){ return lv.reduce(function(a, p){ return a + (+p.search[k] || 0); }, 0); };
+  var gi = sum("google_impressions"), gc = sum("google_clicks"), ai = sum("ai_impressions"), ac = sum("ai_clicks"), hasAi = lv.some(function(p){ return "ai_impressions" in p.search; });
+  var fig = function(ic, lab, n, c){ return '<li><span class="ic">' + ic + '</span><span class="gl">' + lab + "</span><b>" + (+n || 0).toLocaleString("en-GB") + '</b><small>' + (n ? "times shown" + (c ? " · " + plural(c, "click") : "") : "Not shown yet") + "</small></li>"; };
+  return '<section class="bb-gsc" aria-labelledby="bbGscT"><div class="gh"><p class="bb-h" id="bbGscT">In Google search</p><span>' + esc(shortDay(rg.start) + " to " + shortDay(rg.end)) + "</span></div>" +
+    '<ul class="fg">' + fig(GIC, "Search results", gi, gc) + (hasAi ? fig(AIC, "AI Overviews and AI Mode", ai, ac) : "") + "</ul>" +
+    (qs.length ? '<p class="sub">Searches that showed your posts</p><div class="bb-qs">' + qs.map(function(q){ return "<span>" + esc(q) + "</span>"; }).join("") + "</div>" : "") +
+    '<p class="bb-fine">From Google Search Console, a few days behind. Shown means your post appeared on a Google page, not that someone opened it.</p></section>';
+}
 // Host pause of new posts (drip control, AGENT 2, 7 Dec 2026; AGENT 3: restyle freely, classes .bb-pause).
 function shortDate(iso){ var t = new Date(iso); return isNaN(t) ? "" : t.getUTCDate() + " " + ["January","February","March","April","May","June","July","August","September","October","November","December"][t.getUTCMonth()]; }
 var PASK = "";  // order id whose "Pause new posts?" question is open (inline, replaces a browser confirm)
@@ -635,7 +665,7 @@ function resultsHtml(l, j){
       var rm = on || p.status === "queued" || p.status === "draft" ? '<button type="button" class="bb-rm" data-rmpost="' + p.id + '" aria-label="' + esc("Remove post: " + p.title) + '">Remove</button>' : "";
       if (on) return '<li class="lv"><span class="rk" aria-hidden="true">' + (i + 1) + '</span><div class="w"><div class="tt">' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a>" : '<span class="nm">' + esc(p.title) + "</span>") +
         (st ? '<span class="bb-pill">' + st + "</span>" : "") + '</div><div class="mt"><span>' + meta.join(" · ") + "</span>" + rm + "</div>" +
-        '<div class="bb-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (+p.views || 0) / pmax) + '%"></i></div>' + evtNote(p) + '<div class="bb-pvw" id="bbPv_' + p.id + '"></div></div></li>';
+        '<div class="bb-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (+p.views || 0) / pmax) + '%"></i></div>' + gscNote(p) + evtNote(p) + '<div class="bb-pvw" id="bbPv_' + p.id + '"></div></div></li>';
       return '<li' + (on ? "" : ' class="soon"') + '><div class="tt"><div>' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a>" : '<span class="nm">' + esc(p.title) + "</span>") +
         (st ? '<span class="bb-pill">' + st + "</span>" : "") + "</div>" + (on ? rm : "") + "</div>" +
         (on ? '<div class="mt">' + meta.join(" · ") + "</div>"
@@ -657,8 +687,8 @@ function resultsHtml(l, j){
       var n = +s.n || 0, sc = +s.clicks || 0, se = +s.enquiries || 0, sub = [sc ? plural(sc, "click") : "", se ? plural(se, "enquiry").replace("enquirys", "enquiries") : ""].filter(Boolean).join(" · ");
       return '<li><i class="dt" style="background:' + col(i) + '" aria-hidden="true"></i><span class="nm">' + esc(SRC[s.source] || s.source) + (SRCSUB[s.source] ? "<small>" + SRCSUB[s.source] + "</small>" : "") + '</span><span class="fg"><b>' + plural(n, "view") + '</b><em>' + pcs[i] + "%</em>" + (sub ? "<small>" + sub + "</small>" : "") + "</span></li>"; }).join("") + "</ul></div>";
   }
-  if ((j.queries || []).length) h += '<p class="bb-h">Top search queries</p><div class="bb-qs">' + j.queries.map(function(q){ return "<span>" + esc(q) + "</span>"; }).join("") + "</div>";
-  var fine = [j.note || "", (j.queries || []).length ? "" : (j.queries_note || "")].filter(Boolean);
+  h += gscCard(j);
+  var fine = [j.note || "", (j.queries || []).length || j.search_range ? "" : (j.queries_note || "")].filter(Boolean);
   h += '<div class="bb-fin">' + (fine.length ? '<details class="bb-abt"><summary>How we count</summary>' + fine.map(function(x){ return '<p class="bb-fine">' + esc(x) + "</p>"; }).join("") + "</details>" : "<span></span>") +
     '<button type="button" class="bb-dl" data-csv="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download CSV</button></div>';
   return h;
