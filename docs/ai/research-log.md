@@ -19,6 +19,8 @@ Searches this run: 10 (December core update, Search Central December, Sam Fender
 
 Results: 0 Boost orders (1 cancelled legacy seo_order), 0 events, 0 boost_settings rows, 5 seo_pages, no `boost_gsc` snapshot.
 
+Deployed: commit 3566ea0 (Vercel production READY); `bookhomes-seo` v45 pinned to 3566ea0 (verify_jwt off as before), `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
+
 ## 11 Dec 2026 (run 22, Friday early morning)
 
 | # | Source (date on page) | Finding | What we change |
