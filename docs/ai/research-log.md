@@ -19,7 +19,7 @@ ships them. Never quote a study's numbers on the site as if they were ours.
 
 Searches this run: 11 (December core update, Search Central December, Sam Fender Etihad, Sam Fender Wembley, Noah Kahan Wembley, Notting Hill Carnival 2027, ChatGPT search December, Google aggregator and supplier AI, Wimbledon 2027, Bing Webmaster AI Performance, Perplexity publishers). Bing and Perplexity: nothing newer than items already logged (#6, #52).
 
-Deployed: see the deploy note under this run.
+Deployed: commit 268d831 (Vercel production READY); `bookhomes-seo` v43 pinned to 268d831 (verify_jwt off as before), `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Results: 0 Boost orders, 0 events, no `boost_gsc` snapshot yet.
 
 ## 10 Dec 2026 (run 21, Thursday afternoon)
 
