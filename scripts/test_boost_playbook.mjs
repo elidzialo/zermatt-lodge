@@ -393,3 +393,11 @@ console.log("run 20 guards ok");
   if (P2.gscSignals(null, "liverpool").cands.length || P2.gscSignals({ queries: {} }, "liverpool").posts) throw new Error("gsc empty");
   console.log("gscSignals ok");
 }
+
+// Run 22 (held-out h799 to h838): "X or Y for a weekend / as a couple" and "is X too noisy to stay" are area choice.
+assert.equal(P.intentCluster("ancoats or northern quarter for a weekend away as a couple"), "area_choice");
+assert.equal(P.intentCluster("is the baltic triangle too noisy to stay at the weekend"), "area_choice");
+assert.equal(P.intentCluster("is the city centre too far out for a family"), "area_choice");
+assert.equal(P.isBlocked("which roads in stamford hill are all chassidish"), true);
+assert.equal(P.isBlocked("heimish food shops stamford hill"), false);
+console.log("run 22 ok");

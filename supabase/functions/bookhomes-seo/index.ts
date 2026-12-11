@@ -619,7 +619,9 @@ async function runResearch(l: Row, s: BoostSettings) {
       count(e.*) filter (where e.event = 'enquiry')::int as enquiries
     from bookhomes.boost_events e join bookhomes.seo_pages p on p.id = e.page_id
     where e.created_at > now() - interval '90 days' and p.keyword is not null group by p.id, p.keyword`.catch(() => []);
-  const r = await research(l, s, nearbyOf(l, s), area, kwKeys(), fetch, { claudeModel: (await settings()).model, results: results as Row[] });
+  // Search Console snapshot (worker gscRefresh, once a day); null when GSC_SERVICE_ACCOUNT_JSON is not set (source "skipped").
+  const gsc = gscConfig(optionalEnv) ? await getSetting<Partial<GscSnapshot> | null>("boost_gsc", null).catch(() => null) : null;
+  const r = await research(l, s, nearbyOf(l, s), area, kwKeys(), fetch, { claudeModel: (await settings()).model, results: results as Row[], gsc });
   await sql`insert into bookhomes.boost_settings (listing_id, research, researched_at) values (${l.id}, ${sql.json(r)}, now())
             on conflict (listing_id) do update set research = excluded.research, researched_at = now()`;
   return r;
