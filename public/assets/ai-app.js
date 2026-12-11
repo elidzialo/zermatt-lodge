@@ -186,9 +186,26 @@ $("#banner").addEventListener("click", function(e){ if (e.target.closest("[data-
 document.addEventListener("change", function(e){
   if (e.target.id !== "useData") return;
   var on = e.target.checked, t = e.target;
-  if (!on && !confirm("Stop using your data to improve BookHomes AI? We'll stop collecting it and remove what we hold from our training set.")){ t.checked = true; return; }
+  // design pass (AGENT 3, 11 Dec 2026): switching off asks inline under the switch, not with a browser confirm().
+  if (!on){ t.checked = true; askOff(); return; }
+  setData(true);
+});
+function askOff(){
+  if ($("#dataAsk")) return $("#dataAsk [data-dataoff]").focus();
+  $("#settings .tog.sw").insertAdjacentHTML("afterend", '<div class="ai-ask" id="dataAsk" role="group" aria-labelledby="dataAskQ"><p id="dataAskQ"><b>Switch this off?</b> We stop collecting your data and remove what we hold from our training set.</p>' +
+    '<div class="acts"><button type="button" class="btn ghost" data-datakeep>Keep it on</button><button type="button" class="btn" data-dataoff>Switch off</button></div></div>');
+  $("#dataAsk [data-dataoff]").focus();
+}
+document.addEventListener("click", function(e){
+  if (e.target.closest("[data-datakeep]")){ var a = $("#dataAsk"); if (a) a.remove(); $("#useData").focus(); return; }
+  var off = e.target.closest("[data-dataoff]"); if (!off) return;
+  off.disabled = true; off.textContent = "Switching off...";
+  setData(false);
+});
+function setData(on){
+  var t = $("#useData");
   t.disabled = true;
   ai({action: "data_set", use_data: on}).then(function(j){ ME.data.use_data = j.use_data; ME.data.opt_out_at = j.opt_out_at; drawSettings(); toast(on ? "Thanks: your data helps improve BookHomes AI" : "Done: we no longer use your data" + (j.withdrawn ? " and removed " + j.withdrawn + " item" + (j.withdrawn === 1 ? "" : "s") : "")); },
-    function(err){ t.disabled = false; t.checked = !on; toast(niceErr(err)); });
-});
+    function(err){ t.disabled = false; t.checked = !on; var b = $("#dataAsk [data-dataoff]"); if (b){ b.disabled = false; b.textContent = "Switch off"; } toast(niceErr(err)); });
+}
 })();

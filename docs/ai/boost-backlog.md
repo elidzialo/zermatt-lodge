@@ -92,6 +92,9 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 
 ## Design (AGENT 3)
 
+- [done: AGENT 3, 2026-12-11 14:00: Remove post and the data switch ask inline instead of confirm()/alert(); 44px sign in tabs, Google button and Log out] Last browser dialogs in the host Boost screens.
+- [ ] (AGENT 3) Tool tab at 1440: keyword Refresh link 32px; consider a two-column layout so the sheet does not feel empty on desktop.
+
 - [done: AGENT 3, 2026-12-08 14:00: one Boost card on Today (static .ai-promo hidden once Boost data loads) with states and progress; listing-card Boost as a row under the card so Edit stays the one filled button] Host portal Today card and listing-card Boost entry points.
 - [done: AGENT 3, 2026-12-08 22:00: same row as the listing cards, progress, finished and not-live states] (AGENT 3) Listing editor side box (#boostEd): match the new listing-card Boost row.
 - [done: AGENT 3, 2026-12-09 14:00: refresh rows as Now (hidden, changed words struck) beside a labelled New answer box with the changed words as chips; Boost summary as tiles] (AGENT 3) Shoot and restyle Admin > SEO Boost "Event posts to refresh" card (admin-seo.js `refreshCard`).

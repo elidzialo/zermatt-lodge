@@ -225,7 +225,7 @@ CSS += ".bb-pause{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;ju
   ".bb-pause .ac{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bb-pause.ask{background:#fafaf7;border-radius:0 0 13px 13px}" +
   ".bb-prog.pz{background:#fbf3e4;border-color:#f0dfbf}.bb-prog.pz .bb-ph b{color:#3b2c12}.bb-prog.pz .bb-ph span{display:inline-flex;align-items:center;gap:6px;color:#6b4a12;font-weight:600}" +
   ".bb-prog.pz .bb-ph span svg{flex:0 0 auto}.bb-prog.pz .bb-bar{background:#f0e2c6}.bb-prog.pz .bb-bar i{background:#c08a2e}" +
-  ".bb-prog.pz .bb-pause{border-top-color:#f0dfbf}.bb-prog.pz .bb-pause p{color:#4a3a1e}.bb-prog.pz .bb-pause p b{color:#3b2c12}" +
+  ".bb-pls li.soon>.bb-rmq{grid-column:1/-1}.bb-rmq{margin:10px 0 8px;padding:12px 14px;border:1px solid #f3cfca;background:#fdf5f4;border-radius:12px}.bb-rmq p{margin:0 0 10px;font-size:13.5px;line-height:1.45;color:#5b2b26}.bb-rmq p b{color:#3d1a16}.bb-rmq .ac{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.bb-rmq .msg{margin:10px 0 0}.bb-ob.dg{background:#b42318;border-color:#b42318;color:#fff}.bb-ob.dg:hover{background:#912018;border-color:#912018}@media (max-width:640px){.bb-rmq .ac .bb-ob{flex:1 1 0}}.bb-prog.pz .bb-pause{border-top-color:#f0dfbf}.bb-prog.pz .bb-pause p{color:#4a3a1e}.bb-prog.pz .bb-pause p b{color:#3b2c12}" +
   ".bb-ob.pr{background:var(--brand,#1f4d3a);border-color:var(--brand,#1f4d3a);color:#fff}.bb-ob.pr:hover{background:#173b2c}.bb-ob[disabled]{opacity:.6;cursor:default}.bb-ob.br{border-color:var(--brand,#1f4d3a);color:var(--brand,#1f4d3a);border-width:1.5px}.bb-ob.br:hover{background:#fff8ea}";
 // design pass (AGENT 3, 7 Dec 2026 evening): not-live listing tracker.
 CSS += ".bb-nl{max-width:460px;margin:0 auto;padding:8px 0 4px}.bb-nlt{display:inline-block;font-size:12.5px;font-weight:600;color:#4a5550;background:#f1f3f2;border-radius:999px;padding:4px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
@@ -769,6 +769,18 @@ function previewAction(l, b, act){
     qa.insertAdjacentHTML("beforeend", '<div class="msg err" role="alert">' + esc(e.message) + "</div>"); });
 }
 
+/* Remove a post: one inline question under the post's buttons (replaces confirm()). */
+function rmAsk(b, id){
+  $$(".bb-rmq").forEach(function(x){ var li = x.closest("li"), ob = li && $("[data-rmpost]", li); x.remove(); if (ob) ob.hidden = false; });
+  var li = b.closest("li"), at = b.closest(".mt,.ac,.tt") || li; if (!at) return;
+  var live = li && li.classList.contains("lv");
+  at.insertAdjacentHTML("afterend", '<div class="bb-rmq" role="group" aria-labelledby="bbRmQ_' + esc(id) + '"><p id="bbRmQ_' + esc(id) + '"><b>Remove this post?</b> ' +
+    (live ? "It comes down with the next site update." : "It will not go live.") + '</p>' +
+    '<div class="ac"><button type="button" class="bb-ob sm" data-rmno="1">Keep it</button><button type="button" class="bb-ob sm dg" data-rmyes="' + esc(id) + '">Remove post</button></div></div>');
+  b.hidden = true;
+  var y = $('[data-rmyes="' + id + '"]', li || document); if (y) y.focus();
+}
+
 /* ---------------- events ---------------- */
 function addKw(name){
   var l = L(CUR), i = $("#bbIn_" + name); if (!l || !i) return;
@@ -839,11 +851,17 @@ function onClick(e){
       function(e6){ b.disabled = false; b.textContent = on ? "Pause" : "Resume new posts"; var pz = b.closest(".bb-pause"), o6 = pz && $(".msg.err", pz); if (o6) o6.remove();
         if (pz) pz.insertAdjacentHTML("beforeend", '<div class="msg err" role="alert" style="flex-basis:100%;margin:0">' + esc(e6.message) + "</div>"); }); return; }
   var rp = b.getAttribute("data-rmpost");
-  if (rp){ if (!confirm("Remove this post? If it is live, it comes down with the next site update.")) return;
-    api({action: "host_remove_page", page_id: +rp, removed: true}).then(function(){ loadResults(l); }, function(e3){ alert(e3.message); }); return; }
+  // design pass (AGENT 3, 11 Dec 2026): ask in the post row itself, not with a browser confirm(); errors inline, not alert().
+  if (rp){ rmAsk(b, rp); return; }
+  if (b.hasAttribute("data-rmno")){ var q0 = b.closest(".bb-rmq"), li0 = q0 && q0.closest("li"), ob = li0 && $("[data-rmpost]", li0); if (q0) q0.remove(); if (ob){ ob.hidden = false; ob.focus(); } return; }
+  var ry = b.getAttribute("data-rmyes");
+  if (ry){ var qb = b.closest(".bb-rmq"); $$("button", qb).forEach(function(x){ x.disabled = true; }); b.textContent = "Removing...";
+    api({action: "host_remove_page", page_id: +ry, removed: true}).then(function(){ loadResults(l); },
+      function(e3){ $$("button", qb).forEach(function(x){ x.disabled = false; }); b.textContent = "Remove post"; var o3 = $(".msg.err", qb); if (o3) o3.remove();
+        qb.insertAdjacentHTML("beforeend", '<div class="msg err" role="alert">' + esc(e3.message) + "</div>"); }); return; }
   if (b.hasAttribute("data-code")){ var cw = $("#bbFt .bb-add"); cw.hidden = false; b.remove(); $("#bbCode").focus(); return; }
   if (b.id === "bbBuy"){
-    if (AS) { alert("You are viewing as admin: the host has to buy this."); return; }
+    if (AS) { var oa = $("#bbFt .msg.err"); if (oa) oa.remove(); $("#bbFt").insertAdjacentHTML("afterbegin", '<div class="msg err" role="alert" style="margin-bottom:8px">You are viewing as admin: the host has to buy this.</div>'); return; }
     var p2 = pkg(PKG); b.disabled = true; b.textContent = "Opening secure payment...";
     clearTimeout(SAVE_T); SAVE_T = 0;
     var q2 = {action: "boost_checkout", listing_id: l.id, package: p2.key, settings: l.settings, return_to: RETURN_TO}; if (CODE) q2.code = CODE;

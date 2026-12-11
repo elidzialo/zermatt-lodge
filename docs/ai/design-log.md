@@ -240,3 +240,15 @@ New stubbed harnesses (example data only, no network): Results with and without 
 
 `host-boost.js?v=13`.
 Next: CSV could add the Google columns once real Search Console data exists.
+
+## 2026-12-11 (twenty-first run, about 14:00 UTC)
+
+New stubbed harness (fake Supabase client, example host, listings and results, files served from public/, no network) and shot sign in, listings, Tool, Prompt, Results, not-live sheet, Settings, error and all six /ai pages at 390 and 1440. No sideways scroll and no JS errors before or after. /ai pages, Tool, Prompt and the not-live sheet are unchanged. The harness also logs browser dialogs: two screens still used them.
+
+Weakest screens, now improved (host-boost.js, ai-app.js and CSS only; same `host_remove_page` and `data_set` calls, no logic, price or API changes):
+- Results, Remove a post: was a browser `confirm()` box, and a failed remove showed `alert()`. Now an inline question opens in the post row itself ("Remove this post? It comes down with the next site update." for live posts, "It will not go live." for posts going live soon) with Keep it and a red Remove post (44px, full width pair on phones, spans the whole row in Going live soon). Focus moves to Remove post and back to the post's Remove link on Keep it; "Removing..." while saving; errors show in the box (role=alert). Only one question open at a time. The admin "viewing as admin" `alert()` on the buy button is now an inline message too.
+- /ai/app Settings, data switch: switching off used `confirm()`. Now the switch stays on and a calm amber box under it asks "Switch this off? We stop collecting your data and remove what we hold from our training set." with Keep it on and Switch off; focus handled the same way.
+- Sign in and top bar tap targets: Create account / Log in tabs, Continue with Google and Log out were 36px; now 40 to 48px. #settings has a scroll margin so the sticky bar no longer covers its heading.
+
+`host-boost.js?v=14`, `ai-app.js?v=5`, `ai-app.css?v=5`. No `confirm()`, `alert()` or `prompt()` left in host-boost.js or ai-app.js.
+Next: "Refresh" link under suggested keywords is 32px tall; the Tool tab could get a fresh look at 1440 (wide empty right side).

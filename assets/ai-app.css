@@ -164,3 +164,10 @@ label.f small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
 .ai-more[open] summary::after{transform:rotate(-135deg);margin-top:3px}.ai-more p{margin:0;font-size:13.5px;line-height:1.5;color:#555}
 @media(prefers-reduced-motion:reduce){.tog.sw input,.tog.sw input::after{transition:none}}
 @media(max-width:480px){.ai-who{display:none}}
+/* design pass (AGENT 3, 11 Dec 2026): inline "Switch this off?" under the data switch; 44px tap targets on sign in and the top bar */
+.ai-ask{margin:10px 0 4px;padding:14px;border:1px solid #f0dfbf;background:#fbf6ec;border-radius:12px}
+.ai-ask p{margin:0 0 12px;font-size:14px;line-height:1.5;color:#4a3a1e}.ai-ask p b{color:#2b2110}
+.ai-ask .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.ai-ask .btn{min-height:44px}
+@media(max-width:640px){.ai-ask .acts .btn{flex:1 1 0}}
+#settings{scroll-margin-top:76px}
+.seg button{min-height:40px}.gbtn{min-height:48px}.ai-top .btn.sm{min-height:44px}
