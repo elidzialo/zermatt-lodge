@@ -64,7 +64,7 @@ Columns: # | month | cat | target keyword | working title | status
 | 14 | Dec | guests | christmas holiday home with family uk | Christmas in a holiday home: planning a big family stay | skip (guides: booking-holiday-home-christmas-liverpool, christmas-family-stay-liverpool, christmas-dinner-holiday-house-liverpool) |
 | 15 | Dec | hosting | january bookings holiday let | How to fill January and February at a holiday let | done 2026-12-08 fill-january-february-holiday-let-bookings |
 | 16 | Dec | hosting | holiday let pricing strategy uk | Pricing a UK holiday let: a simple method that works | done 2026-12-09 holiday-let-pricing-strategy-uk |
-| 17 | Dec | ai | ai photo enhancement listing rules | Editing listing photos with AI: what is fair and what platforms allow | todo |
+| 17 | Dec | ai | ai photo enhancement listing rules | Editing listing photos with AI: what is fair and what platforms allow | done 2026-12-11 ai-photo-editing-holiday-let-listing-rules |
 | 18 | Dec | hosting | holiday let fire safety england | Fire safety for small holiday lets in England | todo |
 | 19 | Dec | guests | boxing day sales manchester stay | Boxing Day and January sales in Manchester: staying over | todo |
 | 20 | Dec | hosting | gas safety certificate holiday let | Gas safety for holiday lets and short lets | todo |
