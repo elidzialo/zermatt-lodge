@@ -387,6 +387,19 @@ async function notifyFailed(o: any, msg: string, attempts: unknown) {
   await sendToAdmins(adminClient(), "bh_seo_failed", adminNotice(n.subject, n.lines, siteUrl(), "/admin/"));
 }
 
+// Search Console, read only (BOOST.md "Search Console"): once a UTC day, only when GSC_SERVICE_ACCOUNT_JSON is set.
+// A failed try still stamps the day (gscMerge keeps the last good numbers), so a bad key is not retried every 2 minutes.
+async function gscRefresh() {
+  const cfg = gscConfig(optionalEnv);
+  if (!cfg) return;
+  const now = new Date();
+  const old = await getSetting<Partial<GscSnapshot> | null>("boost_gsc", null);
+  if (!gscDue(old, now)) return;
+  const snap = gscMerge(old, await gscSnapshot(cfg, now));
+  await setSetting("boost_gsc", snap, null);
+  if (snap.error) console.error("gsc refresh", snap.error);
+}
+
 async function work(req: Request): Promise<Response> {
   const given = req.headers.get("x-cron-secret") ?? "";
   const row = await sql`select value #>> '{}' as v from bookhomes.settings where key = 'cron_secret'`;
