@@ -401,3 +401,16 @@ assert.equal(P.intentCluster("is the city centre too far out for a family"), "ar
 assert.equal(P.isBlocked("which roads in stamford hill are all chassidish"), true);
 assert.equal(P.isBlocked("heimish food shops stamford hill"), false);
 console.log("run 22 ok");
+
+// Run 23 (held-out h839 to h878): "X or Y better for", "X or Y to stay", a query that opens with "things to do", a big kitchen
+// table, TV recordings; guards so kids, group sizes and the eruv rule keep their verdicts.
+assert.equal(P.intentCluster("is chorlton or didsbury better for a family weekend"), "area_choice");
+assert.equal(P.intentCluster("newcastle or gateshead to stay for a weekend away"), "area_choice");
+assert.equal(P.intentCluster("best things to do in liverpool for a 40th birthday weekend"), "things_to_do");
+assert.equal(P.intentCluster("things to do in manchester with kids at easter"), "families");
+assert.equal(P.intentCluster("london house with a big kitchen table for a family dinner"), "the_home");
+assert.equal(P.intentCluster("london flat for hen party with a big kitchen table"), "groups");
+assert.equal(P.intentCluster("mediacity stay for a live tv show recording"), "events");
+assert.equal(P.intentCluster("where to stay for aintree ladies day 2027"), "events");
+assert.equal(P.isBlocked("shabbos stay prestwich walking distance to the eruv and kosher shops"), true);
+console.log("run 23 ok");

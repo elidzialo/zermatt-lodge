@@ -100,6 +100,10 @@ targets get a bonus. Then the playbook:
   Named North West festivals (Parklife, Warehouse Project, Creamfields, Bluedot) are events and beat a group size.
   "Weeks of treatment", "her op" and dialysis are hospital visits; "is the metro from X easy" is a travel question; "worth
   staying in X instead of Y" and "is it ok to stay there" are area choices.
+- Run 23 (held-out h839 to h878): "is X or Y better for a ..." and "X or Y to stay" are area choices; a search that opens with
+  "things to do" is a things-to-do post even with a birthday or group in it (with kids or family it stays families); a big
+  kitchen or dining table is a feature of the home unless a group size is named; TV show recordings and studio audiences are
+  events. Staying near the eruv stays blocked (safety rule), like walking distance of a shul.
 - Streets, roads or areas of a town "with" or "where" Jewish or Orthodox families are blocked (safety rule, held-out h598).
   "Shabbat friendly flat in Golders Green within walking distance of shops" is not blocked.
 - Dates: never change a post's date unless its content changed substantially (Google's AI features doc, research-log #58).

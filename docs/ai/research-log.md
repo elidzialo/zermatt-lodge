@@ -3,6 +3,22 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 11 Dec 2026 (run 23, Friday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 167 | Search Engine Journal, Google December 2026 core update, https://www.searchenginejournal.com/google-december-2026-core-update/ (24 Nov 2026) and Keywords Everywhere, https://keywordseverywhere.com/news/google-algorithm-updates/december-2026-core-update/ (updated 25 Nov 2026) | Still "Preannounced, Not Yet Rolling Out"; Google said it will announce "the day it starts rolling out". Targets "longer and more complex questions" and personalised results. No source found with a start date as of today. | No change. Ignore any traffic moves on posts until the dashboard shows start and end (as for the November update). Long, multi-part guest questions stay in the eval set. |
+| 168 | The Jockey Club, Aintree Ladies Day 2027, https://www.thejockeyclub.co.uk/the-grand-national/ladies-day/ (no date shown) | Opening Day 8 April, Ladies Day Friday 9 April, Grand National Day 10 April 2027. | `grand-national-2027` rechecked (checked 2026-12-11), "where to stay for aintree ladies day" added to its searches. |
+| 169 | Search Engine Land, ChatGPT retrieval stack, https://searchengineland.com/chatgpt-retrieval-stack-index-cache-pages-485036 (17 Aug 2026, RESONEO, third-party testing) | 1,200 answers: pages ChatGPT actually opened were cited 74% of the time, retrieved but unopened 7%; the instant-mode snippet is about 200 characters anchored on the H1, meta description ignored; canary tests say scripts and JSON-LD are stripped and no JavaScript runs. Not from OpenAI. | No new build. Confirms what we do: Boost posts are static HTML (build_listings.py), answer in the H1 and first paragraph, facts in visible text. Rubric already fails a post whose answer is only in structured data. Never move content into JS or JSON-LD only. |
+| 170 | Search Engine Land, ChatGPT citations change with hidden search pipelines, https://searchengineland.com/chatgpt-citations-change-hidden-search-pipelines-481843 (Green and Mohanadasan, third-party) | 9,946 runs: the backend search source changed for 11.6% of prompts and URL overlap then fell from 0.273 to 0.149. Vendor pages cited for their own facts, third-party pages for broader recommendations. | Citations are unstable run to run, so the Results tab must never promise or rank "ChatGPT visibility". Supports posts that state the listing's own facts plainly (what a vendor page gets cited for). |
+| 171 | ents24, Sam Fender Wembley Stadium, https://www.ents24.com/london-events/wembley-stadium/sam-fender/7554936 (ticket listing) and Music Week, Pollstar, Radio X (Oct 2026) | Only ticket and press pages list Wembley 2 September 2027; no wembleystadium.com event page found. | `sam-fender-wembley-2027` and the September date stay `check`. |
+| 172 | Liverpool FC, local residents concerts page | Fetch failed (server error) this run; search found only the 2026 Zach Bryan, Foo Fighters, My Chemical Romance pages. | No Anfield 2027 event. Recheck. |
+| 173 | Bing Webmaster blog and Perplexity publisher pages (searches 11 Dec) | Nothing newer than the June 2026 AI Performance update (#6) and older Perplexity publisher revenue items. Manchester Christmas Markets 2027: no dates published yet. | No change. `manchester-christmas-markets-2027` added only when the council publishes dates. |
+
+Searches this run: 10 (December core update, Search Central December, Sam Fender Wembley, Anfield 2027, ChatGPT search citations, Aintree Ladies Day 2027, Perplexity publishers, Bing AI Performance, AI Overviews travel citation studies, Manchester Christmas Markets 2027). Travel citation studies (Milestone, 5W, arXiv 2603.20062) were already covered by #112; not reread.
+
+Results: 0 Boost orders (1 cancelled legacy seo_order), 0 events, 0 boost_settings rows, 5 seo_pages, no `boost_gsc` snapshot.
+
 ## 11 Dec 2026 (run 22, Friday early morning)
 
 | # | Source (date on page) | Finding | What we change |
