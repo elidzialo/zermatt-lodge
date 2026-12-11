@@ -1,0 +1,25 @@
+name: Edge function checks
+# Read only: no deploys, no secrets. Catches names used but never defined (11 Dec 2026: the Boost worker
+# called gscRefresh() that did not exist and failed every run for 6 hours) and runs the Boost unit tests.
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/functions/**", "scripts/test_*.mjs", "scripts/check_edge_names.mjs"]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g typescript@5.6.3
+      - name: Unknown names in edge functions
+        run: node scripts/check_edge_names.mjs
+      - name: Boost tests
+        run: |
+          for t in test_boost_core test_boost_playbook test_gsc test_seo_core; do
+            echo "== $t"; node --experimental-strip-types scripts/$t.mjs | tail -3
+          done

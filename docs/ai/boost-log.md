@@ -360,3 +360,22 @@ Shipped (backlog: Search Console, read only):
 Deployed: 78dea47 (Vercel production READY); `bookhomes-seo` v41 pinned to 78dea47 (verify_jwt off as before): `boost_packages`
 200, `public_pages` 200, `boost_results` 401 without sign-in, worker 200 (steps []) via pg_net. No migrations, no new tables.
 Next: end-to-end check with the first real order; Search Console numbers once Eli adds the key.
+
+## 2026-12-11 (AGENT 2, midday run)
+
+Health: `bookhomes-seo-work` returned 500 on every run from 05:20 to 11:18 UTC (180 in the window): "ReferenceError:
+gscRefresh is not defined". My 10 Dec Search Console change called `gscRefresh()` in `work()` but never defined it; it
+went live with the 11 Dec 05:20 deploy (v43, 268d831). Impact: worker steps after `reconcile()` (batches, drips, receipts,
+summaries) did not run for 6 hours; no Boost orders exist yet, so nothing was missed. Payments and the live site were fine.
+Other checks: pg_cron all succeeded in 24 h; no other edge function errors (4 x 404 bookhomes-listings, missing slug,
+correct); "SEO Boost publish" Action 04:42 success, IndexNow 06:26 success; Vercel production READY.
+
+Fixed:
+- `gscRefresh` defined in bookhomes-seo (once a UTC day, only with `GSC_SERVICE_ACCOUNT_JSON`, failed day still stamped).
+- `scripts/check_edge_names.mjs` (TypeScript "Cannot find name" over all 55 edge function files; fails on the old code,
+  ok now) and `.github/workflows/edge-checks.yml` (read only: that check plus the Boost tests on pushes to
+  supabase/functions). BOOST.md "Rules for the daily agents" asks every agent to run it before deploying.
+
+Deployed: 6a73f7f (Vercel production READY); `bookhomes-seo` v44 pinned to 6a73f7f (verify_jwt off as before): worker 200
+(steps []) at 11:20, `boost_packages` 200, `public_pages` 200, `boost_results` 401 without sign-in, via pg_net. No migrations.
+Next: end-to-end check with the first real order; Search Console numbers once Eli adds the key.

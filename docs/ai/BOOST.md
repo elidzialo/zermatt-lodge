@@ -174,3 +174,6 @@ existing orders keep running). Old BookHomes AI accounts still sign in.
 No em or en dashes. No phone numbers. Contact cs@zugati.co.uk. Never promise rankings. No fake stats, reviews or
 urgency. Zermatt Lodge is only ever "a 4-bedroom house in Liverpool". Never log in to or edit Airbnb. Approve batches
 in Admin > SEO Boost only after reading them. Tests: `node --experimental-strip-types scripts/test_boost_core.mjs` and `scripts/test_gsc.mjs`.
+Before deploying any edge function: `node scripts/check_edge_names.mjs` (must say ok; it catches a call to a function that
+does not exist, which TypeScript-free Deno only finds at run time). The "Edge function checks" GitHub Action runs it and the
+tests on every push that touches `supabase/functions/`. After a deploy, check the next `bookhomes-seo-work` response is 200.
