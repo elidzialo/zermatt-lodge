@@ -61,7 +61,7 @@ Liverpool Experience Campus lists **Liverpool Indoor Funfair Winter** from 19 De
 - **Santa's Grotto Daytime:** 21 November to 24 December, with Safari admission or membership. Each child gets a large plush toy
 - **Santa's Grotto Evening:** 20 November to 23 December, £21.50 per child
 - **Enchanted light trail:** selected evenings to 23 December, from £9.95. Refreshments, rides and Santa are extra
-- **SEN options:** a Santa's Grotto SEN Evening on 9 December, and a new Enchanted SEN Night
+- **SEN options:** a Santa's Grotto SEN Evening on 9 December (now passed), and a new Enchanted SEN Night
 
 More in our [Santa grottos and Christmas lights guide](/guides/liverpool-christmas-lights-and-grotto).
 
@@ -91,7 +91,7 @@ Compare both in our [ice skating guide](/guides/liverpool-ice-skating-winter).
 
 - **Liverpool ONE's 30-metre walk-through Christmas tree** at Paradise Place, plus the lights around the centre
 - **Festive Thursdays** at Liverpool ONE: free live entertainment through December
-- **Wishmas** at Liverpool ONE on Saturday 5 December: free festive entertainment all day
+- **Wishmas** at Liverpool ONE was on Saturday 5 December: free festive entertainment all day
 - **A winter walk at Formby**, with pine woods and red squirrels. Parking is £9, free for National Trust members. See our [winter walks guide](/guides/winter-walks-near-liverpool-2026)
 - **Speke Hall** at Christmas: the house is open 12.30pm to 4pm, Wednesdays to Sundays until 20 December, with a Merry Mice family trail. Free for National Trust members and under-5s
 

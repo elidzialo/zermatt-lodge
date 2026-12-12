@@ -16,6 +16,7 @@ Scores: scripts/listing_quality.py (out of 100), run by build.py, writes data/li
 | 2026-12-05 | 32 | 72.9 |
 | 2026-12-06 | 32 | 72.9 |
 | 2026-12-08 | 33 | 72.4 (new Halifax home scores 56; the other 32 unchanged) |
+| 2026-12-12 | 33 | 72.4 |
 
 ## 2026-11-30 (Mon, first run)
 
@@ -244,3 +245,22 @@ Backlog:
 - Monday summary (14 Dec): 4 to 5 Dec search box script error (fixed), this week's top 3 (town in titles, min-stay note in search and on listing pages, Halifax home page), score trend 72.9 to 72.4 (new home, not a drop in quality).
 
 Deployed 1c5c858 and the guide form fix: Vercel READY; live Orchard Lodge shows "Minimum stay 3 nights. You won't be charged yet" and the Aintree guide footer says "Manchester, Liverpool and Halifax" (both 200).
+
+## 2026-12-12 (Sat)
+
+Data: no listing edits since 7 Dec (33 approved, average score 72.4, unchanged). No enquiries in 3 days. Last 50 hours: 18 events. Google sent visitors to the Liverpool Christmas lights and grotto guide (3 visits in 2 days, the top entry page; one went on to Zermatt Lodge), the holiday let expenses post and the Hill Dickinson Stadium concerts guide. One phone visitor on Zermatt Lodge tapped the bottom bar "Reserve" 13 seconds in (11 Dec, 21:42), which opens the date picker, then left.
+
+Shipped:
+1. **Phone booking bar says "Check dates" until dates are picked, and shows the minimum stay.** It said "Reserve" before any dates (the desktop card already says "Check availability"), and its line under the price said "Add dates for the total" even on the 21 homes that need 2 or 3 nights. Now "From £89 night / 2 night minimum / Check dates", switching to "Reserve" with the total once dates are set (design/stay-tail.js mbar, build_listings mbook_hint; generic fallback page too). Tested at 360px: no truncation, tap still opens the date picker.
+2. **Christmas guides no longer promise passed dates.** The grotto and lights guide (top Google entry page) presented the 9 Dec SEN grotto evening, Speke Hall's 2, 4 and 10 Dec music evenings and Wishmas on 5 Dec as upcoming; they are now marked passed, with a line saying the rest is what's left before Christmas. Same fix in the Christmas holidays with kids guide and the Christmas family stay guide (Becher Chase now "was on 5 December", pointing to Boxing Day racing). "Book soon" urgency line replaced with "check which evenings still have space". last_updated left at 19 Nov because the sources could not be refetched this run (web fetch permission timed out), so no new facts were added.
+
+Checked: check_pages on 12 pages at 390px and 1280px all ok (no JS errors, no sideways scroll, one h1, alt on all images); JSON-LD valid on all pages (417 blocks); no broken internal links; no em/en dashes added.
+
+Findings for Eli: none new. Earlier ones stand (no calendar imports apart from the test listing, duplicate listings 16/40 and 17/29, £199 placeholder prices, Fazakerley in guide slugs, all recent bookings cancelled, listing 42 names its street, "my-home" slugs on 3 homes).
+
+Backlog:
+- Recheck Knowsley Safari, Speke Hall and Skate St George's 2026 dates when web fetch works, and update last_updated on the grotto guide.
+- Watch reserve_click "mobile_bar" vs later date selection to see if the new label changes drop-off.
+- After 24 Dec, refresh or mark Christmas guides for 2027.
+- "Work and hospital stays" homes block on work-stay guides.
+- Monday summary (14 Dec): top 3 this week (town in titles, min-stay shown in search, listing pages and phone bar, Halifax home page), score 72.9 to 72.4 (new home, not a drop in quality), search box script error 4 to 5 Dec fixed.

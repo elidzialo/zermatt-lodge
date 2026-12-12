@@ -25,7 +25,7 @@ faqs:
   - q: "What is Enchanted at Knowsley Safari?"
     a: "A Christmas light trail through the Foot Safari with illuminated displays, animal installations, fire pits and family rides. It runs on selected evenings between 20 November and 23 December 2026, with tickets from £9.95. Refreshments, rides and Santa are extra."
   - q: "Is there a sensory-friendly Santa in Liverpool?"
-    a: "Yes. Knowsley Safari has a Santa's Grotto SEN Evening on 9 December and a new Enchanted SEN Night. Visit Liverpool says Story Time with Santa at Liverpool Town Hall also offers a sensory-friendly session."
+    a: "Yes. Knowsley Safari held a Santa's Grotto SEN Evening on 9 December (now passed) and has a new Enchanted SEN Night; check its booking page for the date. Visit Liverpool says Story Time with Santa at Liverpool Town Hall also offers a sensory-friendly session."
   - q: "How do I get to Knowsley Safari?"
     a: "It's near Prescot, east of the city. Most visitors drive, using the M57 or M62, so having a car helps."
 sources:
@@ -41,7 +41,7 @@ sources:
 
 The best-documented Santa visits for 2026 are at **Knowsley Safari**, with Santa's Grotto evenings from **20 November to 23 December** (£21.50 per child) and daytime visits from **21 November to 24 December**. In the city, **Story Time with Santa** runs at Liverpool Town Hall on selected dates from 5 to 24 December. For lights, the new **30-metre walk-through Christmas tree** at Liverpool ONE and the **Enchanted** trail at Knowsley Safari are the standouts.
 
-Here's what we could confirm, checked on 19 November 2026, and what's still to be announced.
+Here's what we could confirm, checked on 19 November 2026, and what's still to be announced. One-off dates that have now passed are marked, so the rest is what's left before Christmas.
 
 ## Santa grottos
 
@@ -53,7 +53,7 @@ Knowsley Safari's Santa page lists three options. The page doesn't print a year,
 |---|---|---|---|
 | Santa's Grotto Evening | 20 Nov to 23 Dec | £21.50 per child | Book alone or with Enchanted. Standalone grotto tickets don't include the trail |
 | Santa's Grotto Daytime | 21 Nov to 24 Dec | Check booking page | Needs Safari admission or membership |
-| Santa's Grotto SEN Evening | 9 Dec only | Check booking page | Relaxed, welcoming setting |
+| Santa's Grotto SEN Evening | 9 Dec only (now passed) | Check booking page | Relaxed, welcoming setting |
 
 Every child gets a large plush toy. If you combine the grotto with Enchanted, the Safari advises leaving at least 30 minutes before or 1 hour after your trail slot.
 
@@ -67,7 +67,7 @@ Croxteth Hall in West Derby has run Christmas events in past years, including St
 
 ### Speke Hall
 
-The National Trust's Christmas page for Speke Hall lists a Merry Mice family indoor trail, festive music evenings on 2, 4 and 10 December, and the house open 28 and 29 November then Wednesdays to Sundays until 20 December, 12.30pm to 4pm. It's more festive house than grotto, but a calm afternoon with children.
+The National Trust's Christmas page for Speke Hall lists a Merry Mice family indoor trail, festive music evenings on 2, 4 and 10 December (now passed), and the house open 28 and 29 November then Wednesdays to Sundays until 20 December, 12.30pm to 4pm. It's more festive house than grotto, but a calm afternoon with children.
 
 ## Christmas lights
 
@@ -85,7 +85,7 @@ Liverpool ONE's decorations went live on **Friday 6 November 2026**, including:
 - A light drape and oversized bauble at Peter's Square
 - The returning bauble arch, reindeer and angel wings
 
-**Festive Thursdays** bring free live entertainment through December, and **Wishmas**, a free all-day event, is on Saturday 5 December.
+**Festive Thursdays** bring free live entertainment through December, and **Wishmas**, a free all-day event, was on Saturday 5 December.
 
 ### Enchanted at Knowsley Safari
 
@@ -96,7 +96,7 @@ Knowsley Safari's Christmas light trail through the Foot Safari, described as "a
 - **Not included:** refreshments, rides and Santa
 - **New for 2026:** an Enchanted SEN Night for families of children with additional needs
 
-The Safari says a number of dates sold out in advance last year, so book soon.
+The Safari says a number of dates sold out in advance last year, so check which evenings still have space before you plan around one.
 
 ### St George's Plateau after dark
 

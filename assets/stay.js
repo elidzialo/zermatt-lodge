@@ -482,8 +482,9 @@ function mbar(){
   if (cp) cp.innerHTML = has ? "<b>" + fmtMoney(q.total) + "</b> <span>total for " + q.nights.length + " night" + (q.nights.length === 1 ? "" : "s") + "</span>"
     : from ? '<span class="from">From</span> <b>' + from + "</b> <span>night</span>" : "<b>Add dates</b> <span>for prices</span>";
   if (el) el.innerHTML = has ? "<b>" + fmtMoney(q.total) + " total</b><small>" + rangeTxt() + ", no booking fees</small>"
-    : (from ? "<b>From " + from + " night</b>" : "<b>Add dates</b>") + "<small>" + (B.ci ? "Choose your checkout date" : "Add dates for the total") + "</small>";
+    : (from ? "<b>From " + from + " night</b>" : "<b>Add dates</b>") + "<small>" + (B.ci ? "Choose your checkout date" : (el.getAttribute("data-hint") || "Add dates for the total")) + "</small>";
   var rb = $("#reserveBtn"); if (rb && !rb.disabled) rb.textContent = has ? "Reserve" : "Check availability";
+  var mbb = $("#mbookBtn"); if (mbb && !mbb.disabled) mbb.textContent = has ? "Reserve" : "Check dates";
 }
 var mb = $("#mbookBtn");
 if (mb) mb.addEventListener("click", function(){

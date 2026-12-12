@@ -1142,6 +1142,19 @@ def amenity_items(l, ex):
     return [(a if a in ICONS else "check", AMENITY_LABELS.get(a, a)) for a in (l.get("amenities") or [])]
 
 
+def mbook_hint(l):
+    """optimiser, 12 Dec 2026: the phone bar said "Reserve" before any dates and hid the minimum stay; the 11 Dec
+    mobile Reserve tap on Zermatt Lodge opened the date picker and the guest left. Now: "Check dates" until dates
+    are set (like "Check availability" on the desktop card) and the minimum stay under the price."""
+    mn = int(l.get("min_nights") or 1)
+    return f"{mn} night minimum" if mn > 1 else "Add dates for the total"
+
+
+def mbook_min_attr(l):
+    mn = int(l.get("min_nights") or 1)
+    return f' data-hint="{mn} night minimum"' if mn > 1 else ""
+
+
 def min_stay_note(l):
     """optimiser, 10 Dec 2026: 21 of 33 homes need 2 or 3 nights, but guests only found out after picking a check-in date."""
     mn = int(l.get("min_nights") or 1)
@@ -1434,7 +1447,7 @@ def listing_body(l, reviews, guides, ex):
 <div class="modal" id="mAmen" role="dialog" aria-modal="true" aria-labelledby="mAmenH" hidden><div class="modal-box"><div class="modal-top"><button type="button" class="iconbtn" data-close aria-label="Close">{icon("x")}</button></div><h2 id="mAmenH">What this place offers</h2><ul class="amen amen-all">{amen_all}</ul></div></div>
 <div class="modal" id="mAbout" role="dialog" aria-modal="true" aria-labelledby="mAboutH" hidden><div class="modal-box"><div class="modal-top"><button type="button" class="iconbtn" data-close aria-label="Close">{icon("x")}</button></div><h2 id="mAboutH">About this home</h2>{about_html}</div></div>
 <div class="lb" id="lbox" role="dialog" aria-modal="true" aria-label="All photos" hidden><div class="lb-top"><button type="button" class="iconbtn" id="lbClose" aria-label="Close photos">{icon("chev_l")}</button><span id="lbCount"></span><span></span></div><div class="lbg" id="lbg">{"".join(f'<img src="{esc(img(p["url"], 1080))}" alt="{esc(p["caption"])}" loading="lazy" decoding="async" width="1080" height="720" id="lbp{i}">' for i, p in enumerate(photos))}</div></div>
-{LL.mbook(l) if long else f"""<div class="mbook" id="mbook"><div id="mbookPrice"><b>{('From ' + money(l['from_price']) + '</b> night') if l.get('from_price') else 'Add dates</b>'}<small>Add dates for the total</small></div><button type="button" class="btn sbtn" id="mbookBtn">Reserve</button></div>
+{LL.mbook(l) if long else f"""<div class="mbook" id="mbook"><div id="mbookPrice"{mbook_min_attr(l)}><b>{('From ' + money(l['from_price']) + '</b> night') if l.get('from_price') else 'Add dates</b>'}<small>{mbook_hint(l)}</small></div><button type="button" class="btn sbtn" id="mbookBtn">Check dates</button></div>
 {DP}"""}
 """
 

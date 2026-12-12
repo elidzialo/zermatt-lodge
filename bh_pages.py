@@ -42,7 +42,7 @@ def dynamic_listing():
 </main>
 <div class="modal" id="mAbout" role="dialog" aria-modal="true" aria-labelledby="mAboutH" hidden><div class="modal-box"><div class="modal-top"><button type="button" class="iconbtn" data-close aria-label="Close">{icon("x")}</button></div><h2 id="mAboutH">About this home</h2><div id="aboutFull"></div></div></div>
 <div class="lb" id="lbox" role="dialog" aria-modal="true" aria-label="All photos" hidden><div class="lb-top"><button type="button" class="iconbtn" id="lbClose" aria-label="Close photos">{icon("chev_l")}</button><span></span><span></span></div><div class="lbg" id="lbg"></div></div>
-<div class="mbook" id="mbook"><div id="mbookPrice"><b>Add dates</b><small>Add dates for the total</small></div><button type="button" class="btn sbtn" id="mbookBtn">Reserve</button></div>
+<div class="mbook" id="mbook"><div id="mbookPrice"><b>Add dates</b><small>Add dates for the total</small></div><button type="button" class="btn sbtn" id="mbookBtn">Check dates</button></div>
 {DP}
 <script src="/assets/bh-town.js?v={asset_v('bh-town.js')}" defer></script>
 <script src="/assets/stay-dynamic.js?v={asset_v('stay-dynamic.js')}" defer></script>

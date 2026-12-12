@@ -50,7 +50,7 @@ Dates and ticketing are announced by each organiser, so check their websites and
 
 ### For racing fans
 
-Aintree's **Becher Chase Day**, run over the Grand National fences, falls in early December. In 2026 it's on **Saturday 5 December**. See our [Becher Chase weekend guide](/guides/becher-chase-weekend-liverpool).
+Aintree's **Becher Chase Day**, run over the Grand National fences, falls in early December. In 2026 it was on **Saturday 5 December**, and there's Boxing Day racing there on Saturday 26 December. See our [Becher Chase weekend guide](/guides/becher-chase-weekend-liverpool).
 
 ### Getting into town
 
