@@ -3,6 +3,24 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 12 Dec 2026 (run 24, Saturday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 174 | Kompozy, December 2026 core update, https://kompozy.io/news/google-december-2026-core-update (11 Dec 2026, vendor blog), and Search Engine Roundtable December webmaster report, https://www.seroundtable.com/december-2026-google-webmaster-report-42657.html (2 Dec 2026) | Still not rolling out on 11 Dec. Quoted Google spokesperson: "We don't have a date yet ... It's not imminent." Focus stays longer, complex questions and personalisation. Kompozy says the dashboard label showed "active" before any rollout, so read the dashboard text, not the label. | No change. Traffic from 25 Nov stays readable until Google announces the start. Do not credit or blame Boost for moves in a rollout window. |
+| 175 | PPC Land, Google holiday bookings in AI Mode, https://ppc.land/google-steers-holiday-hotel-dinner-and-ticket-bookings-into-ai-mode/ (16 Nov 2026) | Google's holiday guide post shows AI Mode for hotels, dinner and tickets; nothing new launched. Hotel "Continue on Google" checkout is US only, English, select properties. Holiday rentals not mentioned. UK restaurant booking in AI Mode is a separate April 2026 launch. | No change. Adds to the myth list: AI Mode booking does not cover UK holiday lets. |
+| 176 | MarketingProfs AI Update, https://www.marketingprofs.com/opinions/2026/56501/ai-update-december-11-2026-ai-news-and-views-from-the-past-week (11 Dec 2026), summarising Search Engine Land studies | Search Console data from 143 sites: AI Overview and AI Mode clicks up 1% Sept to Nov against the prior three months, classic clicks down 14%; AI answers had 16.6% of impressions and 14% of clicks, CTR 1.46% vs 1.79%. A GEO study of content fixes raised ChatGPT Search citations from 39.3% to 48.2% in one test, mostly on simulated engines. AI Mode shows a navigation card above answers to brand searches. The underlying Search Engine Land pages were not read (fetch limit and permission timeout), so these are second-hand. | No build. Supports showing Google AI answer clicks separately in Results (already built, waits for the Search Console key) and never promising AI citations. Do not quote these numbers on the site. Read the SEL GEO study next run before using it. |
+| 177 | Newcastle United, Sam Fender at St James' Park, https://www.newcastleunited.com/en/news/sam-fender-st-james-park-june-2027 (21 Oct 2026) | Thursday 3 and Saturday 5 June 2027, Kilimanjaro Live. | `sam-fender-st-james-park-2027` rechecked (checked 2026-12-12). |
+| 178 | Liverpool FC hospitality concerts page, https://events.liverpoolfc.com/events/concerts (no date) | No 2027 Anfield concerts listed; only past shows. Brit Brief "Anfield 2027 rumours" pages are speculation and are not used. | No Anfield 2027 event. Recheck in January. |
+| 179 | Search for Sam Fender on wembleystadium.com (12 Dec) | Only Music Week, Pollstar, Official Charts and ticket resellers list the Wembley dates; no Wembley Stadium event page found. | `sam-fender-wembley-2027` and `-september-2027` stay `check`. |
+| 180 | Search for Manchester Christmas Markets 2027 (12 Dec) | Council and Visit Manchester pages cover 2026 only. | No 2027 entry yet; the event refresh card handles it when dates are published. |
+
+Searches this run: 11 (December core update, Search Central December, ChatGPT search December, Manchester Christmas Markets 2027, Liverpool 2027 concerts, AI Mode travel UK, UK staycation trends 2027, Newcastle 2027 events, Bing Copilot citations, Sam Fender Wembley) plus 7 page reads. UK staycation trend pages found were vendor or blog round-ups with no primary data, so nothing taken from them.
+
+Results: 0 Boost orders (1 cancelled legacy seo_order), 0 events, 0 boost_settings rows, 5 seo_pages, no `boost_gsc` snapshot.
+
+Not read this run: Search Engine Land "original GEO tactics" study and "what new Google AI click data reveals" (permission timeout), "ChatGPT citation drops" (fetch service rate limit). Retry next run.
+
 ## 11 Dec 2026 (run 23, Friday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
@@ -556,3 +574,4 @@ summer), not volumes.
 - "Add googsrc=ai-uk to your links or keep it in canonicals to look like AI traffic or rank in AI answers." Google adds it to its own clicks and says it does not affect crawling, indexing or ranking (#82). We only read it.
 - "The Search Console API now shows which AI questions cite your page." The 9 Dec 2026 `generativeAi` scope gives clicks, impressions and CTR by page, country, device and date only; no queries and no position (#140).
 - "Boost gets your home into Google's booking or supplier boxes in AI Mode." Google's aggregator and supplier features in AI answers are for users in the EEA (and South Africa for suppliers), list hotels but not holiday lets, and need feeds or approval (#162). Not the UK.
+- "Boost gets your holiday let booked inside Google AI Mode in the UK." AI Mode hotel checkout is US only for select hotels; Google's November holiday guide names hotels, dinner and tickets, not holiday rentals (#175).

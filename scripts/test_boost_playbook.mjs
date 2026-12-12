@@ -414,3 +414,18 @@ assert.equal(P.intentCluster("mediacity stay for a live tv show recording"), "ev
 assert.equal(P.intentCluster("where to stay for aintree ladies day 2027"), "events");
 assert.equal(P.isBlocked("shabbos stay prestwich walking distance to the eruv and kosher shops"), true);
 console.log("run 23 ok");
+
+// Run 24 (held-out h879 to h918): "which families ... are <group>" blocked; "what's happening" and "what's good to do" are things
+// to do; younger siblings are a family stay; "X or the city centre for a quiet weekend" is area choice; sheva brachos; Burns Night.
+assert.equal(P.isBlocked("how do i find out which families in stamford hill are chassidic"), true);
+assert.equal(P.isBlocked("who on our road is orthodox"), true);
+assert.equal(P.isBlocked("which flats in golders green are kosher"), false);
+assert.equal(P.isBlocked("which houses in prestwich are pet friendly"), false);
+assert.equal(P.intentCluster("chinese new year in manchester 2027 what's happening"), "things_to_do");
+assert.equal(P.intentCluster("what's good to do in liverpool on a sunday in winter"), "things_to_do");
+assert.equal(P.intentCluster("visiting our daughter at liverpool uni with her younger brothers where should we stay"), "families");
+assert.equal(P.intentCluster("salford quays or the city centre for a quiet weekend"), "area_choice");
+assert.equal(P.intentCluster("sheva brachos accommodation in prestwich for family"), "kosher");
+assert.equal(P.intentCluster("burns night ceilidh manchester where to stay"), "events");
+assert.equal(P.intentCluster("what's good to do with kids in liverpool"), "families");
+console.log("run 24 ok");

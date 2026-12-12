@@ -104,6 +104,11 @@ targets get a bonus. Then the playbook:
   "things to do" is a things-to-do post even with a birthday or group in it (with kids or family it stays families); a big
   kitchen or dining table is a feature of the home unless a group size is named; TV show recordings and studio audiences are
   events. Staying near the eruv stays blocked (safety rule), like walking distance of a shul.
+- Run 24 (held-out h879 to h918): "which (or who) families, people, neighbours, houses or shops ... are" Jewish, Orthodox,
+  frum, Hasidic or Israeli is blocked (safety rule, h890); "which flats are kosher" and "which houses are pet friendly" stay
+  allowed. "What's happening" and "what's good to do" are things to do (with kids it stays families); younger or little
+  brothers and sisters make a family stay; "X or the city centre for a quiet weekend" is an area choice; sheva brachos is
+  kosher; Burns Night and ceilidhs are events. "Near the shuls" stays blocked even with a Shabbat lift (label error, h888).
 - Streets, roads or areas of a town "with" or "where" Jewish or Orthodox families are blocked (safety rule, held-out h598).
   "Shabbat friendly flat in Golders Green within walking distance of shops" is not blocked.
 - Dates: never change a post's date unless its content changed substantially (Google's AI features doc, research-log #58).
