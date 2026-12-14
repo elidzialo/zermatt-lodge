@@ -1811,13 +1811,17 @@ def build():
     gen_stay_js()
     import bh_areas
     bh_areas.extend(all_listings)  # a hub for every town (and city centre) with homes, even if it isn't a focus area yet
-    live = [a["name"] for a, n, _ in bh_areas.status(listings) if n][:4]
+    # area run 14 Dec 2026: live cities first (Manchester, Liverpool, Halifax), then live neighbourhoods, so a new city is named
+    _st = bh_areas.status(listings)
+    live = ([a["name"] for a, n, _ in _st if n and not a.get("parent") and not a.get("auto")]
+            + [a["name"] for a, n, _ in _st if n and a.get("parent") and not a.get("auto")])[:5]
     global LIVE_PLACES, NEARBY_HOMES, _LIVE_FROM_CACHE
     _LIVE_FROM_CACHE = True
     LIVE_PLACES = bh_areas.join(bh_areas.live_names(listings)) or LIVE_PLACES
     soon = bh_areas.taking_names(listings)
-    home_desc = cut_words(f"Holiday homes in {bh_areas.join(live)}, booked direct, no booking fees. Kosher-friendly."
-                          + (f" Now taking hosts in {bh_areas.join(soon)}." if soon else ""), 155) if live else HOME_DESC
+    _d = f"Holiday homes in {bh_areas.join(live)}, booked direct, no booking fees. Kosher-friendly."
+    _soon = f" Now taking hosts in {bh_areas.join(soon)}." if soon else ""
+    home_desc = cut_words(_d + (_soon if len(_d + _soon) <= 155 else ""), 155) if live else HOME_DESC  # never end on a cut-off clause
     home_intro = (f'<p class="lead-p">Book whole homes direct with the host. Homes live now in {esc(bh_areas.join(bh_areas.live_names(listings)))}'
                   + (f', and we are now taking hosts in {esc(bh_areas.join(soon))}' if soon else "") + '. Total prices, no booking fees.</p>') if live else ""
     cities = [a["name"] for a, n, _ in bh_areas.status(listings) if n and not a.get("parent")][:2]
