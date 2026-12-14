@@ -247,6 +247,18 @@ CSS += ".bb-gsn{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;font-siz
   ".bb-gsc .fg .ic{grid-row:1/4;width:32px;height:32px;border-radius:10px;background:var(--brand-tint,#e9f1ec);color:var(--brand,#1f4d3a);display:grid;place-items:center}.bb-gsc .fg li+li .ic{background:#fbf1e2;color:#9a6420}.bb-gsc .fg svg{width:16px;height:16px}" +
   ".bb-gsc .gl{font-size:13px;color:var(--muted,#6a6a6a)}.bb-gsc .fg b{font-size:22px;line-height:1.2;letter-spacing:-.01em}.bb-gsc .fg small{font-size:12.5px;color:var(--muted,#6a6a6a)}" +
   ".bb-gsc .sub{font-size:13.5px;font-weight:600;margin:14px 0 2px}.bb-gsc .bb-qs span{background:#fff;border:1px solid #e6e9e7}.bb-gsc .bb-fine{margin:10px 0 0}";
+// design pass (AGENT 3, 14 Dec 2026): wider sheet on desktop; Tool and Prompt in two columns (main left, a calm side panel right).
+CSS += ".bb-tga .bb-sec{border-bottom:1px solid #f0f0f0}.bb-idh{margin-top:20px!important}.bb-pgb .bb-ideas{margin-top:8px}" +
+  "@media (min-width:1100px){.bb-box{max-width:980px}.bb-bd{padding:22px 28px}.bb-hd{padding-left:28px;padding-right:28px}.bb-ft{padding-left:28px;padding-right:28px}" +
+  ".bb-tg{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 28px;align-items:start}" +
+  ".bb-tga .bb-sug{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bb-tga .bb-sg{border-radius:14px;width:100%;padding-right:10px}.bb-tga .bb-sg .tx{flex:1 1 auto}" +
+  ".bb-tga .bb-sec{border-bottom:0;margin:0;padding-bottom:4px}" +
+  ".bb-tgb{position:sticky;top:12px;background:#f8faf9;border:1px solid #e9eeeb;border-radius:18px;padding:18px 18px 4px}" +
+  ".bb-tgb .bb-sec{margin-bottom:14px;padding-bottom:0}.bb-tgb .bb-st2 small{padding-left:36px}.bb-tgb .bb-adv{background:#fff;margin-bottom:14px}" +
+  ".bb-pg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 28px;align-items:start}" +
+  ".bb-pga .bb-tw .bb-ta{min-height:236px}.bb-pga>.bb-h:first-child{margin-top:0}" +
+  ".bb-pgb{background:#f8faf9;border:1px solid #e9eeeb;border-radius:18px;padding:16px}.bb-pgb .bb-idh{margin-top:0!important}" +
+  ".bb-pgb .bb-ideas button{font-size:14px}.bb-pg+.bb-opt{margin-top:22px}}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
 var STATUS = {
@@ -473,9 +485,10 @@ function toolHtml(l, isRunning){
   if (!isRunning) h += sec("Choose your Boost", "", '<div class="bb-pk" role="radiogroup" aria-label="Boost package">' + ST.packages.map(function(p){
     return '<label class="bb-p' + (PKG === p.key ? " on" : "") + '"><input type="radio" name="bbPkg" value="' + p.key + '"' + (PKG === p.key ? " checked" : "") + "><b>" + esc(p.label) +
       (p.save_pence ? '<span class="bb-save">Save ' + money(p.save_pence) + "</span>" : "") + '</b><div class="pr">' + money(p.price_pence) + "</div>" + (p.posts ? '<span class="pp">' + money(Math.round(p.price_pence / p.posts)) + " a post</span>" : "") + "<small>" + esc(p.blurb) + "</small><small>One-off</small></label>"; }).join("") + "</div>");
-  h += sec("What should guests find you for?", "Your keywords, then tap any suggestions you like.",
+  // design pass (AGENT 3, 14 Dec 2026): on wide screens keywords sit on the left, guests and More options on the right.
+  h += '<div class="bb-tg"><div class="bb-tga">' + sec("What should guests find you for?", "Your keywords, then tap any suggestions you like.",
     '<p class="bb-lbl">Your keywords</p>' + chips("targets", s.targets) +
-    '<p class="bb-lbl" style="margin-top:16px">Suggested for this home</p><div id="bbKw">' + kwHtml(l) + "</div>");
+    '<p class="bb-lbl" style="margin-top:16px">Suggested for this home</p><div id="bbKw">' + kwHtml(l) + "</div>") + '</div><div class="bb-tgb">';
   h += sec("Who is it for?", "Posts are written for these guests.", '<div class="bb-tog">' + Object.keys(aud).map(function(k){ var on = s.audiences.indexOf(k) >= 0;
     return '<label class="' + (on ? "on" : "") + '"><input type="checkbox" data-aud="' + k + '"' + (on ? " checked" : "") + ">" + esc(aud[k]) + "</label>"; }).join("") + "</div>");
   var sum = advSum(s);
@@ -483,7 +496,7 @@ function toolHtml(l, isRunning){
     '<p class="bb-lbl">Tone</p><div class="bb-tog">' + Object.keys(tones).map(function(k){ var on = s.tone === k;
     return '<label class="' + (on ? "on" : "") + '" title="' + esc(tones[k]) + '"><input type="radio" name="bbTone" value="' + k + '"' + (on ? " checked" : "") + ">" + esc(tones[k].split(",")[0]) + "</label>"; }).join("") + "</div>" +
     '<p class="bb-lbl" style="margin-top:16px">Never write about</p>' + chips("excludes", s.excludes) +
-    '<label class="bb-chk"><input type="checkbox" id="bbRevFirst"' + (s.review_first ? " checked" : "") + '><span>Let me check new posts first<small>Each new batch waits for you to read, change or remove posts before Book Homes checks them. If you do nothing for 3 days they go ahead.</small></span></label>' + "</details>";
+    '<label class="bb-chk"><input type="checkbox" id="bbRevFirst"' + (s.review_first ? " checked" : "") + '><span>Let me check new posts first<small>Each new batch waits for you to read, change or remove posts before Book Homes checks them. If you do nothing for 3 days they go ahead.</small></span></label>' + "</details></div></div>";
   h += '<p class="bb-st" id="bbSaved" aria-live="polite"></p>';
   return h;
 }
@@ -512,14 +525,13 @@ var SRCK = {autocomplete: "Google suggestions", provider: "Search volumes", tren
   ai: "AI assistants", site: "Your listing and area", host: "Your keywords", events: "Local events", results: "Your Boost results"};
 function promptHtml(l){
   var n = (l.settings.prompt || "").length;
-  return '<p class="bb-h"><label for="bbPrompt">Tell BookHomes AI what you want</label></p>' +
+  return '<div class="bb-pg"><div class="bb-pga"><p class="bb-h"><label for="bbPrompt">Tell BookHomes AI what you want</label></p>' +
     '<p class="bb-lead" id="bbPromptHelp">In your own words: who you want to reach and what to mention. Every post follows it where your listing facts back it up.</p>' +
     '<div class="bb-tw"><textarea class="bb-ta" id="bbPrompt" maxlength="1500" aria-describedby="bbPromptHelp" placeholder="e.g. focus on Christmas family stays and parking for vans">' + esc(l.settings.prompt) + "</textarea>" +
-    '<div class="ft"><p class="bb-st' + (l.saved_at ? " ok" : "") + '" id="bbSaved" aria-live="polite">' + (l.saved_at ? "Saved." : "Saves by itself.") + '</p><span id="bbCount" aria-hidden="true">' + n + " / 1500</span></div></div>" +
-    '<p class="bb-h" style="margin-top:20px">Ideas to start from <small>(tap to add)</small></p><ul class="bb-ideas">' + EXAMPLES.map(function(x, i){
-      return '<li><button type="button" data-ex="' + i + '"><span class="pl" aria-hidden="true">+</span><span>' + esc(x) + "</span></button></li>"; }).join("") + "</ul>" +
-    '<div class="bb-guard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>' +
+    '<div class="ft"><p class="bb-st' + (l.saved_at ? " ok" : "") + '" id="bbSaved" aria-live="polite">' + (l.saved_at ? "Saved." : "Saves by itself.") + '</p><span id="bbCount" aria-hidden="true">' + n + " / 1500</span></div></div>" + '<div class="bb-guard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>' +
     "<span>BookHomes AI never makes things up and never promises rankings. If something you ask for is not in your listing, it is left out.</span></div>" +
+    '</div><div class="bb-pgb"><p class="bb-h bb-idh">Ideas to start from <small>(tap to add)</small></p><ul class="bb-ideas">' + EXAMPLES.map(function(x, i){
+      return '<li><button type="button" data-ex="' + i + '"><span class="pl" aria-hidden="true">+</span><span>' + esc(x) + "</span></button></li>"; }).join("") + "</ul></div></div>" +
     '<details class="bb-opt"><summary><span>Improve your Airbnb text<small>Optional. We never log in to or change your Airbnb listing.</small></span></summary>' +
     '<p class="bb-fine" style="margin-top:0">Paste your own Airbnb title and description. We suggest a clearer version for you to copy.</p>' +
     '<textarea class="bb-ta" id="bbAir" maxlength="6000" aria-label="Your Airbnb title and description" placeholder="Paste your Airbnb title and description"></textarea>' +

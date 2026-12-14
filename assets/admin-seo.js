@@ -38,6 +38,11 @@ var CSS = ".sa-t{width:100%;border-collapse:collapse;font-size:14px}.sa-t th,.sa
   ".sa-fact{display:flex;gap:8px;align-items:flex-start;background:var(--brand-tint,#e9f1ec);color:var(--brand-ink,#163a2b);border-radius:10px;padding:9px 12px;font-size:13.5px;line-height:1.45;margin:0 0 12px}.sa-fact b{white-space:nowrap}" +
   ".sa-chg{font-size:12.5px;color:var(--muted,#6a6a6a);margin:8px 0 0}.sa-chg mark{background:var(--brand-tint,#e9f1ec);color:var(--brand-ink,#163a2b);font-weight:700;border-radius:4px;padding:1px 5px;margin-right:4px;display:inline-block}" +
   ".sa-warn{background:var(--accent-tint,#f8efe3);color:var(--accent-ink,#8a5a1f);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:8px 0 0}.sa-rf .sa-acts{margin:12px 0 0;align-items:center}.sa-rf .sa-acts .btn{min-height:44px}.sa-rf .sa-acts small{font-size:12.5px;color:var(--muted,#6a6a6a)}" +
+  ".sa-fn{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:6px;max-width:640px}.sa-fn li{display:grid;grid-template-columns:170px minmax(0,1fr) 56px;grid-template-areas:'l b n' '. s s';align-items:center;column-gap:12px;font-size:14px}" +
+  ".sa-fn .l{grid-area:l;color:var(--ink-2,#3d3d3d)}.sa-fn .b{grid-area:b;height:10px;border-radius:99px;background:#eef2ef;overflow:hidden}.sa-fn .b i{display:block;height:100%;border-radius:99px;background:var(--brand,#1f4d3a)}" +
+  ".sa-fn li:last-child .b i{background:var(--accent,#c8873a)}.sa-fn b{grid-area:n;text-align:right;font-variant-numeric:tabular-nums}.sa-fn small{grid-area:s;font-size:12px;color:var(--muted,#6a6a6a);margin-top:-2px}.sa-fn small:empty{display:none}" +
+  ".sa-fn0{font-size:14px;color:var(--muted,#6a6a6a);margin:0}.sa-funnel+.sa-sub{margin-top:18px}" +
+  "@media(max-width:560px){.sa-fn li{grid-template-columns:minmax(0,1fr) 48px;grid-template-areas:'l n' 'b b' 's s';row-gap:4px}}" +
   "@media(max-width:900px){.sa-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.sa-two{grid-template-columns:1fr}}" +
   "@media(max-width:760px){.sa-t .hm{display:none}.sa-kw{columns:1}.sa-tile b{font-size:21px}.sa-rf{padding:14px 12px}.sa-rf .sa-acts .btn{width:100%}}";
 var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
@@ -92,14 +97,20 @@ function boostCard(b){
     tile("Orders", nf(b.orders), "Boost 30: " + n("boost30") + " · 3 months: " + n("boost90")) +
     tile("Posts live", nf(b.posts_live), "AI cost about $" + (+b.ai_cost_usd || 0).toFixed(2)) +
     tile("To approve", nf(b.to_approve), b.awaiting_payment ? b.awaiting_payment + " checkout" + (b.awaiting_payment === 1 ? "" : "s") + " not finished" : "No checkouts waiting", b.to_approve > 0) +
-    '</div><p class="sa-sub">Boost posts, last 30 days</p><div class="sa-funnel"><span><b>' + nf(r.views) + "</b> views</span><span><b>" + nf(r.clicks) + "</b> clicks to listings</span><span><b>" + nf(r.enquiries) + "</b> enquiries</span><span><b>" + nf(r.bookings) + "</b> bookings</span></div>" + funnelLine(b.funnel_30d) + "</div>";
+    '</div><p class="sa-sub">Boost posts, last 30 days</p><div class="sa-funnel"><span><b>' + nf(r.views) + "</b> views</span><span><b>" + nf(r.clicks) + "</b> clicks to listings</span><span><b>" + nf(r.enquiries) + "</b> enquir" + (+r.enquiries === 1 ? "y" : "ies") + "</span><span><b>" + nf(r.bookings) + "</b> booking" + (+r.bookings === 1 ? "" : "s") + "</span></div>" + funnelLine(b.funnel_30d) + "</div>";
 }
 // Hosts' listings that reached each Boost step in the last 30 days (distinct listings; Book Homes admins not counted).
 function funnelLine(f){
   if (!f) return "";
-  var st = [["seen", "opened Boost"], ["saved", "saved settings"], ["research", "ran keyword research"], ["checkout", "opened payment"], ["paid", "paid"]];
-  return '<p class="sa-sub">Host listings, last 30 days' + (f.since ? " (counting since " + esc(f.since) + ")" : " (counting started 14 December 2026)") + '</p><div class="sa-funnel">' +
-    st.map(function(x){ return "<span><b>" + nf(f[x[0]] || 0) + "</b> " + x[1] + "</span>"; }).join("") + "</div>";
+  // design pass (AGENT 3, 14 Dec 2026): the steps as a small funnel (bar against "opened Boost", share kept from the step before).
+  var st = [["seen", "Opened Boost"], ["saved", "Saved settings"], ["research", "Ran keyword research"], ["checkout", "Opened payment"], ["paid", "Paid"]];
+  var top = Math.max(1, +f.seen || 0), prev = null;
+  var head = '<p class="sa-sub">Host listings, last 30 days' + (f.since ? " (counting since " + esc(f.since) + ")" : " (counting started 14 December 2026)") + "</p>";
+  if (!(+f.seen > 0)) return head + '<p class="sa-fn0">No host listing has opened Boost in this period yet.</p>';
+  return head + '<ol class="sa-fn">' + st.map(function(x, i){
+    var v = +f[x[0]] || 0, keep = prev ? Math.round(100 * v / prev) : null; prev = v || null;
+    return '<li><span class="l">' + x[1] + '</span><span class="b" aria-hidden="true"><i style="width:' + Math.max(v ? 2 : 0, Math.round(100 * v / top)) + '%"></i></span><b>' + nf(v) + "</b>" +
+      '<small>' + (i === 0 ? "listings" : keep == null ? "" : keep + "% of the step before") + "</small></li>"; }).join("") + "</ol>";
 }
 // Word-level diff (small LCS): which words of a are not in b, in order. Used to show what the date swap changes.
 function wdiff(a, b){

@@ -252,3 +252,14 @@ Weakest screens, now improved (host-boost.js, ai-app.js and CSS only; same `host
 
 `host-boost.js?v=14`, `ai-app.js?v=5`, `ai-app.css?v=5`. No `confirm()`, `alert()` or `prompt()` left in host-boost.js or ai-app.js.
 Next: "Refresh" link under suggested keywords is 32px tall; the Tool tab could get a fresh look at 1440 (wide empty right side).
+
+## 2026-12-14 (twenty-second run, about 14:00 UTC)
+
+New stubbed harness (fake Supabase client, example host, listings, keywords and results, repo files through Playwright's router, no network) and shot /ai/app listings, Tool (new and running), Prompt, Results, no listings, load error, loading and /ai, /ai/pricing at 390 and 1440, plus Admin > SEO Boost with AGENT 2's new funnel. No sideways scroll, no JS errors or browser dialogs before or after. Phone layouts, Results, empty, error and loading are unchanged. Chip remove and Refresh are 32px boxes with a 44px hit area (::after), so left as they are.
+
+Weakest screens, now improved (host-boost.js markup wrappers and CSS, admin-seo.js `funnelLine` and CSS; same data and calls):
+- Tool tab on desktop: the 760px sheet was one long column (about 1,600px of scrolling) with suggested keywords wrapping into a ragged pile. From 1100px wide the sheet is 980px: Choose your Boost stays full width, then keywords on the left (suggestions as a tidy two-column checklist) and "Who is it for?" plus More options in a calm side panel on the right that stays in view while you scroll. Numbering and reading order are unchanged (1 top, 2 left, 3 right), so keyboard and screen-reader order is the same. About 1,300px tall now.
+- Prompt tab on desktop: the text box (taller, 236px) and the "never makes things up" note on the left, "Ideas to start from" in the side panel on the right, Airbnb text full width under both.
+- Admin funnel (new today): five plain spans in a row became a small funnel: each step with a bar against "Opened Boost", the count, and "N% of the step before"; Paid in amber. With no data it says "No host listing has opened Boost in this period yet." Also fixed "1 bookings" / "1 enquiries" in the 30-day line.
+
+Next: Refresh sits on its own line in the narrower left column at 1440; consider moving it beside "Suggested for this home".
