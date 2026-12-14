@@ -92,7 +92,14 @@ function boostCard(b){
     tile("Orders", nf(b.orders), "Boost 30: " + n("boost30") + " · 3 months: " + n("boost90")) +
     tile("Posts live", nf(b.posts_live), "AI cost about $" + (+b.ai_cost_usd || 0).toFixed(2)) +
     tile("To approve", nf(b.to_approve), b.awaiting_payment ? b.awaiting_payment + " checkout" + (b.awaiting_payment === 1 ? "" : "s") + " not finished" : "No checkouts waiting", b.to_approve > 0) +
-    '</div><p class="sa-sub">Boost posts, last 30 days</p><div class="sa-funnel"><span><b>' + nf(r.views) + "</b> views</span><span><b>" + nf(r.clicks) + "</b> clicks to listings</span><span><b>" + nf(r.enquiries) + "</b> enquiries</span><span><b>" + nf(r.bookings) + "</b> bookings</span></div></div>";
+    '</div><p class="sa-sub">Boost posts, last 30 days</p><div class="sa-funnel"><span><b>' + nf(r.views) + "</b> views</span><span><b>" + nf(r.clicks) + "</b> clicks to listings</span><span><b>" + nf(r.enquiries) + "</b> enquiries</span><span><b>" + nf(r.bookings) + "</b> bookings</span></div>" + funnelLine(b.funnel_30d) + "</div>";
+}
+// Hosts' listings that reached each Boost step in the last 30 days (distinct listings; Book Homes admins not counted).
+function funnelLine(f){
+  if (!f) return "";
+  var st = [["seen", "opened Boost"], ["saved", "saved settings"], ["research", "ran keyword research"], ["checkout", "opened payment"], ["paid", "paid"]];
+  return '<p class="sa-sub">Host listings, last 30 days' + (f.since ? " (counting since " + esc(f.since) + ")" : " (counting started 14 December 2026)") + '</p><div class="sa-funnel">' +
+    st.map(function(x){ return "<span><b>" + nf(f[x[0]] || 0) + "</b> " + x[1] + "</span>"; }).join("") + "</div>";
 }
 // Word-level diff (small LCS): which words of a are not in b, in order. Used to show what the date swap changes.
 function wdiff(a, b){

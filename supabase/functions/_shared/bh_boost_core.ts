@@ -314,6 +314,31 @@ export function boostAdminSummary(rows: any[], res30: Record<string, number> = {
   };
 }
 
+// ----------------------------------------------------------------------------- Boost funnel (14 Dec 2026, admin only)
+// Settings row `boost_funnel` = { "YYYY-MM-DD": { seen: [listing ids], saved: [...], ... } }: which listings reached each
+// step that UTC day. Listing ids only (public on the site anyway): no user ids, emails or IPs. Admin users never count.
+export const FUNNEL_STEPS = ["seen", "saved", "research", "checkout", "paid"] as const;
+export type FunnelStep = typeof FUNNEL_STEPS[number];
+export const FUNNEL_KEEP_DAYS = 40;
+export function funnelDay(now = Date.now()): string { return new Date(now).toISOString().slice(0, 10); }
+export function funnelCutoff(now = Date.now(), keep = FUNNEL_KEEP_DAYS): string { return funnelDay(now - (keep - 1) * 864e5); }
+// Distinct listings per step over the last `days` UTC days (today included), and the first day with data in that window.
+export function funnelSummary(v: unknown, now = Date.now(), days = 30) {
+  const from = funnelDay(now - (days - 1) * 864e5), to = funnelDay(now);
+  const sets: Record<string, Set<number>> = Object.fromEntries(FUNNEL_STEPS.map((s) => [s, new Set<number>()]));
+  let since: string | null = null;
+  const all = v && typeof v === "object" && !Array.isArray(v) ? v as Record<string, unknown> : {};
+  for (const [d, row] of Object.entries(all)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d < from || d > to || !row || typeof row !== "object") continue;
+    if (!since || d < since) since = d;
+    for (const s of FUNNEL_STEPS) {
+      const ids = (row as Record<string, unknown>)[s];
+      if (Array.isArray(ids)) for (const id of ids) { const n = Number(id); if (Number.isInteger(n) && n > 0) sets[s].add(n); }
+    }
+  }
+  return { days, since, ...Object.fromEntries(FUNNEL_STEPS.map((s) => [s, sets[s].size])) } as { days: number; since: string | null } & Record<FunnelStep, number>;
+}
+
 // ----------------------------------------------------------------------------- tracking: referrer bucket
 // `ref` is a referrer hostname or a utm_source (bh-track.js). Matched on whole host labels, so microsoft.com is not
 // "t.co" and gemini.google.com is "ai", not "google".

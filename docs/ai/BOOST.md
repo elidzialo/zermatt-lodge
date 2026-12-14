@@ -157,6 +157,18 @@ refuses the AI scope, web data is still saved (`ai_error`); if the token or quer
 one try a day. `boost_results` then adds `search` per live post (`google_clicks`, `google_impressions`, `ai_clicks`,
 `ai_impressions`), fills `queries` (top 10 strings for the listing, already shown as chips) and `search_range`. Counts only.
 
+## Funnel (14 Dec 2026, admin only)
+
+Why: 33 live listings, but no Boost settings were ever saved and no order placed, and nothing showed where hosts stop.
+Settings row `boost_funnel` (admin-only RLS, like every `bookhomes.settings` row) = `{ "YYYY-MM-DD": { step: [listing ids] } }`,
+UTC days, 40 days kept (older days dropped in the same upsert). Steps, each counted once per listing per day, only for the
+listing's owner and never for Book Homes admins (`isAdminEmail`):
+`seen` (Boost screen drawn for a live listing: host-boost.js `seen()` calls `boost_seen` once per listing per page load),
+`saved` (`boost_save`), `research` (`boost_research`, fresh run only), `checkout` (Stripe page created), `paid`
+(`settlePaid` on a Boost order). Listing ids only: no user ids, emails or IPs. A failed count never fails the request.
+Admin > SEO Boost > Boost card: "Host listings, last 30 days" (distinct listings per step, `funnelSummary` in
+bh_boost_core.ts, tests in test_boost_core.mjs), returned as `boost.funnel_30d` by `admin_list`.
+
 ## Prices (the one config)
 
 `BOOST_PACKAGES` in `supabase/functions/_shared/bh_boost_core.ts` (price, posts, days, Stripe price). The build reads

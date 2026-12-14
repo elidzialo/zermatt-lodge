@@ -265,6 +265,9 @@ function load(force){
   }, function(e){ LOADING = null; throw e; });
   return LOADING;
 }
+// Funnel count for Book Homes (listing id only, once per listing per page load, never blocks the screen).
+var SEEN = {};
+function seen(l){ if (!l || !l.own || SEEN[l.id]) return; SEEN[l.id] = 1; api({action: "boost_seen", listing_id: l.id}).catch(function(){}); }
 function L(id){ return ((ST && ST.listings) || []).filter(function(l){ return l.id === +id; })[0]; }
 function running(l){ return (l.orders || []).filter(function(o){ return ["paid", "needs_setup", "researching", "planning", "writing", "host_review", "admin_review", "publishing", "cost_hold"].indexOf(o.status) >= 0 && /^boost/.test(o.package); })[0]; }
 function lastBoost(l){ return (l.orders || []).filter(function(o){ return /^boost/.test(o.package) && o.status !== "cancelled" && o.status !== "refunded"; })[0]; }
@@ -409,6 +412,7 @@ function draw(){
   var l = L(CUR); if (!l) return drawEmpty();
   $("#bbHd").innerHTML = head(l);
   if (!l.boostable){ notLive(l); return; }
+  seen(l);
   var r = running(l);
   var top = r ? '<div class="bb-run' + (r.status === "cost_hold" ? " hold" : "") + '"><b>' + esc(r.package === "boost90" ? "Boost 3 months" : "Boost 30") + ":</b> " + esc(stLabel(r)) + (r.live ? " · " + r.live + " of " + r.posts + " posts live" : "") + "</div>" : "";
   if (TAB === "tool") $("#bbBd").innerHTML = top + toolHtml(l, !!r);

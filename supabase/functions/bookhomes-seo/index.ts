@@ -1,6 +1,6 @@
 // POST /functions/v1/bookhomes-seo   { action, ... }   SEO Boost (25 Nov 2026) and BookHomes Boost (29 Nov 2026). verify_jwt off: own auth per action.
 // BookHomes Boost (docs/ai/BOOST.md): boost_packages, track (public); boost_status, boost_save, boost_research, boost_checkout,
-//   boost_confirm, boost_results, boost_airbnb (host; admins with 2-step can view and edit any listing, buy only for their own).
+//   boost_confirm, boost_results, boost_airbnb, boost_seen (host; admins with 2-step can view and edit any listing, buy only for their own).
 //   Mini / Max are no longer sold (existing orders keep running).
 //   public:  packages, public_pages (published pages for the site build, no auth, never addresses)
 //   host:    host_status, host_order, host_checkout, host_confirm, host_edit_item, host_remove_item, host_remove_page, host_submit
@@ -24,7 +24,7 @@ import {
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
   refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
   aiCaps, costHold, spendToday, compareTotals, refreshEventAnswer, pauseRefusal, oldCheckoutStep, resumeShift, pauseEndsAt, pauseExpired, pausedDaysUsed, MAX_PAUSE_DAYS,
-  failedNotice, MAX_ATTEMPTS,
+  failedNotice, MAX_ATTEMPTS, funnelCutoff, funnelDay, funnelSummary, type FunnelStep,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
 import { eventFacts, eventSuccessor } from "../_shared/bh_boost_playbook.ts";
@@ -120,7 +120,11 @@ async function settlePaid(orderId: string, sessionOrId: any, piArg?: string | nu
   const r = await sql`update bookhomes.seo_orders set status = 'paid', paid_at = coalesce(paid_at, now()), stripe_payment_intent = coalesce(${pi}, stripe_payment_intent),
                        boost = case when ${sess !== null} then coalesce(boost, '{}'::jsonb) || jsonb_build_object('payment', ${sql.json(pay)}::jsonb) else boost end, updated_at = now()
                        where id = ${orderId} and stripe_session_id = ${sessionId} and status in ('checkout', 'expired') returning id`;
-  if (r.length) await audit(null, "seo_paid", "seo_order", orderId, { session: sessionId, ...pay });
+  if (r.length) {
+    await audit(null, "seo_paid", "seo_order", orderId, { session: sessionId, ...pay });
+    const o = (await sql`select o.listing_id, o.package, p.email from bookhomes.seo_orders o left join bookhomes.profiles p on p.user_id = o.user_id where o.id = ${orderId}`)[0];
+    if (o && isBoost(o.package)) await funnel("paid", o.listing_id, o.email ? { email: o.email } : null);
+  }
   return r.length > 0;
 }
 
@@ -678,6 +682,31 @@ async function boostPauseTimeouts() {
     if (await resumeOrder(r.id, r.boost.paused_at)) await audit(null, "boost_resume_timeout", "seo_order", r.id, {});
   }
 }
+// Boost funnel (BOOST.md "Funnel"): which listings reached each step today. One atomic upsert on settings `boost_funnel`
+// (days older than FUNNEL_KEEP_DAYS dropped in the same statement, a listing counted once per step per day). Admin users
+// are skipped so Book Homes testing does not count. Never fails the request.
+async function funnel(step: FunnelStep, listingId: unknown, user?: { email: string } | null) {
+  try {
+    const id = Number(listingId);
+    if (!Number.isInteger(id) || id <= 0) return;
+    if (user?.email && await isAdminEmail(user.email)) return;
+    const day = funnelDay(), cut = funnelCutoff();
+    await sql`insert into bookhomes.settings as t (key, value, updated_at)
+              values ('boost_funnel', jsonb_build_object(${day}::text, jsonb_build_object(${step}::text, jsonb_build_array(${id}::bigint))), now())
+              on conflict (key) do update set updated_at = now(), value =
+                coalesce((select jsonb_object_agg(e.k, e.v) from jsonb_each(t.value) e(k, v) where e.k >= ${cut}), '{}'::jsonb)
+                || jsonb_build_object(${day}::text, coalesce(t.value -> ${day}::text, '{}'::jsonb) || jsonb_build_object(${step}::text,
+                     case when coalesce(t.value -> ${day}::text -> ${step}::text, '[]'::jsonb) @> jsonb_build_array(${id}::bigint)
+                          then t.value -> ${day}::text -> ${step}::text
+                          else coalesce(t.value -> ${day}::text -> ${step}::text, '[]'::jsonb) || jsonb_build_array(${id}::bigint) end))`;
+  } catch (e) { console.error("boost funnel", step, (e as Error).message); }
+}
+async function boostSeen(req: Request, b: Record<string, unknown>) {
+  const user = await getUser(req, false);
+  const l = await boostListing(user, bigint(b.listing_id));
+  if (l.owner_id === user.id) await funnel("seen", l.id, user);
+  return jsonRes({ ok: true });
+}
 async function boostStatus(req: Request, b: Record<string, unknown>) {
   const user = await getUser(req, false);
   const admin = await isAdminUser(user);
@@ -713,6 +742,7 @@ async function boostSave(req: Request, b: Record<string, unknown>) {
   const s = cleanSettings(b.settings);
   await sql`insert into bookhomes.boost_settings (listing_id, settings, updated_by, updated_at) values (${l.id}, ${sql.json(s)}, ${user.id}, now())
             on conflict (listing_id) do update set settings = excluded.settings, updated_by = excluded.updated_by, updated_at = now()`;
+  if (l.owner_id === user.id) await funnel("saved", l.id, user);
   return jsonRes({ ok: true, settings: s, saved_at: new Date().toISOString() });
 }
 async function boostResearch(req: Request, b: Record<string, unknown>) {
@@ -721,7 +751,9 @@ async function boostResearch(req: Request, b: Record<string, unknown>) {
   const row = await boostSettingsRow(l.id);
   if (!b.force && row.research && row.researched_at && Date.now() - Date.parse(row.researched_at) < 6 * 3600e3) return jsonRes({ research: row.research, cached: true });
   await rateLimit("boost_research", user.id, 10, 86400, "You have run keyword research a lot today. Please try again tomorrow.");
-  return jsonRes({ research: await runResearch(l, cleanSettings(b.settings ?? row.settings)), cached: false });
+  const research = await runResearch(l, cleanSettings(b.settings ?? row.settings));
+  if (l.owner_id === user.id) await funnel("research", l.id, user);
+  return jsonRes({ research, cached: false });
 }
 async function boostCheckout(req: Request, b: Record<string, unknown>) {
   const user = await getUser(req, false);
@@ -793,6 +825,7 @@ async function boostCheckout(req: Request, b: Record<string, unknown>) {
       await sql`update bookhomes.seo_orders set stripe_session_id = coalesce(stripe_session_id, ${session.id}), updated_at = now() where id = ${order.id}`;
       throw new HttpError(409, opening);
     }
+    await funnel("checkout", l.id, user);
     await audit(user, "boost_checkout", "seo_order", order.id, { listing_id: l.id, package: pkg.key, price_pence: pkg.price_pence, promo_code: promo?.code ?? null, amount_total: session.amount_total });
     return jsonRes({ url: session.url, order_id: order.id, amount_total: session.amount_total });
   } catch (e) {
@@ -1102,6 +1135,7 @@ Deno.serve(handle(async (req) => {
     case "boost_packages": return jsonRes({ packages: publicPackages(), audiences: Object.fromEntries(Object.entries(BOOST_AUDIENCES).map(([k, v]) => [k, v.label])), tones: TONES }, 200, { "Cache-Control": "public, max-age=300" });
     case "track": return await track(req, b);
     case "boost_status": return await boostStatus(req, b);
+    case "boost_seen": return await boostSeen(req, b);
     case "boost_save": return await boostSave(req, b);
     case "boost_research": return await boostResearch(req, b);
     case "boost_checkout": return await boostCheckout(req, b);
@@ -1176,7 +1210,7 @@ Deno.serve(handle(async (req) => {
         from bookhomes.boost_events e join bookhomes.seo_pages p on p.id = e.page_id join bookhomes.seo_orders o on o.id = p.order_id
         where o.package like 'boost%' and e.created_at > now() - interval '30 days'`)[0] ?? {};
       const refresh = await eventRefreshList().catch((e) => { console.error("event refresh list", e); return [] as RefreshRow[]; });
-      return jsonRes({ orders: rows, boost: boostAdminSummary(rows, res30), settings: await settings(), key_set: !!optionalEnv("ANTHROPIC_API_KEY"),
+      return jsonRes({ orders: rows, boost: { ...boostAdminSummary(rows, res30), funnel_30d: funnelSummary(await getSetting("boost_funnel", {})) }, settings: await settings(), key_set: !!optionalEnv("ANTHROPIC_API_KEY"),
         event_refresh: refresh.map(({ old_ids: _i, facts, ...r }) => ({ ...r, new_text: facts.map((f) => f.text).join(" ") })) });
     }
     case "admin_order": {
