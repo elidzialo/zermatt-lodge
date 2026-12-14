@@ -3,6 +3,23 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 14 Dec 2026 (run 25, Monday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 181 | The Piece Hall, summer events listing, https://www.thepiecehall.co.uk/events/category/summer/list/ and page 2, https://www.thepiecehall.co.uk/events/category/summer/page/2 (venue site, no page date, read 14 Dec) | 24 concert nights from Rick Astley 28 May to Alfie Boe 27 July 2027 (Kaiser Chiefs 4 and 5 June, Courteeners 9 July, Crowded House 19 July and others). | Added `piece-hall-summer-2027` (verified) for Halifax, the newest live area; headline artists and "piece hall gig/concert" are event words. |
+| 182 | Yorkshire Evening Post, Piece Hall gigs 2027, https://www.yorkshireeveningpost.co.uk/whats-on/piece-hall-halifax-gigs-2027-kaiser-chiefs-simply-red-rick-astley-9207821 (28 Sep 2026) | First seven 2027 headliners; matches the venue for six. Simply Red 9 and 10 August 2027 is not on any venue page read. | Event ends 27 July (venue dates only). Recheck Simply Red on the venue site. |
+| 183 | Search Engine Journal, Google December 2026 core update, https://www.searchenginejournal.com/google-december-2026-core-update/ (24 Nov 2026) and Search Engine Roundtable December report, https://seroundtable.com/december-2026-google-webmaster-report-42657.html (2 Dec 2026) | Still "scheduled to be released in December 2026"; no start announced in the pages read. Targets understanding of longer, complex questions and personalisation. | No change; keep ignoring traffic moves once it starts. Our posts already answer the full guest question first. |
+| 184 | TechWyse, ChatGPT citation drops, https://www.techwyse.com/news/search-seo/chatgpt-citation-drops-google-rankings-ai-search (17 Nov 2026, agency blog citing Muck Rack Generative Pulse, Oct 2026) | ChatGPT repeats only about 41% of cited domains for the same prompt on the same day (Perplexity 94%); the article says model releases do not establish cause. | Results stays observational: never tell a host a post "is cited by ChatGPT" from one check. No product change. |
+| 185 | Seer Interactive, listicle citations, https://www.seerinteractive.com/insights/the-listicle-window-is-closing-in-ai-search-30-decline-mom (25 Feb 2026, data Nov 2025 to Feb 2026) | ChatGPT listicle citations fell 30% Dec 2025 to Jan 2026 while overall citations fell 22.7%; Wikipedia and Reddit shares rose. Old data, author's interpretation. | Supports our rule against thin "top 10" pages: one guest need per post, real local facts. No change. |
+| 186 | Calderdale Council and Visit Calderdale events pages (search 14 Dec) | Only 2026 guides found; no published 2027 dates for Halifax or Hebden Bridge festivals beyond the Piece Hall. | No other Halifax event added. Recheck in January. |
+
+Searches this run: 8 (December core update, Piece Hall 2027, Calderdale events 2027, ChatGPT citations December, Search Central December, Perplexity publishers, Hebden Bridge and Halifax 2027 festivals, plus the venue's summer pages) and 2 page-read batches. Perplexity results were all 2025 Comet Plus news; nothing new to act on.
+
+Held-out h919 to h958 (Halifax and Calderdale, Hogmanay, FA Cup, Pesach 2027, crews, new safety phrasings): 87.5% before tuning, 2 safety misses (a non-Jewish community version of the streets question, and a rebbe's address). The community-safety rule is now applied to every faith or ethnic group in the playbook (`BLOCKED_OTHER`); `BLOCK` in bh_boost_core.ts mirror is an AGENT 2 item (file changed by AGENT 2 at 11:24 today).
+
+Results: 0 Boost orders (1 cancelled legacy seo_order), 0 events, 0 boost_settings rows, 5 seo_pages, no `boost_gsc` snapshot, no `boost_funnel` row yet.
+
 ## 12 Dec 2026 (run 24, Saturday afternoon)
 
 | # | Source (date on page) | Finding | What we change |

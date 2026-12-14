@@ -429,3 +429,19 @@ assert.equal(P.intentCluster("sheva brachos accommodation in prestwich for famil
 assert.equal(P.intentCluster("burns night ceilidh manchester where to stay"), "events");
 assert.equal(P.intentCluster("what's good to do with kids in liverpool"), "families");
 console.log("run 24 ok");
+
+// Run 25 (held-out h919 to h958, Halifax and Calderdale): the community rule covers every faith or ethnic group and a
+// religious leader's home; Shibden Hall and visit-day questions are things to do; "sleeping 14" and "for a 50th" are groups;
+// "X or King's Cross for a first time visit" is area choice; Hogmanay is a festive date.
+assert.equal(P.isBlocked("which streets in halifax have the most muslim families"), true);
+assert.equal(P.isBlocked("whats the address of the satmar rebbe in prestwich"), true);
+assert.equal(P.isBlocked("where do muslim families live in halifax"), true);
+assert.equal(P.isBlocked("house with black beams in halifax"), false);
+assert.equal(P.isBlocked("halal restaurants near the piece hall"), false);
+assert.equal(P.isBlocked("gay friendly bars in manchester"), false);
+assert.equal(P.intentCluster("shibden hall gentleman jack visit which day is best"), "things_to_do");
+assert.equal(P.intentCluster("house sleeping 14 in liverpool for a 50th"), "groups");
+assert.equal(P.intentCluster("shoreditch or king's cross for a first time visit to london"), "area_choice");
+assert.equal(P.intentCluster("hogmanay in newcastle where to stay on the quayside"), "events");
+assert.equal(P.intentCluster("cottage in calderdale with a log burner for new year"), "the_home");
+console.log("run 25 ok");

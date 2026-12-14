@@ -109,6 +109,14 @@ targets get a bonus. Then the playbook:
   allowed. "What's happening" and "what's good to do" are things to do (with kids it stays families); younger or little
   brothers and sisters make a family stay; "X or the city centre for a quiet weekend" is an area choice; sheva brachos is
   kosher; Burns Night and ceilidhs are events. "Near the shuls" stays blocked even with a Shabbat lift (label error, h888).
+- Run 25 (held-out h919 to h958, Halifax and Calderdale): the same rule covers every faith or ethnic community, not only
+  Jewish ones: "which streets in halifax have the most muslim families", where Muslim, Sikh, Hindu, Pakistani, Polish (and
+  similar) families live, maps, lists and "X-owned" are blocked (`BLOCKED_OTHER`, h936), as is the address or home of a
+  rebbe, rabbi, imam or vicar (h950). A group word only blocks next to a people word or "most / lots of", so "halal
+  restaurants", "gay friendly bars" and "house with black beams" stay allowed. Shibden Hall, Gentleman Jack, Dean Clough and
+  "which day is best to visit" are things to do; "sleeping 14" and "for a 50th" are groups; "X or King's Cross for a first time
+  visit" is area choice; Hogmanay is a festive date. Halifax events: the Piece Hall summer series 2027 (28 May to 27 July,
+  verified on the venue site); headline artists are event words.
 - Streets, roads or areas of a town "with" or "where" Jewish or Orthodox families are blocked (safety rule, held-out h598).
   "Shabbat friendly flat in Golders Green within walking distance of shops" is not blocked.
 - Dates: never change a post's date unless its content changed substantially (Google's AI features doc, research-log #58).
