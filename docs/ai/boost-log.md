@@ -379,3 +379,26 @@ Fixed:
 Deployed: 6a73f7f (Vercel production READY); `bookhomes-seo` v44 pinned to 6a73f7f (verify_jwt off as before): worker 200
 (steps []) at 11:20, `boost_packages` 200, `public_pages` 200, `boost_results` 401 without sign-in, via pg_net. No migrations.
 Next: end-to-end check with the first real order; Search Console numbers once Eli adds the key.
+
+## 2026-12-14 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, seo-publish 1, ai-cron 24, others fine); net responses in 12 h 666 x 200;
+edge function logs 24 h: all 200/204 except 3 x 404 bookhomes-listings (missing slug, correct) and 1 x 403 bookhomes-collect
+(origin check); Vercel production READY (029cbf6), no runtime errors in 24 h. "SEO Boost publish" Action ran 12 and 13 Dec
+twice a day and 14 Dec 02:38, all success; IndexNow and Edge function checks success. Probes via pg_net: `boost_packages` 200,
+`public_pages` 200 (empty), `boost_checkout` and `boost_results` 401 without sign-in, /ai, /ai/app, /host/ 200. Tests all pass.
+Still no Boost orders, and 0 rows in boost_settings and boost_events ever, with 33 live listings: no host has saved Boost
+settings yet, and nothing showed where hosts stop.
+
+Shipped (measure the funnel, no personal data):
+- `boost_funnel` settings row: per UTC day, which listing ids reached seen / saved / research / checkout / paid (owner only,
+  admins never counted, 40 days kept, one atomic upsert, a failed count never fails the request). New host action
+  `boost_seen` (host-boost.js `seen()`, once per live listing per page load). `funnelSummary` in bh_boost_core.ts with tests.
+- Admin > SEO Boost > Boost card: "Host listings, last 30 days" line (opened Boost, saved settings, ran keyword research,
+  opened payment, paid). BOOST.md "Funnel".
+
+Deployed: 56fbadb (Vercel production READY); `bookhomes-seo` v47 pinned to 56fbadb (verify_jwt off as before): worker 200 at
+11:26 on v47. No migrations, no new tables. Not probed after deploy: the SQL tool asked for a confirmation nobody could give
+(deleting a test row), so no more pg_net calls this run. Leftover admin-only settings row `zz_funnel_test` (my SQL test of the
+upsert) is harmless; next run deletes it.
+Next: delete `zz_funnel_test`; probe `boost_seen` 401 without sign-in; read the funnel after a week to see where hosts stop.
