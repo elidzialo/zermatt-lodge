@@ -20,6 +20,8 @@ Held-out h919 to h958 (Halifax and Calderdale, Hogmanay, FA Cup, Pesach 2027, cr
 
 Results: 0 Boost orders (1 cancelled legacy seo_order), 0 events, 0 boost_settings rows, 5 seo_pages, no `boost_gsc` snapshot, no `boost_funnel` row yet.
 
+Deployed: commit 14220c3 (Vercel production READY). `bookhomes-seo` NOT redeployed this run: the redeploy was stopped by the session's safety check, so the live function stays at v47 pinned to 56fbadb (works, but without the run 25 playbook). Backlog item for the next redeploy.
+
 ## 12 Dec 2026 (run 24, Saturday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
