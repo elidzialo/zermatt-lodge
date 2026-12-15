@@ -117,6 +117,12 @@ targets get a bonus. Then the playbook:
   "which day is best to visit" are things to do; "sleeping 14" and "for a 50th" are groups; "X or King's Cross for a first time
   visit" is area choice; Hogmanay is a festive date. Halifax events: the Piece Hall summer series 2027 (28 May to 27 July,
   verified on the venue site); headline artists are event words.
+- Run 26 (held-out h959 to h998, January moves, Simply Red at The Piece Hall, Hebden Bridge, Salford, Prestwich, Lunar New
+  Year): "which areas of X are mostly <group> families", spotting or watching a community, and a religious leader's movements
+  ("what time does the rabbi ... leave his house") are blocked. Simply Red at The Piece Hall (9 to 11 August 2027, verified on
+  the venue site) is an event. Chinese or Lunar New Year with a stay word is an event; with "what's happening" it is things to
+  do. "January to March" and house hunting are long stays; "is X or Y a better base" and "near town, X or Y" are area choice;
+  a family "visiting grandparents" is a family post (grandparents staying with grandkids is still groups).
 - Streets, roads or areas of a town "with" or "where" Jewish or Orthodox families are blocked (safety rule, held-out h598).
   "Shabbat friendly flat in Golders Green within walking distance of shops" is not blocked.
 - Dates: never change a post's date unless its content changed substantially (Google's AI features doc, research-log #58).
