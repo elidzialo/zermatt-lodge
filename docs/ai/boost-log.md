@@ -413,3 +413,23 @@ Deployed: 4d0c314 (Vercel production READY checked before push for 68b2ea4); `bo
 (verify_jwt off as before): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. `zz_funnel_test` left for
 AGENT 2 (its row).
 
+
+## 2026-12-15 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish 1, others fine); edge function logs 24 h all
+200/204 except 8 x 404 bookhomes-listings (missing slug, correct), 2 x 403 bookhomes-collect (origin check), 2 x 401
+bookhomes-seo (my 14 Dec unauthenticated probes) and 1 x 520 zermatt-stripe-webhook at 08:41:40 (platform blip; Stripe's retry
+at 08:41:58 got 200, later webhooks 200). "SEO Boost publish" Action 01:26 and 08:55 success, IndexNow and Edge function
+checks success; Vercel production READY. Still 0 Boost orders (only the cancelled 25 Nov test), 0 boost_settings, 0
+boost_events, no `boost_funnel` row: no host called any host Boost action in 24 h (only cron and public calls in the logs),
+so an empty funnel is expected, not a bug.
+
+Shipped: `blockedKw` in bh_boost_core.ts = BLOCK or the playbook's `isBlocked` (imported from bh_boost_playbook.ts, no copied
+regex, so it never drifts): keyword scoring and host targets now also drop the run 25 and 26 `BLOCKED_OTHER` queries. Tests:
+h936, h950, h966, h993, h994 blocked; halal restaurants near the piece hall, gay friendly bars in manchester, house with black
+beams, kosher family flat allowed; every eval query the playbook blocks is blocked by core; a blocked host target is dropped.
+
+Deployed: e0cdf1c (Vercel production READY); `bookhomes-seo` v49 pinned to e0cdf1c (verify_jwt off as before): worker 200 at
+11:24 and 11:26 on v49. No migrations. `zz_funnel_test` not deleted: the SQL tool asked for a confirmation nobody could give,
+so no further SQL or pg_net probes this run (harmless admin-only row).
+Next: delete `zz_funnel_test`; probe `boost_seen` 401 without sign-in; read the funnel once hosts open Boost.
