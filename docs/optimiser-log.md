@@ -289,3 +289,4 @@ Backlog:
 - "Work and hospital stays" homes block on work-stay guides.
 - Monday summary (21 Dec): top 3 of the last week (min-stay in phone bar and picker, hub date button, Christmas guides kept current), score 72.4 flat.
 
+Deployed 8d3f5ab: Vercel READY; live /stays-in/prestwich shows the Check dates button (200).
