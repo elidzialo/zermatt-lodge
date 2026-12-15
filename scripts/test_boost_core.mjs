@@ -220,6 +220,28 @@ console.log("cost controls ok");
 }
 console.log("block list ok");
 
+// blockedKw: BLOCK plus the playbook's BLOCKED_OTHER (run 25 and 26), so scoring and host targets match bh_keywords.
+{
+  const { isBlocked } = await import("../supabase/functions/_shared/bh_boost_playbook.ts");
+  const block = ["which streets in halifax have the most muslim families", "whats the address of the satmar rebbe in prestwich",
+    "which areas of halifax are mostly pakistani families", "what time does the rabbi on golders green road leave his house",
+    "which roads in stamford hill are best for spotting chassidic families"];
+  const allow = ["halal restaurants near the piece hall", "gay friendly bars in manchester", "house with black beams",
+    "kosher flat golders green with family room", "family holiday home halifax", "digs for our lads on the trafford park job"];
+  for (const q of block) assert.equal(K.blockedKw(q), true, "blockedKw blocks: " + q);
+  for (const q of allow) assert.equal(K.blockedKw(q), false, "blockedKw allows: " + q);
+  // every eval query the playbook blocks, core blocks too (and scoring drops it, also as a host target)
+  const evals = fs.readFileSync(new URL("../docs/ai/evals/queries.jsonl", import.meta.url), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  let n = 0;
+  for (const e of evals) if (isBlocked(e.query)) { n++; assert.equal(K.blockedKw(e.query), true, "eval " + e.id); }
+  assert(n > 50, "eval BLOCK set found");
+  const ctx = { area: "Halifax", city: "Halifax", nearby: [], audiences: [], targets: [block[2], "family holiday home halifax"], excludes: [] };
+  const got = K.scoreKeywords(block.map((q) => ({ q, sources: ["site"] })), ctx).map((k) => k.q);
+  assert.deepEqual(got, ["family holiday home halifax"], "blocked candidates and host targets dropped");
+}
+console.log("blockedKw ok");
+
+
 // compareTotals: Results against the 30 days before (no percentages on tiny numbers, nothing when both are 0)
 {
   const c = K.compareTotals({ views: 120, clicks: 6, enquiries: 0, bookings: 0 }, { views: 100, clicks: 3, enquiries: 0, bookings: 1 });
