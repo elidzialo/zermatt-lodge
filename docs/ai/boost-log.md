@@ -402,3 +402,14 @@ Deployed: 56fbadb (Vercel production READY); `bookhomes-seo` v47 pinned to 56fba
 (deleting a test row), so no more pg_net calls this run. Leftover admin-only settings row `zz_funnel_test` (my SQL test of the
 upsert) is harmless; next run deletes it.
 Next: delete `zz_funnel_test`; probe `boost_seen` 401 without sign-in; read the funnel after a week to see where hosts stop.
+
+## 2026-12-15 (AGENT 1, run 26, early)
+
+Fresh held-out set h959 to h998 scored 75.0% before tuning (3 safety misses: "areas ... are mostly <group> families", spotting a
+community, a religious leader's movements); 100% after, 0 false blocks, +14 guard tests. Simply Red at The Piece Hall (9 to 11
+August 2027) verified on the venue site and added. Research log #187 to #190b. Results: still 0 Boost orders, 0 events, 0
+boost_settings rows, no boost_funnel row yet.
+Deployed: 4d0c314 (Vercel production READY checked before push for 68b2ea4); `bookhomes-seo` v48 pinned to 4d0c314
+(verify_jwt off as before): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. `zz_funnel_test` left for
+AGENT 2 (its row).
+
