@@ -17,6 +17,7 @@ Scores: scripts/listing_quality.py (out of 100), run by build.py, writes data/li
 | 2026-12-06 | 32 | 72.9 |
 | 2026-12-08 | 33 | 72.4 (new Halifax home scores 56; the other 32 unchanged) |
 | 2026-12-12 | 33 | 72.4 |
+| 2026-12-15 | 33 | 72.4 |
 
 ## 2026-11-30 (Mon, first run)
 
@@ -264,3 +265,27 @@ Backlog:
 - After 24 Dec, refresh or mark Christmas guides for 2027.
 - "Work and hospital stays" homes block on work-stay guides.
 - Monday summary (14 Dec): top 3 this week (town in titles, min-stay shown in search, listing pages and phone bar, Halifax home page), score 72.9 to 72.4 (new home, not a drop in quality), search box script error 4 to 5 Dec fixed.
+
+## 2026-12-15 (Tue)
+
+No runs on 13 and 14 Dec, so the Monday summary for 14 Dec was not sent; next one due Monday 21 Dec.
+
+Data: no listing edits since 7 Dec (33 approved, average score 72.4, unchanged). No enquiries, bookings or new hosts in 3 days; still only 1 calendar import (test listing). Since 12 Dec: ChatGPT sent 4 visitors (to /stays-in/liverpool, /stays-in/prestwich twice and Zermatt Lodge); Google sent visitors to the Walton Centre, university visiting and construction pipeline guides, two of them going on to Zermatt Lodge. One phone visitor tapped "Check dates" on Zermatt Lodge (14 Dec, 19:45) and left without a checkout start.
+
+Shipped:
+1. **"Check dates in <area>" button on area hubs.** Hubs listed homes but had no date search, so a visitor arriving with dates (ChatGPT sends people to hubs) had to open each home. Live hubs now show a button under the home count that opens the home page search for that place with the dates step already open (/?where=Prestwich&open=when; stays.js opens the search on load when open=when). Shown only where the search's place match finds exactly the hub's homes: Prestwich, Liverpool, Salford, Halifax and Crumpsall. Not on Manchester (its 29 homes are filed under Prestwich, Salford and others, so "Manchester" would find 1) or Liverpool city centre. Hub copy untouched (area-SEO task's).
+2. **Date picker states the minimum stay before a date is picked.** Listing calendars and the phone sheet said "Select your check-in date" and only showed the minimum after a check-in tap. Homes with a minimum over 1 night now open with "Select check-in (2-night minimum)" (window.STAY.min_nights from the host's own min_nights; gen_stay_js replacement, booking and checkout code untouched). Fits one line at 375px.
+3. **Liverpool December events guide brought up to date mid-month.** Quick answer and meta description now lead with what is still to come (Spurs 19 Dec, Boxing Day racing, Everton 26 and 29 Dec, Mamma Mia and Cinderella runs); weeks 1 and 2 marked passed; "Book the big dates now... sell out" replaced with a plain "check availability early" tip. No new facts added, last_updated left at 19 Nov.
+
+Checked: check_pages on 14 pages at 390px and 1280px all ok (no JS errors, no sideways scroll, one h1, alt on all images); hub button tested at 390 and 1280 (search opens on dates with 25 Prestwich homes); Zermatt Lodge picker at 375px; JSON-LD valid (422 blocks); no broken internal links; sitemap 401 URLs all indexable with matching canonicals; no em/en dashes added.
+
+Findings for Eli: none new. Earlier ones stand (no calendar imports apart from the test listing, duplicate listings 16/40 and 17/29, £199 placeholder prices, Fazakerley in guide slugs, all recent bookings cancelled, listing 42 names its street, "my-home" slugs on 3 homes).
+
+Backlog:
+- A "dates_set" funnel event (reserve_click to dates picked to checkout_start) needs the event added to the bookhomes-collect allow-list and the analytics_events check constraint; not done (edge function and migration for one event); consider when traffic grows.
+- Manchester hub: a date search button needs the search to match the hub's area set (Prestwich, Salford, Crumpsall), not the word "Manchester".
+- Watch hub clicks on "Check dates" (search events with where=prestwich etc.).
+- Recheck Knowsley Safari, Speke Hall and Skate St George's dates when web fetch works; after 24 Dec, refresh or mark Christmas guides for 2027.
+- "Work and hospital stays" homes block on work-stay guides.
+- Monday summary (21 Dec): top 3 of the last week (min-stay in phone bar and picker, hub date button, Christmas guides kept current), score 72.4 flat.
+

@@ -1484,7 +1484,8 @@ def stay_config(l, ex):
             "weekly_discount_pct": l.get("weekly_discount_pct") or 0, "monthly_discount_pct": l.get("monthly_discount_pct") or 0,
             "lat": l.get("lat"), "lng": l.get("lng"), "legacy": bool(ex.get("legacy_checkout")), "from_price": l.get("from_price"),
             "title": l["title"], "pets_allowed": bool(l.get("pets_allowed")), "pet_fee": float(l.get("pet_fee") or 0),
-            "checkout_days": l.get("checkout_days") or [], "checkin_days": l.get("checkin_days") or []}
+            "checkout_days": l.get("checkout_days") or [], "checkin_days": l.get("checkin_days") or [],
+            "min_nights": int(l.get("min_nights") or 1)}
 
 
 LISTING_ASSETS = '<link rel="stylesheet" href="/assets/bh-booking.css?v={v}">\n'
@@ -1711,6 +1712,9 @@ def gen_stay_js():
     rep('''  bkErr.innerHTML = "<b></b><span></span> Prefer to talk? Call <a href=\\"tel:+447479905477\\">+44 7479 905477</a>.";''',
         '  bkErr.innerHTML = "<b></b><span></span>" + (LEGACY ? " Need help? Email <a href=\\"mailto:cs@zugati.co.uk\\">cs@zugati.co.uk</a>." : "");')
     rep("var MAX_GUESTS = 7;", "var MAX_GUESTS = S.max_guests || 16;")
+    # optimiser 15 Dec 2026: the picker opens with the host's minimum stay, not only after a check-in date is tapped
+    rep('  if (!B.ci) st.textContent = "Select your check-in date";',
+        '  if (!B.ci) st.textContent = S.min_nights > 1 ? "Select check-in (" + S.min_nights + "-night minimum)" : "Select your check-in date";')
     rep("var CLEANING_FEE = 129; // per booking - must match CLEANING_FEE_GBP on the server (default 129)",
         "var CLEANING_FEE = S.cleaning_fee || 0; // shown only; the server re-prices every booking")
     rep('''var AVAILABILITY_URLS = ["/api/availability", "/data/availability.json"]; // live API first, static copy as fallback

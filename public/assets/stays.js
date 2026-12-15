@@ -767,4 +767,6 @@ if (S.ci && S.co) search();
 else if (S.flex && S.flex.kind) flexSearch();
 else if (location.search.length > 1) render();
 else { paintSearch(); $$(".card").forEach(function(c){ var h = $(".heart", c); if (h) h.setAttribute("aria-pressed", isSaved(c.getAttribute("data-id")) ? "true" : "false"); }); }
+/* "Check dates in <area>" on area hubs links here with open=when: open the search on the dates step (optimiser, 15 Dec 2026) */
+if (q.get("open") === "when" && !(S.ci && S.co)) setTimeout(function(){ openSearch("when"); }, 60);
 })();

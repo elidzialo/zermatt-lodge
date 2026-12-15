@@ -209,7 +209,7 @@ var hintTimers = {};
 function hint(inst, msg){ if (!inst.statusEl || !msg) return; inst.statusEl.textContent = msg; inst.statusEl.classList.add("hint"); }
 function status(inst){
   var st = inst.statusEl; if (!st) return; st.classList.remove("hint");
-  if (!B.ci) st.textContent = "Select your check-in date";
+  if (!B.ci) st.textContent = S.min_nights > 1 ? "Select check-in (" + S.min_nights + "-night minimum)" : "Select your check-in date";
   else if (!B.co) st.textContent = "Select checkout" + (minStay(B.ci) > 1 ? " (" + minStay(B.ci) + "-night minimum)" : "");
   else { var n = nightsBetween(B.ci, B.co); st.textContent = fmtShort.format(parse(B.ci)) + " to " + fmtShort.format(parse(B.co)) + " · " + n + (n === 1 ? " night" : " nights"); }
 }
