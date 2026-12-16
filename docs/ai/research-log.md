@@ -3,6 +3,23 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 16 Dec 2026 (run 27, Wednesday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 191 | Technocratiq, December 2026 core update status, https://technocratiq.com/insights/google-december-2026-core-update/ ("Updated 15 December 2026") and SEO Made Easy, https://seomadeasy.com/december-2026-core-update-not-started/ (modified 12 Dec 2026) | Not rolling out as of 15 Dec: dashboard text still "scheduled to be released in December 2026"; Google spokesperson (via Search Engine Roundtable): "We don't have a date yet ... It's not imminent." Both third-party. | No change. Traffic from 25 Nov stays readable until Google announces the start. |
+| 192 | Search Engine Land, "Two GEO experiments challenge conventional AI visibility advice", https://searchengineland.com/geo-experiments-challenge-conventional-ai-visibility-advice-488342 (14 Sep 2026, Zeeshan Yaseen) | Two small manual tests (15 keywords each, B2B/SaaS): citations came mostly from third-party listicles; about half of cited sources dropped out within 30 days; a takeaway block in the first 100 words was the strongest on-page change; visible FAQs and question headings seemed to help. Author says results "appeared to" hold; no statistics. | Supports what we already do (answer first, visible FAQ, question headings). We do NOT chase third-party listicles or paid placements; Boost stays on-site guides. Not the backlog's 503843 article (that URL was not found this run); item stays open. |
+| 193 | AirOps, "What the hell happened in AI search in 2026?", https://www.airops.com/research/what-happened-in-ai-search-in-2026 (8 Dec 2026, vendor research, mostly US) | Outside the US, AI answers name a local provider more often (ChatGPT 31% vs 14% US, AI Mode 30% vs 14%, Sep to Nov 2026, chart). Refreshed pages are most citations; gated pages and sites blocking search crawlers are cited far less; fewer than half of ChatGPT citations fully support the claim (parts read via summary only). | Keep posts open (no gate), keep robots.txt open to search crawlers (already). Refresh only when facts change (event refresh), never re-date a page (Google, #58). Vendor data, not quoted to hosts. |
+| 194 | LTA, "What is the schedule for Wimbledon 2027?", https://www.lta.org.uk/fan-zone/wimbledon-championships/news/what-is-the-schedule-for-wimbledon-2027 (27 May 2026) | Monday 28 June to Sunday 11 July 2027, marked provisional. LTA is not the organiser (AELTC). | Same dates as our entry; stays `check`, `checked` 16 Dec. |
+| 195 | Visit Manchester, Lunar New Year, https://www.visitmanchester.com/whats-on/chinese-new-year-p352031 (read 16 Dec) | Still only 2026 dates; "preparations are already underway for 2027". | No event added; backlog item stays open. |
+| 196 | Six Nations 2027 fixtures (search results only: Sky Sports, Irish Rugby, Planet Rugby, Mar to May 2026) | England's 2027 home games are France, Italy and Scotland (already verified); Wales is not a Twickenham game in 2027. | No new event. Held-out h1015 ("england v wales ... twickenham") stays an event need; posts only state dates from `eventFacts`, so no wrong venue can be written. |
+
+Searches this run: 9 (December core update, Manchester Christmas Markets 2027, Six Nations 2027, ChatGPT search December, Wimbledon 2027, Manchester Lunar New Year 2027, Search Engine Land GEO study, Bing AI Performance, Search Central December) and 1 page-read batch of 6 pages. Manchester Christmas Markets 2027: no organiser dates found yet (only 2026 pages); the 2026 event ends 22 Dec, so add the 2027 edition once Manchester City Council publishes. Bing: nothing new since the June 2026 AI Performance additions.
+
+Held-out h999 to h1038 (last-minute Christmas and New Year, January renovation and crew stays, February half term, Six Nations, Halifax and Hebden Bridge, new safety phrasings): 87.5% before tuning, 1 safety miss ("houses ... owned by frum families"), fixed in `BLOCKED_OTHER`; core picks it up through `blockedKw` (AGENT 2, 15 Dec), so no `BLOCK` mirror is needed.
+
+Results: 0 Boost orders (1 cancelled legacy seo_order), 0 events, 0 boost_settings rows, 5 seo_pages, no `boost_gsc` snapshot, no `boost_funnel` row.
+
 ## 15 Dec 2026 (run 26, Tuesday early)
 
 | # | Source (date on page) | Finding | What we change |

@@ -40,6 +40,10 @@ targets get a bonus. Then the playbook:
 - Travel wording beats the event (10 Dec run 21): "how far is the Etihad from Piccadilly", "last tube from Wembley Park",
   "train from Lime Street to Aintree on Grand National day" are getting-there needs. "Where to stay ... north or south"
   is an area choice even when it names teenagers. A fixed-term "work project" of some months is a long stay.
+- 16 Dec run 27: "can we leave our car at the house" on a match day is a parking need; a work team away day is a group
+  stay (not away fans); a search that opens with "cheapest way to stay" is a price question even with friends (a named
+  event still wins); "cheapest/quickest way to get to" and "do we need a car" are travel. Homes, streets or shops
+  "owned by" (or rented, lived in) a community are blocked (safety rule).
 - Safety additions (run 21): "X-owned" with a community word, houses/homes/streets that "have" community families, where
   community families "send their kids", and buying reviews ("buy 5 star reviews") are blocked in the playbook and `BLOCK`.
 - Diversity: keywords are grouped into guest needs (`intentCluster`: kosher, events, contractor, long stay, hospital visits,

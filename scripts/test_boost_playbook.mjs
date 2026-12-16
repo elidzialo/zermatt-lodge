@@ -459,4 +459,16 @@ assert.equal(P.intentCluster("house sleeping 14 in liverpool for a 50th"), "grou
 assert.equal(P.intentCluster("shoreditch or king's cross for a first time visit to london"), "area_choice");
 assert.equal(P.intentCluster("hogmanay in newcastle where to stay on the quayside"), "events");
 assert.equal(P.intentCluster("cottage in calderdale with a log burner for new year"), "the_home");
+// 16 Dec run 27 (held-out h999 to h1038)
+assert.equal(P.isBlocked("which houses on bury old road are owned by frum families"), true);
+assert.equal(P.isBlocked("which shops in halifax are run by muslims"), false); // "run by" alone is not in the rule; admin check still applies
+assert.equal(P.isBlocked("flats in salford owned by a housing association"), false);
+assert.equal(P.isBlocked("holiday homes owned by local families in hebden bridge"), false);
+assert.equal(P.intentCluster("can i leave my car at the house on boxing day if we go to the match by taxi"), "parking_arrival");
+assert.equal(P.intentCluster("house for 12 near media city for a work team away day"), "groups");
+assert.equal(P.intentCluster("where to stay for the away day at anfield with away fans"), "events");
+assert.equal(P.intentCluster("cheapest way to stay in central london for 5 nights in march with friends"), "budget_value");
+assert.equal(P.intentCluster("cheapest way to stay in liverpool for grand national with 6 mates"), "events");
+assert.equal(P.intentCluster("cheapest way to get to anfield from lime street"), "getting_around");
+assert.equal(P.intentCluster("do we need a car if we stay near albert dock for a week"), "getting_around");
 console.log("run 25 ok");
