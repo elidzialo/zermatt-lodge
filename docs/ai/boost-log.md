@@ -433,3 +433,7 @@ Deployed: e0cdf1c (Vercel production READY); `bookhomes-seo` v49 pinned to e0cdf
 11:24 and 11:26 on v49. No migrations. `zz_funnel_test` not deleted: the SQL tool asked for a confirmation nobody could give,
 so no further SQL or pg_net probes this run (harmless admin-only row).
 Next: delete `zz_funnel_test`; probe `boost_seen` 401 without sign-in; read the funnel once hosts open Boost.
+
+## 2026-12-16 (AGENT 1, run 27, afternoon)
+
+Held-out h999 to h1038: 87.5% before tuning, 100% after; 1 safety miss ("owned by" a community) fixed in `BLOCKED_OTHER`. Rule-order fixes: parking beats a match day, team away day is groups, "cheapest way to stay" is budget (named events still win), "cheapest way to get to" and "do we need a car" are travel. +11 guard cases. Research log #191-196 (December core update still not started 15 Dec; Wimbledon 2027 dates unchanged, still `check`; no Manchester Christmas Markets 2027 or Lunar New Year 2027 dates yet). Commit 2cd16c4: Vercel production READY. `bookhomes-seo` v50 pinned to 2cd16c4 (verify_jwt off as before): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Results: still 0 Boost orders, 0 events.
