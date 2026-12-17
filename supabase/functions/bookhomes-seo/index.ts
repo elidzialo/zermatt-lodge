@@ -24,7 +24,7 @@ import {
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
   refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
   aiCaps, costHold, spendToday, compareTotals, refreshEventAnswer, pauseRefusal, oldCheckoutStep, resumeShift, pauseEndsAt, pauseExpired, pausedDaysUsed, MAX_PAUSE_DAYS,
-  failedNotice, MAX_ATTEMPTS, funnelCutoff, funnelDay, funnelSummary, type FunnelStep,
+  failedNotice, MAX_ATTEMPTS, funnelCutoff, funnelDay, funnelIds, funnelSummary, offeredIds, type FunnelStep,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
 import { eventFacts, eventSuccessor } from "../_shared/bh_boost_playbook.ts";
@@ -685,20 +685,20 @@ async function boostPauseTimeouts() {
 // Boost funnel (BOOST.md "Funnel"): which listings reached each step today. One atomic upsert on settings `boost_funnel`
 // (days older than FUNNEL_KEEP_DAYS dropped in the same statement, a listing counted once per step per day). Admin users
 // are skipped so Book Homes testing does not count. Never fails the request.
-async function funnel(step: FunnelStep, listingId: unknown, user?: { email: string } | null) {
+async function funnel(step: FunnelStep, listingIds: unknown, user?: { email: string } | null) {
   try {
-    const id = Number(listingId);
-    if (!Number.isInteger(id) || id <= 0) return;
+    const ids = funnelIds(listingIds);
+    if (!ids.length) return;
     if (user?.email && await isAdminEmail(user.email)) return;
-    const day = funnelDay(), cut = funnelCutoff();
+    const day = funnelDay(), cut = funnelCutoff(), add = JSON.stringify(ids);
     await sql`insert into bookhomes.settings as t (key, value, updated_at)
-              values ('boost_funnel', jsonb_build_object(${day}::text, jsonb_build_object(${step}::text, jsonb_build_array(${id}::bigint))), now())
+              values ('boost_funnel', jsonb_build_object(${day}::text, jsonb_build_object(${step}::text, ${add}::jsonb)), now())
               on conflict (key) do update set updated_at = now(), value =
                 coalesce((select jsonb_object_agg(e.k, e.v) from jsonb_each(t.value) e(k, v) where e.k >= ${cut}), '{}'::jsonb)
                 || jsonb_build_object(${day}::text, coalesce(t.value -> ${day}::text, '{}'::jsonb) || jsonb_build_object(${step}::text,
-                     case when coalesce(t.value -> ${day}::text -> ${step}::text, '[]'::jsonb) @> jsonb_build_array(${id}::bigint)
-                          then t.value -> ${day}::text -> ${step}::text
-                          else coalesce(t.value -> ${day}::text -> ${step}::text, '[]'::jsonb) || jsonb_build_array(${id}::bigint) end))`;
+                     (select coalesce(jsonb_agg(distinct a.x), '[]'::jsonb) from jsonb_array_elements(
+                        case when jsonb_typeof(t.value -> ${day}::text -> ${step}::text) = 'array' then t.value -> ${day}::text -> ${step}::text else '[]'::jsonb end
+                        || ${add}::jsonb) a(x))))`;
   } catch (e) { console.error("boost funnel", step, (e as Error).message); }
 }
 async function boostSeen(req: Request, b: Record<string, unknown>) {
@@ -727,6 +727,7 @@ async function boostStatus(req: Request, b: Record<string, unknown>) {
   const st = ids.length ? await sql`select listing_id, settings, updated_at from bookhomes.boost_settings where listing_id = any(${ids})` : [];
   const byL = new Map<number, Row[]>(); for (const o of orders) { const k = Number(o.listing_id); if (!byL.has(k)) byL.set(k, []); byL.get(k)!.push(orderSummary(o)); }
   const stBy = new Map<number, Row>(st.map((x: Row) => [Number(x.listing_id), x]));
+  await funnel("offered", offeredIds(ls.map((l: Row) => ({ id: l.id, own: l.own !== false, boostable: l.status === BOOSTABLE }))), user);
   return jsonRes({
     packages: publicPackages(), audiences: Object.fromEntries(Object.entries(BOOST_AUDIENCES).map(([k, v]) => [k, v.label])), tones: TONES,
     writer_ready: !!optionalEnv("ANTHROPIC_API_KEY"), is_admin: admin, all,

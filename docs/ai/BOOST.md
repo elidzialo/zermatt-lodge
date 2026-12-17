@@ -163,9 +163,13 @@ Why: 33 live listings, but no Boost settings were ever saved and no order placed
 Settings row `boost_funnel` (admin-only RLS, like every `bookhomes.settings` row) = `{ "YYYY-MM-DD": { step: [listing ids] } }`,
 UTC days, 40 days kept (older days dropped in the same upsert). Steps, each counted once per listing per day, only for the
 listing's owner and never for Book Homes admins (`isAdminEmail`):
+`offered` (17 Dec 2026: `boost_status` listed the host's own live listings, so a Boost button was shown in the host portal
+or /ai/app; `offeredIds` in core; tells "hosts do not sign in" apart from "hosts see Boost and do not open it"),
 `seen` (Boost screen drawn for a live listing: host-boost.js `seen()` calls `boost_seen` once per listing per page load),
 `saved` (`boost_save`), `research` (`boost_research`, fresh run only), `checkout` (Stripe page created), `paid`
 (`settlePaid` on a Boost order). Listing ids only: no user ids, emails or IPs. A failed count never fails the request.
+One upsert per call can add several ids (`funnelIds`: positive integers, deduped, at most 200); a step value that is not an
+array is replaced, not an error. Admin card first row: "Shown Boost".
 Admin > SEO Boost > Boost card: "Host listings, last 30 days" (distinct listings per step, `funnelSummary` in
 bh_boost_core.ts, tests in test_boost_core.mjs), returned as `boost.funnel_30d` by `admin_list`.
 

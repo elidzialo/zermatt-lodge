@@ -322,9 +322,21 @@ export function boostAdminSummary(rows: any[], res30: Record<string, number> = {
 // ----------------------------------------------------------------------------- Boost funnel (14 Dec 2026, admin only)
 // Settings row `boost_funnel` = { "YYYY-MM-DD": { seen: [listing ids], saved: [...], ... } }: which listings reached each
 // step that UTC day. Listing ids only (public on the site anyway): no user ids, emails or IPs. Admin users never count.
-export const FUNNEL_STEPS = ["seen", "saved", "research", "checkout", "paid"] as const;
+// "offered" (17 Dec 2026): the host's own live listing was listed by boost_status (Boost button shown in the host portal
+// or /ai/app), so admins can tell "hosts do not sign in" from "hosts see Boost and do not open it".
+export const FUNNEL_STEPS = ["offered", "seen", "saved", "research", "checkout", "paid"] as const;
 export type FunnelStep = typeof FUNNEL_STEPS[number];
 export const FUNNEL_KEEP_DAYS = 40;
+// Listing ids for one funnel call: positive integers, deduped, at most 200 (a bad id never throws).
+export function funnelIds(v: unknown): number[] {
+  const out: number[] = [];
+  for (const x of Array.isArray(v) ? v : [v]) { const n = Number(x); if (Number.isInteger(n) && n > 0 && !out.includes(n)) out.push(n); if (out.length >= 200) break; }
+  return out;
+}
+// The listings boost_status offers Boost on: the host's own, live (boostable) listings. Admin "All listings" rows of other hosts never count.
+export function offeredIds(listings: { id: unknown; own?: unknown; boostable?: unknown }[]): number[] {
+  return funnelIds((listings || []).filter((l) => l && l.own !== false && l.boostable === true).map((l) => l.id));
+}
 export function funnelDay(now = Date.now()): string { return new Date(now).toISOString().slice(0, 10); }
 export function funnelCutoff(now = Date.now(), keep = FUNNEL_KEEP_DAYS): string { return funnelDay(now - (keep - 1) * 864e5); }
 // Distinct listings per step over the last `days` UTC days (today included), and the first day with data in that window.

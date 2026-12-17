@@ -103,10 +103,11 @@ function boostCard(b){
 function funnelLine(f){
   if (!f) return "";
   // design pass (AGENT 3, 14 Dec 2026): the steps as a small funnel (bar against "opened Boost", share kept from the step before).
-  var st = [["seen", "Opened Boost"], ["saved", "Saved settings"], ["research", "Ran keyword research"], ["checkout", "Opened payment"], ["paid", "Paid"]];
-  var top = Math.max(1, +f.seen || 0), prev = null;
+  // "Shown Boost" (AGENT 2, 17 Dec 2026): the host signed in and their live listing showed a Boost button (counting from 17 Dec).
+  var st = [["offered", "Shown Boost"], ["seen", "Opened Boost"], ["saved", "Saved settings"], ["research", "Ran keyword research"], ["checkout", "Opened payment"], ["paid", "Paid"]];
+  var top = Math.max(1, +f.offered || 0, +f.seen || 0), prev = null;
   var head = '<p class="sa-sub">Host listings, last 30 days' + (f.since ? " (counting since " + esc(f.since) + ")" : " (counting started 14 December 2026)") + "</p>";
-  if (!(+f.seen > 0)) return head + '<p class="sa-fn0">No host listing has opened Boost in this period yet.</p>';
+  if (!(+f.seen > 0) && !(+f.offered > 0)) return head + '<p class="sa-fn0">No host has signed in and seen Boost on a live listing in this period yet.</p>';
   return head + '<ol class="sa-fn">' + st.map(function(x, i){
     var v = +f[x[0]] || 0, keep = prev ? Math.round(100 * v / prev) : null; prev = v || null;
     return '<li><span class="l">' + x[1] + '</span><span class="b" aria-hidden="true"><i style="width:' + Math.max(v ? 2 : 0, Math.round(100 * v / top)) + '%"></i></span><b>' + nf(v) + "</b>" +

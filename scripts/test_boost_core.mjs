@@ -357,9 +357,22 @@ console.log("old checkout rows ok");
     "nonsense": { seen: [14] }, "2026-12-02": null, "2026-12-03": { seen: [0, -1, 1.5, "x"], saved: "5" },
   };
   const f = K.funnelSummary(v, now);
-  assert.deepEqual(f, { days: 30, since: "2026-11-15", seen: 4, saved: 1, research: 1, checkout: 1, paid: 1 });
-  assert.deepEqual(K.funnelSummary(null, now), { days: 30, since: null, seen: 0, saved: 0, research: 0, checkout: 0, paid: 0 });
+  assert.deepEqual(f, { days: 30, since: "2026-11-15", offered: 0, seen: 4, saved: 1, research: 1, checkout: 1, paid: 1 });
+  assert.deepEqual(K.funnelSummary(null, now), { days: 30, since: null, offered: 0, seen: 0, saved: 0, research: 0, checkout: 0, paid: 0 });
   assert.deepEqual(K.funnelSummary([1, 2], now).seen, 0);
-  assert.deepEqual([...K.FUNNEL_STEPS], ["seen", "saved", "research", "checkout", "paid"]);
+  assert.deepEqual([...K.FUNNEL_STEPS], ["offered", "seen", "saved", "research", "checkout", "paid"]);
+  // 17 Dec 2026: "offered" = own live listings boost_status listed; one call may carry several ids
+  assert.equal(K.funnelSummary({ "2026-12-14": { offered: [5, 7, 9], seen: [7] }, "2026-12-13": { offered: [5, 11] } }, now).offered, 4);
+  assert.deepEqual(K.funnelIds([5, "7", 5, 0, -2, 1.5, "x", null]), [5, 7]);
+  assert.deepEqual(K.funnelIds(12), [12]);
+  assert.deepEqual(K.funnelIds("abc"), []);
+  assert.equal(K.funnelIds(Array.from({ length: 300 }, (_, i) => i + 1)).length, 200);
+  assert.deepEqual(K.offeredIds([
+    { id: 1, own: true, boostable: true }, { id: 2, own: true, boostable: false },   // not live: not offered
+    { id: 3, own: false, boostable: true },                                           // admin "All listings": another host's
+    { id: "4", boostable: true }, { id: 1, own: true, boostable: true },              // own by default, deduped
+  ]), [1, 4]);
+  assert.deepEqual(K.offeredIds([]), []);
+  assert.deepEqual(K.offeredIds(null), []);
 }
 console.log("funnel ok");
