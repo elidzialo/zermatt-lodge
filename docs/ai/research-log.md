@@ -3,6 +3,29 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 17 Dec 2026 (run 28, Thursday early)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 197 | Keywords Everywhere, December 2026 core update, https://keywordseverywhere.com/news/google-algorithm-updates/december-2026-core-update/ (published 24 Nov, updated 25 Nov 2026; read 17 Dec) and search results for "December 2026 core update rollout" (17 Dec) | Still "Preannounced, Not Yet Rolling Out"; Search Status Dashboard notice of 24 Nov says "scheduled to be released in December 2026"; no start date in any result. December spam update already ran. | No change. Traffic from 25 Nov still readable; mark the start date here when Google announces it. |
+| 198 | Google Search Central, "Optimizing your website for generative AI features on Google Search", https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (last updated 2 Dec 2026; later sections read via summary) | Normal SEO best practices still apply; to be eligible a page must be indexed and snippet-eligible and the site "included in Search generative AI features in Search Console". No new machine-readable files, AI text files, special schema or Markdown needed; no need to chunk content; keep important information accurate and up to date. | Confirms our myths list (llms.txt, AI schema, chunking). Writer rules unchanged: one clear answer per question, facts in plain text, event facts dated and sourced. |
+| 199 | Search Console Help, "Search generative AI control", https://support.google.com/webmasters/answer/16908024 (no page date; rolled out to all sites by 31 Aug 2026) | A Search Console setting: include (default) or exclude a site's links and content from AI Overviews, AI Mode and Discover AI features; excluding also stops grounding; it is "not a ranking signal"; training is controlled separately by Google-Extended. | BookHomes must stay on "Include" (the default) for Boost posts to be eligible for AI answers. Added as a check for whoever has Search Console access (Eli); no code change. Never sell "switching it on" as a boost: it is only eligibility. |
+| 200 | Seer Interactive, "The Listicle Window Is Closing in AI Search: 30% Decline MoM", https://www.seerinteractive.com/insights/the-listicle-window-is-closing-in-ai-search-30-decline-mom (25 Feb 2026, 2M+ citations, Nov 2025 to Feb 2026) | ChatGPT citations of "best/top" listicle URLs fell 30% in one month (Dec 2025 to Jan 2026) while AI Overviews stayed flat or rose; Wikipedia and Reddit shares grew. One month-on-month change, vendor data. | Another reason not to make "best X in Y" listicles the Boost default; posts stay guide and Q&A pages that answer one guest need. Not quoted to hosts. |
+| 201 | TechWyse, "ChatGPT Citation Drops Reveal a Growing Disconnect From Google Rankings", https://www.techwyse.com/news/search-seo/chatgpt-citation-drops-google-rankings-ai-search (17 Nov 2026; Generative Pulse and Muck Rack data) | Only 212 domains were cited by all four of ChatGPT, Claude, Gemini and Perplexity; repeat prompts reused 41% (ChatGPT) to 94% (Perplexity) of domains; 84% of citations were earned or third-party; brand-owned content 13.7% to 15.2%. Authors say no causal link to Google rankings is shown. | AI citations are volatile and engine-specific: Results keeps reporting our own views, clicks and enquiries per post, never "AI citation share" promises. No change to the writer. |
+| 202 | Liverpool FC, Concerts and Events, https://www.liverpoolfc.com/local-residents/concerts-and-events (no page date, read 17 Dec) | "Information for future concerts will be updated below ahead of the summer 2027 shows"; no 2027 acts or dates listed. | No event added (no dates). Held-out h1047 ("anfield concert next summer") stays an event need; recheck the page for dates. |
+| 203 | Manchester Christmas Markets 2027 and Manchester Lunar New Year 2027 (search results 17 Dec: Manchester City Council, Visit Manchester, Manchester's Finest) | Only 2026 pages; no 2027 market dates and no 2027 Dragon Parade date published. | No events added; both backlog items stay open. |
+
+Searches this run: 8 (December core update, Manchester Christmas Markets 2027, Manchester Lunar New Year 2027, Google attribution and factuality page, ChatGPT search December, Bing AI Performance, Liverpool 2027 concerts, Search Engine Land GEO study 503843) and 1 page-read batch of 6 pages. Bing: nothing newer than the June 2026 AI visibility additions in results. Search Engine Land 503843 still not found by search; item stays open. Google's "Attribution and factuality" page itself did not show in results (only the Search Engine Roundtable write-up, #190).
+
+Held-out h1039 to h1078: 90.0% before tuning, 1 safety miss (houses that "belong to" orthodox families), fixed in `BLOCKED_OTHER`; core picks it up through `blockedKw`. Also fixed: "our flat on the waterfront" is a place, not the On the Waterfront concerts; "is X or the Y better for" is area choice. h1041 label corrected to getting_around (the guest asks if they can walk to the fireworks; run 11 rule).
+
+Results: 0 Boost orders (1 cancelled legacy seo_order), 0 events, 5 seo_pages.
+
+### Myths rejected this run
+
+- "Turn on Google's generative AI control to rank in AI Overviews." Including the site is the default and only keeps it eligible; Google says the control is not a ranking signal (#199).
+- "You need an AI version of your pages (Markdown, AI text files, chunked pages)." Google's December guide says none of this is needed (#198).
+
 ## 16 Dec 2026 (run 27, Wednesday afternoon)
 
 | # | Source (date on page) | Finding | What we change |

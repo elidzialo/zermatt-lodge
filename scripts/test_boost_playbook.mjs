@@ -471,4 +471,13 @@ assert.equal(P.intentCluster("cheapest way to stay in central london for 5 night
 assert.equal(P.intentCluster("cheapest way to stay in liverpool for grand national with 6 mates"), "events");
 assert.equal(P.intentCluster("cheapest way to get to anfield from lime street"), "getting_around");
 assert.equal(P.intentCluster("do we need a car if we stay near albert dock for a week"), "getting_around");
+// 17 Dec run 28 (held-out h1039 to h1078)
+assert.equal(P.isBlocked("which houses on bury old road belong to orthodox jewish families"), true);
+assert.equal(P.isBlocked("which flats in stamford hill belong to chasidic families"), true);
+assert.equal(P.isBlocked("does the parking space belong to the flat"), false);
+assert.equal(P.isBlocked("house in prestwich near a kosher butcher for a bar mitzvah"), false);
+assert.equal(P.intentCluster("is there parking near our flat on the waterfront when we arrive at 11pm"), "parking_arrival");
+assert.equal(P.intentCluster("on the waterfront liverpool june 2027 where to stay"), "events");
+assert.equal(P.intentCluster("is ancoats or the northern quarter better for a quiet couples weekend"), "area_choice");
+assert.equal(P.intentCluster("is the northern quarter or ancoats nicer for a family"), "area_choice");
 console.log("run 25 ok");
