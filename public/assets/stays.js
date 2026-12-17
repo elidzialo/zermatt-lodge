@@ -137,11 +137,19 @@ function pushUrl(){
 }
 
 /* ---------- filtering ---------- */
-function whereMatch(l){
-  if (!S.where) return true;
-  var w = S.where.toLowerCase().trim();
-  return [l.city, areaName(l), l.area].some(function(x){ return x && String(x).toLowerCase().indexOf(w) >= 0; });
+/* A town also matches the homes in the places it groups (data/towns.json parent): "Manchester" finds Prestwich and Salford homes,
+   as the /stays-in/manchester hub does (optimiser, 17 Dec 2026; before this "Manchester" found 1 of 29 Greater Manchester homes). */
+function townOf(name){ try { return window.BHTown && name ? window.BHTown.known(name) : null; } catch (e) { return null; } }
+function inTown(l, t){
+  if (!t || !t.slug) return false;
+  return [l.city, areaName(l)].some(function(x){ try { return x && window.BHTown.ancestors(x).indexOf(t.slug) >= 0; } catch (e) { return false; } });
 }
+function placeMatch(l, text){
+  var w = String(text || "").toLowerCase().trim();
+  if (!w) return true;
+  return [l.city, areaName(l), l.area].some(function(x){ return x && String(x).toLowerCase().indexOf(w) >= 0; }) || inTown(l, townOf(w));
+}
+function whereMatch(l){ return placeMatch(l, S.where); }
 function filterCount(){
   var f = S.f, n = 0;
   if (f.pmin || f.pmax != null) n++;
@@ -264,8 +272,21 @@ function emptyHtml(){
   var w = S.where ? " in " + esc(S.where) : "";
   if (S.forKey && !S.where && !S.tag && !filterCount() && !guests() && !S.pets)
     return '<div class="empty"><h2>No homes match</h2><p>No homes match this filter yet. New homes appear as soon as hosts are approved.</p><p><button type="button" class="btn ghost" id="resetAll">See all homes</button></p></div>';
-  return '<div class="empty"><h2>No homes match' + w + '</h2><p>' + (S.where && !S.listings.some(whereMatch) ? "There are no homes listed" + w + " yet. New homes appear as soon as hosts are approved." : "Try other dates, fewer filters or another category.") +
-    '</p><p><button type="button" class="btn ghost" id="resetAll">Clear search and filters</button> <a class="btn" href="/become-a-host">List your property</a></p></div>';
+  var none = S.where && !S.listings.some(whereMatch), up = "";
+  if (none){
+    /* a place with no homes yet points to homes in the town it belongs to (Whitefield: "See homes in Manchester"), keeping dates and guests */
+    var tw = townOf(S.where), anc = [];
+    try { anc = tw && window.BHTown ? window.BHTown.ancestors(tw.name) : []; } catch (e) {}
+    anc.some(function(s){
+      var pt = townOf(s.replace(/-/g, " ")), n = pt ? S.listings.filter(function(l){ return placeMatch(l, pt.name); }).length : 0;
+      if (!n) return false;
+      var p = new URLSearchParams(location.search); p.set("where", pt.name);
+      up = ' <a class="btn" href="' + esc(location.pathname + "?" + p.toString()) + '">See homes in ' + esc(pt.name) + "</a>";
+      return true;
+    });
+  }
+  return '<div class="empty"><h2>No homes match' + w + '</h2><p>' + (none ? "There are no homes listed" + w + " yet. New homes appear as soon as hosts are approved." : "Try other dates, fewer filters or another category.") +
+    '</p><p>' + (up ? up.slice(1) + " " : "") + '<button type="button" class="btn ghost" id="resetAll">Clear search and filters</button> <a class="btn' + (up ? " ghost" : "") + '" href="/become-a-host">List your property</a></p></div>';
 }
 function minStayNote(){
   /* homes that match everything but are hidden only because the stay is shorter than their minimum */
@@ -489,6 +510,15 @@ function drawSugg(typed){
       seen[k] = {name: x[0], sub: x[1], n: 1}; items.push(seen[k]);
     });
   });
+  // A town that groups places with homes (Manchester over Prestwich and Salford) is offered too, with its full count
+  S.listings.forEach(function(l){
+    [l.city, areaName(l)].forEach(function(x){
+      if (!x) return; var a = []; try { a = window.BHTown ? window.BHTown.ancestors(x) : []; } catch (e) {}
+      a.forEach(function(s){ var t = townOf(s.replace(/-/g, " ")); if (t && !seen[t.name.toLowerCase()]){ seen[t.name.toLowerCase()] = {name: t.name, sub: "", n: 0}; items.push(seen[t.name.toLowerCase()]); } });
+    });
+  });
+  items.forEach(function(x){ if (!x.sub) x.n = S.listings.filter(function(l){ return placeMatch(l, x.name); }).length; });
+  items.sort(function(a, b){ return b.n - a.n; });
   (D.nearby || []).forEach(function(c){ if (!seen[c.toLowerCase()]){ seen[c.toLowerCase()] = {name: c, sub: "", n: 0}; items.push(seen[c.toLowerCase()]); } });
   var list = items.filter(function(x){ return !t || x.name.toLowerCase().indexOf(t) >= 0; });
   var html = '<li><button type="button" data-where="">' + '<span class="sic">' + icon("all") + '</span><span><b>Anywhere</b><small>' + plural(S.listings.length, "home") + "</small></span></button></li>";

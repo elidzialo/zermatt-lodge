@@ -290,3 +290,23 @@ Backlog:
 - Monday summary (21 Dec): top 3 of the last week (min-stay in phone bar and picker, hub date button, Christmas guides kept current), score 72.4 flat.
 
 Deployed 8d3f5ab: Vercel READY; live /stays-in/prestwich shows the Check dates button (200).
+
+## 2026-12-17 (Thu)
+
+Data: no listing edits since 7 Dec (33 approved, average score 72.4, unchanged). Since 15 Dec: one guest enquiry. A tablet visitor went from /stays-in/manchester to the Prestwich riverview home, tapped the booking bar and sent the host a message (15 Dec, 19:51); after 32 hours the thread still had only the guest's message (no host reply). Two new host accounts (15 and 16 Dec, both around 13:00, both followed by admin activity, so likely tests) with no listing started. /stays-in/manchester had 3 visits, Google sent visitors to the holiday let expenses post, the match-day parking guide and a Liverpool apartment.
+
+Shipped:
+1. **Typing "Manchester" in the search found 1 home instead of 29.** The search matched only a home's own town, so Prestwich, Salford and Crumpsall homes (all in the Manchester hub and the "Manchester (29)" chip) were missed, and the place list offered "Manchester, 1 home". The search now also matches the homes in the places a town groups (data/towns.json parent, via BHTown.ancestors), and the place list shows Manchester with 29 homes, sorted by count. Liverpool, Prestwich and Halifax unchanged.
+2. **"Check dates in Manchester" button on the Manchester hub** (backlog from 15 Dec), now that the search finds the same 29 homes. bh_areas _wm mirrors the new match. Hub copy untouched.
+3. **A place with no homes yet points to its town.** Searching for, say, Whitefield showed only "no homes listed"; it now offers "See homes in Manchester", keeping dates and guests (unknown places unchanged). "List your property" turns secondary when that button shows.
+
+Checked: check_pages on 12 default pages plus /stays-in/manchester, /zermatt-lodge and /?where=Manchester at 390px and 1280px all ok (no JS errors, no sideways scroll, one h1, alt on all images); search tested at both widths (Manchester 29, Prestwich 25, Liverpool 3, Whitefield empty state link lands on Manchester with adults kept, unknown place unchanged); no em/en dashes added. Build used the cached listings (the build box cannot reach Supabase; listings unchanged since 7 Dec).
+
+Findings for Eli: the Prestwich riverview home's host has not replied to a guest message for 32 hours (15 Dec enquiry); worth a nudge from admin. Earlier ones stand (no calendar imports apart from the test listing, duplicate listings 16/40 and 17/29, £199 placeholder prices, Fazakerley in guide slugs, all recent bookings cancelled, listing 42 names its street, "my-home" slugs on 3 homes).
+
+Backlog:
+- Host reply time: consider a "Reply to guest" item in the host portal "Needs your attention" list for threads waiting over 12 hours (host-shell.js todo(); needs unread thread data from bookhomes-messages, check before building).
+- Watch search events with where=manchester and hub "Check dates" clicks.
+- Recheck Knowsley Safari, Speke Hall and Skate St George's dates when web fetch works; after 24 Dec, refresh or mark Christmas guides for 2027.
+- "Work and hospital stays" homes block on work-stay guides.
+- Monday summary (21 Dec): top 3 of the last week (Manchester search finds 29 homes not 1, min-stay in phone bar and picker, hub date buttons), score 72.4 flat, host reply gap on the 15 Dec enquiry.

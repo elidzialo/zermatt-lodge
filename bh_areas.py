@@ -250,11 +250,14 @@ def hub_page(a, listings, guides):
              '<p class="area-state soon"><span id="areaCount">Now taking hosts</span> · Homes appear here as soon as they are approved</p>')
     # Optimiser 15 Dec 2026: a hub listed homes but had no way to check dates, so a visitor with dates (AI assistants send
     # them here) had to open each home. The button opens the home page search with this place and the date step open.
-    # Only when the search's place match (stays.js whereMatch: city or area contains the text) finds exactly these homes.
+    # Only when the search's place match (stays.js whereMatch: city or area contains the text, or a town over them) finds exactly these homes.
     def _wm(l):
         ar = str(l.get("area") or "").split(",")[0].strip()
         ar = "" if ar.lower() == str(l.get("city") or "").strip().lower() else ar
-        return any(name.lower() in str(x).lower() for x in (l.get("city"), ar, l.get("area")) if x)
+        if any(name.lower() in str(x).lower() for x in (l.get("city"), ar, l.get("area")) if x):
+            return True
+        t = bh_town.known(name)  # 17 Dec 2026: the search also matches homes in the places a town groups (stays.js inTown)
+        return bool(t) and any(t["slug"] in bh_town.ancestors(x) for x in (l.get("city"), ar) if x)
     if n and all(_wm(l) for l in shown) and sum(1 for l in listings if _wm(l)) == n:
         state += (f'<p class="area-dates"><a class="btn" href="/?where={B.esc(name.replace(" ", "+"))}&amp;open=when">'
                   f'{icon("calendar")}Check dates in {B.esc(name)}</a></p>')
