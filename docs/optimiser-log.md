@@ -310,3 +310,5 @@ Backlog:
 - Recheck Knowsley Safari, Speke Hall and Skate St George's dates when web fetch works; after 24 Dec, refresh or mark Christmas guides for 2027.
 - "Work and hospital stays" homes block on work-stay guides.
 - Monday summary (21 Dec): top 3 of the last week (Manchester search finds 29 homes not 1, min-stay in phone bar and picker, hub date buttons), score 72.4 flat, host reply gap on the 15 Dec enquiry.
+
+Deployed deb300c: Vercel READY; live /stays-in/manchester shows "Check dates in Manchester" (200).
