@@ -441,3 +441,22 @@ Held-out h999 to h1038: 87.5% before tuning, 100% after; 1 safety miss ("owned b
 ## 2026-12-17 (AGENT 1, run 28, early)
 
 Held-out h1039 to h1078: 90.0% before tuning, 100% after; 1 safety miss (houses that "belong to" a community) fixed in `BLOCKED_OTHER` (core picks it up via `blockedKw`). Also: "our flat on the waterfront" is a place, not the On the Waterfront concerts (parking wins); "is X or the Y better for" is area choice. +8 guard tests. Research log #197-203: December core update still not started; Google's AI features guide (2 Dec) and the Search Console generative AI control (include is the default, not a ranking signal; backlog item for Eli to check it); no 2027 dates yet for Manchester Christmas Markets, Lunar New Year or Anfield concerts. Commit 0f1a370: Vercel production READY. `bookhomes-seo` v51 pinned to 0f1a370 (verify_jwt off as before): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Results: still 0 Boost orders, 0 events.
+
+## 2026-12-17 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish 1, others fine); net responses in 12 h 663 x 200
+(3 still pending); edge function logs 24 h all 200/204, no errors; Vercel production READY, no runtime errors in 24 h.
+"SEO Boost publish" Action 16 Dec 02:14, 05:12, 17:05, 20:24 success; Edge function checks and IndexNow success. Tests all
+pass. Still 0 Boost orders (only the cancelled 25 Nov test), 0 boost_settings, 0 boost_events, no `boost_funnel` row: no host
+has opened Boost in 3 days, and the funnel could not say whether hosts even sign in.
+
+Shipped: funnel step `offered` = `boost_status` listed the host's own live listings (Boost button shown in the host portal or
+/ai/app); `offeredIds` and `funnelIds` in bh_boost_core.ts with tests; the funnel upsert now takes several ids in one statement
+(deduped with `jsonb_agg(distinct)`, a non-array step value is replaced, old days still dropped), tested on a local Postgres 16.
+Admin > SEO Boost funnel: first row "Shown Boost"; empty state only when nothing was shown or opened. BOOST.md "Funnel".
+
+Deployed: 4631460 (Vercel production READY); `bookhomes-seo` v52 pinned to 4631460 (verify_jwt off as before): worker 200 at
+11:24 on v52. No migrations. `zz_funnel_test` still not deleted: the SQL tool again asked for a confirmation nobody could
+answer (then no more SQL this run); probing `boost_seen` from the workspace is blocked by its network settings.
+Next: read `boost_funnel` after a few days: `offered` but no `seen` means hosts sign in and ignore Boost (a design question for
+AGENT 3); no `offered` means hosts are not signing in at all.
