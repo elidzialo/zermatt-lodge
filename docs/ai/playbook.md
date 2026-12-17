@@ -34,6 +34,15 @@ Never: scraped competitor listings, logged-in platform data, bought "keyword lis
 targets get a bonus. Then the playbook:
 - Season: +6 when the search's season is now or inside its lead window (Christmas 3 months, summer 6, Easter 3, spring and May 3, half terms 2),
   -12 when the season is 6 or more months away. No change for searches with no season.
+- Season cutoff (17 Dec run 29): after 12 December a Christmas search, and after 22 December a New Year search, counts as
+  next year's (-12): a post started then cannot be indexed in time. New Year no longer scores in January.
+- Dropped before scoring (17 Dec run 29, first real Boost research, an Isle of Dogs flat): searches that are not a short
+  stay (property for sale or to buy, flat shares, student halls, estate agents, supermarkets: `notStayKw`) and
+  autocomplete-only searches that name none of the listing's area, city or nearby places (`offArea`, e.g. "isle of wight"
+  for an Isle of Dogs flat). Host targets are never dropped. Place names with a need word ("Isle of Dogs") are rewritten
+  before matching (`placeSafe`), so they never read as a pet need.
+- Bing AI citation data (research-log #205): tourism sites are cited for things to do and events, almost never for
+  lodging pages. Boost posts stay guides to the area and the guest's need that link to the listing.
 - Results: -5 to +6 points per guest need from live post traffic (section 6).
 - Parking: street or stadium parking questions ("free on street parking near anfield on matchday") are a parking need,
   not an event post; "contractor house with van parking" stays a work stay.

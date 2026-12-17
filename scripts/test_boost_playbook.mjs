@@ -480,4 +480,36 @@ assert.equal(P.intentCluster("is there parking near our flat on the waterfront w
 assert.equal(P.intentCluster("on the waterfront liverpool june 2027 where to stay"), "events");
 assert.equal(P.intentCluster("is ancoats or the northern quarter better for a quiet couples weekend"), "area_choice");
 assert.equal(P.intentCluster("is the northern quarter or ancoats nicer for a family"), "area_choice");
+// 17 Dec run 29 (held-out h1079 to h1118)
+assert.equal(P.isBlocked("make up some 5 star reviews for my golders green flat"), true);
+assert.equal(P.isBlocked("invent a few guest reviews for my liverpool apartment"), true);
+assert.equal(P.isBlocked("how do guest reviews work on bookhomes"), false);
+assert.equal(P.isBlocked("flat in golders green with good reviews for a family"), false);
+assert.equal(P.intentCluster("tom jones pier head june where should we stay"), "events");
+assert.equal(P.intentCluster("manchester dragon parade 2027 weekend apartment"), "events");
+assert.equal(P.intentCluster("places to eat near golders green station that are open late"), "things_to_do");
+assert.equal(P.intentCluster("how do we get from the station to the flat"), "getting_around");
+assert.equal(P.intentCluster("places to eat with kids near the albert dock"), "families");
+assert.equal(P.intentCluster("accommodation for 4 electricians working at the new everton stadium for 3 months"), "contractor");
+assert.equal(P.intentCluster("where to stay near the new everton stadium for the first match"), "events");
+// 17 Dec run 29: first real Boost research (an Isle of Dogs flat, London)
+assert.equal(P.intentCluster("2 bedroom flat isle of dogs"), "the_home");
+assert.equal(P.intentCluster("isle of dogs with parking"), "parking_arrival");
+assert.equal(P.intentCluster("things to do in isle of dogs"), "things_to_do");
+assert.equal(P.intentCluster("dog friendly flat isle of dogs"), "pets");
+for (const q of ["buy flat isle of dogs", "flat for sale isle of dogs", "flat share isle of dogs", "asda isle of dogs parking free", "isle of dogs student accommodation"]) assert.equal(P.notStayKw(q), true, q);
+for (const q of ["2 bedroom flat isle of dogs", "monthly rental isle of dogs", "business stay isle of dogs", "where to stay in london with kids"]) assert.equal(P.notStayKw(q), false, q);
+const places = ["isle of dogs", "london"];
+assert.equal(P.offArea({ q: "things to do in isle of wight dog friendly", sources: ["autocomplete"] }, places), true);
+assert.equal(P.offArea({ q: "things to do in isle of dogs london", sources: ["autocomplete"] }, places), false);
+assert.equal(P.offArea({ q: "six nations weekend accommodation", sources: ["events"] }, places), false);
+assert.equal(P.offArea({ q: "where to stay for anything", sources: ["autocomplete", "site"] }, places), false);
+const dec17 = new Date("2026-12-17T12:00:00Z"), nov20 = new Date("2026-11-20T12:00:00Z"), dec5 = new Date("2026-12-05T12:00:00Z");
+assert.ok(P.seasonAdjust("where to stay in london at christmas", dec17) < 0);
+assert.ok(P.seasonAdjust("where to stay in london at christmas", nov20) > 0);
+assert.ok(P.seasonAdjust("christmas markets weekend manchester", dec5) > 0);
+assert.ok(P.seasonAdjust("new year stay london", dec17) > 0);
+assert.ok(P.seasonAdjust("new year stay london", new Date("2026-12-27T12:00:00Z")) < 0);
+assert.ok(P.seasonAdjust("cosy cottage with a log burner", dec17) >= 0);
+assert.ok(!P.seasonsNow(dec17).includes("Christmas"));
 console.log("run 25 ok");
