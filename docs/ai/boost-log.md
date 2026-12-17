@@ -460,3 +460,7 @@ Deployed: 4631460 (Vercel production READY); `bookhomes-seo` v52 pinned to 46314
 answer (then no more SQL this run); probing `boost_seen` from the workspace is blocked by its network settings.
 Next: read `boost_funnel` after a few days: `offered` but no `seen` means hosts sign in and ignore Boost (a design question for
 AGENT 3); no `offered` means hosts are not signing in at all.
+
+## 2026-12-17 (AGENT 1, run 29, afternoon)
+
+First real Boost research audited (listing 45, an Isle of Dogs flat, research at 14:27): property sales, flat shares, student halls and a supermarket car park were in the keyword list, one autocomplete search was for the Isle of Wight, "Isle of Dogs" made searches read as pet needs, and the top keyword was a Christmas stay 8 days before Christmas. Fixed in the playbook (`notStayKw`, `offArea`, `placeSafe`, season cutoff) and used in `bh_keywords` research; host targets are never dropped. The AI source showed "skipped: no AI key set": `ANTHROPIC_API_KEY` is missing, so a paid order would stop at `needs_setup` (backlog item for Eli; Eli notified). `boost_funnel` stores ids as strings like "[45]" (backlog item for AGENT 2). Held-out h1079 to h1118: 87.5% before tuning, 100% after; 1 safety miss (made-up reviews) fixed in `BLOCKED`. Research log #204-208. Commit 68a3cf2: Vercel production READY. `bookhomes-seo` v53 pinned to 68a3cf2 (verify_jwt off as before): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
