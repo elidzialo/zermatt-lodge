@@ -163,6 +163,9 @@ function draw(st){
     return;
   }
   var S = ls.map(lstate);
+  // design pass (AGENT 3, 17 Dec 2026): a home not boosted yet says what Boost costs, so the price is clear before opening it.
+  var pk = (st.packages || [])[0];
+  if (pk) S.forEach(function(x){ if (x.k === "new") x.t = "Not boosted yet · from " + money(pk.price_pence); });
   // Exactly one filled button: the first live home not boosted yet, else the first running Boost, else the first live home.
   var pi = S.findIndex(function(x){ return x.k === "new"; });
   if (pi < 0) pi = S.findIndex(function(x){ return x.k === "on" || x.k === "hold"; });

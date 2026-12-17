@@ -44,6 +44,20 @@ var CSS = "#boostToday{margin:0 0 18px}" +
   ".bb-tdpr span:last-child{border:0;background:none;padding-left:2px}" +
   ".bb-td>.btn{flex:0 0 auto;min-height:44px}.bb-td.quiet{background:#fff}" +
   ".bb-td.hold{background:#fbf3e4;border-color:#f0dfbf}.bb-td.hold .bb-tdi{background:#f5e3c2;color:#7a4e0e}.bb-td.hold .bb-tdk{color:#7a4e0e}.bb-td.hold .bb-tdb i,.bb-lc.hold .bb-lcb i{background:#b7791f}" +
+  ".bb-run.v2{display:flex;align-items:center;gap:12px;padding:12px 8px 12px 16px;margin:0 0 18px;border-radius:14px;background:var(--brand-tint,#e9f1ec);color:#2b3b33}.bb-run.v2::before{display:none}" +
+  ".bb-run.v2 .bb-rt{flex:1 1 auto;min-width:0}.bb-run.v2 .bb-rt>b{display:block;font-size:15px;color:var(--brand,#1f4d3a)}.bb-run.v2 .bb-rt>span{display:block;font-size:13.5px;color:#4d5c54;line-height:1.4}" +
+  ".bb-run.v2 .bb-rb{display:flex;align-items:center;gap:10px;margin-top:8px}.bb-rbar{flex:1 1 auto;max-width:240px;height:6px;border-radius:99px;background:rgba(31,77,58,.14);overflow:hidden}.bb-rbar i{display:block;height:100%;border-radius:99px;background:var(--brand,#1f4d3a)}" +
+  ".bb-run.v2 .bb-rb small{font-size:12.5px;font-weight:700;color:var(--brand,#1f4d3a);white-space:nowrap}" +
+  ".bb-rl{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 14px;border:0;border-radius:999px;background:#fff;color:var(--brand,#1f4d3a);font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}" +
+  ".bb-rl:hover{background:#f4f8f6}.bb-rl:focus-visible{outline:2px solid var(--brand,#1f4d3a);outline-offset:2px}" +
+  ".bb-run.v2.hold{background:#fbf3e4;color:#5c3d0c}.bb-run.v2.hold .bb-rt>b,.bb-run.v2.hold .bb-rb small,.bb-run.v2.hold .bb-rl{color:#7a4e0e}.bb-run.v2.hold .bb-rt>span{color:#7a5a2a}.bb-run.v2.hold .bb-rbar{background:rgba(122,78,14,.15)}.bb-run.v2.hold .bb-rbar i{background:#b7791f}" +
+  ".bb-tl.v2{margin:4px 0 0;padding:18px 18px 4px;background:#fff}.bb-tl.v2 li{padding:0 0 16px 34px}.bb-tl.v2 li::before{display:none}" +
+  ".bb-tl.v2 .d{position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;border:2px solid #c9d8cf;background:#fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal}" +
+  ".bb-tl.v2 li.dn .d{background:var(--brand,#1f4d3a);border-color:var(--brand,#1f4d3a)}.bb-tl.v2 li.on .d{border:6px solid var(--brand,#1f4d3a);box-shadow:0 0 0 5px var(--brand-tint,#e9f1ec)}" +
+  ".bb-tl.v2 li:not(:last-child)::after{left:9px;top:24px;bottom:0}.bb-tl.v2 li.dn:not(:last-child)::after{background:var(--brand,#1f4d3a)}" +
+  ".bb-tl.v2 li:not(.on):not(.dn) b{color:#555}.bb-tl.v2 li:not(.on):not(.dn) span{color:#6b6b6b}" +
+  ".bb-tl.v2 .bb-now,.bb-now{display:inline-block;line-height:1.5;margin-top:0;vertical-align:1px;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--brand,#1f4d3a);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.02em}" +
+  ".bb-way{max-width:480px}.bb-way>p{margin-bottom:18px}.bb-way+.bb-pause{max-width:480px;margin:16px auto 0}" +
   "@media (max-width:640px){.bb-td{flex-wrap:wrap;padding:16px;position:relative}.bb-tdi{position:absolute;right:14px;top:14px;width:38px;height:38px;border-radius:11px}.bb-tdi .ic{width:20px;height:20px}" +
   ".bb-tdt{flex:1 1 100%}.bb-tdk,.bb-tdt>b{padding-right:46px}.bb-td>.btn{width:100%}.bb-tdb{max-width:none}" +
   ".lcard>.bb-lc{grid-column:1/-1;margin-top:0}}" +
@@ -420,13 +434,35 @@ function head(l){
     (l.boostable ? '<div class="bb-tabs" role="tablist">' : '<div class="bb-tabs" role="tablist" hidden>') + [["tool", "Tool"], ["prompt", "Prompt"], ["results", "Results (30 days)"]].map(function(t){
       return '<button type="button" role="tab" data-bbtab="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>";
 }
+// design pass (AGENT 3, 17 Dec 2026): running Boost strip on Tool and Prompt. Name and state in plain words, a thin
+// progress bar once posts are planned, and one quiet way to Results. Amber when paused.
+function runStrip(r){
+  var nm = r.package === "boost90" ? "Boost 3 months" : "Boost 30", hold = r.paused_at || r.status === "cost_hold", v = liveOf(r);
+  var sub = r.status === "cost_hold" ? "Book Homes is checking it. Posts already live stay live."
+    : r.paused_at ? "New posts paused by you" + (r.pause_ends_at ? " until " + shortDate(r.pause_ends_at) : "") + "."
+    : r.status === "publishing" ? "About one new post a day." : stLabel(r) + ".";
+  return '<div class="bb-run v2' + (hold ? " hold" : "") + '"><div class="bb-rt"><b>' + esc(nm) + (hold ? " is paused" : " is running") + "</b><span>" + esc(sub) + "</span>" +
+    (v.of ? '<div class="bb-rb"><span class="bb-rbar" aria-hidden="true"><i style="width:' + Math.max(v.pct, v.n ? 3 : 0) + '%"></i></span><small>' + v.n + " of " + v.of + " live</small></div>" : "") +
+    '</div><button type="button" class="bb-rl" data-bbtab="results">See results<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
+}
+// Where a new Boost is, step by step (paid confirmation and "first posts on the way"), from the order status.
+var STAGES = [["Keywords and plan", "BookHomes AI researches what guests search for and plans the posts."],
+  ["Writing and checking", "Posts are written from your listing and area facts. Book Homes checks every one."],
+  ["Going live", "About one post a day. Views, clicks and enquiries show up here."]];
+function stageAt(r){ var s = r && r.status; return /^(writing|host_review|admin_review)$/.test(s) ? 1 : s === "publishing" ? 2 : 0; }
+function stages(r){
+  var at = stageAt(r), tick = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  return '<ol class="bb-tl v2" aria-label="Your Boost, step by step">' + STAGES.map(function(x, i){
+    return '<li class="' + (i < at ? "dn" : i === at ? "on" : "") + '"' + (i === at ? ' aria-current="step"' : "") + '><i class="d">' + (i < at ? tick : "") + "</i><b>" + esc(x[0]) +
+      (i === at ? ' <span class="bb-now">Now</span>' : i < at ? '<span class="bb-vh"> (done)</span>' : "") + "</b><span>" + esc(x[1]) + "</span></li>"; }).join("") + "</ol>";
+}
 function draw(){
   var l = L(CUR); if (!l) return drawEmpty();
   $("#bbHd").innerHTML = head(l);
   if (!l.boostable){ notLive(l); return; }
   seen(l);
   var r = running(l);
-  var top = r ? '<div class="bb-run' + (r.status === "cost_hold" ? " hold" : "") + '"><b>' + esc(r.package === "boost90" ? "Boost 3 months" : "Boost 30") + ":</b> " + esc(stLabel(r)) + (r.live ? " · " + r.live + " of " + r.posts + " posts live" : "") + "</div>" : "";
+  var top = r && TAB !== "results" ? runStrip(r) : "";
   if (TAB === "tool") $("#bbBd").innerHTML = top + toolHtml(l, !!r);
   else if (TAB === "prompt") $("#bbBd").innerHTML = top + promptHtml(l);
   else { $("#bbBd").innerHTML = top + '<div id="bbRes">' + skel("results") + "</div>"; loadResults(l); }
@@ -569,9 +605,7 @@ function paidBox(r, full){
   var tick = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   if (!full) return '<div class="bb-paid sm" role="status"><span class="ic">' + tick + "</span><div><b>Thank you, your " + esc(name) + " is on.</b> New posts go live about one a day after Book Homes checks them.</div></div>";
   return '<div class="bb-paid" role="status"><span class="ic">' + tick + '</span><h3>Your ' + esc(name) + ' is on</h3><p>Thank you, it is confirmed. You can close this screen: everything below happens by itself.</p>' +
-    '<ol class="bb-tl"><li class="on"><b>First</b><span>BookHomes AI researches keywords for your home and plans the posts.</span></li>' +
-    "<li><b>Next</b><span>The posts are written from your listing and area facts. Book Homes checks every one.</span></li>" +
-    "<li><b>Then, day by day</b><span>About one post goes live each day. Views, clicks and enquiries show up here.</span></li></ol>" +
+    stages(r) +
     '<p class="bb-fine">Want to steer the posts? Add notes in the <button type="button" class="bb-linkbtn" data-bbtab="prompt">Prompt</button> tab at any time.</p></div>';
 }
 // Boost paused while Book Homes checks it (cost_hold): calm amber card, nothing for the host to do.
@@ -630,8 +664,7 @@ function resultsHtml(l, j){
   if (!ps.length && !(+t.views > 0)){
     if (JUST_PAID) return paidBox(r, true);
     if (r && r.status === "cost_hold") return holdBox();
-    return r ? emptyBox("clock", "Your first posts are on the way", "Results appear here once posts are live: views, clicks to your listing and enquiries.",
-        ["BookHomes AI researches keywords and writes the posts.", "Book Homes checks every post.", "About one goes live each day."])
+    return r ? '<div class="bb-empty bb-way"><div class="ic">' + IC.clock + "</div><h3>Your first posts are on the way</h3><p>" + esc(r.paused_at ? "New posts are paused by you. Resume them below when you are ready." : "Nothing to do for now. Results show here once posts are live.") + "</p>" + stages(r) + "</div>" + (l.own !== false ? pauseBox(r) : "")
       : emptyBox("chart", "No results yet", "Once your Boost posts are live you will see views, clicks to your listing and enquiries here, post by post.");
   }
   if (JUST_PAID) h += paidBox(r, false);

@@ -263,3 +263,15 @@ Weakest screens, now improved (host-boost.js markup wrappers and CSS, admin-seo.
 - Admin funnel (new today): five plain spans in a row became a small funnel: each step with a bar against "Opened Boost", the count, and "N% of the step before"; Paid in amber. With no data it says "No host listing has opened Boost in this period yet." Also fixed "1 bookings" / "1 enquiries" in the 30-day line.
 
 Next: Refresh sits on its own line in the narrower left column at 1440; consider moving it beside "Suggested for this home".
+
+## 2026-12-17 (twenty-third run, about 14:00 UTC)
+
+New stubbed harness (fake Supabase client served in place of the CDN script, example host, three listings, keywords and results, public/ files through Playwright's router, no network) and shot /ai/app sign in, listings, empty, error, loading, Tool (new and running), Prompt, Results, checkout return, first posts on the way, not-live sheet and all six /ai pages at 390 and 1440. No sideways scroll, no JS errors or browser dialogs before or after. /ai pages, Results with data, empty, error, loading and not-live are unchanged.
+
+Weakest screens, now improved (host-boost.js markup and CSS, one line in ai-app.js; same data and calls, no logic, price or API changes):
+- Running Boost strip on Tool and Prompt: was one green line "Boost 30: Live: about one new post a day · 9 of 30 posts live" (two colons, no way to Results). Now a small card: "Boost 30 is running" (or "is paused", amber), one plain line ("About one new post a day.", "New posts paused by you until 6 January.", "Book Homes is checking it. Posts already live stay live."), a thin bar with "9 of 30 live", and a white "See results" pill (44px) that opens the Results tab. Not shown on Results itself, which has its own progress card. Class names are `bb-rt` / `bb-rb`: the site's global `.rt` (bh.css) broke the first try.
+- Checkout return and "Your first posts are on the way": both used fixed lists ("First / Next / Then", or numbered 1 2 3) that never said where the Boost actually was. Now one shared tracker from the order status: Keywords and plan (paid, researching, planning), Writing and checking (writing, host review, admin review), Going live (publishing). Done steps get a filled tick dot and line, the current step a ring and a "Now" pill (aria-current="step", "(done)" for screen readers), later steps grey at 4.5:1+. The waiting screen says "Nothing to do for now" and shows Pause there when the drip has started.
+- /ai/app listings: a home not boosted yet says "Not boosted yet · from £90", so the price is clear before opening Boost.
+
+`host-boost.js?v=15`, `ai-app.js?v=6`.
+Next: the paid confirmation could say which day the first post is expected once the server sends a date (none today, so nothing is promised).
