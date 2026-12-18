@@ -690,15 +690,21 @@ async function funnel(step: FunnelStep, listingIds: unknown, user?: { email: str
     const ids = funnelIds(listingIds);
     if (!ids.length) return;
     if (user?.email && await isAdminEmail(user.email)) return;
-    const day = funnelDay(), cut = funnelCutoff(), add = JSON.stringify(ids);
+    // sql.json, not a JSON string with ::jsonb: postgres.js JSON-encodes a string bound to a jsonb parameter again, which
+    // stored "[45]" strings (17 to 18 Dec 2026). Old string entries like "[45]" are unpacked into numbers on the next write.
+    const day = funnelDay(), cut = funnelCutoff(), add = sql.json(ids);
     await sql`insert into bookhomes.settings as t (key, value, updated_at)
               values ('boost_funnel', jsonb_build_object(${day}::text, jsonb_build_object(${step}::text, ${add}::jsonb)), now())
               on conflict (key) do update set updated_at = now(), value =
                 coalesce((select jsonb_object_agg(e.k, e.v) from jsonb_each(t.value) e(k, v) where e.k >= ${cut}), '{}'::jsonb)
                 || jsonb_build_object(${day}::text, coalesce(t.value -> ${day}::text, '{}'::jsonb) || jsonb_build_object(${step}::text,
-                     (select coalesce(jsonb_agg(distinct a.x), '[]'::jsonb) from jsonb_array_elements(
+                     (select coalesce(jsonb_agg(distinct b.y), '[]'::jsonb) from jsonb_array_elements(
                         case when jsonb_typeof(t.value -> ${day}::text -> ${step}::text) = 'array' then t.value -> ${day}::text -> ${step}::text else '[]'::jsonb end
-                        || ${add}::jsonb) a(x))))`;
+                        || ${add}::jsonb) a(x)
+                      cross join lateral jsonb_array_elements(case
+                        when jsonb_typeof(a.x) = 'number' then jsonb_build_array(a.x)
+                        when jsonb_typeof(a.x) = 'string' and (a.x #>> '{}') ~ '^\\[[0-9, ]+\\]$' then (a.x #>> '{}')::jsonb
+                        else '[]'::jsonb end) b(y))))`;
   } catch (e) { console.error("boost funnel", step, (e as Error).message); }
 }
 async function boostSeen(req: Request, b: Record<string, unknown>) {

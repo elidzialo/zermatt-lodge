@@ -374,5 +374,17 @@ console.log("old checkout rows ok");
   ]), [1, 4]);
   assert.deepEqual(K.offeredIds([]), []);
   assert.deepEqual(K.offeredIds(null), []);
+  // 18 Dec 2026: rows written 17 to 18 Dec hold "[45]" strings (double-encoded jsonb); still counted, junk still ignored
+  assert.deepEqual(K.funnelEntry("[45]"), [45]);
+  assert.deepEqual(K.funnelEntry("[43, 45, 43]"), [43, 45]);
+  assert.deepEqual(K.funnelEntry(45), [45]);
+  assert.deepEqual(K.funnelEntry("[x]"), []);
+  assert.deepEqual(K.funnelEntry("[1,"), []);
+  assert.deepEqual(K.funnelEntry(true), []);
+  assert.deepEqual(K.funnelEntry(null), []);
+  assert.deepEqual(K.funnelEntry(""), []);
+  assert.deepEqual(K.funnelEntry({ id: 4 }), []);
+  const live = { "2026-12-17": { seen: ["[45]"], saved: ["[45]"], offered: ["[45]"], research: ["[45]"] }, "2026-12-18": { offered: ["[43]", "[45]", 45, "x"] } };
+  assert.deepEqual(K.funnelSummary(live, Date.parse("2026-12-18T12:00:00Z")), { days: 30, since: "2026-12-17", offered: 2, seen: 1, saved: 1, research: 1, checkout: 0, paid: 0 });
 }
 console.log("funnel ok");

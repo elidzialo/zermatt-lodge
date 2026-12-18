@@ -339,6 +339,13 @@ export function offeredIds(listings: { id: unknown; own?: unknown; boostable?: u
 }
 export function funnelDay(now = Date.now()): string { return new Date(now).toISOString().slice(0, 10); }
 export function funnelCutoff(now = Date.now(), keep = FUNNEL_KEEP_DAYS): string { return funnelDay(now - (keep - 1) * 864e5); }
+// One stored entry as listing ids: a number, or a JSON array string like "[45]" (stored by mistake 17 to 18 Dec 2026, when
+// the upsert bound a JSON string to a jsonb parameter and postgres.js encoded it again). Anything else gives none.
+export function funnelEntry(x: unknown): number[] {
+  if (typeof x === "string" && /^\[[0-9, ]{0,4000}\]$/.test(x)) { try { return funnelIds(JSON.parse(x)); } catch { return []; } }
+  const n = Number(x);
+  return typeof x !== "boolean" && x !== null && x !== "" && Number.isInteger(n) && n > 0 ? [n] : [];
+}
 // Distinct listings per step over the last `days` UTC days (today included), and the first day with data in that window.
 export function funnelSummary(v: unknown, now = Date.now(), days = 30) {
   const from = funnelDay(now - (days - 1) * 864e5), to = funnelDay(now);
@@ -350,7 +357,7 @@ export function funnelSummary(v: unknown, now = Date.now(), days = 30) {
     if (!since || d < since) since = d;
     for (const s of FUNNEL_STEPS) {
       const ids = (row as Record<string, unknown>)[s];
-      if (Array.isArray(ids)) for (const id of ids) { const n = Number(id); if (Number.isInteger(n) && n > 0) sets[s].add(n); }
+      if (Array.isArray(ids)) for (const id of ids) for (const n of funnelEntry(id)) sets[s].add(n);
     }
   }
   return { days, since, ...Object.fromEntries(FUNNEL_STEPS.map((s) => [s, sets[s].size])) } as { days: number; since: string | null } & Record<FunnelStep, number>;
