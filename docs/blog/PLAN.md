@@ -66,8 +66,8 @@ Columns: # | month | cat | target keyword | working title | status
 | 16 | Dec | hosting | holiday let pricing strategy uk | Pricing a UK holiday let: a simple method that works | done 2026-12-09 holiday-let-pricing-strategy-uk |
 | 17 | Dec | ai | ai photo enhancement listing rules | Editing listing photos with AI: what is fair and what platforms allow | done 2026-12-11 ai-photo-editing-holiday-let-listing-rules |
 | 18 | Dec | hosting | holiday let fire safety england | Fire safety for small holiday lets in England | done 2026-12-14 holiday-let-fire-safety-england |
-| 19 | Dec | guests | boxing day sales manchester stay | Boxing Day and January sales in Manchester: staying over | todo |
-| 20 | Dec | hosting | gas safety certificate holiday let | Gas safety for holiday lets and short lets | todo |
+| 19 | Dec | guests | boxing day sales manchester stay | Boxing Day and January sales in Manchester: staying over | done 2026-12-18 boxing-day-sales-manchester-stay |
+| 20 | Dec | hosting | gas safety certificate holiday let | Gas safety for holiday lets and short lets | skip (blog: winter-holiday-let-maintenance-checklist already answers the gas safety certificate question; fold any update into that post) |
 | 21 | Dec | hosting | new year resolutions for hosts | Ten jobs for hosts to do before the new year | todo |
 | 22 | Dec | ai | google search console for holiday let website | Search Console for hosts with their own website | todo |
 | 23 | Dec | hosting | electrical safety holiday let | Electrical safety in holiday lets: PAT testing and EICRs | todo |
