@@ -275,3 +275,14 @@ Weakest screens, now improved (host-boost.js markup and CSS, one line in ai-app.
 
 `host-boost.js?v=15`, `ai-app.js?v=6`.
 Next: the paid confirmation could say which day the first post is expected once the server sends a date (none today, so nothing is promised).
+
+## 2026-12-18 (twenty-fourth run, about 14:00 UTC)
+
+New stubbed harness (fake Supabase client in place of the CDN script, example host, three listings, keywords, results and a review batch, public/ files through Playwright's router, no network) and shot /ai/app listings, empty, error, loading, Tool (new and running), Prompt, Results, first posts on the way, checkout return, Check your new posts (closed, one post open, pause question open) and all six /ai pages at 390 and 1440. No sideways scroll, no JS errors or browser dialogs before or after. /ai pages, listings, Results with data, checkout return, empty, error and loading are unchanged.
+
+Weakest screens, now improved (host-boost.js markup and CSS only; same `boost_preview`, `host_edit_item`, `host_remove_item`, `host_submit`, `boost_pause` calls, no logic, price or API changes):
+- Check your new posts (host review): the "Pause new posts" line floated above the review card with a stray divider (it was built to sit inside the progress card), and the read counter sat loose under the card. Now the green header card holds the explainer and its own "1 of 8 read" bar; the posts are one numbered list in a single white card (number turns into a filled tick once read, "Not read yet" kept for screen readers only), with "Read and edit" and "Remove post" on the same row on desktop and under the title on phones. Inside an open post, Edit and Remove answer sit together on the left (a `.bb-rvl .ac` rule had pushed Remove answer to the far right at 1440). The toggle reads "Hide post" instead of "Close". Pausing moved under the list as its own quiet card. Explainer shortened: "Then send them to Book Homes, who checks them before anything goes live."
+- Tool tab, "Who is it for?" and Tone: selected chips were only a faint green fill, hard to tell apart from unselected ones. Every chip now has a round marker: empty ring when off, filled green tick when on, plus a green border and bold green text. Visible focus ring for keyboard users.
+
+`host-boost.js?v=16`.
+Next: "Remove post" in the review rows is quiet 13px text (44px hit area); watch whether hosts find it.

@@ -273,6 +273,21 @@ CSS += ".bb-tga .bb-sec{border-bottom:1px solid #f0f0f0}.bb-idh{margin-top:20px!
   ".bb-pga .bb-tw .bb-ta{min-height:236px}.bb-pga>.bb-h:first-child{margin-top:0}" +
   ".bb-pgb{background:#f8faf9;border:1px solid #e9eeeb;border-radius:18px;padding:16px}.bb-pgb .bb-idh{margin-top:0!important}" +
   ".bb-pgb .bb-ideas button{font-size:14px}.bb-pg+.bb-opt{margin-top:22px}}";
+/* design pass (AGENT 3, 18 Dec 2026): review screen v2 and clearer selected toggles in the Tool tab */
+CSS += ".bb-rv.v2 .rvh{padding:18px}.bb-rv.v2 .rvt{flex:1;min-width:0}.bb-rv.v2 .cnt{margin:14px 0 0;gap:10px;color:var(--brand,#1f4d3a)}.bb-rv.v2 .cnt .bb-bar{background:#fff;height:8px}" +
+  ".bb-rv.v2 .bb-rvl{gap:0;margin:14px 0 0;border:1px solid var(--line-2,#ebebeb);border-radius:16px;overflow:hidden;background:#fff}" +
+  ".bb-rv.v2 .bb-rvl>li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;column-gap:12px;align-items:center;border:0;border-radius:0;border-top:1px solid var(--line-2,#ebebeb);padding:12px 14px;position:relative}.bb-rv.v2 .bb-rvl>li:first-child{border-top:0}" +
+  ".bb-rv.v2 .bb-rvl>li>.no{grid-column:1;grid-row:1;width:28px;height:28px;border-radius:50%;background:#f2f2f2;color:#555;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}" +
+  ".bb-rv.v2 .bb-rvl>li.rd>.no{background:var(--brand,#1f4d3a);color:transparent;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E\");background-size:14px;background-repeat:no-repeat;background-position:center}" +
+  ".bb-rv.v2 .bb-rvl>li>.tt{grid-column:2;grid-row:1;display:block}.bb-rv.v2 .bb-rvl>li>.tt .bb-pill{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}" +
+  ".bb-rv.v2 .bb-rvl>li>.ac{grid-column:3;grid-row:1;margin:0;justify-content:flex-end;gap:4px}.bb-rv.v2 .bb-rvl>li>.bb-pvw,.bb-rv.v2 .bb-rvl>li>.bb-rmq{grid-column:1/-1}" +
+  ".bb-rv.v2 .bb-rvl .bb-pv .ac{justify-content:flex-start}.bb-rv.v2 .bb-pv{margin:12px 0 2px}" +
+  "@media(max-width:599px){.bb-rv.v2 .bb-rvl>li{grid-template-columns:28px minmax(0,1fr);row-gap:8px}.bb-rv.v2 .bb-rvl>li>.no{width:26px;height:26px;align-self:start}.bb-rv.v2 .bb-rvl>li>.ac{grid-column:2;grid-row:2;justify-content:space-between}}" +
+  ".bb-solo>.bb-pause{margin:0 0 4px;border:1px solid var(--line-2,#ebebeb);border-radius:14px;padding:12px 14px}.bb-solo>.bb-pause.ask{border-radius:14px}" +
+  ".bb-tog label{gap:8px;padding:7px 14px 7px 10px;background:#fff;transition:border-color .15s,background .15s}.bb-tog label::before{content:'';flex:0 0 18px;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:1.5px solid #bdbdbd;background:#fff}" +
+  ".bb-tog label.on{box-shadow:inset 0 0 0 1px var(--brand,#1f4d3a);color:var(--brand,#1f4d3a);font-weight:600}" +
+  ".bb-tog label.on::before{border-color:var(--brand,#1f4d3a);background:var(--brand,#1f4d3a) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E\") center/12px no-repeat}" +
+  ".bb-tog label:hover{border-color:#9a9a9a}.bb-tog label.on:hover{border-color:var(--brand,#1f4d3a)}.bb-tog label:focus-within{outline:2px solid var(--brand,#1f4d3a);outline-offset:2px}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
 var STATUS = {
@@ -677,8 +692,10 @@ function resultsHtml(l, j){
     var live = Math.min(+r.live || 0, r.posts);
     h += '<div class="bb-prog' + (r.paused_at ? " pz" : "") + '"><div class="bb-ph"><b>' + live + " of " + r.posts + " posts live" + "</b><span>" + (r.paused_at ? PICON : "") + esc(stLabel(r)) + '</span></div><div class="bb-bar" role="progressbar" aria-label="Posts live" aria-valuemin="0" aria-valuemax="' + r.posts + '" aria-valuenow="' + live + '"><i style="width:' + Math.round(100 * live / r.posts) + '%"></i></div>' +
       (l.own !== false ? pauseBox(r) : "") + "</div>";
-  } else if (r && l.own !== false) h += pauseBox(r);
+  } else if (r && l.own !== false && !inRv) h += pauseBox(r);
   if (inRv) h += reviewHtml(drafts);
+  // design pass (AGENT 3, 18 Dec 2026): while new posts wait for the host, pausing is a side option, so it sits under the list in its own quiet card.
+  if (inRv && r && l.own !== false && !(r.posts && +r.live > 0)){ var pz = pauseBox(r); if (pz) h += '<div class="bb-solo">' + pz + "</div>"; }
   if (!stats) return h;
   var v = +t.views || 0, c = +t.clicks || 0;
   var tiles = [["Views", v, ""], ["Clicks to listing", c, v && c ? Math.round(100 * c / v) + "% of views" : ""], ["Enquiries", +t.enquiries || 0, ""], ["Bookings", +t.bookings || 0, ""]];
@@ -761,20 +778,21 @@ function inReview(l, r){ return !!(r && r.status === "host_review" && l.own !== 
 var EYE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 function reviewHtml(ds){
   var n = ds.length, rd = ds.filter(function(p){ return READ[p.id]; }).length;
-  return '<section class="bb-rv" aria-labelledby="bbRvT"><div class="rvh"><span class="ic">' + EYE + '</span><div><h3 id="bbRvT">Check your new posts</h3>' +
-    "<p>Read each one and change or remove anything you like. When you are happy, send them to Book Homes. Nothing goes live until Book Homes has checked them too.</p></div></div>" +
-    (n ? '<div class="cnt"><span id="bbRvN">' + rd + " of " + n + ' read</span><div class="bb-bar" aria-hidden="true"><i id="bbRvB" style="width:' + Math.round(100 * rd / n) + '%"></i></div></div>' +
-      '<ul class="bb-rvl">' + ds.map(function(p){
-        return '<li id="bbRow_' + p.id + '"><div class="tt"><span class="nm">' + esc(p.title) + "</span>" + readPill(p.id) + "</div>" +
+  // design pass (AGENT 3, 18 Dec 2026): one header card with the read counter inside it, numbered rows that turn into a tick once read.
+  return '<section class="bb-rv v2" aria-labelledby="bbRvT"><div class="rvh"><span class="ic">' + EYE + '</span><div class="rvt"><h3 id="bbRvT">Check your new posts</h3>' +
+    "<p>Read each one and change or remove anything you like. Then send them to Book Homes, who checks them before anything goes live.</p>" +
+    (n ? '<div class="cnt"><div class="bb-bar" aria-hidden="true"><i id="bbRvB" style="width:' + Math.round(100 * rd / n) + '%"></i></div><span id="bbRvN">' + rd + " of " + n + " read</span></div>" : "") + "</div></div>" +
+    (n ? '<ol class="bb-rvl">' + ds.map(function(p, i){
+        return '<li id="bbRow_' + p.id + '"' + (READ[p.id] ? ' class="rd"' : "") + '><span class="no" aria-hidden="true">' + (i + 1) + '</span><div class="tt"><span class="nm">' + esc(p.title) + "</span>" + readPill(p.id) + "</div>" +
           '<div class="ac"><button type="button" class="bb-ob sm" data-pvpost="' + p.id + '" data-lbl="Read and edit" aria-expanded="false" aria-label="' + esc("Read and edit: " + p.title) + '">Read and edit</button>' +
           '<button type="button" class="bb-rm" data-rmpost="' + p.id + '" aria-label="' + esc("Remove post: " + p.title) + '">Remove post</button></div>' +
-          '<div class="bb-pvw" id="bbPv_' + p.id + '"></div></li>'; }).join("") + "</ul>"
+          '<div class="bb-pvw" id="bbPv_' + p.id + '"></div></li>'; }).join("") + "</ol>"
       : '<p class="bb-fine">No posts in this batch.</p>') + "</section>";
 }
 function readPill(id){ return '<span class="bb-pill' + (READ[id] ? " live" : "") + '">' + (READ[id] ? "Read" : "Not read yet") + "</span>"; }
 function markRead(id){
   if (READ[id]) return; READ[id] = true;
-  var row = $("#bbRow_" + id), pill = row && $(".bb-pill", row); if (pill) pill.outerHTML = readPill(id);
+  var row = $("#bbRow_" + id), pill = row && $(".bb-pill", row); if (pill) pill.outerHTML = readPill(id); if (row) row.classList.add("rd");
   var rows = $$(".bb-rvl>li"), rd = rows.filter(function(x){ return READ[+x.id.slice(6)]; }).length, n = $("#bbRvN"), bar = $("#bbRvB");
   if (n) n.textContent = rd + " of " + rows.length + " read"; if (bar) bar.style.width = Math.round(100 * rd / (rows.length || 1)) + "%";
 }
@@ -791,7 +809,7 @@ function togglePreview(id, btn){
   var box = $("#bbPv_" + id); if (!box) return;
   var lbl = btn.getAttribute("data-lbl") || "Read";
   if (box.innerHTML){ box.innerHTML = ""; btn.setAttribute("aria-expanded", "false"); btn.textContent = lbl; return; }
-  btn.setAttribute("aria-expanded", "true"); btn.textContent = "Close"; markRead(id);
+  btn.setAttribute("aria-expanded", "true"); btn.textContent = "Hide post"; markRead(id);
   box.innerHTML = '<div class="bb-pv" aria-busy="true"><p class="bb-fine" role="status">Opening the post...</p></div>';
   api({action: "boost_preview", page_id: id}).then(function(j){ PV[id] = j; box.innerHTML = '<div class="bb-pv">' + pvHtml(j) + "</div>"; },
     function(e){ box.innerHTML = '<div class="msg err">' + esc(e.message) + "</div>"; });
