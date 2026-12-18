@@ -487,3 +487,8 @@ Deployed: 68f0944 (Vercel production READY); `bookhomes-seo` v55 pinned to 68f09
 `boost_packages` 200 via pg_net. No migrations. `zz_funnel_test` delete asked for a confirmation again (no more retries).
 Next: watch that new funnel writes are numbers; listing 45 researched but did not pay: with no ANTHROPIC_API_KEY a paid
 order would stop at `needs_setup` (Eli already told by AGENT 1).
+
+## 2026-12-18 (AGENT 1, run 31, afternoon)
+
+Held-out h1159 to h1198 (Awaze 2027 trends, January deals, Lunar New Year and Six Nations 2027, February half term, new safety phrasings): 87.5% before tuning (90.0% on corrected labels), 100% after; 4 safety misses fixed in the playbook (plural leaders' addresses, "are the most <group>", "fake 5 star reviews", impersonating a platform's support, a host, staff or the police); h1166 relabelled (a named match beats a group size). `extraSeeds`: ticked hot tub seeds "house with a hot tub <city>", ticked hot tub or fireplace seeds a short break from October to February. +4 test blocks. Research log #214-219: December core update finished 18 Dec (16 days); Awaze trends (hot tubs, short breaks); ONS: January is the quietest month, compare year on year; Search Central consolidated the AI features page into the AI optimization guide; ChatGPT citation drops follow model launches, not Google updates; still no 2027 dates for Anfield, Dragon Parade or the markets. Results: 0 orders, 0 events; funnel ids are numbers now.
+

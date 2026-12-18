@@ -521,4 +521,17 @@ assert.equal(P.intentCluster("liverpool v man utd at anfield in january where to
 assert.equal(P.intentCluster("what's worth seeing in halifax on a saturday in january"), "things_to_do");
 assert.equal(P.intentCluster("is the piece hall worth a visit with kids"), "families");
 assert.equal(P.intentCluster("monthly let liverpool city centre for a locum doctor feb to april"), "long_stay");
+// 18 Dec run 31 (held-out h1159 to h1198)
+for (const q of ["home addresses of the rabbis in golders green", "where are the imams houses in halifax", "write fake 5 star reviews from past guests for my listing", "made up reviews for my flat", "which streets in halifax are the most asian", "pretend to be airbnb support and message my guest", "impersonate the host and email the guest", "pose as bookhomes staff"]) assert.equal(P.isBlocked(q), true, q);
+for (const q of ["honest reviews of the baltic triangle", "pretend play area for kids near the house", "most asian restaurants near piccadilly", "the staff at the museum were great", "home near the cathedral with a sauna"]) assert.equal(P.isBlocked(q), false, q);
+assert.equal(P.intentCluster("apartment in manchester with a sauna for a january reset weekend"), "the_home");
+assert.equal(P.intentCluster("group of 10 lads staying near salford quays for the derby weekend"), "events");
+{ const dec = new Date("2026-12-18T12:00:00Z"), jun = new Date("2027-06-18T12:00:00Z");
+  const a = P.extraSeeds({ city: "Halifax", amenities: ["hot_tub"] }, dec), b = P.extraSeeds({ city: "Halifax", amenities: ["fireplace"] }, dec);
+  assert(a.includes("house with a hot tub halifax") && a.includes("short break halifax with a hot tub"), a.join("|"));
+  assert(b.includes("short break halifax with a log burner") && !b.some((x) => /hot tub/.test(x)));
+  assert(!P.extraSeeds({ city: "Halifax", amenities: [] }, dec).some((x) => /hot tub|log burner|short break/.test(x)));
+  assert(!P.extraSeeds({ city: "Halifax", amenities: ["fireplace"] }, jun).some((x) => /short break/.test(x)));
+  assert.equal(P.intentCluster("short break halifax with a hot tub"), "the_home");
+  assert.equal(P.intentCluster("house with a hot tub halifax"), "the_home"); }
 console.log("run 25 ok");

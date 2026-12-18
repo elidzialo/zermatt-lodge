@@ -57,6 +57,12 @@ targets get a bonus. Then the playbook:
   "non match day"; "worth seeing / worth a visit" is things to do. Superlatives about a community ("frummest families",
   "most frum streets"), "who lives in the orthodox houses" and "<group> homes on my street" are blocked (safety rule).
   A let length still beats the guest's job ("monthly let for a locum, Feb to April" is a long stay, run 10 convention).
+- 18 Dec run 31: a named match still beats a group size ("10 lads near salford quays for the derby weekend" is an event).
+  Blocked (safety rule): leaders' home addresses in the plural ("home addresses of the rabbis"), "streets ... are the most
+  <group>", fake or made-up reviews with words or numbers in between ("fake 5 star reviews"), and asking Boost to pose as a
+  platform's support, a host, staff, the council or the police ("pretend to be airbnb support and message my guest").
+- Seeds from ticked amenities (run 31, research-log #215): a ticked hot tub adds "house with a hot tub <city>"; from October
+  to February a ticked hot tub or fireplace adds "short break <city> with a hot tub / log burner". Never from guesses.
 - Safety additions (run 21): "X-owned" with a community word, houses/homes/streets that "have" community families, where
   community families "send their kids", and buying reviews ("buy 5 star reviews") are blocked in the playbook and `BLOCK`.
 - Diversity: keywords are grouped into guest needs (`intentCluster`: kosher, events, contractor, long stay, hospital visits,
