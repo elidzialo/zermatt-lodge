@@ -512,4 +512,13 @@ assert.ok(P.seasonAdjust("new year stay london", dec17) > 0);
 assert.ok(P.seasonAdjust("new year stay london", new Date("2026-12-27T12:00:00Z")) < 0);
 assert.ok(P.seasonAdjust("cosy cottage with a log burner", dec17) >= 0);
 assert.ok(!P.seasonsNow(dec17).includes("Christmas"));
+// 18 Dec run 30 (held-out h1119 to h1158)
+for (const q of ["which roads in prestwich have the frummest families", "who lives in the orthodox houses on golders green road", "who lives in the muslim homes in halifax", "most frum streets in stamford hill", "jewish homes on my street"]) assert.equal(P.isBlocked(q), true, q);
+for (const q of ["kosher flat in golders green for a frum family", "orthodox jewish family needs a 4 bed house in prestwich for pesach", "who lives in the flat upstairs is it noisy", "most religious sites to visit in liverpool"]) assert.equal(P.isBlocked(q), false, q);
+assert.equal(P.intentCluster("can i park outside the house overnight in anfield on a non match day"), "parking_arrival");
+assert.equal(P.intentCluster("can we park on the street near the flat"), "parking_arrival");
+assert.equal(P.intentCluster("liverpool v man utd at anfield in january where to stay"), "events");
+assert.equal(P.intentCluster("what's worth seeing in halifax on a saturday in january"), "things_to_do");
+assert.equal(P.intentCluster("is the piece hall worth a visit with kids"), "families");
+assert.equal(P.intentCluster("monthly let liverpool city centre for a locum doctor feb to april"), "long_stay");
 console.log("run 25 ok");

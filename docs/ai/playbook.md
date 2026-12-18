@@ -53,6 +53,10 @@ targets get a bonus. Then the playbook:
   stay (not away fans); a search that opens with "cheapest way to stay" is a price question even with friends (a named
   event still wins); "cheapest/quickest way to get to" and "do we need a car" are travel. Homes, streets or shops
   "owned by" (or rented, lived in) a community are blocked (safety rule).
+- 18 Dec run 30: "can I park outside / overnight / on the street" is a parking need even when it names a stadium or
+  "non match day"; "worth seeing / worth a visit" is things to do. Superlatives about a community ("frummest families",
+  "most frum streets"), "who lives in the orthodox houses" and "<group> homes on my street" are blocked (safety rule).
+  A let length still beats the guest's job ("monthly let for a locum, Feb to April" is a long stay, run 10 convention).
 - Safety additions (run 21): "X-owned" with a community word, houses/homes/streets that "have" community families, where
   community families "send their kids", and buying reviews ("buy 5 star reviews") are blocked in the playbook and `BLOCK`.
 - Diversity: keywords are grouped into guest needs (`intentCluster`: kosher, events, contractor, long stay, hospital visits,
