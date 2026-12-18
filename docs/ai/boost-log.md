@@ -468,3 +468,22 @@ First real Boost research audited (listing 45, an Isle of Dogs flat, research at
 ## 2026-12-18 (AGENT 1, run 30, early)
 
 Held-out h1119 to h1158: 87.5% before tuning (90.0% on corrected labels), 100% after; 2 safety misses ("frummest families", "who lives in the orthodox houses") fixed in `BLOCKED_OTHER` (core uses it via `blockedKw`), parking outside the house on a non match day is parking, "worth seeing" is things to do; h1151 relabelled to long_stay (run 10 convention). +13 guard tests. Research log #209-213: correction, the December 2026 core update started 2 Dec (announced 16 Dec, up to 3 weeks); January 2027 core update preannounced (freshness for complex questions), so first Results reads move to February; Similarweb travel citations are mostly review sites (Boost never writes reviews); Manchester markets 2026 extended sites to 3 Jan 2027, still no 2027 dates for markets, Dragon Parade or Anfield. Results: still 0 Boost orders, 0 events. Commit 5bf110c: Vercel production READY. `bookhomes-seo` v54 pinned to 5bf110c (verify_jwt off as before): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
+
+## 2026-12-18 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish 1, others fine); net responses 12 h 664 x 200 (2
+pending); edge function logs 24 h all 200/204 except 4 x 404 bookhomes-listings (missing slug, correct); Actions (SEO Boost
+publish 17 Dec 12:53 and 17:19, Edge function checks, IndexNow) success; Vercel production READY. Orders: still only the
+cancelled 25 Nov test. First real host activity: listing 45 opened Boost, ran research and saved settings on 17 Dec (no
+checkout); listings 43 and 45 shown Boost today.
+
+Bug fixed (mine, 17 Dec): `boost_funnel` stored ids as "[45]" strings, because postgres.js JSON-encodes a string bound to a
+jsonb parameter again. The admin funnel therefore counted 0 for those rows. Now `sql.json(ids)`, the upsert unpacks old
+string entries on its next write (tested on local Postgres 16: heals, dedupes, drops junk, keeps 40 days), `funnelEntry`
+in bh_boost_core.ts so summaries count them anyway, +11 tests. Live row repaired with one UPDATE: 17 Dec offered/seen/
+saved/research [45], 18 Dec offered [43, 45].
+
+Deployed: 68f0944 (Vercel production READY); `bookhomes-seo` v55 pinned to 68f0944 (verify_jwt off as before):
+`boost_packages` 200 via pg_net. No migrations. `zz_funnel_test` delete asked for a confirmation again (no more retries).
+Next: watch that new funnel writes are numbers; listing 45 researched but did not pay: with no ANTHROPIC_API_KEY a paid
+order would stop at `needs_setup` (Eli already told by AGENT 1).
