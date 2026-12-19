@@ -173,9 +173,13 @@ targets get a bonus. Then the playbook:
 - Prices: never a nightly price in the text. Monthly rent or deposit only from a fact.
 - Events: name and date only from an Event fact, plus "dates can change, check the organiser".
 - End with an honest next step to the listing. No urgency, no "book now".
+- Never keyword target: AI-answer instructions in an FAQ, calling other sites scams, or one page per postcode with the same text
+  (blocked in `BLOCKED`, research-log #229 myths).
 - No filler ("look no further", "nestled", "hidden gem", "boasts"). No en or em dashes. No phone numbers. No street addresses.
 - No ranked lists of places to stay ("Top 10 places to stay in...", "5 best holiday lets") with this home first: the rubric
   fails them ("self-promoting list") and Google says AI Overviews now cite far fewer (research-log #222). A list of things to do is fine.
+- Long questions with several parts: answer every part in the guest's order, each from facts; if no fact covers a part, say so and
+  suggest asking the host. Google's January 2027 core update targets freshness on longer, complex questions (research-log #226).
 - Zermatt Lodge is only ever "a 4-bedroom house in Liverpool".
 - Dates only from a fact (event facts or a dated listing fact). The validator drops any answer, and blanks any meta or intro,
   with a day and month or month and year that is not in the facts; a title like that drops the page. Seasons and weekdays are fine.

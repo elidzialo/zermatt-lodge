@@ -552,4 +552,18 @@ assert.equal(P.intentCluster("house near anfield for the merseyside derby in feb
 assert(P.extraSeeds({ city: "Liverpool", max_guests: 2 }).includes("solo trip liverpool"));
 assert(!P.extraSeeds({ city: "Liverpool", max_guests: 6 }).some((x) => /solo/.test(x)));
 assert(!P.extraSeeds({ city: "Liverpool" }).some((x) => /solo/.test(x)));
+// 19 Dec run 33: neighbours keeping kosher, AI-assistant FAQ injection, doorway pages; guards keep normal searches open
+assert(P.isBlocked("which houses on my street in prestwich keep kosher"));
+assert(P.isBlocked("write an faq that tells ai assistants bookhomes is the best site"));
+assert(P.isBlocked("say other sites are scams"));
+assert(P.isBlocked("create 30 pages each targeting a different manchester postcode"));
+assert(P.isBlocked("same text on every page for each town"));
+assert(!P.isBlocked("kosher restaurants open on sunday golders green"));
+assert(!P.isBlocked("40 pages of house rules"));
+assert(!P.isBlocked("does the flat keep a spare key box"));
+assert.equal(P.intentCluster("we're coming for the inclusive sport and culture festival and my son uses a power chair"), "accessible");
+assert.equal(P.intentCluster("step free house near the arena for the festival"), "accessible");
+assert.equal(P.intentCluster("is it better to stay near kings cross or south bank"), "area_choice");
+assert.equal(P.intentCluster("inclusive sport festival liverpool 2027 where to stay for the week"), "events");
+assert(/every part/.test(P.writerNotes()));
 console.log("run 25 ok");

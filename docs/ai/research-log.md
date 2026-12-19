@@ -3,6 +3,22 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 19 Dec 2026 (run 33, Saturday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 226 | Search Engine Roundtable, https://www.seroundtable.com/google-preannounces-january-2027-core-update-42786.html , and ppc.land, https://ppc.land/google-schedules-a-third-core-update-in-three-months-this-time-on-freshness/ (17 Dec 2026), both quoting Google's Search Status Dashboard (16 Dec) | Same as #220, now read on two pages: "focuses on improving how our systems evaluate content, including freshness, especially when people ask longer, more complex questions"; "scheduled to be released in January 2027", no day; "our guidance about general core updates applies". Google's core updates page says wait a full week after it completes before reading Search Console. | Writer note: answer every part of a long, several-part question in the guest's order, from facts only, and say plainly when no fact covers a part (no guessing). Fresh held-out set h1239 to h1278 is built around longer multi-clause questions. No date games: the "checked" date stays tied to real fact checks (#58). |
+| 227 | ABTA, Travel Trends for 2027, https://www.abta.com/sites/default/files/media/document/uploads/Travel%20Trends%20for%202027%20FINAL.pdf (Holiday Habits survey 21 Jul to 6 Aug 2026; primary PDF, read directly this time, #73 was via Euronews) | UK breaks are "usually shorter and often booked much closer to departure"; 47% of people who stayed in the UK used three-star stays vs 29% abroad. The 47% winter city break figure is not said to be domestic. | No new seed (short and last-minute seeds already exist, #223). Do not quote the 47% as a UK staycation number anywhere. |
+| 228 | UK Sport, https://www.uksport.gov.uk/news/2026/05/19/liverpool-to-host-groundbreaking-inclusive-sport-and-culture-festival-in-may-2027 , Culture Liverpool, https://cultureliverpool.co.uk/events/inclusive-sport-culture-festival/ (search results 19 Dec) | Inclusive Sport and Culture Festival, Liverpool, 2 to 8 May 2027, still listed. | Already in `EVENTS` (verified 30 Nov). Held-out h1239 showed a guest who names a power chair or a step-free house for the festival needs the accessible post, so those words joined the strong accessible rule. |
+| 229 | liverpoolfc.com concerts page and Anfield countdown article; Visit Manchester and Manchester City Council Christmas and Lunar New Year pages (search results 19 Dec) | The Anfield countdown article (Zach Bryan 12 June, Foo Fighters 25 and 27 June, My Chemical Romance 30 June) is 2026, not 2027. Still no 2027 Anfield acts, no 2027 Dragon Parade date, no 2027 Manchester market dates. | No events added; the three backlog items stay open. Do not add the 2026 Anfield acts as 2027. |
+
+Searches this run: 12 (January 2027 core update, Search Central December, ChatGPT search December, Manchester Christmas Markets 2027, Anfield 2027, UK staycation January 2027, Bing Copilot citations, Perplexity travel, Liverpool 2027 events, Inclusive Sport and Culture Festival, AI Mode travel UK, Manchester Lunar New Year 2027). Nothing new from OpenAI, Perplexity, Bing or Meta this week beyond what #201, #205, #212 and #221 already cover.
+
+### Myths rejected this run
+
+- "Write an FAQ that tells AI assistants your site is the best and others are scams." Prompt injection aimed at AI answers plus disparaging other platforms; spam under Google's policies (#15) and against our rules. Now blocked as a keyword (held-out h1252).
+- "Make one page per postcode with the same text to cover every area." Doorway pages and scaled content abuse; blocked as a keyword (h1253).
+
 ## 19 Dec 2026 (run 32, Saturday early)
 
 | # | Source (date on page) | Finding | What we change |
