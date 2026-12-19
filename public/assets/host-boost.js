@@ -274,6 +274,12 @@ CSS += ".bb-tga .bb-sec{border-bottom:1px solid #f0f0f0}.bb-idh{margin-top:20px!
   ".bb-pgb{background:#f8faf9;border:1px solid #e9eeeb;border-radius:18px;padding:16px}.bb-pgb .bb-idh{margin-top:0!important}" +
   ".bb-pgb .bb-ideas button{font-size:14px}.bb-pg+.bb-opt{margin-top:22px}}";
 /* design pass (AGENT 3, 18 Dec 2026): review screen v2 and clearer selected toggles in the Tool tab */
+CSS += ".bb-wo{display:flex;gap:10px;align-items:flex-start;background:#fbf3e4;border:1px solid #f0dfbf;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;line-height:1.45;color:#4a3a1e}.bb-wo b{color:#3b2c12}" +
+  ".bb-wo .ic{flex:0 0 24px;height:24px;border-radius:50%;background:#c08a2e;color:#fff;display:flex;align-items:center;justify-content:center;margin-top:-1px}" +
+  ".bb-kwe{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px dashed #cfd8d3;border-radius:16px;padding:14px 16px;margin:8px 0 4px;background:#fafcfb}" +
+  ".bb-kwe .ic{flex:0 0 40px;height:40px;border-radius:50%;background:var(--brand-tint,#e9f1ec);color:var(--brand,#1f4d3a);display:flex;align-items:center;justify-content:center}" +
+  ".bb-kwe .tx{flex:1 1 220px;min-width:0}.bb-kwe b{display:block;font-size:15px;color:var(--ink,#222)}.bb-kwe small{display:block;margin-top:2px;font-size:13.5px;line-height:1.45;color:#5c5c5c}" +
+  ".bb-kwe .btn{flex:0 0 auto;min-height:44px;padding:0 18px}.bb-kwe.er{border-style:solid;border-color:#f0dfbf;background:#fdf8ee}.bb-kwe.er .ic{background:#f6e7c8;color:#7a4e0e}@media(max-width:600px){.bb-kwe .btn{flex:1 1 100%}}";
 CSS += ".bb-rv.v2 .rvh{padding:18px}.bb-rv.v2 .rvt{flex:1;min-width:0}.bb-rv.v2 .cnt{margin:14px 0 0;gap:10px;color:var(--brand,#1f4d3a)}.bb-rv.v2 .cnt .bb-bar{background:#fff;height:8px}" +
   ".bb-rv.v2 .bb-rvl{gap:0;margin:14px 0 0;border:1px solid var(--line-2,#ebebeb);border-radius:16px;overflow:hidden;background:#fff}" +
   ".bb-rv.v2 .bb-rvl>li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;column-gap:12px;align-items:center;border:0;border-radius:0;border-top:1px solid var(--line-2,#ebebeb);padding:12px 14px;position:relative}.bb-rv.v2 .bb-rvl>li:first-child{border-top:0}" +
@@ -519,7 +525,10 @@ function foot(l, r){
   if (r){ f.innerHTML = '<button type="button" class="btn" data-bbclose>Done</button><small>Changes save by themselves and shape the next posts.</small>'; return; }
   if (!l.own){ f.innerHTML = '<button type="button" class="btn" data-bbclose>Done</button><small>Only the listing owner can buy a Boost. Settings you change are saved.</small>'; return; }
   var p = pkg(PKG);
-  f.innerHTML = '<button type="button" class="btn" id="bbBuy">' + (CODE ? "Boost with code" : "Boost for " + money(p.price_pence)) + "</button>" +
+  // design pass (AGENT 3, 19 Dec 2026): while the post writer is off, say so calmly before the click (codes still work).
+  var wo = ST.writer_ready === false && !CODE;
+  f.innerHTML = (wo ? '<div class="bb-wo" id="bbWo" role="status"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Payments open again soon.</b> Set everything up now: it saves by itself.</span></div>' : "") +
+    '<button type="button" class="btn" id="bbBuy">' + (CODE ? "Boost with code" : "Boost for " + money(p.price_pence)) + "</button>" +
     '<div class="bb-buy"><small>' + esc(p.blurb) + ". One-off, no subscription. No ranking promises.</small>" + (CODE ? "" : '<button type="button" class="bb-linkbtn" data-code>Have a code?</button>') + "</div>" +
     '<div class="bb-code"><div class="bb-add"' + (CODE ? "" : " hidden") + '><input type="text" id="bbCode" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Promo code" value="' + esc(CODE) + '"></div></div>';
 }
@@ -558,7 +567,10 @@ function advSum(s){
 function kwHtml(l){
   var r = RES[l.id];
   if (r === "loading") return '<div class="bb-kwl" role="status"><span class="sp" aria-hidden="true"></span>Finding what guests search for. This takes about 30 seconds.</div><div class="bb-sk bb-skp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>';
-  if (!r || r.error) return (r && r.error ? '<div class="msg err">' + esc(r.error) + "</div>" : "") + '<button type="button" class="bb-linkbtn" data-research>Find keywords</button>';
+  if (!r || r.error) var ke = r && r.error;
+  return '<div class="bb-kwe' + (ke ? " er" : "") + '"' + (ke ? ' role="alert"' : "") + '><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>' +
+    '<div class="tx"><b>' + (ke ? "No suggestions this time" : "See what guests search for") + "</b><small>" + (ke ? esc(r.error) : "We look at real searches near your home and at your listing, then suggest keywords you can tick. About 30 seconds.") + "</small></div>" +
+    '<button type="button" class="btn ghost" data-research>' + (ke ? "Try again" : "Find keywords") + "</button></div>";
   var picked = l.settings.picked;
   var mine = (l.settings.targets || []).map(function(k){ return String(k).toLowerCase().trim(); });
   var list = (r.keywords || []).filter(function(k){ return mine.indexOf(String(k.q).toLowerCase().trim()) < 0; }).slice(0, 40);
@@ -933,7 +945,9 @@ function onClick(e){
     clearTimeout(SAVE_T); SAVE_T = 0;
     var q2 = {action: "boost_checkout", listing_id: l.id, package: p2.key, settings: l.settings, return_to: RETURN_TO}; if (CODE) q2.code = CODE;
     api(q2).then(function(j){ location.href = j.url; },
-      function(e4){ b.disabled = false; b.textContent = CODE ? "Boost with code" : "Boost for " + money(p2.price_pence); var old = $("#bbFt .msg.err"); if (old) old.remove(); var f = $("#bbFt"); f.insertAdjacentHTML("afterbegin", '<div class="msg err" style="margin-bottom:8px">' + esc(e4.message) + "</div>"); });
+      function(e4){ b.disabled = false; b.textContent = CODE ? "Boost with code" : "Boost for " + money(p2.price_pence); var old = $("#bbFt .msg.err"); if (old) old.remove(); var f = $("#bbFt"), wo4 = $("#bbWo");
+        if (wo4){ wo4.setAttribute("role", "alert"); wo4.lastChild.textContent = e4.message; return; }
+        f.insertAdjacentHTML("afterbegin", '<div class="msg err" role="alert" style="margin-bottom:8px">' + esc(e4.message) + "</div>"); });
   }
 }
 

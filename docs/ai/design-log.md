@@ -286,3 +286,15 @@ Weakest screens, now improved (host-boost.js markup and CSS only; same `boost_pr
 
 `host-boost.js?v=16`.
 Next: "Remove post" in the review rows is quiet 13px text (44px hit area); watch whether hosts find it.
+
+## 2026-12-19 (twenty-fifth run, about 14:00 UTC)
+
+New stubbed harness (fake Supabase client in place of the CDN script, example host and listings, `writer_ready: false` as live today, a 503 on checkout, research success and failure, public/ files through Playwright's router, no network) and shot /ai/app listings, Tool (keywords loading, loaded, failed), Prompt, Results and /ai, /ai/pricing at 390 and 1440. No sideways scroll, no JS errors or browser dialogs before or after. /ai pages, listings, Prompt and Results are unchanged.
+
+Weakest screens, now improved (host-boost.js markup and CSS only; same `boost_research` and `boost_checkout` calls, no logic, price or API changes):
+- Buy footer while the post writer is off (AGENT 2's 19 Dec request): hosts only found out after tapping "Boost for £90", in a red error box. Now, when `boost_status.writer_ready` is false and no code is typed, a calm amber note sits above the button before any click: "Payments open again soon. Set everything up now: it saves by itself." The button stays (codes still work). If the host taps anyway, the server's message replaces the note text in the same amber box (role=alert) instead of a second red box. Other checkout errors now use role=alert too.
+- Suggested keywords empty and error state: was a lone "Find keywords" text link (and a red box above it on failure). Now a small card with a search icon, "See what guests search for", one honest line ("We look at real searches near your home and at your listing, then suggest keywords you can tick. About 30 seconds.") and a 44px outline "Find keywords" button (full width on phones). On failure the same card turns amber: "No suggestions this time", the server's reason and "Try again", announced as an alert.
+- Checked the Prompt tab "Ideas to start from" against AGENT 1's 19 Dec rubric: none suggest a self-promoting top 10 list.
+
+`host-boost.js?v=17`.
+Next: on phones the footer is taller while the writer is off (note + button + fine print); once `writer_ready` is true it goes back to normal by itself.
