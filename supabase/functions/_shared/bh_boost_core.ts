@@ -595,3 +595,16 @@ export function oldCheckoutStep(o: { stripe_session_id?: unknown; created_at?: u
   if (sess && sess.status === "expired") return "expire";
   return "wait"; // still open, or Stripe could not be asked: do not risk a second payable page
 }
+
+// Writer off (19 Dec 2026): without ANTHROPIC_API_KEY a paid order can only wait in `needs_setup`, so the host would pay
+// for posts nobody can write yet. Checkout refuses money until the writer is on; a code that makes the order free
+// (a 100% off coupon, e.g. FREEAI) still goes through, because nothing is charged and admin approves those batches anyway.
+// promo: the Stripe promotion code found for the typed code (null when none was typed: Stripe's own code box could then
+// take any code, so it counts as paid).
+export const WRITER_OFF_MSG = "Boost is not taking payments for a few days while we switch on the post writer. You have not been charged and your settings are saved. Please try again soon.";
+export function writerOffCheckout(keySet: boolean, promo: { coupon?: { percent_off?: unknown; valid?: unknown } | null } | null): string | null {
+  if (keySet) return null;
+  const c = promo?.coupon;
+  if (c && Number(c.percent_off) === 100 && c.valid !== false) return null;
+  return WRITER_OFF_MSG;
+}

@@ -143,6 +143,11 @@ host gets 409 "A payment page for this listing is already opening" instead. Uniq
 (migration `20261209120000_bookhomes_boost_one_checkout.sql`) allows one Boost `checkout` row per listing, so two tabs racing
 get one page and a 409. If a row was expired while its Stripe page was still being created, that page is expired at once.
 A late payment on an `expired` row still counts (`settlePaid` accepts it), so money is never lost.
+Writer off (19 Dec 2026): while `ANTHROPIC_API_KEY` is not set, `boost_checkout` saves the host's settings and then answers
+503 `WRITER_OFF_MSG` ("Boost is not taking payments for a few days while we switch on the post writer. You have not been
+charged...") instead of opening a payment page, because a paid order could only wait in `needs_setup`. A typed code whose
+Stripe coupon is 100% off (e.g. FREEAI) still goes through (nothing is charged). Each refusal is audited as
+`boost_checkout_writer_off`. Setting the secret switches payments back on with no deploy (`writerOffCheckout`, tests).
 
 ## Search Console (10 Dec 2026, read only, waiting for Eli's access)
 

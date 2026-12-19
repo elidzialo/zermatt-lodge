@@ -388,3 +388,17 @@ console.log("old checkout rows ok");
   assert.deepEqual(K.funnelSummary(live, Date.parse("2026-12-18T12:00:00Z")), { days: 30, since: "2026-12-17", offered: 2, seen: 1, saved: 1, research: 1, checkout: 0, paid: 0 });
 }
 console.log("funnel ok");
+
+// writer off: no money taken while ANTHROPIC_API_KEY is missing; free codes still allowed
+{
+  assert.equal(K.writerOffCheckout(true, null), null);
+  assert.equal(K.writerOffCheckout(true, { coupon: { percent_off: 10 } }), null);
+  assert.equal(K.writerOffCheckout(false, null), K.WRITER_OFF_MSG);
+  assert.equal(K.writerOffCheckout(false, { coupon: { percent_off: 50 } }), K.WRITER_OFF_MSG);
+  assert.equal(K.writerOffCheckout(false, { coupon: { amount_off: 9000 } }), K.WRITER_OFF_MSG, "amount off could leave something to pay on Boost 3 months");
+  assert.equal(K.writerOffCheckout(false, { coupon: { percent_off: 100 } }), null);
+  assert.equal(K.writerOffCheckout(false, { coupon: { percent_off: 100, valid: false } }), K.WRITER_OFF_MSG);
+  assert.equal(K.writerOffCheckout(false, { coupon: null }), K.WRITER_OFF_MSG);
+  assert.ok(!/[\u2013\u2014]/.test(K.WRITER_OFF_MSG), "no dashes in host copy");
+}
+console.log("writer off ok");

@@ -24,7 +24,7 @@ import {
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
   refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
   aiCaps, costHold, spendToday, compareTotals, refreshEventAnswer, pauseRefusal, oldCheckoutStep, resumeShift, pauseEndsAt, pauseExpired, pausedDaysUsed, MAX_PAUSE_DAYS,
-  failedNotice, MAX_ATTEMPTS, funnelCutoff, funnelDay, funnelIds, funnelSummary, offeredIds, type FunnelStep,
+  failedNotice, MAX_ATTEMPTS, funnelCutoff, funnelDay, funnelIds, funnelSummary, offeredIds, type FunnelStep, writerOffCheckout,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
 import { eventFacts, eventSuccessor } from "../_shared/bh_boost_playbook.ts";
@@ -776,17 +776,23 @@ async function boostCheckout(req: Request, b: Record<string, unknown>) {
   if (used + pkg.posts > MAX_POSTS_PER_LISTING) throw new HttpError(409, `This listing already has ${used} posts, close to the most one listing can have (${MAX_POSTS_PER_LISTING}).`);
   // Promo code (e.g. FREEAI): typed in the Boost screen and applied here; without one, Stripe Checkout shows its own code box.
   const code = String(b.code ?? "").trim().toUpperCase();
-  let promo: { id: string; code: string } | null = null;
+  let promo: { id: string; code: string; coupon?: { percent_off?: unknown; valid?: unknown } | null } | null = null;
   if (code) {
     if (!/^[A-Z0-9_-]{2,40}$/.test(code)) throw new HttpError(400, "That code is not valid.");
     const found = await stripeClient().promotionCodes.list({ code, active: true, limit: 1 });
     const pc = found.data[0];
     if (!pc) throw new HttpError(400, "That code is not valid or has ended.");
-    promo = { id: pc.id, code: pc.code };
+    promo = { id: pc.id, code: pc.code, coupon: (pc as { coupon?: { percent_off?: unknown; valid?: unknown } }).coupon ?? null };
   }
   const s = cleanSettings(b.settings ?? (await boostSettingsRow(l.id)).settings);
   await sql`insert into bookhomes.boost_settings (listing_id, settings, updated_by, updated_at) values (${l.id}, ${sql.json(s)}, ${user.id}, now())
             on conflict (listing_id) do update set settings = excluded.settings, updated_by = excluded.updated_by, updated_at = now()`;
+  // Writer off (no ANTHROPIC_API_KEY): take no money for posts nobody can write yet; free codes still go through.
+  const off = writerOffCheckout(!!optionalEnv("ANTHROPIC_API_KEY"), promo);
+  if (off) {
+    await audit(user, "boost_checkout_writer_off", "listing", String(l.id), { package: pkg.key }).catch(() => {});
+    throw new HttpError(503, off);
+  }
   const stripe = stripeClient();
   // Older payment pages for this listing: never leave two payable (oldCheckoutStep, tests in test_boost_core.mjs).
   const opening = "A payment page for this listing is already opening. Please wait a minute and try again.";
