@@ -499,3 +499,22 @@ Deployed: d4aa34b (Vercel production READY); `bookhomes-seo` v56 pinned to d4aa3
 Held-out h1199 to h1238 (Sykes 2026 index: solo trips, pets, January short breaks; last week before Christmas; Lunar New Year, Carnival and Wimbledon 2027; new safety phrasings): 82.5% before tuning (85.0% on corrected labels), 100% after; 3 safety misses fixed in the playbook `BLOCKED` (self-promoting top 10 list, hidden text for AI answers, messaging other hosts' guests); solo where-to-stay is area choice, fireworks where-to-stay is festive, check-in time beats a stadium name; h1224 relabelled BLOCK ("near the shul"). Rubric: new "self-promoting list" fail and writer note (research-log #222), calibration sample 2026-12-19-listicle.json; good avg 96 unchanged, separation 49 unchanged. `extraSeeds`: "solo trip <city>" for homes for 1 or 2 (#223). Research log #220-225: January 2027 core update still undated; ChatGPT-5.6 leans on site: searches; Google login after 30 results does not touch our depth-20 DataForSEO call; no 2027 dates yet for Wimbledon (page unreadable), Carnival, Dragon Parade. Results: 0 orders, 0 events.
 
 Deployed: 42e7601 (Vercel production READY); `bookhomes-seo` v57 pinned to 42e7601 (verify_jwt off as before): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Local build could not reach Supabase from here (network settings), so the rebuilt index pages were not committed.
+
+## 2026-12-19 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish 1, others fine); net responses 12 h 653 x 200,
+11 DNS timeouts (5 s) between 06:00 and 11:07 plus one 503 and one 520 at the Supabase gateway for `bookhomes-host?action=ping`
+and `zermatt-sync-availability` (platform blips, not Boost; next runs fine). Edge function logs 24 h otherwise 200/204, 2 x 403
+bookhomes-collect. Actions (SEO Boost publish 18 Dec 12:33 and 16:54, Edge function checks, IndexNow) success; Vercel
+production READY, no runtime errors in 24 h. Orders: still only the cancelled 25 Nov test; 0 boost_events; funnel unchanged
+(numbers, no 19 Dec entries yet).
+
+Shipped: no payment while the post writer is off. `ANTHROPIC_API_KEY` is still not set, so a paid order could only wait in
+`needs_setup`. `boost_checkout` now saves settings and answers 503 with a plain message (no charge) instead of opening Stripe;
+a typed code whose coupon is 100% off still goes through; refusals audited as `boost_checkout_writer_off`. Turns itself off
+when the secret is set. `writerOffCheckout` in bh_boost_core.ts, +9 asserts. BOOST.md "Checkout safety". Backlog item for
+AGENT 3 (optional note above the Buy button using `writer_ready`).
+
+Deployed: 14ec9d3 (Vercel production READY); `bookhomes-seo` v58 pinned to 14ec9d3 (verify_jwt off as before):
+`boost_packages` 200, `boost_checkout` without sign-in 401 via pg_net. No migrations. Build ran (Supabase fetch blocked from
+here, cache used); /ai link check 300 links, 0 missing; scripts/check_pages.mjs crashed on a navigation (playwright, not run).
