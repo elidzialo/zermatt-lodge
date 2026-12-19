@@ -80,6 +80,14 @@ def score(l, sig):
         tips.append("Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date.")
     rv = (l.get("reviews") or {}).get("count") or 0
     pts["reviews"] = 5 if rv else 0
+    # optimiser, 19 Dec 2026: the "Pets allowed" amenity or rule with the Pets setting off means the booking box offers
+    # no pet option, so a guest with a dog can't say so when booking. Tip only, first because it blocks bookings.
+    hr = (l.get("house_rules") or "").lower()
+    says_pets = "pets" in (l.get("amenities") or []) or re.search(r"pets? (are )?(allowed|welcome)", hr)
+    if says_pets and not l.get("pets_allowed") and not l.get("legacy_source"):
+        tips.insert(0, "Your listing says pets are welcome, but \"Pets allowed\" in your Price settings is off, so guests can't add a pet when booking. Turn it on and set any pet fee.")
+    elif l.get("pets_allowed") and re.search(r"\bno pets\b", hr):
+        tips.insert(0, "Your house rules say no pets, but \"Pets allowed\" is on in your Price settings. Please make them match.")
     if town_tip:
         tips.append(town_tip)  # lowest priority, after photos, rules, price and calendar
     return sum(pts.values()), pts, tips[:4]

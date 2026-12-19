@@ -312,3 +312,21 @@ Backlog:
 - Monday summary (21 Dec): top 3 of the last week (Manchester search finds 29 homes not 1, min-stay in phone bar and picker, hub date buttons), score 72.4 flat, host reply gap on the 15 Dec enquiry.
 
 Deployed deb300c: Vercel READY; live /stays-in/manchester shows "Check dates in Manchester" (200).
+
+## 2026-12-19 (Sat)
+
+Data: 33 approved homes, average score 72.4 (unchanged; the new tip below does not change scores). No enquiries, bookings or new hosts in 2 days. A new London home ("Canary Wharf Apartment with City Views", id 46) is pending approval (id 45, the same home, archived); London is already in data/towns.json and has a hub. Since 17 Dec: Google sent visitors to the Eureka Halifax guide, the Walton Centre guide (one desktop visitor moved between the Walton Centre and Aintree hospital guides 5 times in 10 minutes without opening a home), the away fans Anfield guide and the council tax premium post. A phone visitor went from the Manchester group guide to the Manchester hub and viewed the Crumpsall 5-bedroom house 4 times. Another searched Salford for 4 nights (2 results), opened the Salford kosher flat and tapped "Check dates", then left.
+
+Shipped:
+1. **Halifax guides show the Halifax home, not Manchester's.** The Eureka and Halifax visitor guides read as Manchester (their bodies mention Manchester trains) or general, so the side card, hero photo, banner and phone bar pushed "29 homes in Manchester" or Zermatt Lodge in Liverpool. They now show the Halifax home, "Need a place to stay in Halifax?" and /stays-in/halifax, with a neutral byline, and no longer sit in the guides hub's "Greater Manchester guides" section (build.py _TOWN_HUBS; add a town there when another northern town outside Greater Manchester gets homes and guides). A single-home hub link reads "More about staying in Halifax" instead of "See all 1 home".
+2. **Pet mismatch on 9 homes: guest note plus host tip.** 9 Prestwich/Crumpsall homes list "Pets allowed" (amenity and house rules) but have the Pets setting off, so they show in the Pet friendly filter yet the booking box offers no pet option and a pet search gets them refused at quote. Their booking box now says "Bringing a pet? Message the host first." (removed if the setting is switched on), and each host's "Tips to get more bookings" leads with turning on "Pets allowed" in Price settings (scripts/listing_quality.py; host text and settings untouched). Cause: the Airbnb import (supabase/functions/_shared/bh_airbnb.ts) adds the "pets" amenity from "Pets allowed" rules but never sets pets_allowed.
+
+Checked: check_pages on 15 pages at 390px and 1280px all ok (no JS errors, no sideways scroll, one h1, alt on all images); booking card and Halifax guide card screenshotted; JSON-LD valid on changed pages; no broken internal links; no em/en dashes added. Build used cached listings (build box cannot reach Supabase).
+
+Findings for Eli: the Airbnb import sets the "pets" amenity but not the Pets setting, so imported pet-friendly homes can't take a pet booking until the host switches it on (9 homes now); fixing the importer, or a one-off update of those 9 with the hosts' OK, is Eli's call. Earlier ones stand (no calendar imports apart from the test listing, duplicate listings 16/40 and 17/29, £199 placeholder prices, Fazakerley in guide slugs, all recent bookings cancelled, listing 42 names its street, "my-home" slugs on 3 homes, the 15 Dec guest message awaiting a host reply).
+
+Backlog:
+- Importer: set pets_allowed when the Airbnb rules say pets allowed (edge function, needs Eli's OK since it changes what guests can book).
+- Hospital guide visitors browse between guides without opening a home: consider a small "Homes near Aintree and the Walton Centre" link set on Liverpool hospital guides once more than one Liverpool home suits hospital stays.
+- After 24 Dec, refresh or mark Christmas guides for 2027; recheck Knowsley Safari, Speke Hall and Skate St George's dates when web fetch works.
+- Monday summary (21 Dec): top 3 of the last week (Manchester search finds 29 homes not 1, Halifax guides show the Halifax home, pet note plus host tip on 9 homes), score 72.4 flat, decisions: importer pets fix and the 15 Dec unanswered guest message.

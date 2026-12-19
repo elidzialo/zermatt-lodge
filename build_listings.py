@@ -1173,6 +1173,10 @@ def booking_card(l, ex=None):
         pf = float(l.get("pet_fee") or 0)
         pets_sel = ('<label class="f f-pets"><small>Pets' + (f' ({money(pf)} a stay)' if pf else "") + '</small><select id="bkPets" name="pets">'
                     '<option value="0">No pets</option><option value="1">1 pet</option><option value="2">2 pets</option><option value="3">3 pets</option></select></label>')
+    elif not legacy and "pets" in (l.get("amenities") or []):
+        # optimiser, 19 Dec 2026: the host lists pets as welcome but has not turned on the Pets setting, so the box has no
+        # pet option; say how to bring one rather than leave a guest with a dog guessing
+        pets_sel = '<p class="fine pet-ask" style="margin:4px 12px 10px">Bringing a pet? Message the host first.</p>'
     receipt = "" if legacy else ('<label class="tickrow"><input type="checkbox" id="bkReceipt"><span>I need a company receipt (PDF) with my company name</span></label>'
                                  '<label class="inp" id="bkCompanyWrap" hidden><span>Company name</span><input type="text" id="bkCompany" autocomplete="organization" maxlength="120"></label>')
     promo = ('<details class="promo"><summary>Add a promo code</summary><div class="promo-row"><input type="text" id="bkPromo" autocomplete="off" autocapitalize="characters" '

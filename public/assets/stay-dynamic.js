@@ -100,6 +100,7 @@ function get(s){ return fetch("/api/bh/listings?action=get&slug=" + encodeURICom
       var gl = document.getElementById("bkGuests").closest("label"), pl = document.createElement("label");
       pl.className = "f f-pets"; pl.innerHTML = "<small>Pets" + (+l.pet_fee ? " (£" + (+l.pet_fee) + " a stay)" : "") + '</small><select id="bkPets" name="pets"><option value="0">No pets</option><option value="1">1 pet</option><option value="2">2 pets</option><option value="3">3 pets</option></select>';
       gl.parentNode.insertBefore(pl, gl.nextSibling);
+      var pa = document.querySelector(".pet-ask"); if (pa) pa.parentNode.removeChild(pa);
     }
     if (PREVIEW){
       previewBar("Preview: this is how guests see your listing. Booking is switched off here.");

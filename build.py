@@ -143,7 +143,8 @@ def hub_body():
     bh_areas.extend(_L)
     live = [(a, n) for a, n, idx in bh_areas.status(_L) if n and idx]
     areas = ", ".join(f'<a href="{bh_areas.url(a)}">{esc(a["name"])}</a> ({build_listings.plural(n, "home")})' for a, n in live)
-    gm = [s for s in pages if guide_region(*pages[s]) == "manchester" and topics.get(s, {}).get("cluster") not in HOST_CLUSTERS]
+    gm = [s for s in pages if guide_region(*pages[s]) == "manchester" and topics.get(s, {}).get("cluster") not in HOST_CLUSTERS
+          and not any(re.search(t[1], f'{pages[s][0]["title"]} {pages[s][0]["h1"]}', re.I) for t in _TOWN_HUBS)]  # Halifax is not Greater Manchester
     gm_sec = ""
     if gm:
         items = "".join(f'<li><a href="/guides/{s}">{esc(pages[s][0]["title"])}</a><span>{esc(topics.get(s, {}).get("angle") or pages[s][0]["meta_description"])}</span></li>' for s in gm)
@@ -182,6 +183,8 @@ def guide_region(meta, body):
     if meta.get("region") in ("liverpool", "manchester", "general"):
         return meta["region"]
     head = f'{meta["title"]} {meta["h1"]}'
+    if any(re.search(t[1], head, re.I) for t in _TOWN_HUBS):
+        return "manchester"  # northern town outside Merseyside (Halifax): the regional path with its own town's homes
     gh, lh = len(re.findall(_GM, head, re.I)), len(re.findall(_LV, head, re.I))
     if lh and not gh: return "liverpool"
     if gh and not lh: return "manchester"
@@ -198,17 +201,27 @@ def _gm_homes():
         return []
     L = [dict(x) for x in L]
     build_listings.page_paths(L)
-    return [x for x in build_listings.ranked(L) if "city-manchester" in build_listings.listing_tags(x)]
-GM_HOMES = _gm_homes()
+    return build_listings.ranked(L)
+ALL_HOMES = _gm_homes()
+GM_HOMES = [x for x in ALL_HOMES if "city-manchester" in build_listings.listing_tags(x)]
 try:
     _SCORES = {k: v.get("score", 0) for k, v in json.load(open(os.path.join(ROOT, "data/listing-tips.json"), encoding="utf-8"))["listings"].items()}
 except Exception:
     _SCORES = {}
+# towns outside Greater Manchester whose guides read as "manchester" (their bodies mention Manchester trains):
+# a guide naming the town shows that town's homes and hub, not Manchester's (19 Dec 2026)
+_TOWN_HUBS = [("halifax", r"\b(halifax|calderdale|piece hall|shibden)\b", "Halifax")]
 _HUBS = [("prestwich", r"\b(prestwich|whitefield|heaton park)\b", "Prestwich"), ("salford", r"\b(salford|mediacity|ordsall)\b", "Salford")]
 
 def gm_pick(slug, head):
     """(home, hub_url, hub_name, hub_count) for a Greater Manchester guide, or None. The area hub is the one the guide's
-    slug or title names (Prestwich, Salford), else Manchester as a whole."""
+    slug or title names (Prestwich, Salford), else Manchester as a whole. A guide naming a town in _TOWN_HUBS
+    (Halifax) gets that town's homes and hub instead."""
+    for t in _TOWN_HUBS:
+        if re.search(t[1], slug.replace("-", " ") + " " + head, re.I):
+            pool = [x for x in ALL_HOMES if f"city-{t[0]}" in build_listings.listing_tags(x) and x.get("photos")]
+            if pool:
+                return pool[0], f"/stays-in/{t[0]}", t[2], len(pool)
     if not GM_HOMES:
         return None
     hub, name, pool = "manchester", "Manchester", GM_HOMES
@@ -274,6 +287,8 @@ def regionalise(out, region, slug, head):
     if not pick:
         return out
     h, hub, hub_name, n = pick
+    if any(hub == f"/stays-in/{t[0]}" for t in _TOWN_HUBS):
+        out = out.replace("By <b>Book Homes</b>, Manchester guides", "By <b>Book Homes</b>, stay and hosting guides", 1)
     title, url = esc(h["title"]), build_listings.listing_url(h)
     where = esc(build_listings.area_name(h) or h.get("city") or hub_name)
     ph = h["photos"][0]["url"]
@@ -288,7 +303,7 @@ def regionalise(out, region, slug, head):
             f'          <div class="in">\n            <span class="badge">Book direct with the host</span>\n'
             f'            <h2 class="serif" id="stayH">{title}</h2>\n            <p class="sub">{where}{" · " + facts if facts else ""}</p>\n            {price}\n'
             f'            <a class="btn block" href="{url}" style="margin-top:16px">See this home</a>\n'
-            f'            <p class="note"><a href="{hub}">See all {build_listings.plural(n, "home")} in {esc(hub_name)}</a></p>\n'
+            f'            <p class="note"><a href="{hub}">{"See all " + build_listings.plural(n, "home") if n > 1 else "More about staying"} in {esc(hub_name)}</a></p>\n'
             f'            <p class="note">Questions? Email <a href="mailto:cs@zugati.co.uk">cs@zugati.co.uk</a></p>\n          </div>\n        </div>\n      </aside>')
     out = re.sub(r'<aside class="aside" aria-labelledby="stayH">.*?</aside>', lambda m: card, out, count=1, flags=re.S)
     if topics.get(slug, {}).get("cluster") not in HOST_CLUSTERS:
