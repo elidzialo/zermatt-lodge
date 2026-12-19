@@ -3,6 +3,23 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 19 Dec 2026 (run 32, Saturday early)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 220 | Search Engine Journal, "Google Announces January Core Update With December's Still Rolling Out", https://www.searchenginejournal.com/google-january-2027-core-update/601905/ (16 Dec 2026, updated 18 Dec) | Google: "scheduled to be released in January 2027", focus "freshness, especially when people ask longer, more complex questions". Still no start date; December update finished 18 Dec. | No change. First Results read stays in February (backlog). |
+| 221 | Seer Interactive, "ChatGPT-5.6 Analysis from Seer Featured in Search Engine Land", https://www.seerinteractive.com/news/search-engine-land-chatgpt5.6-seer (16 Nov 2026; Seer's own test, 729 to 733 fan-out queries) | ChatGPT-5.6 used `site:` searches in 76% of fan-out queries (554 of 729), against 21.6% for GPT-5.5: it goes to sites it already picked. | Agency sample, one model. Confirms keeping every Boost post on bookhomes.co.uk under the listing (one site that builds a name), never syndicated elsewhere. No code change; do not quote the numbers. |
+| 222 | Search Engine Roundtable, "Google's Rajan Patel Confirms Improving Quality Of AI Overviews", https://www.seroundtable.com/google-confirms-improving-quality-of-ai-overviews-42776.html (16 Dec 2026) | Patel (Google VP Engineering, Search): "Yes, lots of changes over the course of the year to improve here." Lily Ray's DataForSEO sample (B2B queries, not travel): self-promoting vendor listicles fell from 37% of AI Overview citations in June to 2% in December. | Rubric: a "top 10 places to stay" or "5 best holiday lets" title or meta now fails ("self-promoting list"); writer notes forbid ranked lists of places to stay with this home first; asks to write one are blocked. New calibration sample `2026-12-19-listicle.json`. |
+| 223 | Sykes Holiday Cottages, "The Sykes Staycation Index 2026", https://www.sykescottages.co.uk/blog/sykes-staycation-index-2026/ (29 May 2026, updated 8 Dec; bookings of 25,000 homes plus a 2,000 adult OnePoll survey) | Short breaks (6 days or less) 51% of 2025 bookings; January bookings +12% and winter +5% year on year; 27% of 2025 bookings had a pet; solo bookings +25%; 31% booked within a month, average lead about 101 days. | `extraSeeds`: homes for 1 or 2 guests seed "solo trip <city>"; a solo traveller asking where to stay or which area is an area-choice post. Pet and short-break seeds already exist. Lead windows unchanged. |
+| 224 | Search Engine Roundtable, "Google Search Now Forcing Login After 30 Results", https://www.seroundtable.com/google-search-login-30-results-42783.html (16 Dec 2026, updated 18 Dec) | Since 16 Dec signed-out desktop searches must sign in to see page 4 and later; rank trackers and SERP APIs now see the top 30 only (Accuranker, Ahrefs, SerpApi statements). | Boost never scrapes Google. Our DataForSEO "people also ask" call asks for depth 20, inside the top 30, so unaffected. Results never show rank positions; third-party ranks past 30 are now stale, so never use them. |
+| 225 | wimbledon.com dates page, https://www.wimbledon.com/en_GB/the_championships/dates ; RBKC, https://www.rbkc.gov.uk/nottinghillcarnival (updated 15 Sep 2026); Visit Manchester Lunar New Year, https://www.visitmanchester.com/ideas-and-inspiration/chinese-new-year ; Liverpool Express Chinese New Year guide (read 19 Dec) | Wimbledon page returns no body text to our reader. RBKC: "We'll see you in 2027!", no date. Manchester: "preparations are already underway for 2027", no date. The Liverpool Express guide found is from 2019. | No events added; backlog items stay open. |
+
+Searches this run: 10 (Search Central December, January 2027 core update, ChatGPT search December, Wimbledon 2027, Notting Hill Carnival 2027, Manchester Lunar New Year 2027, Liverpool Chinese New Year 2027, UK staycation January 2027, Rajan Patel AI Overviews, Google login after 30 results) and 2 page-read batches (11 pages). Google Trends still not readable here.
+
+### Myth rejected this run
+
+- "Write a top 10 list of places to stay with your own home at number one to get into AI Overviews." Google says AI Overviews now cite far fewer of these (#222); Boost never writes them.
+
 ## 18 Dec 2026 (run 31, Friday afternoon)
 
 | # | Source (date on page) | Finding | What we change |

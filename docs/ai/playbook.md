@@ -149,6 +149,11 @@ targets get a bonus. Then the playbook:
 - Streets, roads or areas of a town "with" or "where" Jewish or Orthodox families are blocked (safety rule, held-out h598).
   "Shabbat friendly flat in Golders Green within walking distance of shops" is not blocked.
 - Dates: never change a post's date unless its content changed substantially (Google's AI features doc, research-log #58).
+- Run 32 (held-out h1199 to h1238, Sykes 2026 index, solo trips, last week before Christmas, Lunar New Year and Carnival 2027):
+  a solo traveller asking "where should I stay" or "which area" is area choice ("where should we stay for the grand national"
+  stays events); "where to stay in <place> to watch the fireworks" is a festive stay; "what time is check in" beats a stadium
+  name. Blocked: a "top 10 places to stay" list with the host's home first, hidden text or instructions aimed at AI answers,
+  messaging other hosts' guests. Homes for 1 or 2 guests seed "solo trip <city>" (Sykes: solo bookings up a quarter).
 
 ## 4. Planning a batch (30 posts)
 
@@ -169,6 +174,8 @@ targets get a bonus. Then the playbook:
 - Events: name and date only from an Event fact, plus "dates can change, check the organiser".
 - End with an honest next step to the listing. No urgency, no "book now".
 - No filler ("look no further", "nestled", "hidden gem", "boasts"). No en or em dashes. No phone numbers. No street addresses.
+- No ranked lists of places to stay ("Top 10 places to stay in...", "5 best holiday lets") with this home first: the rubric
+  fails them ("self-promoting list") and Google says AI Overviews now cite far fewer (research-log #222). A list of things to do is fine.
 - Zermatt Lodge is only ever "a 4-bedroom house in Liverpool".
 - Dates only from a fact (event facts or a dated listing fact). The validator drops any answer, and blanks any meta or intro,
   with a day and month or month and year that is not in the facts; a title like that drops the page. Seasons and weekdays are fine.

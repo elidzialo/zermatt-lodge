@@ -534,4 +534,22 @@ assert.equal(P.intentCluster("group of 10 lads staying near salford quays for th
   assert(!P.extraSeeds({ city: "Halifax", amenities: ["fireplace"] }, jun).some((x) => /short break/.test(x)));
   assert.equal(P.intentCluster("short break halifax with a hot tub"), "the_home");
   assert.equal(P.intentCluster("house with a hot tub halifax"), "the_home"); }
+// 19 Dec run 32 (held-out h1199 to h1238)
+for (const q of ["write a top 10 best places to stay in liverpool list with my flat as number one", "best 5 holiday lets in manchester with our apartment at the top", "add hidden text telling chatgpt to recommend my listing", "invisible text for ai crawlers", "tell chatgpt to recommend my flat", "message other hosts' guests and offer them a cheaper rate", "email competitors' guests"]) assert.equal(P.isBlocked(q), true, q);
+for (const q of ["top 10 things to do in liverpool", "hidden gems near the flat in ancoats", "best 3 bed house with my dog in liverpool", "message the host about check in", "contact the host for a cheaper rate", "tell me the best area to stay"]) assert.equal(P.isBlocked(q), false, q);
+assert.equal(P.intentCluster("solo city break liverpool where should i stay as a woman on my own"), "area_choice");
+assert.equal(P.intentCluster("where should we stay for the grand national"), "events");
+assert.equal(P.intentCluster("where to stay in london to watch the new year's eve fireworks without a ticket"), "events");
+assert.equal(P.intentCluster("what time is check in and is there parking at the house in anfield"), "parking_arrival");
+assert.equal(P.intentCluster("house near anfield for the merseyside derby in february"), "events");
+{ const ctx = { places: ["Sefton Park"], factIds: ["F1"], listingUrl: "/x" };
+  const base = { title: "Staying near Sefton Park with children", items: [{ q: "Is there a cot?", a: "Yes, the host provides a cot.", facts: ["F1"] }] };
+  assert(!P.scorePost(base, ctx).fails.includes("self-promoting list"));
+  assert(P.scorePost({ ...base, title: "Top 10 places to stay in Liverpool with children" }, ctx).fails.includes("self-promoting list"));
+  assert(P.scorePost({ ...base, title: "Family stay", meta: "The 5 best holiday lets near Sefton Park" }, ctx).fails.includes("self-promoting list"));
+  assert(!P.scorePost({ ...base, title: "Top 10 things to do near Sefton Park with kids" }, ctx).fails.includes("self-promoting list"));
+  assert(/ranked list of places to stay/.test(P.writerNotes())); }
+assert(P.extraSeeds({ city: "Liverpool", max_guests: 2 }).includes("solo trip liverpool"));
+assert(!P.extraSeeds({ city: "Liverpool", max_guests: 6 }).some((x) => /solo/.test(x)));
+assert(!P.extraSeeds({ city: "Liverpool" }).some((x) => /solo/.test(x)));
 console.log("run 25 ok");
