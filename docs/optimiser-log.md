@@ -330,3 +330,5 @@ Backlog:
 - Hospital guide visitors browse between guides without opening a home: consider a small "Homes near Aintree and the Walton Centre" link set on Liverpool hospital guides once more than one Liverpool home suits hospital stays.
 - After 24 Dec, refresh or mark Christmas guides for 2027; recheck Knowsley Safari, Speke Hall and Skate St George's dates when web fetch works.
 - Monday summary (21 Dec): top 3 of the last week (Manchester search finds 29 homes not 1, Halifax guides show the Halifax home, pet note plus host tip on 9 homes), score 72.4 flat, decisions: importer pets fix and the 15 Dec unanswered guest message.
+
+Deployed 4df0cba: Vercel READY; live Halifax visitor guide shows "Need a place to stay in Halifax" and the Crumpsall house shows the pet note (both 200).
