@@ -102,7 +102,8 @@ Off switch: `bookhomes.settings` key `boost_summary_emails` = false.
   emailed once). Admin > SEO Boost > Resume adds the same allowance again (`boost.ai_extra_usd`) and carries on.
 - Per day, all orders: `ai_daily_usd` (default $30). Over it, nothing changes on the orders, writing waits until the next UTC
   day, admins emailed once a day. Ledger: settings row `boost_ai_spend` = { day, usd, told }. Airbnb suggestions count too
-  and pause for the day at the cap.
+  and pause for the day at the cap. `airbnbGate` (20 Dec) checks writer off and the daily cap before the host's 5-a-day
+  Airbnb allowance is counted, so a try that cannot run never uses one up.
 - Both live in settings `seo_boost`; 0 switches a guard off. No migration (no status check constraint on seo_orders).
 
 ## Event refresh (6 Dec 2026, admin applies)

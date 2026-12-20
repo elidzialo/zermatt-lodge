@@ -402,3 +402,19 @@ console.log("funnel ok");
   assert.ok(!/[\u2013\u2014]/.test(K.WRITER_OFF_MSG), "no dashes in host copy");
 }
 console.log("writer off ok");
+
+// Airbnb suggestions gate: decided before the 5-a-day allowance is counted
+{
+  assert.equal(K.airbnbGate(false, 0, 30), K.AIRBNB_OFF_MSG);
+  assert.equal(K.airbnbGate(false, 99, 30), K.AIRBNB_OFF_MSG, "writer off wins");
+  assert.equal(K.airbnbGate(true, 0, 30), null);
+  assert.equal(K.airbnbGate(true, 29.99, 30), null);
+  assert.equal(K.airbnbGate(true, 30, 30), K.AIRBNB_BUSY_MSG);
+  assert.equal(K.airbnbGate(true, 500, 0), null, "0 switches the daily cap off");
+  assert.equal(K.airbnbGate(true, NaN, 30), null);
+  assert.ok(![K.AIRBNB_OFF_MSG, K.AIRBNB_BUSY_MSG].some((m) => /[\u2013\u2014]/.test(m)), "no dashes in host copy");
+  const src = fs.readFileSync(new URL("../supabase/functions/bookhomes-seo/index.ts", import.meta.url), "utf8");
+  const fn = src.slice(src.indexOf("async function boostAirbnb"), src.indexOf("async function boostStep"));
+  assert.ok(fn.indexOf("airbnbGate(") > 0 && fn.indexOf("airbnbGate(") < fn.indexOf('rateLimit("boost_airbnb"'), "gate runs before the allowance is counted");
+}
+console.log("airbnb gate ok");

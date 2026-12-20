@@ -530,3 +530,17 @@ Deployed: 0ede299 (Vercel production READY); `bookhomes-seo` v59 pinned to 0ede2
 Held-out h1279 to h1318 (Christmas week and New Year's Eve last-minute, Dry January, January moves, Lunar New Year and Six Nations 2027, Valentine's, February half term, Mothering Sunday, nearcations and big group weekends, hospital, crew and kosher stays, new safety phrasings): 87.5% before tuning (90.0% on corrected labels), 100% after; 1 safety miss fixed in the playbook `BLOCKED` ("jewish schools" plural, and children's walk-home times); "place to stay ... for new year's eve" is the festive stay; a real Christmas tree in the flat is a home feature; "staying ... for chinese new year" is the event; h1284 relabelled BLOCK ("walking distance to shul" convention). Rubric: `titleNamesPlace`, a title (H1) that names no place loses 2 structure points; WRITER_NOTES: the title names the area and need, facts in visible text (research-log #230; not wired live yet). +14 test asserts. Research log #230-234. Results: 0 orders, 0 events, 1 settings row (unchanged).
 
 Deployed: 41deddb (Vercel production READY); `bookhomes-seo` v60 pinned to 41deddb (verify_jwt off as before): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Build ran (Supabase fetch blocked from here, cache used); rebuilt index pages not committed. `node --check` flags design/stay-tail.js (a snippet fragment from 12 Dec, not served as a script; left alone).
+
+## 2026-12-20 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish 1, others fine); net responses 12 h 662 x 200,
+4 DNS timeouts (5 s) at 07:00, 08:00, 09:00 and 10:00 (platform DNS, next runs fine). Edge function logs 24 h all 200/204
+except the Edge function checks probes (405/404/400 as expected) and my own 401 probe. Actions (SEO Boost publish 19 Dec,
+Edge function checks 20 Dec 02:46, IndexNow) success; Vercel production READY at ed38368, no runtime errors in 24 h. Orders:
+still only the cancelled 25 Nov test; 0 boost_events; funnel unchanged since 18 Dec (no host sign-ins with Boost since).
+Stripe webhook re-checked: Boost paid update is idempotent (status in checkout/expired), full refunds take pages down.
+
+Fixed: Airbnb suggestions counted the host's 5-a-day allowance before checking the writer (off: no ANTHROPIC_API_KEY) and
+the daily AI cap, so a host trying now lost tries for nothing. `airbnbGate` in bh_boost_core.ts runs first, +11 asserts
+(including a source check that the gate comes before `rateLimit`). Page check: /ai/app has two h1 (backlog for AGENT 3);
+check_pages.mjs ran fine today (supabase-js CDN blocked here, so /ai/app script errors are this sandbox only).

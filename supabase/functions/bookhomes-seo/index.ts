@@ -24,7 +24,7 @@ import {
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
   refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
   aiCaps, costHold, spendToday, compareTotals, refreshEventAnswer, pauseRefusal, oldCheckoutStep, resumeShift, pauseEndsAt, pauseExpired, pausedDaysUsed, MAX_PAUSE_DAYS,
-  failedNotice, MAX_ATTEMPTS, funnelCutoff, funnelDay, funnelIds, funnelSummary, offeredIds, type FunnelStep, writerOffCheckout,
+  failedNotice, MAX_ATTEMPTS, funnelCutoff, funnelDay, funnelIds, funnelSummary, offeredIds, type FunnelStep, writerOffCheckout, airbnbGate, AIRBNB_OFF_MSG,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
 import { eventFacts, eventSuccessor } from "../_shared/bh_boost_playbook.ts";
@@ -932,14 +932,15 @@ async function boostAirbnb(req: Request, b: Record<string, unknown>) {
   const l = await boostListing(user, bigint(b.listing_id));
   const text = clean(b.text, 6000);
   if (text.length < 80) throw new HttpError(400, "Paste your Airbnb title and description (at least a few sentences). We never log in to Airbnb.");
-  await rateLimit("boost_airbnb", user.id, 5, 86400, "You can get Airbnb suggestions 5 times a day. Please try again tomorrow.");
   const key = optionalEnv("ANTHROPIC_API_KEY");
-  if (!key) return jsonRes({ needs_setup: true, message: "The AI writer switches on soon." });
   const s = await settings();
+  const caps = aiCaps(s as unknown as Record<string, unknown>);
+  // Gate first: a try that can not run never counts against the host's 5 a day.
+  const gate = airbnbGate(!!key, key && caps.daily ? spendToday(await getSetting("boost_ai_spend", null)) : 0, caps.daily || 0);
+  if (gate || !key) return jsonRes({ needs_setup: true, message: gate || AIRBNB_OFF_MSG });
+  await rateLimit("boost_airbnb", user.id, 5, 86400, "You can get Airbnb suggestions 5 times a day. Please try again tomorrow.");
   const facts = await boostFacts(l, cleanSettings((await boostSettingsRow(l.id)).settings), await prevAnswers(l.id));
   const p = airbnbPrompt(text, facts);
-  const caps = aiCaps(s as unknown as Record<string, unknown>);
-  if (caps.daily && spendToday(await getSetting("boost_ai_spend", null)) >= caps.daily) return jsonRes({ needs_setup: true, message: "Suggestions are busy today. Please try again tomorrow." });
   const r = await claude(key, s.model, p.system, p.user, 1500);
   await addSpend(costUsd(r.usage, s)).catch(() => {});
   // deno-lint-ignore no-explicit-any

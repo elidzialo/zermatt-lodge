@@ -608,3 +608,13 @@ export function writerOffCheckout(keySet: boolean, promo: { coupon?: { percent_o
   if (c && Number(c.percent_off) === 100 && c.valid !== false) return null;
   return WRITER_OFF_MSG;
 }
+
+// Airbnb suggestions gate (20 Dec 2026): checked before the host's 5-a-day allowance is counted, so a try that can not
+// run (writer off, or today's AI cap reached) never uses one up. Returns the message to show, or null to go ahead.
+export const AIRBNB_OFF_MSG = "The AI writer switches on soon.";
+export const AIRBNB_BUSY_MSG = "Suggestions are busy today. Please try again tomorrow.";
+export function airbnbGate(keySet: boolean, spentUsd: number, dailyCapUsd: number): string | null {
+  if (!keySet) return AIRBNB_OFF_MSG;
+  if (dailyCapUsd > 0 && Number(spentUsd) >= dailyCapUsd) return AIRBNB_BUSY_MSG;
+  return null;
+}
