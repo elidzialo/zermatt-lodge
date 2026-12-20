@@ -34,6 +34,8 @@ Never: scraped competitor listings, logged-in platform data, bought "keyword lis
 targets get a bonus. Then the playbook:
 - Season: +6 when the search's season is now or inside its lead window (Christmas 3 months, summer 6, Easter 3, spring and May 3, half terms 2),
   -12 when the season is 6 or more months away. No change for searches with no season.
+- Jewish festivals (20 Dec run 35): Pesach (March or April, lead 4 months), Purim (February or March, lead 1) and the autumn
+  festivals (September or October, lead 3) are month patterns in `SEASONS`; posts never give festival dates or community details.
 - Season cutoff (17 Dec run 29): after 12 December a Christmas search, and after 22 December a New Year search, counts as
   next year's (-12): a post started then cannot be indexed in time. New Year no longer scores in January.
 - Dropped before scoring (17 Dec run 29, first real Boost research, an Isle of Dogs flat): searches that are not a short

@@ -56,8 +56,6 @@ def gbp(pence):
 
 
 SOURCES = {
-    "g_ai": ("Google Search Central: AI features and your website (updated 10 December 2025)",
-             "https://developers.google.com/search/docs/appearance/ai-features"),
     "g_opt": ("Google Search Central: Optimizing your website for generative AI features on Google Search (updated 10 July 2026)",
               "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"),
     "g_vr": ("Google Search Central: Vacation rental (VacationRental) structured data (updated 8 September 2026)",
@@ -403,7 +401,7 @@ def ai_search():
 <h2>Read more</h2>
 <div class="ai-links"><a href="/guides/ai-search-for-holiday-lets-explained">AI search for holiday lets explained (full guide)</a><a href="/guides/google-ai-overviews-and-short-lets">Google AI Overviews and short lets</a>
 <a href="/guides/structured-data-for-holiday-rentals-vacationrental-schema">Structured data for holiday rentals</a><a href="/guides/perplexity-and-holiday-let-discovery">Perplexity and holiday let discovery</a></div>
-{src_html(["g_ai", "g_opt", "oai", "pplx", "claude", "bing", "meta"])}
+{src_html(["g_opt", "oai", "pplx", "claude", "bing", "meta"])}
 <h2>Questions</h2></div><div class="ai-w">{faq_html(FAQ_SEARCH)}</div></section>
 {band()}"""
     graph = [webpage(path, "AI search for holiday lets", desc), crumbs_schema(("AI search for holiday lets", path)), faq_schema(FAQ_SEARCH)]

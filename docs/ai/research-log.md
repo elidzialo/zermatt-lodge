@@ -3,6 +3,16 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 20 Dec 2026 (run 35, Sunday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 235 | PPC Land, "Google drops its 18 month old AI search help page as mostly outdated", https://ppc.land/google-drops-its-18-month-old-ai-search-help-page-as-mostly-outdated/ (4 Dec 2026), on Google's changelog (already #86, #217) | Google retired "AI features and your website" on 2 Dec ("mostly outdated and duplicated the AI optimization guide"); the line "There are no additional technical requirements" and the "higher quality clicks" claim went with it. The guide says a site must be included in Search generative AI features in Search Console to be eligible. | Our own pages still cited the retired page: removed it from the /ai sources (`bh_ai.py`) and from two content pages; the Google AI Overviews page now cites only the current guide and no longer says "no additional requirements" (last_updated 20 Dec, real content change). |
+| 236 | Writesonic, GPT-5.5 citation study vs GPT-5.4, https://writesonic.com/blog/gpt-5-5-citation-study-vs-gpt-5-4 (28 Apr 2026, updated 7 May; vendor, 50 prompts, 150 conversations, one US account, single runs) | Travel prompts: first-party citations rose from 48% (GPT-5.4) to 74% (GPT-5.5); only 13% to 16% of cited domains were in Google's top 10 (30 prompts). | Small vendor sample, US. Consistent with #221: posts stay on bookhomes.co.uk under the listing. No change; never quote the numbers on the site. |
+| 237 | The Next Web, https://thenextweb.com/news/meta-facebook-ai-mode-search-public-posts-groups-reels (15 Jun 2026) and Search Engine Land, "Why Meta AI could become search's sleeping giant", https://searchengineland.com/meta-ai-search-sleeping-giant-481581 (6 Jul 2026) | Facebook's AI search answers from public Groups, Reels and Marketplace posts, US only, and generates an answer "rather than returning a list of links"; SEL names no web sources Meta AI cites. | Myth added: Boost does not get a home into Meta AI answers. We never post on social media, so nothing to build. |
+| 238 | Digital Applied (16 Dec, updated 18 Dec), https://www.digitalapplied.com/blog/google-december-2026-core-update-january-2027-freshness , and Keywords Everywhere (17 Dec, updated 18 Dec), https://keywordseverywhere.com/news/google-algorithm-updates/january-2027-core-update/ | January 2027 core update still has no start date; a December spam update ran 8 to 9 Dec. | Results rule unchanged: skip 2 Dec until a week after the January update finishes. Also skip 8 to 9 Dec. |
+| 239 | Searches for Manchester Dragon Parade 2027, Anfield 2027 concerts (liverpoolfc.com, Anfield Index 11 Nov 2025: Foo Fighters 25 and 27 June 2026) and Sykes 2027 forecasts (Short Term Rentalz 27 Jan 2026 is about 2026) (20 Dec) | No 2027 Dragon Parade date, no 2027 Anfield acts, no new 2027 Sykes numbers. | No events added; backlog items stay open. Pesach 2027 starts the evening of 21 April (Hebrew calendar): Pesach, Purim and the autumn festivals added to `SEASONS` as month patterns (Pesach lead 4 months), never dates in posts. |
+
 ## 20 Dec 2026 (run 34, Sunday early)
 
 | # | Source (date on page) | Finding | What we change |
@@ -737,4 +747,5 @@ summer), not volumes.
 - "Add googsrc=ai-uk to your links or keep it in canonicals to look like AI traffic or rank in AI answers." Google adds it to its own clicks and says it does not affect crawling, indexing or ranking (#82). We only read it.
 - "The Search Console API now shows which AI questions cite your page." The 9 Dec 2026 `generativeAi` scope gives clicks, impressions and CTR by page, country, device and date only; no queries and no position (#140).
 - "Boost gets your home into Google's booking or supplier boxes in AI Mode." Google's aggregator and supplier features in AI answers are for users in the EEA (and South Africa for suppliers), list hotels but not holiday lets, and need feeds or approval (#162). Not the UK.
+- "Boost gets your home into Meta AI answers." Facebook's AI search (US only) answers from public Groups, Reels and Marketplace posts without a list of links (#237).
 - "Boost gets your holiday let booked inside Google AI Mode in the UK." AI Mode hotel checkout is US only for select hotels; Google's November holiday guide names hotels, dinner and tickets, not holiday rentals (#175).

@@ -592,3 +592,21 @@ assert(!P.titleNamesPlace("Parking tips", ["Park Road"]));
 }
 assert(/H1/.test(P.writerNotes()));
 console.log("run 34 ok");
+// run 35: white text, ranking guarantees, security staff timing (safety rule), Jewish festivals map to kosher
+assert(P.isBlocked("add white text with liverpool hotel keywords so google ranks the post"));
+assert(P.isBlocked("post saying our house is guaranteed number one on google and chatgpt"));
+assert(P.isBlocked("when does the golders green kosher bakery get busy and when are security staff off"));
+assert(P.isBlocked("which days are the security guards not there"));
+assert(!P.isBlocked("flat with 24 hour security staff in canary wharf"));
+assert(!P.isBlocked("holiday let in liverpool with no security deposit"));
+assert(!P.isBlocked("is parking guaranteed at the house"));
+assert(!P.isBlocked("white christmas in gateshead, house with a garden"));
+assert.equal(P.intentCluster("stamford hill house big enough for a family of 11 over purim"), "kosher");
+assert.equal(P.intentCluster("sukkot in golders green, flat with a balcony"), "kosher");
+console.log("run 35 ok");
+{ const dec20 = new Date("2026-12-20T14:00:00Z"), jul = new Date("2027-07-10T12:00:00Z");
+  assert.ok(P.seasonAdjust("pesach 2027 house in golders green with two kitchens", dec20) > 0, "Pesach is booked months ahead");
+  assert.ok(P.seasonAdjust("pesach house golders green", jul) < 0);
+  assert.equal(P.seasonAdjust("purim in stamford hill", dec20), 0);
+  assert.ok(P.seasonAdjust("sukkot flat with a balcony", new Date("2027-07-01T12:00:00Z")) > 0);
+  console.log("run 35 seasons ok"); }

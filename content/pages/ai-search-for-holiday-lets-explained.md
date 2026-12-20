@@ -23,7 +23,6 @@ faqs:
     a: "Partly. Bing Webmaster Tools has an AI Performance report for citations in Microsoft Copilot and Bing AI summaries. Google's guide points site owners to a generative AI performance report in Search Console. Other engines show less."
 sources:
   - https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
-  - https://developers.google.com/search/docs/appearance/ai-features
   - https://developers.openai.com/api/docs/bots
   - https://docs.perplexity.ai/guides/bots
   - https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web
