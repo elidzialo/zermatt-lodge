@@ -544,3 +544,7 @@ Fixed: Airbnb suggestions counted the host's 5-a-day allowance before checking t
 the daily AI cap, so a host trying now lost tries for nothing. `airbnbGate` in bh_boost_core.ts runs first, +11 asserts
 (including a source check that the gate comes before `rateLimit`). Page check: /ai/app has two h1 (backlog for AGENT 3);
 check_pages.mjs ran fine today (supabase-js CDN blocked here, so /ai/app script errors are this sandbox only).
+
+Deployed: 4a473fb (Vercel production READY); `bookhomes-seo` v61 pinned to 4a473fb (verify_jwt off as before):
+`boost_packages` 200, `boost_airbnb` without sign-in 401 via pg_net. No migrations. Build ran (Supabase fetch blocked
+from here, cache used); /ai link check 300 links, 0 missing.
