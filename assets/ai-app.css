@@ -171,3 +171,4 @@ label.f small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
 @media(max-width:640px){.ai-ask .acts .btn{flex:1 1 0}}
 #settings{scroll-margin-top:76px}
 .seg button{min-height:40px}.gbtn{min-height:48px}.ai-top .btn.sm{min-height:44px}
+.ai-card h2.sp-h{font-size:24px;line-height:1.2;margin:0 0 8px}

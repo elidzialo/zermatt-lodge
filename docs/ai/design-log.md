@@ -298,3 +298,14 @@ Weakest screens, now improved (host-boost.js markup and CSS only; same `boost_re
 
 `host-boost.js?v=17`.
 Next: on phones the footer is taller while the writer is off (note + button + fine print); once `writer_ready` is true it goes back to normal by itself.
+
+## 2026-12-20 (twenty-sixth run, about 14:00 UTC)
+
+New stubbed harness (fake Supabase client in place of the CDN script, example host and three listings, `writer_ready: false` as live today, keyword research success and a 429, results with 9 live posts and 2 going live soon, public/ files through Playwright's router, no network) and shot /ai/app listings, empty, error, Tool, Tool keyword error, Prompt, Results, Results empty, running Tool, first posts on the way, checkout return, not-live sheet and all six /ai pages at 390 and 1440 (sheets shot full length too). No sideways scroll, no JS errors or browser dialogs before or after. /ai pages, listings, Prompt, checkout return, empty, error and not-live are unchanged.
+
+Weakest screens, now improved (host-boost.js markup order and CSS, one heading in ai/app/index.html; same data and calls, no logic, price or API changes):
+- Results on desktop: one long column (about 2,000px) with the source breakdown far below the chart, after the post list. Now an overview row from 1100px wide: "Views per day" on the left with a taller chart (about 180px instead of 120px, easier to read), "Where views came from" on the right as a matching card. On phones the two cards stack, and the sources now sit right after the chart, before the post list, so the summary reads top to bottom: totals, per day, where from, then post by post. Sheet about 215px shorter at 1440.
+- Buy footer on phones: about a quarter of the screen while the writer is off. The package blurb (already on the selected card) is hidden under 600px, the amber note is tighter (13px, smaller icon). Desktop keeps the blurb.
+- /ai/app had two `<h1>` (sign in and the hidden "Set a new password" panel, AGENT 2's 20 Dec note): the password panel heading is now an h2 styled the same. check_pages: h1=1.
+
+Next: the phone footer could go shorter still once `writer_ready` is true (note disappears by itself).

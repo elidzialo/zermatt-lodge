@@ -293,7 +293,13 @@ CSS += ".bb-rv.v2 .rvh{padding:18px}.bb-rv.v2 .rvt{flex:1;min-width:0}.bb-rv.v2 
   ".bb-tog label{gap:8px;padding:7px 14px 7px 10px;background:#fff;transition:border-color .15s,background .15s}.bb-tog label::before{content:'';flex:0 0 18px;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:1.5px solid #bdbdbd;background:#fff}" +
   ".bb-tog label.on{box-shadow:inset 0 0 0 1px var(--brand,#1f4d3a);color:var(--brand,#1f4d3a);font-weight:600}" +
   ".bb-tog label.on::before{border-color:var(--brand,#1f4d3a);background:var(--brand,#1f4d3a) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E\") center/12px no-repeat}" +
-  ".bb-tog label:hover{border-color:#9a9a9a}.bb-tog label.on:hover{border-color:var(--brand,#1f4d3a)}.bb-tog label:focus-within{outline:2px solid var(--brand,#1f4d3a);outline-offset:2px}";
+  ".bb-tog label:hover{border-color:#9a9a9a}.bb-tog label.on:hover{border-color:var(--brand,#1f4d3a)}.bb-tog label:focus-within{outline:2px solid var(--brand,#1f4d3a);outline-offset:2px}" +
+  /* design pass (AGENT 3, 20 Dec 2026): Results overview (chart + sources) and a shorter Buy footer on phones */
+  ".bb-ov{margin:12px 0 4px}.bb-ov .bb-cc{margin:0}.bb-ovs{border:1px solid var(--line-2,#ebebeb);border-radius:14px;padding:14px;margin:12px 0 0}.bb-ovs .bb-h{margin:0;font-size:15px}.bb-ovs .bb-src3{margin-bottom:0}.bb-ovs .bb-src3 li:last-child{padding-bottom:2px}" +
+  "@media(min-width:1100px){.bb-ov.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:stretch}.bb-ov.two .bb-ova{min-width:0;display:flex}.bb-ov.two .bb-cc{flex:1 1 auto;display:flex;flex-direction:column}" +
+  ".bb-ov.two .bb-ch{height:auto;flex:1 1 180px;min-height:180px}.bb-ov.two .bb-ovs{margin:0}.bb-ov.two .bb-src3 li{padding:8px 0;font-size:14px}}" +
+  ".bb-ov+.bb-h{margin-top:22px}" +
+  "@media(max-width:600px){.bb-ft .bb-bl{display:none}.bb-wo{padding:8px 10px;gap:8px;font-size:13px;line-height:1.4;margin-bottom:8px;align-items:center}.bb-wo .ic{flex-basis:20px;width:20px;height:20px;margin:0}.bb-wo .ic svg{width:13px;height:13px}.bb-ft .bb-buy{margin-top:4px}.bb-ft .bb-buy small{font-size:12px}}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
 var STATUS = {
@@ -529,7 +535,7 @@ function foot(l, r){
   var wo = ST.writer_ready === false && !CODE;
   f.innerHTML = (wo ? '<div class="bb-wo" id="bbWo" role="status"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Payments open again soon.</b> Set everything up now: it saves by itself.</span></div>' : "") +
     '<button type="button" class="btn" id="bbBuy">' + (CODE ? "Boost with code" : "Boost for " + money(p.price_pence)) + "</button>" +
-    '<div class="bb-buy"><small>' + esc(p.blurb) + ". One-off, no subscription. No ranking promises.</small>" + (CODE ? "" : '<button type="button" class="bb-linkbtn" data-code>Have a code?</button>') + "</div>" +
+    '<div class="bb-buy"><small>' + '<span class="bb-bl">' + esc(p.blurb) + ". </span>One-off, no subscription. No ranking promises.</small>" + (CODE ? "" : '<button type="button" class="bb-linkbtn" data-code>Have a code?</button>') + "</div>" +
     '<div class="bb-code"><div class="bb-add"' + (CODE ? "" : " hidden") + '><input type="text" id="bbCode" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Promo code" value="' + esc(CODE) + '"></div></div>';
 }
 function pkg(k){ return (ST.packages || []).filter(function(p){ return p.key === k; })[0] || ST.packages[0]; }
@@ -728,12 +734,27 @@ function resultsHtml(l, j){
   days.forEach(function(d, i){ if (d.day === sd) si = i; });
   var mark = si > 0 ? '<div class="bb-mk' + (si > days.length * 0.6 ? " rt" : "") + '" aria-hidden="true" style="left:' + (100 * (si + 0.5) / days.length).toFixed(2) + '%"><span>Boost started</span></div>' : "";
   var best = days.reduce(function(a, d){ return (+d.views || 0) > (+a.views || 0) ? d : a; }, days[0] || {});
-  h += '<div class="bb-cc"><div class="t"><b>Views per day</b><div class="bb-key"><span><i style="background:#b9d3c4"></i>Views</span><span><i style="background:var(--brand,#1f4d3a)"></i>Clicks to listing</span></div></div>' +
+  var chH = '<div class="bb-cc"><div class="t"><b>Views per day</b><div class="bb-key"><span><i style="background:#b9d3c4"></i>Views</span><span><i style="background:var(--brand,#1f4d3a)"></i>Clicks to listing</span></div></div>' +
     '<div class="bb-ch" role="img" aria-label="' + esc("Last " + days.length + " days: " + v + " views and " + c + " clicks to your listing." + (best.day && best.views ? " Best day " + shortDay(best.day) + " with " + best.views + " views." : "") + (si > 0 ? " Boost started " + shortDay(sd) + "." : "")) + '">' +
     '<div class="mx" aria-hidden="true"><span>' + max + "</span></div>" + mark +
     days.map(function(d){ var vv = +d.views || 0, cc = Math.min(+d.clicks || 0, vv);
       return '<i title="' + esc(shortDay(d.day) + ": " + vv + " views, " + cc + " clicks") + '"><u style="height:' + (100 * (vv - cc) / max).toFixed(1) + '%"></u><s style="height:' + (100 * cc / max).toFixed(1) + '%"></s></i>'; }).join("") +
     "</div>" + (days.length ? '<div class="bb-ax" aria-hidden="true"><span>' + shortDay(days[0].day) + "</span><span>" + shortDay(days[days.length - 1].day) + "</span></div>" : "") + "</div>";
+  var srcH = "";
+  var srcs = j.sources || [], stot = srcs.reduce(function(a, s){ return a + (+s.n || 0); }, 0);
+  if (srcs.length && stot){
+    // design pass (AGENT 3, 5 Dec 2026): one share bar plus a legend with figures, instead of a bar per source.
+    var SC = ["var(--brand,#1f4d3a)", "#5f9a7f", "#a9cbb8", "#e3a35a", "#c9c9c9"], ss = srcs.slice().sort(function(a, b){ return b.n - a.n; });
+    var col = function(i){ return SC[Math.min(i, SC.length - 1)]; };
+    var pcs = ss.map(function(s){ return Math.round(100 * (+s.n || 0) / stot); });
+    srcH = '<p class="bb-h">Where views came from</p><div class="bb-src3"><div class="bb-shr" role="img" aria-label="' + esc(ss.map(function(s, i){ return (SRC[s.source] || s.source) + " " + pcs[i] + "%"; }).join(", ")) + '">' +
+      ss.map(function(s, i){ return '<i style="flex:' + (+s.n || 0) + " 1 0;background:" + col(i) + '"></i>'; }).join("") + '</div><ul>' + ss.map(function(s, i){
+      var n = +s.n || 0, sc = +s.clicks || 0, se = +s.enquiries || 0, sub = [sc ? plural(sc, "click") : "", se ? plural(se, "enquiry").replace("enquirys", "enquiries") : ""].filter(Boolean).join(" · ");
+      return '<li><i class="dt" style="background:' + col(i) + '" aria-hidden="true"></i><span class="nm">' + esc(SRC[s.source] || s.source) + (SRCSUB[s.source] ? "<small>" + SRCSUB[s.source] + "</small>" : "") + '</span><span class="fg"><b>' + plural(n, "view") + '</b><em>' + pcs[i] + "%</em>" + (sub ? "<small>" + sub + "</small>" : "") + "</span></li>"; }).join("") + "</ul></div>";
+  }
+  // design pass (AGENT 3, 20 Dec 2026): the day chart and where views came from sit side by side on wide screens (one overview),
+  // stacked on phones, before the post list. Same figures as before.
+  h += '<div class="bb-ov' + (srcH ? " two" : "") + '"><div class="bb-ova">' + chH + '</div>' + (srcH ? '<div class="bb-ovs">' + srcH + "</div>" : "") + "</div>";
   if (ps.length){
     var pmax = Math.max(1, Math.max.apply(null, ps.map(function(p){ return +p.views || 0; })));
     var row = function(p, i){
@@ -753,17 +774,6 @@ function resultsHtml(l, j){
     if (lv.length) h += '<p class="bb-h">' + (inRv ? "Already live" : "Live posts") + ' <span class="bb-n">' + lv.length + '</span>' + (lv.length > 1 ? "<small>Most viewed first.</small>" : "") + '</p><ul class="bb-pl bb-plv">' + lv.slice(0, 5).map(row).join("") + "</ul>" +
       (lv.length > 5 ? '<details class="bb-more bb-mlv"><summary>Show all ' + lv.length + ' live posts</summary><ul class="bb-pl bb-plv">' + lv.slice(5).map(function(p, i){ return row(p, i + 5); }).join("") + "</ul></details>" : "");
     if (sn.length) h += '<p class="bb-h">Going live soon <span class="bb-n">' + sn.length + '</span><small>About one a day, after Book Homes checks them.</small></p><ul class="bb-pl bb-pls">' + sn.map(row).join("") + "</ul>";
-  }
-  var srcs = j.sources || [], stot = srcs.reduce(function(a, s){ return a + (+s.n || 0); }, 0);
-  if (srcs.length && stot){
-    // design pass (AGENT 3, 5 Dec 2026): one share bar plus a legend with figures, instead of a bar per source.
-    var SC = ["var(--brand,#1f4d3a)", "#5f9a7f", "#a9cbb8", "#e3a35a", "#c9c9c9"], ss = srcs.slice().sort(function(a, b){ return b.n - a.n; });
-    var col = function(i){ return SC[Math.min(i, SC.length - 1)]; };
-    var pcs = ss.map(function(s){ return Math.round(100 * (+s.n || 0) / stot); });
-    h += '<p class="bb-h">Where views came from</p><div class="bb-src3"><div class="bb-shr" role="img" aria-label="' + esc(ss.map(function(s, i){ return (SRC[s.source] || s.source) + " " + pcs[i] + "%"; }).join(", ")) + '">' +
-      ss.map(function(s, i){ return '<i style="flex:' + (+s.n || 0) + " 1 0;background:" + col(i) + '"></i>'; }).join("") + '</div><ul>' + ss.map(function(s, i){
-      var n = +s.n || 0, sc = +s.clicks || 0, se = +s.enquiries || 0, sub = [sc ? plural(sc, "click") : "", se ? plural(se, "enquiry").replace("enquirys", "enquiries") : ""].filter(Boolean).join(" · ");
-      return '<li><i class="dt" style="background:' + col(i) + '" aria-hidden="true"></i><span class="nm">' + esc(SRC[s.source] || s.source) + (SRCSUB[s.source] ? "<small>" + SRCSUB[s.source] + "</small>" : "") + '</span><span class="fg"><b>' + plural(n, "view") + '</b><em>' + pcs[i] + "%</em>" + (sub ? "<small>" + sub + "</small>" : "") + "</span></li>"; }).join("") + "</ul></div>";
   }
   h += gscCard(j);
   var fine = [j.note || "", (j.queries || []).length || j.search_range ? "" : (j.queries_note || "")].filter(Boolean);
