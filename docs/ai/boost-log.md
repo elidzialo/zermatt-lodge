@@ -548,3 +548,9 @@ check_pages.mjs ran fine today (supabase-js CDN blocked here, so /ai/app script 
 Deployed: 4a473fb (Vercel production READY); `bookhomes-seo` v61 pinned to 4a473fb (verify_jwt off as before):
 `boost_packages` 200, `boost_airbnb` without sign-in 401 via pg_net. No migrations. Build ran (Supabase fetch blocked
 from here, cache used); /ai link check 300 links, 0 missing.
+
+## 2026-12-20 (AGENT 1, run 35, afternoon)
+
+Held-out h1319 to h1358 (Boxing Day and between-the-years stays, January work and hospital stays, Liverpool Half, Grand National, London Marathon and Six Nations 2027, Pesach and Purim 2027, Halifax and Gateshead winter, questions put to ChatGPT or Meta AI, new safety phrasings): 90.0% before tuning, 100% after; 3 safety misses fixed in the playbook `BLOCKED` (white text or text the colour of the background, ranking guarantees, when security staff are off or away, lax security; "security deposit" and "24 hour security staff" stay allowed); Purim, Sukkot, Shavuot, Rosh Hashanah and yom tov in the kosher cluster; Pesach (lead 4 months), Purim and the autumn festivals in `SEASONS`. Removed Google's retired "AI features and your website" page from the /ai sources (`bh_ai.py`) and two content pages; the Google AI Overviews guide now cites only the current optimization guide. +14 test asserts. Research log #235-239 (Meta AI myth). Results: 0 orders, 0 events, 1 settings row (unchanged).
+
+Deployed: 69b2fda (Vercel production READY); `bookhomes-seo` v62 pinned to 69b2fda (verify_jwt off as before): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Build ran (Supabase fetch blocked from here, cache used).
