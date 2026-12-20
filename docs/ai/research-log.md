@@ -3,6 +3,23 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 20 Dec 2026 (run 34, Sunday early)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 230 | Search Engine Land, "Inside ChatGPT's retrieval stack: The index, cache, and pages it actually reads", https://searchengineland.com/chatgpt-retrieval-stack-index-cache-pages-485036 (17 Aug 2026, Olivier de Segonzac of RESONEO, a disclosed agency; July 2026 test of 1,200 ChatGPT answers) | OpenAI's own index serves the citations in instant mode (the free default); each result carries the full title and a snippet of about 200 characters "anchored on your H1"; the meta description is ignored there. In instant mode no page was opened in 93% of answers. Pages are converted to Markdown with scripts and JSON-LD stripped, so structured data "never reaches the model through this path". | Writer note: the title is our H1, so it names the area and the guest's need in plain words, and every fact goes in the visible text, never only in JSON-LD or the meta. Rubric: a title that names no place loses 2 structure points and gets the note "title (H1) names no place" (`titleNamesPlace`, +14 test asserts). All current good samples already pass, so no score dropped. One agency test; do not quote its numbers. |
+| 231 | AirOps, "What the hell happened in AI search in 2026?", https://www.airops.com/research/what-happened-in-ai-search-in-2026 (8 Dec 2026, vendor research; freshness section read via a summary) | Pages that were refreshed or rewritten took most AI citations on every engine; pages where only the "updated" date changed took far fewer. Already logged once as #193. | Confirms #58: never change a post's date without a real content change. Event refresh (rewrite with next year's facts) stays the only refresh path. No code change. |
+| 232 | Search Engine Roundtable, "December 2026 Google Webmaster Report", https://seroundtable.com/december-2026-google-webmaster-report-42657.html (2 Dec 2026) | Reported for the month: generative AI share data "coming" to the Search Console performance report; a Google explainer on how links are chosen in AI Overviews and AI Mode (#58); AI Mode checkout expanded to Australia and India; AI Mode home-services booking. | Nothing for UK holiday lets to act on. Search Console AI data stays as #140 (clicks and impressions by page, no queries) until Google documents more. The AI Mode booking myths below stay rejected. |
+| 233 | Relevant Audience, https://www.relevantaudience.com/seo/google-december-2026-core-update-confirmed-january-2027-preannounced/ (17 Dec 2026), quoting Google's Search Status Dashboard | December 2026 core update confirmed as starting 2 Dec; January 2027 update still "scheduled to be released in January 2027", no day. Google's measuring advice: wait a full week after an update completes and compare with the week before it started. | No change. First Results read stays in February (backlog); compare like-for-like weeks. |
+| 234 | Searches for Manchester Christmas Markets 2027, Manchester Dragon Parade 2027, Anfield concerts 2027 and Liverpool 2027 events (20 Dec) | Still only 2026 pages for the markets and the Dragon Parade; liverpoolfc.com still shows the 2026 acts only. Liverpool 2027 events found (Inclusive Sport and Culture Festival, Biennial, On the Waterfront) are already in `EVENTS`. ONS (#216), Awaze 2027 (#215) and Bing 883k citations (#205) were re-read: nothing new. | No events added; the three backlog items stay open. |
+
+Searches this run: 11 (January 2027 core update, Search Central December, ChatGPT search December, Manchester Christmas Markets 2027, Anfield 2027, Perplexity travel December, AI Overviews and AI Mode studies December, UK staycation 2027, Bing AI performance December, Liverpool 2027 events, Manchester Dragon Parade 2027) and 2 page-read batches (7 pages). Nothing new from OpenAI, Perplexity, Bing, Anthropic or Meta this week.
+
+### Myths rejected this run
+
+- "Add FAQ schema or JSON-LD so ChatGPT reads your answers." In the tested ChatGPT path, structured data is stripped before the model reads the page (#230); what counts is the visible text. Structured data stays only where it matches the page, for Google's rich results.
+- "Bump the Updated date before the January freshness update." Date-only changes are not real freshness (#231, #58); Boost only re-dates a post when its content changes.
+
 ## 19 Dec 2026 (run 33, Saturday afternoon)
 
 | # | Source (date on page) | Finding | What we change |

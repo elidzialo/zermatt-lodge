@@ -180,6 +180,10 @@ targets get a bonus. Then the playbook:
   fails them ("self-promoting list") and Google says AI Overviews now cite far fewer (research-log #222). A list of things to do is fine.
 - Long questions with several parts: answer every part in the guest's order, each from facts; if no fact covers a part, say so and
   suggest asking the host. Google's January 2027 core update targets freshness on longer, complex questions (research-log #226).
+- The title is the H1 and the line AI search tools show: name the area and the guest's need ("Staying near Anfield with a
+  dog"). ChatGPT's own index shows the title and a snippet anchored on the H1 and ignores the meta description; JSON-LD is
+  stripped before the model reads a page, so every fact must be in the visible text (research-log #230). The rubric takes 2
+  structure points off a title that names no place.
 - Zermatt Lodge is only ever "a 4-bedroom house in Liverpool".
 - Dates only from a fact (event facts or a dated listing fact). The validator drops any answer, and blanks any meta or intro,
   with a day and month or month and year that is not in the facts; a title like that drops the page. Seasons and weekdays are fine.

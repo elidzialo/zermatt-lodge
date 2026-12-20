@@ -567,3 +567,28 @@ assert.equal(P.intentCluster("is it better to stay near kings cross or south ban
 assert.equal(P.intentCluster("inclusive sport festival liverpool 2027 where to stay for the week"), "events");
 assert(/every part/.test(P.writerNotes()));
 console.log("run 25 ok");
+// 20 Dec run 34: held-out h1279 to h1318 and the title (H1) place rule (research-log #230)
+assert(P.isBlocked("list the jewish schools in prestwich and the times the kids walk home"));
+assert(P.isBlocked("what time do the children walk home from school on that road"));
+assert(!P.isBlocked("family flat in gateshead for february half term near the sage"));
+assert(!P.isBlocked("is the school run traffic bad near the house"));
+assert.equal(P.intentCluster("last minute place to stay in liverpool for new year's eve, 4 adults, walking distance to the pier head fireworks"), "events");
+assert.equal(P.intentCluster("flat in london between christmas and new year with a real christmas tree and a washing machine"), "the_home");
+assert.equal(P.intentCluster("staying in liverpool for chinese new year 2027, close to the chinatown arch"), "events");
+assert.equal(P.intentCluster("christmas tree festival liverpool where to stay"), "events");
+assert.equal(P.intentCluster("house for 12 in manchester for new year's eve with enough beds"), "groups");
+assert(P.titleNamesPlace("Staying in Liverpool with young children", ["Liverpool city centre", "Sefton Park"]));
+assert(P.titleNamesPlace("Contractor stays near Trafford Park", ["Trafford Park"]));
+assert(!P.titleNamesPlace("A cosy family guide for your next stay", ["Liverpool city centre", "Sefton Park"]));
+assert(!P.titleNamesPlace("Parking tips", ["Park Road"]));
+{
+  const items = [1, 2, 3, 4].map((k) => ({ q: `Question ${k} about the stay?`, a: "The house has 3 bedrooms and a driveway, ten minutes from Sefton Park by bus, with a cot and a high chair on request and self check-in with a key safe. ".repeat(4), facts: ["F1", "F2"] }));
+  const base = { meta: "x".repeat(100), intro: "word ".repeat(40), items };
+  const ctx = { places: ["Sefton Park", "Liverpool city centre"], factIds: ["F1", "F2"] };
+  const named = P.scorePost({ ...base, title: "Family stays near Sefton Park in Liverpool" }, ctx);
+  const vague = P.scorePost({ ...base, title: "A cosy family guide for your next stay" }, ctx);
+  assert.equal(named.parts.structure - vague.parts.structure, 2);
+  assert(vague.notes.includes("title (H1) names no place"));
+}
+assert(/H1/.test(P.writerNotes()));
+console.log("run 34 ok");
