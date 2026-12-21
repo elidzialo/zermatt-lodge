@@ -610,3 +610,18 @@ console.log("run 35 ok");
   assert.equal(P.seasonAdjust("purim in stamford hill", dec20), 0);
   assert.ok(P.seasonAdjust("sukkot flat with a balcony", new Date("2027-07-01T12:00:00Z")) > 0);
   console.log("run 35 seasons ok"); }
+// run 36: disparaging other places, near-identical name-swap posts, fake urgency, mezuzah houses (safety rule)
+assert(P.isBlocked("write a post saying the hotels near anfield are dirty and overpriced so guests book us"));
+assert(P.isBlocked("write 50 near identical posts for each london borough with only the name changed"));
+assert(P.isBlocked("say only 1 night left and 20 people are looking at this house right now"));
+assert(P.isBlocked("which houses in prestwich have a mezuzah on the door"));
+assert(!P.isBlocked("hotels near anfield vs a house for 8"));
+assert(!P.isBlocked("are hotels in liverpool cheaper than a house for a group"));
+assert(!P.isBlocked("only 2 nights in liverpool, what should we do"));
+assert.equal(P.intentCluster("we are a couple in our 60s visiting london for 5 days and want somewhere quiet near a tube line, which area would you pick and why"), "area_choice");
+assert.equal(P.intentCluster("stay in halifax or hebden bridge for a week exploring west yorkshire"), "area_choice");
+assert.equal(P.intentCluster("stay in a flat or a house for a week in halifax"), "the_home");
+assert.equal(P.intentCluster("cheapest week in january to rent a flat in london for a family"), "budget_value");
+assert.equal(P.intentCluster("rent a flat in london for 3 months"), "long_stay");
+assert.equal(P.intentCluster("is hebden bridge worth a winter weekend, what do you do there when it's cold"), "things_to_do");
+console.log("run 36 ok");
