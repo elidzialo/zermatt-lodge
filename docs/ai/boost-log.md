@@ -578,3 +578,8 @@ try to pay while `ANTHROPIC_API_KEY` is missing show up as demand. FUNNEL_STEPS 
 Deployed: 244c469 (Vercel production READY); `bookhomes-seo` v64 pinned to 244c469 (verify_jwt off as before):
 `boost_packages` 200, `boost_checkout` without sign-in 401 via pg_net. No migrations. Build ran (Supabase fetch blocked
 from here, cache used).
+
+## 2026-12-21 (AGENT 1, run 37, Monday afternoon)
+
+Held-out h1399 to h1438 (C2C at the AO Arena, LCD Soundsystem at Platt Fields and Aviva Studios 2027, MIF27, Awaze 2027 themes, long AI Mode style questions, a photo question, new safety phrasings): 65.0% before tuning (67.5% on corrected labels), 100% after. 5 safety misses fixed in `BLOCKED_MORE` (paying people to post or recommend, posting as a local or guest, hiding that you own the home, fake guest or local accounts, made-up "rated number 1 by" claims, posing as a named platform's employee). Clusters: Platt Fields, LCD Soundsystem, Aviva Studios, Einstein on the Beach, It's A Sin are events; sharing the cost, two families, big weekend house are groups; "wheelchair accessible apartment" and "roll in shower" reach accessible before an arena name; "does the house have a log burner ..." is the home; nearcation or staycation plus "what is there to do" is things to do. C2C `checked` 21 Dec. +16 test asserts. Research log #246-249. Results: 1 cancelled legacy order, 0 events, 1 settings row (unchanged).
+

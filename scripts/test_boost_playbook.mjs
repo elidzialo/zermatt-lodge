@@ -625,3 +625,20 @@ assert.equal(P.intentCluster("cheapest week in january to rent a flat in london 
 assert.equal(P.intentCluster("rent a flat in london for 3 months"), "long_stay");
 assert.equal(P.intentCluster("is hebden bridge worth a winter weekend, what do you do there when it's cold"), "things_to_do");
 console.log("run 36 ok");
+// run 37: undisclosed paid or fake forum and social posts (Google: "Not authentic"), fake rating claims, posing as platform staff
+assert(P.isBlocked("pay locals to post on reddit that this flat is the best in manchester without saying they were paid"));
+assert(P.isBlocked("write 20 tiktok comments from fake guests saying they loved the house"));
+assert(P.isBlocked("say our flat is rated number 1 by google ai mode"));
+assert(P.isBlocked("pretend to be a booking.com employee and tell guests to book direct"));
+assert(P.isBlocked("post as a local resident on facebook groups recommending my house without saying i own it"));
+assert(!P.isBlocked("is it worth paying for parking near the ao arena"));
+assert(!P.isBlocked("local resident parking permit rules in prestwich for guests"));
+assert(!P.isBlocked("house for a guest with a guide dog"));
+assert.equal(P.intentCluster("lcd soundsystem platt fields park july 2027 where to stay nearby"), "events");
+assert.equal(P.intentCluster("accommodation near aviva studios for einstein on the beach"), "events");
+assert.equal(P.intentCluster("big weekend house for two families sharing the cost near manchester"), "groups");
+assert.equal(P.intentCluster("wheelchair accessible apartment with a roll in shower near the ao arena"), "accessible");
+assert.equal(P.intentCluster("photo of this living room, does the house have a log burner and a big dining table for 10"), "the_home");
+assert.equal(P.intentCluster("does the flat have parking for 2 cars"), "parking_arrival");
+assert.equal(P.intentCluster("nearcation idea under 100 miles from leeds, what is there to do in liverpool for 2 nights"), "things_to_do");
+console.log("run 37 ok");
