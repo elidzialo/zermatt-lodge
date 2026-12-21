@@ -68,7 +68,7 @@ Columns: # | month | cat | target keyword | working title | status
 | 18 | Dec | hosting | holiday let fire safety england | Fire safety for small holiday lets in England | done 2026-12-14 holiday-let-fire-safety-england |
 | 19 | Dec | guests | boxing day sales manchester stay | Boxing Day and January sales in Manchester: staying over | done 2026-12-18 boxing-day-sales-manchester-stay |
 | 20 | Dec | hosting | gas safety certificate holiday let | Gas safety for holiday lets and short lets | skip (blog: winter-holiday-let-maintenance-checklist already answers the gas safety certificate question; fold any update into that post) |
-| 21 | Dec | hosting | new year resolutions for hosts | Ten jobs for hosts to do before the new year | todo |
+| 21 | Dec | hosting | holiday let new year checklist (was: new year resolutions for hosts) | Ten jobs for hosts to do before the new year | done 2026-12-21 holiday-let-new-year-checklist |
 | 22 | Dec | ai | google search console for holiday let website | Search Console for hosts with their own website | todo |
 | 23 | Dec | hosting | electrical safety holiday let | Electrical safety in holiday lets: PAT testing and EICRs | todo |
 | 24 | Dec | guests | winter walks lake district holiday home | (only if we have homes there; else skip) | todo |
