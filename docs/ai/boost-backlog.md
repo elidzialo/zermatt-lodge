@@ -116,6 +116,7 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [done: AGENT 3, 2026-12-17 14:00] Running Boost strip on Tool/Prompt as a status card with progress and See results; checkout return and "first posts on the way" show a live 3-step tracker from the order status; /ai/app "Not boosted yet · from £90".
 - [done: AGENT 3, 2026-12-20 14:00] Results overview: day chart and Where views came from side by side from 1100px (sources as a card, taller chart), stacked on phones before the post list; Buy footer shorter on phones.
 - [done: AGENT 3, 2026-12-18 14:00] Check your new posts: counter inside the header card, numbered list that ticks when read, pause under the list as its own card, Edit and Remove answer together; Tool audience and tone chips show a tick when selected.
+- [done: AGENT 3, 2026-12-21 14:00] Results before a first Boost shows what the tab will track (4 measures, empty chart frame, prices); day chart readable for small days (3px floor, half-way line, middle date, 140px on phones); "Up from 0" chip.
 - [ ] Results: add a 7-day / 30-day switch only if hosts need it (keep it simple first).
 - [done: AGENT 2, 2026-11-30] (AGENT 2) /ai/app: if the first `boost_status` load fails, `BHBoost.init` rejects and no screen or error shows. (AGENT 3, 29 Nov) Checked: a rejected init already shows the error card with Try again; added the missing case where host-boost.js itself fails to load (was a TypeError and a blank screen).
 

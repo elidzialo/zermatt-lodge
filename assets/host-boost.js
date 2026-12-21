@@ -299,6 +299,22 @@ CSS += ".bb-rv.v2 .rvh{padding:18px}.bb-rv.v2 .rvt{flex:1;min-width:0}.bb-rv.v2 
   "@media(min-width:1100px){.bb-ov.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:stretch}.bb-ov.two .bb-ova{min-width:0;display:flex}.bb-ov.two .bb-cc{flex:1 1 auto;display:flex;flex-direction:column}" +
   ".bb-ov.two .bb-ch{height:auto;flex:1 1 180px;min-height:180px}.bb-ov.two .bb-ovs{margin:0}.bb-ov.two .bb-src3 li{padding:8px 0;font-size:14px}}" +
   ".bb-ov+.bb-h{margin-top:22px}" +
+  /* design pass (AGENT 3, 21 Dec 2026): Results before a first Boost (what you will see), a readable day chart */
+  ".bb-wys{max-width:640px;margin:4px auto 0;padding:4px 0 8px}.bb-wys .k{margin:0 0 2px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--brand,#1f4d3a)}" +
+  ".bb-wys h3{font-size:21px;line-height:1.25;margin:0 0 6px}.bb-wys .ld{margin:0 0 16px;color:var(--muted,#6a6a6a);font-size:15px;line-height:1.5}" +
+  ".bb-wys .ms{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}" +
+  ".bb-wys .ms li{border:1px solid var(--line-2,#ebebeb);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:start;align-content:start;background:#fff}" +
+  ".bb-wys .ms .ic{grid-row:span 2;width:36px;height:36px;border-radius:10px;background:var(--brand-tint,#e9f1ec);color:var(--brand,#1f4d3a);display:grid;place-items:center}" +
+  ".bb-wys .ms b{font-size:15px;line-height:1.3}.bb-wys .ms small{font-size:13.5px;line-height:1.4;color:var(--muted,#6a6a6a)}" +
+  ".bb-wys .gh{position:relative;margin:12px 0 0;border:1px dashed #cfd8d3;border-radius:14px;padding:16px 14px 12px;background:#fafbfa}" +
+  ".bb-wys .bars{display:flex;align-items:flex-end;gap:6px;height:72px;border-bottom:1px solid #dcdcdc}.bb-wys .bars i{flex:1;background:#e6ebe8;border-radius:3px 3px 0 0}" +
+  ".bb-wys .gh span{position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);background:#fff;border:1px solid #e3e8e5;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:#4a5550;white-space:nowrap}" +
+  ".bb-wys .also{margin:12px 0 0;font-size:14px;line-height:1.5;color:var(--muted,#6a6a6a)}" +
+  ".bb-wys .pr{margin:16px 0 0;padding:12px 14px;border-radius:14px;background:#f6f8f7;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px}.bb-wys .pr small{flex-basis:100%;font-size:13px;color:var(--muted,#6a6a6a)}" +
+  "@media(max-width:599px){.bb-wys .ms{grid-template-columns:1fr;gap:8px}.bb-wys .ms li{padding:10px 12px}.bb-wys h3{font-size:19px}}" +
+  ".bb-ch .md{position:absolute;left:0;right:0;top:calc(14px + (100% - 14px) / 2);border-top:1px dashed #ececec;font-size:11px;color:var(--muted,#6a6a6a);pointer-events:none}.bb-ch .md span{position:absolute;left:0;top:-15px}" +
+  ".bb-ch{isolation:isolate}.bb-ch i.lo u{min-height:3px}.bb-ch i u,.bb-ch i s{position:relative;z-index:1}" +
+  "@media(max-width:600px){.bb-ch{height:140px}.bb-ax{font-size:12px}}" +
   "@media(max-width:600px){.bb-ft .bb-bl{display:none}.bb-wo{padding:8px 10px;gap:8px;font-size:13px;line-height:1.4;margin-bottom:8px;align-items:center}.bb-wo .ic{flex-basis:20px;width:20px;height:20px;margin:0}.bb-wo .ic svg{width:13px;height:13px}.bb-ft .bb-buy{margin-top:4px}.bb-ft .bb-buy small{font-size:12px}}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
@@ -691,6 +707,21 @@ function pauseBox(r){
     '<div class="ac"><button type="button" class="bb-ob sm" data-bbpask="">Keep going</button><button type="button" class="bb-ob sm pr" data-bbpause="' + esc(r.id) + '" data-on="1">Pause</button></div></div>';
   return '<div class="bb-pause"><p>Fully booked or having work done? Pause new posts and pick up where you left off.</p><button type="button" class="bb-ob sm" data-bbpask="' + esc(r.id) + '">' + PICON + "Pause new posts</button></div>";
 }
+// design pass (AGENT 3, 21 Dec 2026): Results before a first Boost. Instead of a lone "No results yet", show what this tab will
+// track (four plain-English measures, an empty chart frame) and the two prices. No numbers, nothing promised.
+function whatYouSee(){
+  var sv = function(d){ return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; };
+  var M = [["Views", "How often guests open your posts.", sv('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')],
+    ["Clicks to listing", "Taps from a post through to your listing.", sv('<path d="M9 4v11l3-3 2.5 5 2-1-2.5-5H18z"/>')],
+    ["Enquiries", "Messages that started on a post.", sv('<path d="M4 5h16v11H9l-5 4z"/>')],
+    ["Bookings", "Stays booked after reading a post.", sv('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M8.5 13.5l2.5 2.5 4.5-4.5"/>')]];
+  var ps = (ST && ST.packages) || [], hs = [40, 55, 35, 60, 45, 50, 38, 58, 42, 52, 36, 48];
+  return '<div class="bb-wys"><p class="k">Results</p><h3>What you will see here</h3><p class="ld">Once your posts go live, this tab shows how guests find your home, day by day and post by post, for the last 30 days.</p>' +
+    '<ul class="ms">' + M.map(function(m){ return '<li><span class="ic">' + m[2] + "</span><b>" + m[0] + "</b><small>" + m[1] + "</small></li>"; }).join("") + "</ul>" +
+    '<div class="gh" aria-hidden="true"><div class="bars">' + hs.map(function(h){ return '<i style="height:' + h + '%"></i>'; }).join("") + "</div><span>Your views per day appear here</span></div>" +
+    '<p class="also">Also: which sites sent the views (Google, AI answers and others) and the searches that showed your posts.</p>' +
+    (ps.length ? '<p class="pr">' + ps.map(function(p){ return "<span><b>" + esc(p.label) + "</b> " + money(p.price_pence) + " for " + (+p.posts) + " posts</span>"; }).join("") + "<small>One-off, no subscription. Rankings are not guaranteed.</small></p>" : "") + "</div>";
+}
 function resultsHtml(l, j){
   var t = j.totals || {}, days = j.days || [], ps = j.posts || [], r = running(l);
   var h = "";
@@ -698,7 +729,7 @@ function resultsHtml(l, j){
     if (JUST_PAID) return paidBox(r, true);
     if (r && r.status === "cost_hold") return holdBox();
     return r ? '<div class="bb-empty bb-way"><div class="ic">' + IC.clock + "</div><h3>Your first posts are on the way</h3><p>" + esc(r.paused_at ? "New posts are paused by you. Resume them below when you are ready." : "Nothing to do for now. Results show here once posts are live.") + "</p>" + stages(r) + "</div>" + (l.own !== false ? pauseBox(r) : "")
-      : emptyBox("chart", "No results yet", "Once your Boost posts are live you will see views, clicks to your listing and enquiries here, post by post.");
+      : lastBoost(l) ? emptyBox("chart", "No results yet", "Once your Boost posts are live you will see views, clicks to your listing and enquiries here, post by post.") : whatYouSee();
   }
   if (JUST_PAID) h += paidBox(r, false);
   if (r && r.status === "cost_hold") h += holdBox(true);
@@ -722,7 +753,7 @@ function resultsHtml(l, j){
   tiles.forEach(function(x, i){ var o = chg[ck[i]]; if (o && o.label) x[3] = o; });
   var trend = function(o){  // short chip for the eye, full server label for screen readers
     var p = typeof o.pct === "number" ? o.pct : null, cls = p == null ? "" : p > 0 ? " up" : p < 0 ? " dn" : "";
-    var t = p == null ? (+o.prev || 0) + " before" : p === 0 ? "Same" : (p > 0 ? "\u2191 " : "\u2193 ") + Math.abs(p) + "%";
+    var t = p == null ? (+o.prev || 0 ? (+o.prev) + " before" : "Up from 0") : p === 0 ? "Same" : (p > 0 ? "\u2191 " : "\u2193 ") + Math.abs(p) + "%";
     return '<small class="bb-chg' + cls + '" title="' + esc(o.label) + '"><span aria-hidden="true">' + esc(t) + '</span><span class="bb-vh">' + esc(o.label) + "</span></small>"; };
   var anyChg = tiles.some(function(x){ return x[3]; });
   h += '<p class="bb-sum">' + (v ? "In the last " + (days.length || 30) + " days your posts were seen <b>" + plural(v, "time") + "</b> and sent <b>" + plural(c, "click") + "</b> to your listing." : "No views yet. Live posts usually take a few days to be found.") + "</p>";
@@ -736,10 +767,10 @@ function resultsHtml(l, j){
   var best = days.reduce(function(a, d){ return (+d.views || 0) > (+a.views || 0) ? d : a; }, days[0] || {});
   var chH = '<div class="bb-cc"><div class="t"><b>Views per day</b><div class="bb-key"><span><i style="background:#b9d3c4"></i>Views</span><span><i style="background:var(--brand,#1f4d3a)"></i>Clicks to listing</span></div></div>' +
     '<div class="bb-ch" role="img" aria-label="' + esc("Last " + days.length + " days: " + v + " views and " + c + " clicks to your listing." + (best.day && best.views ? " Best day " + shortDay(best.day) + " with " + best.views + " views." : "") + (si > 0 ? " Boost started " + shortDay(sd) + "." : "")) + '">' +
-    '<div class="mx" aria-hidden="true"><span>' + max + "</span></div>" + mark +
+    '<div class="mx" aria-hidden="true"><span>' + max + "</span></div>" + (max >= 4 ? '<div class="md" aria-hidden="true"><span>' + Math.round(max / 2) + "</span></div>" : "") + mark +
     days.map(function(d){ var vv = +d.views || 0, cc = Math.min(+d.clicks || 0, vv);
-      return '<i title="' + esc(shortDay(d.day) + ": " + vv + " views, " + cc + " clicks") + '"><u style="height:' + (100 * (vv - cc) / max).toFixed(1) + '%"></u><s style="height:' + (100 * cc / max).toFixed(1) + '%"></s></i>'; }).join("") +
-    "</div>" + (days.length ? '<div class="bb-ax" aria-hidden="true"><span>' + shortDay(days[0].day) + "</span><span>" + shortDay(days[days.length - 1].day) + "</span></div>" : "") + "</div>";
+      return '<i' + (vv && 100 * vv / max < 3 ? ' class="lo"' : "") + ' title="' + esc(shortDay(d.day) + ": " + vv + " views, " + cc + " clicks") + '"><u style="height:' + (100 * (vv - cc) / max).toFixed(1) + '%"></u><s style="height:' + (100 * cc / max).toFixed(1) + '%"></s></i>'; }).join("") +
+    "</div>" + (days.length ? '<div class="bb-ax" aria-hidden="true"><span>' + shortDay(days[0].day) + "</span>" + (days.length > 6 ? "<span>" + shortDay(days[Math.floor((days.length - 1) / 2)].day) + "</span>" : "") + "<span>" + shortDay(days[days.length - 1].day) + "</span></div>" : "") + "</div>";
   var srcH = "";
   var srcs = j.sources || [], stot = srcs.reduce(function(a, s){ return a + (+s.n || 0); }, 0);
   if (srcs.length && stot){

@@ -309,3 +309,14 @@ Weakest screens, now improved (host-boost.js markup order and CSS, one heading i
 - /ai/app had two `<h1>` (sign in and the hidden "Set a new password" panel, AGENT 2's 20 Dec note): the password panel heading is now an h2 styled the same. check_pages: h1=1.
 
 Next: the phone footer could go shorter still once `writer_ready` is true (note disappears by itself).
+
+## 2026-12-21 (twenty-seventh run, about 14:00 UTC)
+
+New stubbed harness (fake Supabase client in place of the CDN script, example host and three listings, `writer_ready: false` as live today, research, results with 9 live posts, review batch, public/ files through Playwright's router, no network) and shot /ai/app listings, empty, error, loading, Tool (new, keywords loading, running), Prompt, Results, Results before a first Boost, first posts on the way, checkout return, Check your new posts, not-live sheet and all six /ai pages at 390 and 1440. No sideways scroll, no JS errors or browser dialogs before or after (only the error scene's intended 500). /ai pages, listings, Tool, Prompt, checkout return, review and not-live are unchanged.
+
+Weakest screens, now improved (host-boost.js markup and CSS only; same `boost_results` data, no logic, price or API changes):
+- Results before a first Boost: was a lone "No results yet" icon and one line with an empty sheet under it. Now "What you will see here": four plain cards (Views, Clicks to listing, Enquiries, Bookings, each with one line on what it counts, no numbers), an empty chart frame labelled "Your views per day appear here", one line on sources and searches, and both prices with "One-off, no subscription. Rankings are not guaranteed." Footer stays "Choose a Boost". Listings that had a Boost keep the old empty box.
+- Views per day chart: days with a few views were invisible next to a busy day (1 view vs 33). Non-zero days now get at least a 3px bar, a dashed half-way line with its value (left side), a middle date on the axis, and the chart is 140px tall on phones (was 120). The chart sits in its own stacking context so bars never paint over the footer.
+- Trend chip when the 30 days before were 0: said "0 before"; now "Up from 0" (screen readers still get the server label).
+
+Next: Prompt tab on desktop has a tall empty textarea (236px) to match the ideas column; consider letting the ideas sit under it instead.
