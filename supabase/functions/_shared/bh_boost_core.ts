@@ -324,7 +324,9 @@ export function boostAdminSummary(rows: any[], res30: Record<string, number> = {
 // step that UTC day. Listing ids only (public on the site anyway): no user ids, emails or IPs. Admin users never count.
 // "offered" (17 Dec 2026): the host's own live listing was listed by boost_status (Boost button shown in the host portal
 // or /ai/app), so admins can tell "hosts do not sign in" from "hosts see Boost and do not open it".
-export const FUNNEL_STEPS = ["offered", "seen", "saved", "research", "checkout", "paid"] as const;
+// "buy" (21 Dec 2026): the owner pressed Buy (counted before any refusal, so a Buy refused while the writer is off still
+// shows as demand); "checkout" stays "a Stripe page was opened".
+export const FUNNEL_STEPS = ["offered", "seen", "saved", "research", "buy", "checkout", "paid"] as const;
 export type FunnelStep = typeof FUNNEL_STEPS[number];
 export const FUNNEL_KEEP_DAYS = 40;
 // Listing ids for one funnel call: positive integers, deduped, at most 200 (a bad id never throws).

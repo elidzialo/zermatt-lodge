@@ -787,6 +787,7 @@ async function boostCheckout(req: Request, b: Record<string, unknown>) {
   const s = cleanSettings(b.settings ?? (await boostSettingsRow(l.id)).settings);
   await sql`insert into bookhomes.boost_settings (listing_id, settings, updated_by, updated_at) values (${l.id}, ${sql.json(s)}, ${user.id}, now())
             on conflict (listing_id) do update set settings = excluded.settings, updated_by = excluded.updated_by, updated_at = now()`;
+  if (l.owner_id === user.id) await funnel("buy", l.id, user);
   // Writer off (no ANTHROPIC_API_KEY): take no money for posts nobody can write yet; free codes still go through.
   const off = writerOffCheckout(!!optionalEnv("ANTHROPIC_API_KEY"), promo);
   if (off) {

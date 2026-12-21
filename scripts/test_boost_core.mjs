@@ -357,10 +357,10 @@ console.log("old checkout rows ok");
     "nonsense": { seen: [14] }, "2026-12-02": null, "2026-12-03": { seen: [0, -1, 1.5, "x"], saved: "5" },
   };
   const f = K.funnelSummary(v, now);
-  assert.deepEqual(f, { days: 30, since: "2026-11-15", offered: 0, seen: 4, saved: 1, research: 1, checkout: 1, paid: 1 });
-  assert.deepEqual(K.funnelSummary(null, now), { days: 30, since: null, offered: 0, seen: 0, saved: 0, research: 0, checkout: 0, paid: 0 });
+  assert.deepEqual(f, { days: 30, since: "2026-11-15", offered: 0, seen: 4, saved: 1, research: 1, buy: 0, checkout: 1, paid: 1 });
+  assert.deepEqual(K.funnelSummary(null, now), { days: 30, since: null, offered: 0, seen: 0, saved: 0, research: 0, buy: 0, checkout: 0, paid: 0 });
   assert.deepEqual(K.funnelSummary([1, 2], now).seen, 0);
-  assert.deepEqual([...K.FUNNEL_STEPS], ["offered", "seen", "saved", "research", "checkout", "paid"]);
+  assert.deepEqual([...K.FUNNEL_STEPS], ["offered", "seen", "saved", "research", "buy", "checkout", "paid"]);
   // 17 Dec 2026: "offered" = own live listings boost_status listed; one call may carry several ids
   assert.equal(K.funnelSummary({ "2026-12-14": { offered: [5, 7, 9], seen: [7] }, "2026-12-13": { offered: [5, 11] } }, now).offered, 4);
   assert.deepEqual(K.funnelIds([5, "7", 5, 0, -2, 1.5, "x", null]), [5, 7]);
@@ -385,7 +385,7 @@ console.log("old checkout rows ok");
   assert.deepEqual(K.funnelEntry(""), []);
   assert.deepEqual(K.funnelEntry({ id: 4 }), []);
   const live = { "2026-12-17": { seen: ["[45]"], saved: ["[45]"], offered: ["[45]"], research: ["[45]"] }, "2026-12-18": { offered: ["[43]", "[45]", 45, "x"] } };
-  assert.deepEqual(K.funnelSummary(live, Date.parse("2026-12-18T12:00:00Z")), { days: 30, since: "2026-12-17", offered: 2, seen: 1, saved: 1, research: 1, checkout: 0, paid: 0 });
+  assert.deepEqual(K.funnelSummary(live, Date.parse("2026-12-18T12:00:00Z")), { days: 30, since: "2026-12-17", offered: 2, seen: 1, saved: 1, research: 1, buy: 0, checkout: 0, paid: 0 });
 }
 console.log("funnel ok");
 
@@ -418,3 +418,21 @@ console.log("writer off ok");
   assert.ok(fn.indexOf("airbnbGate(") > 0 && fn.indexOf("airbnbGate(") < fn.indexOf('rateLimit("boost_airbnb"'), "gate runs before the allowance is counted");
 }
 console.log("airbnb gate ok");
+
+// funnel step "buy" (21 Dec 2026): counted when the owner presses Buy, before the writer-off refusal and before Stripe
+{
+  const now = Date.parse("2026-12-21T12:00:00Z");
+  const f = K.funnelSummary({ "2026-12-21": { research: [46], buy: [46, 46, "[46]"] }, "2026-12-20": { buy: [43] } }, now);
+  assert.equal(f.buy, 2);
+  assert.equal(f.checkout, 0);
+  const st = [...K.FUNNEL_STEPS];
+  assert.ok(st.indexOf("research") < st.indexOf("buy") && st.indexOf("buy") < st.indexOf("checkout"));
+  const src = fs.readFileSync(new URL("../supabase/functions/bookhomes-seo/index.ts", import.meta.url), "utf8");
+  const fn = src.slice(src.indexOf("async function boostCheckout"), src.indexOf("async function", src.indexOf("async function boostCheckout") + 10));
+  const buy = fn.indexOf('funnel("buy"');
+  assert.ok(buy > 0 && buy < fn.indexOf("writerOffCheckout(") && buy < fn.indexOf("stripeClient();"), "buy counted before any refusal or Stripe call");
+  assert.ok(/owner_id === user\.id\) await funnel\("buy"/.test(fn), "admins not counted");
+  const adm = fs.readFileSync(new URL("../assets/admin-seo.js", import.meta.url), "utf8");
+  for (const s of K.FUNNEL_STEPS) assert.ok(adm.includes('["' + s + '", '), "admin funnel shows " + s);
+}
+console.log("funnel buy ok");

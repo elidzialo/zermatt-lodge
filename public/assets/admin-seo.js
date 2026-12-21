@@ -104,7 +104,8 @@ function funnelLine(f){
   if (!f) return "";
   // design pass (AGENT 3, 14 Dec 2026): the steps as a small funnel (bar against "opened Boost", share kept from the step before).
   // "Shown Boost" (AGENT 2, 17 Dec 2026): the host signed in and their live listing showed a Boost button (counting from 17 Dec).
-  var st = [["offered", "Shown Boost"], ["seen", "Opened Boost"], ["saved", "Saved settings"], ["research", "Ran keyword research"], ["checkout", "Opened payment"], ["paid", "Paid"]];
+  // "Pressed Buy" (AGENT 2, 21 Dec 2026): counted even when the payment page was refused (writer off), counting from 21 Dec.
+  var st = [["offered", "Shown Boost"], ["seen", "Opened Boost"], ["saved", "Saved settings"], ["research", "Ran keyword research"], ["buy", "Pressed Buy"], ["checkout", "Opened payment"], ["paid", "Paid"]];
   var top = Math.max(1, +f.offered || 0, +f.seen || 0), prev = null;
   var head = '<p class="sa-sub">Host listings, last 30 days' + (f.since ? " (counting since " + esc(f.since) + ")" : " (counting started 14 December 2026)") + "</p>";
   if (!(+f.seen > 0) && !(+f.offered > 0)) return head + '<p class="sa-fn0">No host has signed in and seen Boost on a live listing in this period yet.</p>';

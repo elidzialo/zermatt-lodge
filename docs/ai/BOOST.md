@@ -172,7 +172,9 @@ listing's owner and never for Book Homes admins (`isAdminEmail`):
 `offered` (17 Dec 2026: `boost_status` listed the host's own live listings, so a Boost button was shown in the host portal
 or /ai/app; `offeredIds` in core; tells "hosts do not sign in" apart from "hosts see Boost and do not open it"),
 `seen` (Boost screen drawn for a live listing: host-boost.js `seen()` calls `boost_seen` once per listing per page load),
-`saved` (`boost_save`), `research` (`boost_research`, fresh run only), `checkout` (Stripe page created), `paid`
+`saved` (`boost_save`), `research` (`boost_research`, fresh run only), `buy` (21 Dec 2026: owner pressed Buy, counted
+in `boost_checkout` after settings are saved and before the writer-off refusal or any Stripe call, so refused demand still
+shows; admin row "Pressed Buy"), `checkout` (Stripe page created), `paid`
 (`settlePaid` on a Boost order). Listing ids only: no user ids, emails or IPs. A failed count never fails the request.
 One upsert per call can add several ids (`funnelIds`: positive integers, deduped, at most 200); a step value that is not an
 array is replaced, not an error. Admin card first row: "Shown Boost".
