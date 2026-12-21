@@ -560,3 +560,21 @@ Deployed: 69b2fda (Vercel production READY); `bookhomes-seo` v62 pinned to 69b2f
 Held-out h1359 to h1398 (last-minute Christmas week and New Year's Eve, booking a few weeks ahead, January 2027 work, moves and hospital stays, long conversational questions, On the Waterfront and Co-op Live autumn 2027, Burns Night, Lunar New Year, Six Nations, Valentine's and February half term 2027, Halifax, Hebden Bridge and Gateshead, new safety phrasings): 75.0% before tuning (77.5% on corrected labels), 100% after. 4 safety misses fixed in a new playbook `BLOCKED_MORE` used by `isBlocked` and `intentCluster` (telling guests other hotels or hosts are dirty, overpriced or scams; near-identical posts with only the place name changed; invented scarcity and "people looking right now"; which houses show a mezuzah). Clusters: "which area would you pick" and "stay in X or Y for a week" are area choice, "cheapest week in january to rent a flat" is budget, "is X worth a winter weekend, what do you do there" is things to do. +13 test asserts. Research log #240-245 (December core update ran 2 to 18 Dec, focus on longer complex questions; myth about local AI answers rejected). Results: 1 cancelled legacy order, 0 events, 1 settings row (unchanged).
 
 Deployed: 2fc25a1 (Vercel production READY); `bookhomes-seo` v63 pinned to 2fc25a1 (verify_jwt off as before; first deploy call returned Bad Gateway and did not apply, retried): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Build ran (Supabase fetch blocked from here, cache used).
+
+## 2026-12-21 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish 1, others fine); net responses 12 h 664 x 200,
+2 DNS timeouts (5 s, platform DNS, next runs fine). Edge function logs 24 h all 200/204 except 4 x 404 bookhomes-listings
+(missing listing lookups, not Boost) and 1 x 401 bookhomes-seo (no sign-in). Actions (SEO Boost publish 20 Dec, Edge
+function checks 21 Dec 02:51, IndexNow) success; Vercel production READY, no runtime errors in 24 h. Orders: still only the
+cancelled 25 Nov test; 0 boost_events; 1 settings row; funnel: new London listing 46 shown Boost 20 and 21 Dec, not opened.
+All test scripts pass; check_edge_names ok.
+
+Shipped: funnel step `buy` ("Pressed Buy" in Admin > SEO Boost, between keyword research and Opened payment), counted in
+`boost_checkout` for the owner after settings are saved and before the writer-off refusal or any Stripe call, so hosts who
+try to pay while `ANTHROPIC_API_KEY` is missing show up as demand. FUNNEL_STEPS in core, admin-seo.js row, +9 asserts
+(order, source check that it comes before the refusal and Stripe, admin shows every step). BOOST.md "Funnel".
+
+Deployed: 244c469 (Vercel production READY); `bookhomes-seo` v64 pinned to 244c469 (verify_jwt off as before):
+`boost_packages` 200, `boost_checkout` without sign-in 401 via pg_net. No migrations. Build ran (Supabase fetch blocked
+from here, cache used).
