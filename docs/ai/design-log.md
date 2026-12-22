@@ -320,3 +320,15 @@ Weakest screens, now improved (host-boost.js markup and CSS only; same `boost_re
 - Trend chip when the 30 days before were 0: said "0 before"; now "Up from 0" (screen readers still get the server label).
 
 Next: Prompt tab on desktop has a tall empty textarea (236px) to match the ideas column; consider letting the ideas sit under it instead.
+
+## 2026-12-22 (twenty-eighth run, about 14:00 UTC)
+
+New stubbed harness (fake Supabase client in place of the CDN script, example host and three listings, `writer_ready: false` as live today, research, results with 9 live posts, public/ files through Playwright's router, no network) and shot /ai/app listings, empty, error, loading, Tool (new, keywords loading, running), Prompt, Results, Results before a first Boost, results loading, first posts on the way, not-live sheet and /ai, /ai/pricing, /ai/for-airbnb-hosts at 390 and 1440. No sideways scroll, no JS errors or browser dialogs before or after. /ai pages and /ai/app listings unchanged.
+
+Weakest point today was the Boost sheet's frame, on every tab: header plus footer took about 375px of an 844px phone, and on desktop the footer was a 900px-wide button under two lines of text. Now (host-boost.js CSS only; same markup, data and calls, no logic, price or API changes):
+- Phones: the listing picker is the header, beside Close (the visible "Boost with AI" title is hidden there; the dialog keeps it as its label and the h2 stays for screen readers). Picker 48px tall with a smaller house icon. About 60px more of each screen shows before the footer.
+- Desktop (900px+): the footer is one row. Left: the amber "Payments open again soon" note (while the writer is off) and the fine print with Have a code?; right: a normal-width 240px+ button. Done, Send to Book Homes and See your listing footers follow the same pattern (line left, button right). Footer about 125px instead of 190px.
+- Desktop and tablet: the sticky footer now sits flush with the bottom of the window. Before, the sheet scrolled inside 16px of padding, so content (for example "Tone: Warm · Avoid: student") showed in a strip under the footer.
+
+`host-boost.js?v=18` (/ai/app and /host).
+Next: on desktop the Tab order in the footer is button then "Have a code?" (which now sits to its left); fine for now, watch it if the footer grows.

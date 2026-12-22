@@ -316,6 +316,19 @@ CSS += ".bb-rv.v2 .rvh{padding:18px}.bb-rv.v2 .rvt{flex:1;min-width:0}.bb-rv.v2 
   ".bb-ch{isolation:isolate}.bb-ch i.lo u{min-height:3px}.bb-ch i u,.bb-ch i s{position:relative;z-index:1}" +
   "@media(max-width:600px){.bb-ch{height:140px}.bb-ax{font-size:12px}}" +
   "@media(max-width:600px){.bb-ft .bb-bl{display:none}.bb-wo{padding:8px 10px;gap:8px;font-size:13px;line-height:1.4;margin-bottom:8px;align-items:center}.bb-wo .ic{flex-basis:20px;width:20px;height:20px;margin:0}.bb-wo .ic svg{width:13px;height:13px}.bb-ft .bb-buy{margin-top:4px}.bb-ft .bb-buy small{font-size:12px}}";
+/* design pass (AGENT 3, 22 Dec 2026): more room for the screen itself. Phones: the listing picker is the header (beside Close;
+   the dialog keeps its "Boost with AI" label), about 60px shorter. Desktop: the footer is one row, the reason on the left and a
+   normal-width button on the right, instead of a 900px bar under two lines of text. */
+CSS += "@media(max-width:600px){.bb-hd{padding:10px 16px 10px}.bb-hd h2{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}" +
+  ".bb-pick{margin:0 52px 10px 0}.bb-pick select{min-height:48px;padding:6px 36px 6px 46px;font-size:15px;border-radius:12px;background-position:8px center,right 10px center;background-size:30px 30px,16px 16px}" +
+  ".bb-x{top:12px;right:12px}.bb-tabs{border-radius:12px}}" +
+  "@media(min-width:601px){.bb-ft{bottom:-16px;z-index:2}}" +  /* the sheet scrolls inside 16px of padding: no posts showing under the footer */
+  "@media(min-width:900px){.bb-ft{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:24px;row-gap:2px;padding-top:14px;padding-bottom:14px}" +
+  ".bb-ft>.btn{grid-column:2;grid-row:1/span 2;width:auto;min-width:240px;min-height:48px;padding-left:28px;padding-right:28px}" +
+  ".bb-ft>small{grid-column:1;grid-row:1;text-align:left;margin:0;font-size:13.5px;line-height:1.45}" +
+  ".bb-ft>.bb-wo{grid-column:1;grid-row:1;margin:0;align-items:center;padding:8px 12px}.bb-ft>.bb-buy{grid-column:1;margin:0}.bb-ft>.bb-buy small{font-size:13px}" +
+  ".bb-ft>.bb-buy .bb-linkbtn{min-height:36px;position:relative}.bb-ft>.bb-buy .bb-linkbtn::after{content:\"\";position:absolute;inset:-4px -6px}" +
+  ".bb-ft>.bb-code{grid-column:1/-1}.bb-ft>.bb-code .bb-add{max-width:360px}}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
 var STATUS = {
