@@ -354,3 +354,5 @@ Backlog:
 - Title tip for the London home suggests adding "Isle of Dogs" though the title names Canary Wharf; teach the town tip to accept a known local place name.
 - After 24 Dec, refresh or mark Christmas guides for 2027; recheck Knowsley Safari, Speke Hall and Skate St George's dates when web fetch works.
 - Monday summary (28 Dec): top 3 (cancelled-payment host message, checkout analytics fix, Halifax guides), score 72.4 to 72.1 (new home), decisions: importer pets fix, my-home slugs, unanswered guest message.
+
+Deployed 7ba3906: Vercel READY; live bh-track.js has the new filter and the December guide shows the late-December description (both 200).
