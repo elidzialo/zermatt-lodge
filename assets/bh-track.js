@@ -164,10 +164,13 @@
   // checkout start: the booking widget POSTs to a create-checkout endpoint before redirecting to Stripe
   if (window.fetch) {
     var f = window.fetch;
-    window.fetch = function (input) {
+    window.fetch = function (input, init) {
       try {
         var u = typeof input === "string" ? input : (input && input.url) || "";
-        if (window.STAY && /\/api\/(bh\/)?create-checkout/.test(u)) track("checkout_start", { listing: slug });
+        // optimiser 22 Dec 2026: the same endpoint frees held dates when a guest comes back from Stripe
+        // (release_hold), confirms a paid session and checks promo codes; only a real checkout request counts
+        var bd = init && typeof init.body === "string" ? init.body : "";
+        if (window.STAY && /\/api\/(bh\/)?create-checkout/.test(u) && !/"(release_hold|confirm_session|validate_promo)"/.test(bd)) track("checkout_start", { listing: slug });
       } catch (e) {}
       return f.apply(this, arguments);
     };

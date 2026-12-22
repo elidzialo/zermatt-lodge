@@ -18,6 +18,7 @@ Scores: scripts/listing_quality.py (out of 100), run by build.py, writes data/li
 | 2026-12-08 | 33 | 72.4 (new Halifax home scores 56; the other 32 unchanged) |
 | 2026-12-12 | 33 | 72.4 |
 | 2026-12-15 | 33 | 72.4 |
+| 2026-12-22 | 34 | 72.1 (new London home scores 64; the other 33 unchanged) |
 
 ## 2026-11-30 (Mon, first run)
 
@@ -332,3 +333,24 @@ Backlog:
 - Monday summary (21 Dec): top 3 of the last week (Manchester search finds 29 homes not 1, Halifax guides show the Halifax home, pet note plus host tip on 9 homes), score 72.4 flat, decisions: importer pets fix and the 15 Dec unanswered guest message.
 
 Deployed 4df0cba: Vercel READY; live Halifax visitor guide shows "Need a place to stay in Halifax" and the Crumpsall house shows the pet note (both 200).
+
+## 2026-12-22 (Tue)
+
+No runs on 20 and 21 Dec, so the Monday summary for 21 Dec was not sent; next one due Monday 28 Dec.
+
+Data: 34 approved homes, average score 72.1 (the Canary Wharf home, id 46, approved 19 Dec, scores 64: 6 photos, short house rules, no calendar import; slug is my-home-65194). No enquiries or new hosts since 19 Dec; the 15 Dec guest message still has no host reply. One real checkout: a phone visitor searched Liverpool for 2 nights at 02:29 on 21 Dec, opened the Stylish Liverpool Apartment (id 11, £199 a night, same-day check-in), reserved and left Stripe after 7 minutes (booking cancelled guest_left_checkout). Analytics showed 3 checkout_starts for that one checkout. ChatGPT sent a visitor to the Liverpool Women's Hospital guide who went on to Zermatt Lodge; Bing sent two to the Aintree hospital parking guide.
+
+Shipped:
+1. **checkout_start counted only for real checkouts.** bh-track.js counted every call to the create-checkout endpoint, including the hold release when a guest comes back from Stripe (and again on reload) and Zermatt promo-code checks, so the 21 Dec checkout showed as 3. Calls whose body holds release_hold, confirm_session or validate_promo no longer count. Last 30 days: 3 recorded, 1 real.
+2. **"Message the host" after a cancelled payment.** A guest who returns from Stripe without paying now sees "Payment cancelled. Your dates are not booked and you have not been charged. Questions first? Message the host", which opens the host message form (marketplace homes only; Zermatt Lodge keeps its cs@ email line). design/stay-tail.js, bh-booking.css; booking and checkout code unchanged.
+3. **Liverpool December events and Christmas fixtures guides kept current.** Week 3 (Spurs 19 Dec, funfair opening, Speke Hall) marked passed; quick answer and meta description now lead with Boxing Day racing, Everton on 26 and 29 Dec, Mamma Mia, Cinderella and skating; fixtures quick answer leads with Liverpool's next home game (2 Jan). No new facts, last_updated left.
+
+Checked: check_pages on 14 pages at 390px and 1280px all ok (no JS errors, no sideways scroll, one h1, alt on all images); cancelled return tested at 390px with stubbed availability (message shows, button opens the form, only the release_hold call made); JSON-LD valid on changed pages; no em/en dashes added. Build used cached listings (build box cannot reach Supabase; cache refreshed by the area task on 21 Dec).
+
+Findings for Eli: the new London home has a "my-home-65194" URL (4th home with this import slug); a proper slug needs a DB change and a redirect, Eli's call. Earlier ones stand (calendar imports, duplicates 16/40 and 17/29, £199 placeholder prices, importer pets setting, 15 Dec unanswered guest message, listing 42 street name).
+
+Backlog:
+- Strip cancelled and hold from the URL after a Stripe return so a reload doesn't repeat the message (stay-tail, check it doesn't touch the hold release).
+- Title tip for the London home suggests adding "Isle of Dogs" though the title names Canary Wharf; teach the town tip to accept a known local place name.
+- After 24 Dec, refresh or mark Christmas guides for 2027; recheck Knowsley Safari, Speke Hall and Skate St George's dates when web fetch works.
+- Monday summary (28 Dec): top 3 (cancelled-payment host message, checkout analytics fix, Halifax guides), score 72.4 to 72.1 (new home), decisions: importer pets fix, my-home slugs, unanswered guest message.

@@ -3,7 +3,7 @@ title: "Liverpool and Everton Christmas Fixtures 2026: Home Games"
 meta_description: "Every Liverpool and Everton home game from December 2026 to early January 2027, with kick-off times, Boxing Day details and where to stay for a match."
 slug: liverpool-everton-christmas-fixtures-2026
 h1: "Liverpool and Everton Home Games Over Christmas 2026"
-quick_answer: "Liverpool play at Anfield on 2, 9, 12 and 19 December 2026 and on Saturday 2 January 2027, but are away on Boxing Day at Hull. Everton's festive home games at Hill Dickinson Stadium are Sunderland on Boxing Day, Manchester City on Tuesday 29 December and Aston Villa on Tuesday 5 January 2027. All kick-off times can change for TV."
+quick_answer: "Liverpool's next home game at Anfield is Saturday 2 January 2027 (their December home games on 2, 9, 12 and 19 December have been played), and they are away on Boxing Day at Hull. Everton's festive home games at Hill Dickinson Stadium are Sunderland on Boxing Day, Manchester City on Tuesday 29 December and Aston Villa on Tuesday 5 January 2027. All kick-off times can change for TV."
 primary_keyword: "liverpool everton christmas fixtures 2026"
 secondary_keywords:
   - "boxing day football liverpool 2026"

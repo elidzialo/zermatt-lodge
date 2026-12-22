@@ -82,6 +82,7 @@
 .bk-err{margin-top:14px;border:1px solid #f1b8b2;background:#fff4f2;color:#7a1d14;border-radius:12px;padding:12px 14px;font-size:14px}
 .bk-err b{display:block;margin-bottom:2px}
 .bk-err a{color:#7a1d14;font-weight:700}
+.bk-err .bk-askhost{background:none;border:0;padding:0;font:inherit;color:#7a1d14;font-weight:700;text-decoration:underline;cursor:pointer;min-height:24px}
 .fine{font-size:12.5px;color:var(--muted);margin-top:12px;text-align:center}
 .fine.policy{background:var(--soft);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;text-align:left;line-height:1.5}
 .fine.policy b{color:var(--ink)}

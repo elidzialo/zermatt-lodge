@@ -140,7 +140,11 @@ releaseHold().then(loadAvailability).then(function(j){
   else { if (g) B.guests = g; render(); summary(); }
   mbar();
   var pc = cleanCode(q.get("promo")); if (pc && LEGACY) applyPromo(pc);
-  if (q.get("cancelled")) showBkErr("Payment cancelled.", "Your dates are not booked and you have not been charged.");
+  if (q.get("cancelled")){
+    showBkErr("Payment cancelled.", "Your dates are not booked and you have not been charged.");
+    // optimiser 22 Dec 2026: a guest who stops at payment often has a question; offer the host message form
+    if (!LEGACY && document.querySelector("script[src*='bh-messages.js']")) bkErr.insertAdjacentHTML("beforeend", ' Questions first? <button type="button" class="bk-askhost" data-msghost>Message the host</button>');
+  }
 }).catch(function(){
   $("#months").innerHTML = '<p class="bd-empty">Live availability could not be loaded. Please refresh the page.</p>';
 });

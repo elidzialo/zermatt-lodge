@@ -1,9 +1,9 @@
 ---
 title: "Liverpool December 2026 Events: Dates for Your Diary"
-meta_description: "Liverpool events in December 2026: Spurs at Anfield, Boxing Day racing at Aintree, Mamma Mia, Cinderella at the arena and Everton home games."
+meta_description: "Liverpool events in late December 2026: Boxing Day racing at Aintree, Everton home games on 26 and 29 December, Mamma Mia, Cinderella and skating."
 slug: liverpool-december-2026-events
 h1: "What's On in Liverpool in December 2026: A Date-by-Date Guide"
-quick_answer: "From mid-December 2026, Liverpool still has Liverpool v Tottenham at Anfield on Saturday 19 December, Boxing Day racing at Aintree and Everton v Sunderland on 26 December, and Everton v Manchester City on 29 December. Skate St George's is open every day except Christmas Day, Mamma Mia runs at the Empire to 3 January and Cinderella at M&S Bank Arena to 27 December."
+quick_answer: "In the last days of December 2026, Liverpool still has Boxing Day racing at Aintree and Everton v Sunderland on 26 December, and Everton v Manchester City on 29 December. Skate St George's is open every day except Christmas Day, Mamma Mia runs at the Empire to 3 January and Cinderella at M&S Bank Arena to 27 December."
 primary_keyword: "liverpool december 2026 events"
 secondary_keywords:
   - "whats on in liverpool december 2026"
@@ -44,7 +44,7 @@ sources:
 
 December 2026 in Liverpool starts with **Becher Chase Day at Aintree on Saturday 5 December** and builds to **Boxing Day racing on Saturday 26 December**. In between, **Skate St George's** and its Christmas market are open every day except Christmas Day, the theatres are full of pantos and musicals, and there's Premier League football most weekends.
 
-Below is a week-by-week list of what's been announced, with sources. We checked everything on 19 November 2026. Where an organiser hasn't published 2026 details, we say so. The first two weeks have now passed; they're kept below for reference, and what's still to come starts at week 3.
+Below is a week-by-week list of what's been announced, with sources. We checked everything on 19 November 2026. Where an organiser hasn't published 2026 details, we say so. The first three weeks have now passed; they're kept below for reference, and what's still to come starts at Christmas week.
 
 ## All month
 
@@ -79,7 +79,7 @@ Mamma Mia at the Empire (to 3 January) and Cinderella at the arena (to 27 Decemb
 - **Sat 12 Dec:** Morrissey at M&S Bank Arena
 - **Sat 12 Dec:** Cinderella opens at the Auditorium, M&S Bank Arena (to 27 December)
 
-## Week 3: 14 to 20 December
+## Week 3: 14 to 20 December (passed)
 
 - **Mon 14 to Wed 23 Dec:** extended shopping hours at Liverpool ONE
 - **Sat 19 Dec:** Liverpool v Tottenham, Anfield, 5.30pm
@@ -113,7 +113,7 @@ When we checked, these 2026 details were still unpublished or unclear:
 
 ## Planning tips
 
-- **Check availability early for the last weekend before Christmas and Boxing Day.** Panto shows and racing tickets can run out
+- **Check availability early for Boxing Day and the New Year weekend.** Panto shows and racing tickets can run out
 - **Weekday visits are calmer** for the market and skating
 - **Check kick-off times** about a month ahead. TV changes move games
 - **Do your food shop early.** Large shops are closed on Christmas Day
