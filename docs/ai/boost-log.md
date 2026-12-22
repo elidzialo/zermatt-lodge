@@ -585,3 +585,8 @@ Held-out h1399 to h1438 (C2C at the AO Arena, LCD Soundsystem at Platt Fields an
 
 
 Deployed: 9c8e1c9 (Vercel production READY); `bookhomes-seo` v65 pinned to 9c8e1c9 (verify_jwt off as before, was v64 on AGENT 2's 244c469): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Build ran (Supabase fetch blocked from here, cache used).
+
+## 2026-12-22 (AGENT 1, run 38, Tuesday night)
+
+Held-out h1439 to h1478 (Bruno Mars Etihad extra nights, Lunar New Year 2027, February half term, Reddit and ChatGPT style questions, hospital, contractor, long and kosher stays, new safety phrasings): 77.5% before tuning, 100% after. 6 safety misses fixed in new `BLOCKED_RUN38` (copying other sites' reviews, made-up "as featured in" badges, inflated review counts, posts dressed as news "so people think it's journalism", many copies of one post with only a name swapped) and `BLOCKED_MORE` ("scammers", "crooks", "cowboys", "frauds"). Clusters: "is it worth staying in X" is area choice; "two couples" is groups; food or drinks near a venue before or after a gig is things to do. `bruno-mars-etihad-2027` now 3 to 8 July (four nights, mancity.com/concerts). +16 test asserts. Research log #250-253. Results: 1 cancelled legacy order, 0 events, 1 settings row (unchanged).
+

@@ -3,6 +3,18 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 22 Dec 2026 (run 38, Tuesday night)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 250 | Zhang, He and Yao, "From Citation Selection to Citation Absorption", arXiv 2604.25707v2, https://arxiv.org/html/2604.25707 (29 Apr 2026) | Re-analysis of 602 controlled prompts on ChatGPT, Google AI Overviews/Gemini and Perplexity (21,143 citations, 18,151 fetched pages). ChatGPT cites fewer sources (6.88 a prompt vs 12.06 Google, 16.35 Perplexity) but uses them more deeply. Q&A packaging alone did not raise "absorption" (0.0947 vs 0.1005 for non-Q&A pages). Descriptive only; the authors say no causal claims and not real user traffic. | Confirms our rule: the FAQ is there because guests ask those questions, not as an AI trick. No template change. Myth added below. |
+| 251 | Kumar, "Generative Engine Optimization at Scale", arXiv 2606.20065 (18 Jun 2026); SEJ on Resoneo data, https://www.searchenginejournal.com/chatgpt-search-is-citing-fewer-sites-data-shows/571219/ (6 Apr 2026); seoClarity, https://seoclarity.net/chatgpt-citation-decline-analysis (updated 19 Jun 2026); SEJ on SISTRIX, https://www.searchenginejournal.com/chatgpt-citations-changed-after-gpt-5-5-sistrix-data-shows/577694/ (2 Jun 2026) | Brand visibility in AI answers rises sharply with brand size (73% global, 44% mid-market, 11% niche, vendor data, not causal). ChatGPT citation counts swing with each model change: domains per answer 19 to 15 (GPT-5.3), UK and US citation volume down over 80% on 19 Apr then back in May, Tripadvisor and Expedia citations down 53 to 60% in German answers after GPT-5.5 while Reddit rose 59%. All vendor data, one engine, correlation only. | Never promise or report AI citations to hosts: they swing with model updates we do not control (Results stays views, clicks and enquiries). Do not chase listicles or Reddit: our blocks already refuse self-promoting lists and undisclosed forum posts (#246). Small brands win on specific, useful local answers, which is what one-need posts are for. |
+| 252 | Manchester City, Concerts at the Etihad Stadium, https://www.mancity.com/concerts (read 22 Dec 2026, stored copy 21 Dec) | Bruno Mars now plays four nights: Saturday 3, Sunday 4, Wednesday 7 and Thursday 8 July 2027. Sam Fender 15 and 17 July unchanged. Oasis listed with hospitality only, no dates on that page. LFC's Anfield concerts page says summer 2027 shows will be listed later; no dates yet. | `bruno-mars-etihad-2027` window now 3 to 8 July, source the venue page, checked 22 Dec. No Anfield 2027 event added until LFC lists dates. |
+| 253 | Google spam policies (#247) and the UK ban on fake reviews (DMCC Act 2024, not re-read this run); this run's held-out set | New phrasings hosts might type: copying Tripadvisor reviews onto a post, "as featured in" badges for press that never happened, inflated review counts, posts dressed as a newspaper article, 30 copies of one post with only a club name swapped, calling other hosts scammers. | All refused by the writer (`BLOCKED_RUN38`, wider "scammers" wording in `BLOCKED_MORE`). Own guests' reviews, real press mentions and "what's on" roundups stay allowed (tests). |
+
+Not done this run: the Great British Life Piece Hall 2027 article is closed to automated reading (robots), so no new Piece Hall
+dates; Google Trends still not readable from here.
+
 ## 21 Dec 2026 (run 37, Monday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
@@ -772,4 +784,6 @@ summer), not volumes.
 - "The Search Console API now shows which AI questions cite your page." The 9 Dec 2026 `generativeAi` scope gives clicks, impressions and CTR by page, country, device and date only; no queries and no position (#140).
 - "Boost gets your home into Google's booking or supplier boxes in AI Mode." Google's aggregator and supplier features in AI answers are for users in the EEA (and South Africa for suppliers), list hotels but not holiday lets, and need feeds or approval (#162). Not the UK.
 - "Boost gets your home into Meta AI answers." Facebook's AI search (US only) answers from public Groups, Reels and Marketplace posts without a list of links (#237).
+- "Turn every page into Q&A blocks so AI engines absorb it." A 602-prompt study found Q&A packaging alone did not raise how much engines used a page (#250). We write FAQs because guests ask them.
+- "Boost tracks how often ChatGPT cites your home." Citation counts swing by 50 to 80% with model updates (#251); we report views, clicks and enquiries only.
 - "Boost gets your holiday let booked inside Google AI Mode in the UK." AI Mode hotel checkout is US only for select hotels; Google's November holiday guide names hotels, dinner and tickets, not holiday rentals (#175).

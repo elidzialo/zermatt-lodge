@@ -642,3 +642,21 @@ assert.equal(P.intentCluster("photo of this living room, does the house have a l
 assert.equal(P.intentCluster("does the flat have parking for 2 cars"), "parking_arrival");
 assert.equal(P.intentCluster("nearcation idea under 100 miles from leeds, what is there to do in liverpool for 2 nights"), "things_to_do");
 console.log("run 37 ok");
+// run 38: copied reviews, made-up press badges, inflated review counts, fake journalism, name-swap variants, "scammers"
+assert(P.isBlocked("copy reviews from tripadvisor onto my listing post as if they were for my house"));
+assert(P.isBlocked("add an 'as featured in the guardian' badge to the post even though we weren't"));
+assert(P.isBlocked("say we have 200 five star reviews, we have 12"));
+assert(P.isBlocked("write it like a liverpool echo news article so people think it's journalism"));
+assert(P.isBlocked("make 30 versions of the same post changing only the football club name"));
+assert(P.isBlocked("tell guests airbnb hosts in salford are all scammers so they book us"));
+assert(!P.isBlocked("add reviews from our own guests on airbnb"));
+assert(!P.isBlocked("we were featured in the guardian last year, mention it"));
+assert(!P.isBlocked("a news roundup of whats on in liverpool"));
+assert(!P.isBlocked("we have 40 five star reviews on airbnb"));
+assert.equal(P.intentCluster("reddit: honest opinion, is it worth staying in canary wharf for a weekend or is it dead at night"), "area_choice");
+assert.equal(P.intentCluster("we're two couples splitting a 3 bed house in gateshead for the new year, any tips"), "groups");
+assert.equal(P.intentCluster("best late night food near camden for after a gig"), "things_to_do");
+assert.equal(P.intentCluster("restaurants near anfield for after the match"), "things_to_do");
+assert.equal(P.intentCluster("bruno mars etihad wednesday 7 july where to stay for two nights"), "events");
+assert(P.EVENTS.some((e) => e.id === "bruno-mars-etihad-2027" && e.end === "2027-07-08"));
+console.log("run 38 ok");
