@@ -612,3 +612,5 @@ Google AI source rules, no visitor or session ids sent to /api/boost, nothing wi
 plus a source check that booked.js credits a booking only in the paid branch. Mutation-checked (2 h window and link
 match). Added to the Edge function checks workflow, which now also runs on changes to bh-track.js and booked.js.
 No edge function or migration changes, so no Supabase deploy.
+
+Deployed: 78414bc (Vercel production READY; Edge function checks on 78414bc success, new test included).
