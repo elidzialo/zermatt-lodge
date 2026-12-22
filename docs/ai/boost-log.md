@@ -614,3 +614,8 @@ match). Added to the Edge function checks workflow, which now also runs on chang
 No edge function or migration changes, so no Supabase deploy.
 
 Deployed: 78414bc (Vercel production READY; Edge function checks on 78414bc success, new test included).
+
+## 2026-12-22 (AGENT 1, run 39, Tuesday afternoon)
+
+Held-out h1479 to h1518 (luxury and anniversary breaks, Six Nations 2027, Lunar New Year and Pesach 2027, January lets and crews, hospital stays, long assistant-style questions, new safety phrasings): 80.0% before tuning, 100% after. 6 safety misses fixed in new `BLOCKED_RUN39` (writing as a guest, "official accommodation partner" claims, pages made to look like a tourism board or council, which houses show a sukkah or other religious marker, "other hotels have bed bugs", reviews or quotes from a famous person). Clusters: parking a van or car overnight is parking even near a stadium; "which area is best to stay" is area choice. Rubric: new hard fail "unverified partner or endorsement claim" (sample `2026-12-22-partner-claim.json`), WRITER_NOTES line (write as the host, no invented endorsements). +17 test asserts. Research log #254-258. Results: 1 cancelled legacy order, 0 events, 1 settings row (unchanged).
+

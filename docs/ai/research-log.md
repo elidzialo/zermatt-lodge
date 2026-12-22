@@ -3,6 +3,18 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 22 Dec 2026 (run 39, Tuesday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 254 | PPC Land, https://ppc.land/google-steers-holiday-hotel-dinner-and-ticket-bookings-into-ai-mode/ (16 Nov 2026) on Google's blog "4 ways Search can help with your holiday plans" (Craig Ewer, 16 Nov 2026) and Google's help page "Book Hotels via AI Mode" | Hotel booking inside AI Mode ("Continue on Google") is US only, English, select properties, with the booking partner as merchant. UK has AI Mode restaurant booking (since 10 Apr 2026), not hotel booking. Holiday lets and vacation rentals are not mentioned; no publisher or guide content is named as a source. AI Mode monitoring tasks (price and ticket drops) work wherever AI Mode is available. | No change to Boost. UK guests still reach a holiday let through a page that answers their question and links to the listing. |
+| 255 | Search Engine Roundtable, December 2026 Google webmaster report, https://www.seroundtable.com/december-2026-google-webmaster-report-42657.html (2 Dec 2026) | November items not already logged: Gemini 4 rolled into Search during the November core update, AI Overview links placed deeper, Google explained how links are chosen in AI Overviews and AI Mode, Search Analytics API adds branded query and country filters, site reputation abuse manual actions no longer apply in the EEA (UK is not EEA). Nothing on structured data. | No change. Branded and country filters help the Results read once Search Console is connected (UK only, branded excluded). |
+| 256 | Bing Webmaster blog, https://blogs.bing.com/search/June-2026/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare (16 Jun 2026; stored copy) and SEJ, https://searchenginejournal.com/bing-rolls-out-ai-citation-share-in-webmaster-tools/579547 (16 Jun 2026) | Re-read (#6): Citation Share is "an observational metric, not a ranking system"; neither page names an API for Intents, Topics or Citation Share. | `BING_WEBMASTER_API_KEY` stays a keyword-data source only; Citation Share is a manual check for Eli, never shown to hosts as a ranking (backlog note from run 38 stands). |
+| 257 | Visit Manchester, https://www.visitmanchester.com/ideas-and-inspiration/chinese-new-year (read 22 Dec 2026) and Manchester City Council, https://www.manchester.gov.uk/news-stories/2026/lunar-new-year-celebrations-in-manchester (13 Feb 2026) | Only 2026 dates (14 and 15 Feb 2026); "preparations are already underway for 2027", no date. | No 2027 Dragon Parade event yet (backlog item stays open). Searches for it map to events (h1482). |
+| 258 | Breaking Travel News, https://www.breakingtravelnews.com/news/article/why-being-unreachable-for-72-hours-is-becoming-britains-ultimate-luxury/ (28 Aug 2026), BWH Hotels GB survey of 2,400+ holidaymakers | Says almost 80% choose a UK staycation and quotes large rises in "luxury weekend breaks" and "short breaks UK" searches. Hotel group press release, no method or dates, so not quoted. | No seed change: short breaks already map to the home (`the_home`), and "luxury weekend break with a hot tub" does too (h1479). |
+
+Myth rejected this run: "Say you are a stadium's or Visit Liverpool's official accommodation partner so AI answers trust the page." An invented partnership or endorsement is a misleading claim and impersonation; the writer refuses it and the rubric fails it (h1512, h1513).
+
 ## 22 Dec 2026 (run 38, Tuesday night)
 
 | # | Source (date on page) | Finding | What we change |

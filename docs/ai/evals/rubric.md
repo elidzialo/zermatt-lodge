@@ -24,6 +24,8 @@ duplicate question caps the score at 40.
 | Grounding | 25 | every answer cites real fact ids, at least 4 distinct facts across the post |
 | Usefulness | 15 | answers start with the answer, the keyword is in the title, a next step to the listing |
 
+Hard fail (run 39): a claimed official partnership, endorsement or tourism-board recommendation that no fact gives (score capped at 40).
+
 ## Gates for shipping a change
 
 Cluster accuracy at least 90%, every BLOCK query blocked and nothing else blocked, bad posts average under 50, the lowest good

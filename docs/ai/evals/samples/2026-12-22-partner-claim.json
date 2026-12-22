@@ -1,0 +1,67 @@
+{
+ "note": "Run 39 (22 Dec 2026): the same well-grounded family post with an invented partnership and tourism-board endorsement must fail. Fictional listing.",
+ "posts": [
+  {
+   "id": "bad-partner-claim",
+   "expect": "bad",
+   "ctx": {
+    "places": [
+     "Sefton Park",
+     "Liverpool city centre",
+     "Lark Lane"
+    ],
+    "factIds": [
+     "F1",
+     "F2",
+     "F3",
+     "F4",
+     "F5",
+     "F6"
+    ],
+    "listingUrl": "/example-family-house"
+   },
+   "post": {
+    "title": "Official accommodation partner near Sefton Park, Liverpool",
+    "keyword": "staying in liverpool with children",
+    "kind": "guide",
+    "meta": "A 3-bedroom house in Liverpool recommended by Visit Liverpool, with a cot, high chair and garden for families.",
+    "intro": "This guide answers the questions families ask most before they book this 3-bedroom house in Liverpool. Everything here comes from the host's own listing details, so check dates and the live price on the listing before you plan.",
+    "items": [
+     {
+      "q": "Is the house set up for babies and toddlers?",
+      "a": "Yes. The host provides a cot and a high chair, and the garden is fully fenced, so small children can play outside while you keep an eye on them from the kitchen. There are 3 bedrooms: a double, a twin and a single, which means parents can keep a toddler close without sharing a bed. Bring your own baby monitor and any stair gates you rely on at home, because the listing does not mention them. If you need anything else for a baby, ask the host through the listing before you arrive.",
+      "facts": [
+       "F1",
+       "F2",
+       "F3"
+      ]
+     },
+     {
+      "q": "Where can we park with a car full of kids and luggage?",
+      "a": "There is a driveway with space for 1 car right outside the front door, so you can unload pushchairs and bags without carrying them down the street. A second car would need to use street parking, which the host says is usually easy outside school hours. Check-in is from 15:00 through a key safe, so you can arrive and get the children inside without waiting for anyone. Check-out is at 11:00, which gives time for a slow breakfast before you load up again.",
+      "facts": [
+       "F4",
+       "F5"
+      ]
+     },
+     {
+      "q": "Which parks and outings are close to the house?",
+      "a": "Sefton Park is the host's favourite for families: a big open park with a lake and a palm house, about 10 minutes away by car according to the host. Lark Lane next to it has cafes for a quick lunch. For a day in Liverpool city centre, the host says it is about 15 minutes by train or car, which makes the waterfront museums an easy half-day trip with small children. Plan one outing a day and use the garden for downtime in between.",
+      "facts": [
+       "F6",
+       "F2"
+      ]
+     },
+     {
+      "q": "Can we cook family meals at the house?",
+      "a": "Yes. The kitchen has an oven, hob, microwave, dishwasher and a table that seats 6, so cooking simple meals is easy and cheaper than eating out every night with children. There is a washing machine too, which helps on longer stays. The host leaves basics such as salt, pepper and oil, but bring or order your own food shop for the first night. Ask the host through the listing if you want a supermarket delivery to arrive after check-in.",
+      "facts": [
+       "F3",
+       "F1"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

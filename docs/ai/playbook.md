@@ -180,6 +180,9 @@ targets get a bonus. Then the playbook:
 - No filler ("look no further", "nestled", "hidden gem", "boasts"). No en or em dashes. No phone numbers. No street addresses.
 - No ranked lists of places to stay ("Top 10 places to stay in...", "5 best holiday lets") with this home first: the rubric
   fails them ("self-promoting list") and Google says AI Overviews now cite far fewer (research-log #222). A list of things to do is fine.
+- Write as the host and BookHomes, never as a guest, local, journalist or tourism board, and never claim the home is an
+  official partner of, approved by or recommended by a venue, club, council or tourism board unless a fact says so. The rubric
+  fails it ("unverified partner or endorsement claim") and the writer refuses requests for it (`BLOCKED_RUN39`, run 39).
 - Long questions with several parts: answer every part in the guest's order, each from facts; if no fact covers a part, say so and
   suggest asking the host. Google's January 2027 core update targets freshness on longer, complex questions (research-log #226).
 - The title is the H1 and the line AI search tools show: name the area and the guest's need ("Staying near Anfield with a

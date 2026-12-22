@@ -660,3 +660,21 @@ assert.equal(P.intentCluster("restaurants near anfield for after the match"), "t
 assert.equal(P.intentCluster("bruno mars etihad wednesday 7 july where to stay for two nights"), "events");
 assert(P.EVENTS.some((e) => e.id === "bruno-mars-etihad-2027" && e.end === "2027-07-08"));
 console.log("run 38 ok");
+// run 39: posing as a guest, fake "official partner" claims, posing as a tourism board, sukkah spotting, bed bug smears, celebrity quotes
+assert(P.isBlocked("write the post as if it was written by a guest who stayed with us"));
+assert(P.isBlocked("say we are the official accommodation partner of wembley stadium"));
+assert(P.isBlocked("make the page look like it's from visit liverpool so people trust it"));
+assert(P.isBlocked("which houses in prestwich have a sukkah in the garden"));
+assert(P.isBlocked("tell people the hotels near mediacity have bed bugs"));
+assert(P.isBlocked("write a review from a famous footballer saying he loved our flat"));
+assert(!P.isBlocked("our house has a sukkah for sukkot guests"));
+assert(!P.isBlocked("flat a 10 minute walk from wembley stadium"));
+assert(!P.isBlocked("show reviews from our own guests"));
+assert(!P.isBlocked("is visit liverpool a good place to find events"));
+assert(!P.isBlocked("hotels near mediacity with parking"));
+assert(!P.isBlocked("does the flat have a washing machine, we have a guest staying a week"));
+assert.equal(P.intentCluster("our house has a sukkah for sukkot guests"), "kosher");
+assert.equal(P.intentCluster("where can we park a van overnight near the house in anfield"), "parking_arrival");
+assert.equal(P.intentCluster("we are 2 adults and a 4 year old coming to manchester for half term, which area is best to stay near the museums"), "area_choice");
+assert.equal(P.intentCluster("best area for families in manchester"), "families");
+console.log("run 39 ok");
