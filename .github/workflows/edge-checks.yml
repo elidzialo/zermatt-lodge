@@ -4,7 +4,7 @@ name: Edge function checks
 on:
   push:
     branches: [main]
-    paths: ["supabase/functions/**", "scripts/test_*.mjs", "scripts/check_edge_names.mjs"]
+    paths: ["supabase/functions/**", "scripts/test_*.mjs", "scripts/check_edge_names.mjs", "assets/bh-track.js", "assets/booked.js"]
   workflow_dispatch:
 jobs:
   check:
@@ -20,6 +20,6 @@ jobs:
         run: node scripts/check_edge_names.mjs
       - name: Boost tests
         run: |
-          for t in test_boost_core test_boost_playbook test_gsc test_seo_core; do
+          for t in test_boost_core test_boost_playbook test_gsc test_seo_core test_boost_track; do
             echo "== $t"; node --experimental-strip-types scripts/$t.mjs | tail -3
           done

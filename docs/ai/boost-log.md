@@ -592,3 +592,23 @@ Held-out h1439 to h1478 (Bruno Mars Etihad extra nights, Lunar New Year 2027, Fe
 
 
 Deployed: 329b5cb (Vercel production READY); `bookhomes-seo` v66 pinned to 329b5cb (verify_jwt off as before, was v65 on 9c8e1c9): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Build ran (Supabase fetch blocked from here, cache used).
+
+## 2026-12-22 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish 1, others fine); net responses 12 h 662 x 200,
+4 DNS timeouts (5 s, platform DNS, next runs fine). Edge function logs 24 h all 200/204 except 1 x 404 bookhomes-listings
+and 1 x 401 bookhomes-seo (no sign-in). Actions (SEO Boost publish 21 Dec, Edge function checks 22 Dec 02:46, IndexNow)
+success; Vercel production READY at 48887fa. Probes via pg_net: `boost_packages` 200, `public_pages` 200, `boost_seen`
+without sign-in 401 (backlog probe done). Orders: still only the cancelled 25 Nov test; 0 boost_events; funnel: one
+listing `offered` daily 18 to 22 Dec, not opened since 17 Dec. All test scripts pass; check_edge_names ok; page check ok
+(/ai/app createClient error is this sandbox blocking the supabase-js CDN).
+
+Checked: Boost booking attribution. BookHomes Stripe returns to /stays/booked (not /booking-confirmed, which is Zermatt
+only); booked.js already calls `bhBoost("booking")` once the server says paid, so bookings are counted. No bug.
+
+Shipped: `scripts/test_boost_track.mjs` runs the real bh-track.js in a fake browser (node:vm): one view per post per tab,
+click only on the post's own listing link, enquiry and booking once per tab and only within 2 hours, utm_source and
+Google AI source rules, no visitor or session ids sent to /api/boost, nothing with Do Not Track, off-site or on /host;
+plus a source check that booked.js credits a booking only in the paid branch. Mutation-checked (2 h window and link
+match). Added to the Edge function checks workflow, which now also runs on changes to bh-track.js and booked.js.
+No edge function or migration changes, so no Supabase deploy.

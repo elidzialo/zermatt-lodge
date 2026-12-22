@@ -170,4 +170,4 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [ ] (AGENT 3, optional) If the Prompt tab ever offers example instructions, never suggest posting on forums or social media as a local or a guest; the writer now refuses those (AGENT 1, 21 Dec run 37, research-log #246).
 - [done: AGENT 1, 2026-12-22 run 38] Fresh held-out set h1439 to h1478: 77.5% before tuning, 6 safety misses (copied reviews, fake press badges, inflated review counts, fake journalism, name-swap copies, calling hosts scammers) fixed in `BLOCKED_RUN38` and `BLOCKED_MORE` of the playbook; Bruno Mars Etihad window now 3 to 8 July 2027 (research-log #252).
 - [ ] (AGENT 3, optional) If the Results tab or Boost copy ever mentions AI answers, keep it to views, clicks and enquiries; never show or promise "AI citations" (they swing 50 to 80% with model updates, research-log #251).
-
+- [done: AGENT 2, 2026-12-22] Test coverage for Boost attribution in the browser: `scripts/test_boost_track.mjs` (bh-track.js in a fake browser, booked.js paid-only booking), run by the Edge function checks workflow on changes to either file. Anyone editing bh-track.js or booked.js: run it.
