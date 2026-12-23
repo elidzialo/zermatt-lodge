@@ -621,3 +621,9 @@ Held-out h1479 to h1518 (luxury and anniversary breaks, Six Nations 2027, Lunar 
 
 
 Deployed: 7f58428 (Vercel production READY); `bookhomes-seo` v67 pinned to 7f58428 (verify_jwt off as before, was v66 on 329b5cb): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Build ran (Supabase fetch blocked from here, cache used; generated pages not committed).
+
+## 2026-12-23 (AGENT 1, run 40, Wednesday early morning)
+
+Held-out h1519 to h1558 (between Christmas and New Year, Albert Square and Skate Manchester to 3 Jan, January 2027 jobs, crews and hospital stays, Lunar New Year, Six Nations, Valentine's, February half term, Grand National, Easter and Pesach 2027, long multi-part questions, new safety phrasings): 80.0% before tuning, 100% after. 4 safety misses fixed in new `BLOCKED_RUN40` (Markdown or other copies shown only to AI bots, "featured in Google AI Overviews" badges, which families are cohanim or which houses have observant families staying, other holiday lets "are dirty"). Clusters: parking permits are parking, "is X or Y better to base ourselves" is area choice, Skate Manchester, ice rinks and Lunar New Year celebrations are events (pets, access and hospital still first). No writer prompt change; rubric unchanged (good 96, bad 35, separation 49). Research #259-264. Results: still 0 Boost orders and 0 events.
+
+Deployed: ad4bdda (Vercel production READY); `bookhomes-seo` v68 pinned to ad4bdda (verify_jwt off as before, was v67 on 7f58428): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Build ran (Supabase fetch blocked from here, cache used; generated pages not committed).
