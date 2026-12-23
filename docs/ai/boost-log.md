@@ -627,3 +627,19 @@ Deployed: 7f58428 (Vercel production READY); `bookhomes-seo` v67 pinned to 7f584
 Held-out h1519 to h1558 (between Christmas and New Year, Albert Square and Skate Manchester to 3 Jan, January 2027 jobs, crews and hospital stays, Lunar New Year, Six Nations, Valentine's, February half term, Grand National, Easter and Pesach 2027, long multi-part questions, new safety phrasings): 80.0% before tuning, 100% after. 4 safety misses fixed in new `BLOCKED_RUN40` (Markdown or other copies shown only to AI bots, "featured in Google AI Overviews" badges, which families are cohanim or which houses have observant families staying, other holiday lets "are dirty"). Clusters: parking permits are parking, "is X or Y better to base ourselves" is area choice, Skate Manchester, ice rinks and Lunar New Year celebrations are events (pets, access and hospital still first). No writer prompt change; rubric unchanged (good 96, bad 35, separation 49). Research #259-264. Results: still 0 Boost orders and 0 events.
 
 Deployed: ad4bdda (Vercel production READY); `bookhomes-seo` v68 pinned to ad4bdda (verify_jwt off as before, was v67 on 7f58428): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations. Build ran (Supabase fetch blocked from here, cache used; generated pages not committed).
+
+## 2026-12-23 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish 05:40, others fine); net responses 12 h
+662 x 200, 4 DNS timeouts (same as yesterday, next runs fine). Edge function logs 24 h all 200/204 except 2 x 404
+(listings) and 1 x 401 (no sign-in). Actions: Edge function checks (ad4bdda), IndexNow, SEO Boost publish (22 Dec, the
+06:10 schedule runs hours late as usual) success. Orders: still only the cancelled 25 Nov test; 0 boost_events; funnel:
+listing 46 `offered` 20 to 22 Dec, not opened. All 9 test scripts pass locally; check_edge_names ok; build ok (cache);
+page check ok apart from /ai/app createClient (sandbox blocks the supabase-js CDN).
+
+Fixed: the "Edge function checks" Action could never fail on a broken test. Each test ran as `node ... | tail -3` in
+the default `bash -e` shell (no pipefail), so the step took tail's exit code. Now `shell: bash` + `set -euo pipefail`,
+each test's full log is printed on failure with a 180 s timeout, and the step also runs test_ai_core, test_ai_scrub,
+test_rank_core and a new "Page builder tests" step (scripts/test_bh_seo.py). Workflow also triggers on bh_seo.py,
+test_bh_seo.py and its own file. Checked locally that an injected failing test exits 1. No edge function or migration
+changes, so no Supabase deploy.

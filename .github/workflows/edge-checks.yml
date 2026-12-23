@@ -4,7 +4,7 @@ name: Edge function checks
 on:
   push:
     branches: [main]
-    paths: ["supabase/functions/**", "scripts/test_*.mjs", "scripts/check_edge_names.mjs", "assets/bh-track.js", "assets/booked.js"]
+    paths: ["supabase/functions/**", "scripts/test_*.mjs", "scripts/test_bh_seo.py", "bh_seo.py", "scripts/check_edge_names.mjs", "assets/bh-track.js", "assets/booked.js", ".github/workflows/edge-checks.yml"]
   workflow_dispatch:
 jobs:
   check:
@@ -19,7 +19,13 @@ jobs:
       - name: Unknown names in edge functions
         run: node scripts/check_edge_names.mjs
       - name: Boost tests
+        # pipefail: before 23 Dec 2026 `node ... | tail -3` hid failing tests (the step took tail's exit code).
+        shell: bash
         run: |
-          for t in test_boost_core test_boost_playbook test_gsc test_seo_core test_boost_track; do
-            echo "== $t"; node --experimental-strip-types scripts/$t.mjs | tail -3
+          set -euo pipefail
+          for t in test_boost_core test_boost_playbook test_gsc test_seo_core test_boost_track test_ai_core test_ai_scrub test_rank_core; do
+            echo "== $t"; timeout 180 node --experimental-strip-types scripts/$t.mjs > /tmp/$t.log 2>&1 || { tail -40 /tmp/$t.log; echo "FAILED: $t"; exit 1; }
+            tail -3 /tmp/$t.log
           done
+      - name: Page builder tests
+        run: python3 scripts/test_bh_seo.py
