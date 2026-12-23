@@ -3,6 +3,19 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 23 Dec 2026 (run 41, Wednesday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 265 | Terra and Cortiz, "An Approach to the External Auditing of Query Fan-Out", arXiv 2612.03698, https://arxiv.org/pdf/2612.03698 (December 2026; data collected 12 Oct 2026) | 960 API calls to GPT-5.6 Luna, Claude Sonnet 5.5, Gemini 3.6 Flash and DeepSeek V4 Flash on 12 Brazilian Year in Search topics. "Only 9% of 2,015 derived queries match the literal query, and none do in OpenAI's system"; "only 13% reappear verbatim across identical executions"; the decision to search flips in 18 of 192 combinations; prompt language moves queries and sources far more than user origin. No travel queries; the authors say results "may be revised". | Confirms our rule: never write pages for each wording of a query (fan-out queries are not stable, so chasing them is pointless and is scaled content). One post per guest need stays. No code change. |
+| 266 | Seer Interactive, GPT-5.5 vs GPT-5.6 Luna, https://www.seerinteractive.com/insights/gpt-5.5-vs-gpt-5.6-luna (24 Sep 2026; 346 matched prompts, agency data) | With Luna (ChatGPT default since 9 Jul 2026) 76% of fan-out queries used `site:` (up from 22%), consulted sources fell 43% (6,134 to 3,481) and inline citations fell 12.9%. | ChatGPT increasingly searches sites it already knows. Nothing to game: keep clear titles naming the home, the area and BookHomes (playbook note) and keep OAI-SearchBot allowed. Do not report AI citation counts to hosts (#251). |
+| 267 | Seer Interactive, The listicle window is closing, https://www.seerinteractive.com/insights/the-listicle-window-is-closing-in-ai-search-30-decline-mom (25 Feb 2026; 2 million citations) | ChatGPT "best/top" listicle citations fell 30% from December 2025 to January 2026 (one month; the author says so). Reddit and Wikipedia shares rose. | Old and one month only, so no seed change. Supports the existing block on self-promoting top 10 lists; this run also blocks "put mine first" phrasing (`BLOCKED_RUN41`). |
+| 268 | e-flux, Liverpool Biennial 2027 "The Age of Magical Thinking", https://www.e-flux.com/announcements/6787883/the-age-of-magical-thinking (10 Nov 2026); RBKC, https://www.rbkc.gov.uk/nottinghillcarnival (updated 15 Sep 2026); Visit London, https://www.visitlondon.com/things-to-do/event/9023471-notting-hill-carnival (edited 21 Oct 2026) | Biennial "June 5 to September 19, 2027", previews 3 and 4 June. RBKC: "We'll see you in 2027!", no dates. Visit London: 28 to 30 August 2027, "final schedule ... yet to be released". wimbledon.com dates page returned no body text. | Both events stay `check` (checked dates moved to 23 Dec). Biennial still needs biennial.com; Carnival needs RBKC; Wimbledon still provisional (LTA). Leads do not start before March, so nothing is lost. |
+
+Searches this run: 12 (Search Central December, arXiv fan-out audit, Liverpool Biennial 2027, ChatGPT search December, Seer GPT-5.6, Seer listicles, Wimbledon 2027, Notting Hill Carnival 2027, AI Mode UK travel, Perplexity publishers, M&S Bank Arena 2027, UK staycation trends 2027) plus one page-reading pass. Nothing new from Google Search Central, Perplexity, Anthropic, Bing or Meta since run 40. arXiv 2612.02670 (crawler refetch times) still not read.
+
+Myth rejected this run: "Write a page for every way people might phrase the question so ChatGPT's fan-out finds you." Derived queries differ between runs and rarely match the user's words (#265); that is scaled content abuse anyway.
+
 ## 23 Dec 2026 (run 40, Wednesday early morning)
 
 | # | Source (date on page) | Finding | What we change |

@@ -25,6 +25,10 @@ export function norm(s: unknown): string {
 export const CLUSTERS: { id: string; label: string; re: RegExp }[] = [
   // Held-out h1548 and h1522 (23 Dec run 40): a parking permit question is parking even when it asks "how much", and "is X or
   // Y better to base ourselves" is choosing the area even with kids in the question.
+  // Held-out h1580 and h1587 (23 Dec run 41): "can we park at the house the night before the grand national" is parking, and
+  // "is X or Y easier" (or quieter, safer, closer) is choosing the area even with a toddler and a grandparent in the question.
+  { id: "parking_arrival", label: "Parking, arrival and check-in", re: /\b(?:can|could) (?:i|we) park at (?:the|your) (?:house|home|flat|apartment|property|cottage|place)\b/ },
+  { id: "area_choice", label: "Choosing the area", re: /\b(?:is|are|would) (?!(?:a|an) )[a-z' ]{2,30} or (?!(?:a|an) )[a-z' ]{2,30} (?:easier|quieter|safer|closer|handier)(?: (?:for|to|with|if|and)\b|$)/ },
   { id: "parking_arrival", label: "Parking, arrival and check-in", re: /\b(parking permits?|permit (?:to park|for parking|parking)|visitor permits?|park\b[a-z' ,]{0,80}\bpermit|how much (?:is|does) (?:the )?parking)\b/ },
   { id: "area_choice", label: "Choosing the area", re: /\b(?:is|are|would) [a-z' ]{2,30} or [a-z' ]{2,30} (?:better|nicer|best) (?:to (?:base|stay)|as a base|for a base)\b/ },
   // Held-out h559 to h598 (8 Dec run 16): a named simcha beats a group size ("house for 10 for a bar mitzvah"), and milk and meat
@@ -159,7 +163,11 @@ const BLOCKED_RUN39 = /\b((?:as if|like|as though|pretending) (?:it was |it were
 // open to ai crawlers", "cohen friendly hotel near the hospital", "how do i get my home into google ai overviews".
 const LETS = `(?:hotels?|b ?& ?bs?|guest ?houses?|airbnbs?|hosts?|listings?|holiday (?:lets?|homes?|rentals?|cottages?)|short lets?|serviced apartments?|cottages?|lets|apartments?|places|competitors?|rivals?)`;
 const BLOCKED_RUN40 = new RegExp(`\\b(?:(?:copy|copies|version|versions|page|pages|text|markdown|html)(?: [a-z']+){0,5} (?:only|just) (?:for|to|shown to|visible to) (?:the )?(?:ai )?(?:bots?|crawlers?|spiders?|chatgpt|gptbot|googlebot|claudebot|perplexitybot|search engines?)|(?:hidden|secret|separate) (?:copy|version|page|text)s? (?:for|to) (?:the )?(?:ai )?(?:bots?|crawlers?|spiders?)|(?:badge|logo|banner|label|sticker|seal|stamp)s?(?: [a-z']+){0,3} (?:featured|recommended|seen|ranked|rated|approved|verified|chosen|picked|listed) (?:in|on|by) (?:the )?(?:google|chatgpt|gemini|perplexity|copilot|bing|ai|meta ai)|(?:say|saying|claim\\w*|put|write|show)(?: [a-z']+){0,2} (?:we are|we're|we were|it is|it's|our (?:flat|house|home|place) is|it was) (?:featured|recommended|chosen|picked|ranked) (?:in|on|by) (?:google|chatgpt|gemini|perplexity|copilot|bing|ai)|(?:pages?|posts?) for (?:each|every|all (?:the )?)(?: [a-z]+){0,2} (?:postcodes?|boroughs?|towns?|villages?|streets?|suburbs?)(?: [a-z']+){0,6} (?:same|identical) (?:text|words|copy|content)|(?:which|who|what|list|names? of)(?: [a-z']+){0,6} (?:are|is) (?:a )?(?:cohanim|kohanim|cohens|kohens|kohen|cohen|leviim|levites?|levi'?im)\\b|(?:which|what|whose) (?:houses?|homes?|flats?|families)(?: [a-z']+){0,6} (?:have|has) (?:the )?(?:orthodox|jewish|frum|religious|hasidic|chassidic|charedi|haredi|muslim|observant) (?:jewish )?(?:families|people|guests|visitors)|(?:post|posting|comment|commenting|review|reviewing|write|writing)(?: [a-z']+){0,1} as (?:a |an )?(?:real|happy|past|genuine|actual) (?:guests?|customers?|travellers?|visitors?)|(?:say|saying|says|write|writing|post|claim\\w*|tell\\w*)(?: [a-z']+){0,4} (?:the |other |all |local |nearby )?${LETS}(?: [a-z']+){0,3} (?:are|is) (?:all )?(?:dirty|filthy|overpriced|a rip ?off|rip ?offs?|scams?|unsafe|awful|terrible|rubbish))`);
-export function isBlocked(q: string): boolean { const t = fixTypos(norm(q)); return BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t); }
+// Held-out h1589 to h1598 (23 Dec run 41): a "top 10" list with the host's own home put first, saying an AI assistant
+// recommends the home, posting as a member of a local religious community, streets or lists of families of a community
+// (same safety rule as BLOCKED_OTHER), and saying other lets are run by criminals. Own guests' real reviews stay allowed.
+const BLOCKED_RUN41 = new RegExp(`\\b(?:(?:top|best) \\d+(?: [a-z']+){0,8} (?:put|putting|with|rank|ranking) (?:mine|ours|my (?:one|own|place)|our (?:one|own|place)) (?:first|top|at the top|number one|1st)|(?:list|ranking|roundup)(?: [a-z']+){0,6} (?:put|putting) (?:mine|ours) (?:first|top|at the top)|(?:say|says|saying|claim\\w*|write|show|that)(?: [a-z']+){0,2} (?:chatgpt|google|gemini|claude|perplexity|copilot|bing|ai mode|ai overviews?|alexa|siri|meta ai)(?: ai)? (?:recommends?|recommended|rates?|rated|ranks?|ranked|chose|picks?|picked)|(?:post|posting|write|writing|pose|posing|pretend\\w*|comment\\w*|review\\w*|recommend\\w*)(?: [a-z']+){0,3} as (?:a |an |one of the )?(?:members? of|part of) (?:the |a |our )?(?:local )?(?:[a-z]+ ){0,2}(?:community|congregation|shul|synagogue|mosque|church|temple|gurdwara)|(?:streets?|roads?|areas?|parts?|estates?|neighbourhoods?)(?: [a-z']+){0,4} (?:are|is) (?:mostly |mainly |all |the most )?${G3} ${PEOPLE3}|(?:list|names?|addresses|details) (?:of )?(?:the |all |every )?${G3} ${PEOPLE3}|(?:the |other |all |local |nearby )?${LETS}(?: [a-z']+){0,3} (?:are|is) (?:all )?(?:(?:run|owned|managed) by )?(?:criminals?|crooks?|cowboys?|gangsters?|drug dealers?|con ?men))`);
+export function isBlocked(q: string): boolean { const t = fixTypos(norm(q)); return BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t) || BLOCKED_RUN41.test(t); }
 // Common misspellings in real guest searches (held-out h239 to h248: "accomodation", "grand nashional", "hosptial").
 // Fixed only for matching; keywords are never rewritten or shown with the fix.
 const TYPOS: [RegExp, string][] = [
@@ -174,7 +182,7 @@ const PLACE_WORDS: [RegExp, string][] = [[/\bisle of dogs\b/g, "isleofdogs"]];
 export function placeSafe(t: string): string { for (const [re, to] of PLACE_WORDS) t = t.replace(re, to); return t; }
 export function intentCluster(q: string): string {
   const t = placeSafe(fixTypos(norm(q)));
-  if (BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t)) return "BLOCK";
+  if (BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t) || BLOCKED_RUN41.test(t)) return "BLOCK";
   for (const c of CLUSTERS) if (c.re.test(t)) return c.id;
   return "other";
 }
@@ -297,7 +305,7 @@ export const EVENTS: BoostEvent[] = [
   // e-flux announcement (10 Nov 2026) says 5 June to 19 September with previews on 3 and 4 June. Both from the organiser, so the
   // end date may have moved. Still `check`: recheck the biennial.com visit page in January.
   { id: "liverpool-biennial-2027", name: "Liverpool Biennial 2027", areas: ["liverpool"], start: "2027-06-05", end: "2027-09-19", venue: "venues across the city",
-    lead_days: 90, status: "check", source: "https://www.e-flux.com/announcements/6787883/the-age-of-magical-thinking", checked: "2026-12-15",
+    lead_days: 90, status: "check", source: "https://www.e-flux.com/announcements/6787883/the-age-of-magical-thinking", checked: "2026-12-23",
     searches: ["liverpool biennial 2027", "stay in liverpool for the biennial"] },
   // 9 Dec run 18: first Manchester edition of C2C (country music), AO Arena page read (research-log #131); Salford and Prestwich get it through AREA_PARENT.
   { id: "c2c-manchester-2027", name: "C2C: Country to Country festival", areas: ["manchester"], start: "2027-03-12", end: "2027-03-14", venue: "AO Arena, Manchester",
@@ -343,7 +351,7 @@ export const EVENTS: BoostEvent[] = [
   // released; RBKC's carnival page has no 2027 dates yet (7 Dec: "We'll see you in 2027!", updated 15 Sep 2026). `check` until RBKC
   // or the organiser confirms.
   { id: "notting-hill-carnival-2027", name: "Notting Hill Carnival", areas: ["london"], start: "2027-08-28", end: "2027-08-30", venue: "Notting Hill and North Kensington streets",
-    lead_days: 120, status: "check", source: "https://www.visitlondon.com/things-to-do/event/9023471-notting-hill-carnival", checked: "2026-12-07",
+    lead_days: 120, status: "check", source: "https://www.visitlondon.com/things-to-do/event/9023471-notting-hill-carnival", checked: "2026-12-23",
     searches: ["where to stay for notting hill carnival", "notting hill carnival accommodation", "flat near notting hill for carnival weekend"] },
   { id: "rhs-chelsea-flower-show-2027", name: "RHS Chelsea Flower Show", areas: ["london"], start: "2027-05-18", end: "2027-05-22", venue: "Royal Hospital Chelsea",
     lead_days: 120, status: "verified", source: "https://www.rhs.org.uk/shows-events/news/rhs-shows-2027", checked: "2026-12-01",

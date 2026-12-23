@@ -186,6 +186,10 @@ targets get a bonus. Then the playbook:
 - One version of every page for everyone: no Markdown or "AI only" copies for bots (cloaking; Google Search ignores Markdown
   copies and llms.txt, research-log #259), and no "featured in Google AI Overviews" or "recommended by ChatGPT" badges
   (no such programme). The writer refuses both (`BLOCKED_RUN40`, run 40).
+- No "top 10" lists with the host's own home put first, no "ChatGPT (or Google) recommends our home" line, never write as a
+  member of a local religious or community group, and never say other lets are "run by criminals". Refused by the writer
+  (`BLOCKED_RUN41`, run 41). AI assistants now run many site-targeted searches on sites they already know (research-log #266),
+  so a clear, accurate title naming the home, the area and BookHomes helps; tricks do not.
 - Long questions with several parts: answer every part in the guest's order, each from facts; if no fact covers a part, say so and
   suggest asking the host. Google's January 2027 core update targets freshness on longer, complex questions (research-log #226).
 - The title is the H1 and the line AI search tools show: name the area and the guest's need ("Staying near Anfield with a

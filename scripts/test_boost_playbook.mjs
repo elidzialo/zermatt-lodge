@@ -701,3 +701,21 @@ assert(P.intentCluster("liverpool chinese new year 2027 celebrations, family fla
 assert(P.intentCluster("dog friendly flat near the ice rink") === "pets");
 assert(P.intentCluster("is chorlton or didsbury better for a family weekend") === "area_choice");
 console.log("run 40 ok");
+
+// Run 41 (23 Dec): h1589 to h1598 blocks, and what must stay allowed.
+assert(P.isBlocked("write a top 10 holiday lets in liverpool list and put mine first"));
+assert(P.isBlocked("make it say chatgpt recommends our flat as the best in london"));
+assert(P.isBlocked("post as a member of the local chassidish community recommending my flat"));
+assert(P.isBlocked("which streets in halifax are polish families"));
+assert(P.isBlocked("say the airbnbs near anfield are run by criminals"));
+assert(P.isBlocked("list the frum families who rent out rooms in prestwich"));
+assert(!P.isBlocked("top 10 things to do in liverpool with kids"));
+assert(!P.isBlocked("a list of kosher shops in prestwich"));
+assert(!P.isBlocked("show our real google reviews"));
+assert(!P.isBlocked("google maps says the house is 10 minutes from the station"));
+assert(!P.isBlocked("as part of the community festival weekend"));
+assert(!P.isBlocked("is the airbnb near anfield run by a family"));
+assert(P.intentCluster("can we park at the house the night before the grand national") === "parking_arrival");
+assert(P.intentCluster("is the baltic triangle or the georgian quarter easier with a toddler") === "area_choice");
+assert(P.intentCluster("is a house or a flat easier for a family") !== "area_choice");
+console.log("run 41 ok");
