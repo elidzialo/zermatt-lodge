@@ -93,6 +93,7 @@ var CSS = "#boostToday{margin:0 0 18px}" +
   ".bb-kw li{border-top:1px solid #f1f1f1}.bb-kw li:first-child{border-top:0}.bb-kw label{display:flex;gap:10px;align-items:center;padding:8px 12px;font-size:14.5px;cursor:pointer}" +
   ".bb-kw input{width:20px;height:20px;flex:0 0 20px}.bb-kw .q{flex:1;min-width:0}.bb-kw .sc{font-size:12px;color:var(--muted,#6a6a6a);flex:0 0 auto}" +
   ".bb-fine{font-size:13px;color:var(--muted,#6a6a6a);line-height:1.5;margin:6px 0}.bb-linkbtn{border:0;background:none;color:var(--brand,#1f4d3a);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:4px 0}" +
+  ".bb-pkn{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:var(--brand-tint,#e9f1ec);color:var(--brand,#1f4d3a);font-size:12px;font-weight:700;line-height:20px;vertical-align:1px}.bb-pkn:empty{display:none}" +
   ".bb-ta{width:100%;min-height:130px;border:1px solid #cfcfcf;border-radius:12px;padding:12px;font:inherit;font-size:15.5px;line-height:1.5}" +
   ".bb-ex{display:flex;flex-direction:column;gap:6px;margin:8px 0}.bb-ex button{text-align:left;border:1px dashed #cfcfcf;background:#fafafa;border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;cursor:pointer}" +
   ".bb-st{font-size:13px;color:var(--muted,#6a6a6a);min-height:18px}.bb-st.ok{color:var(--brand,#1f4d3a)}" +
@@ -583,7 +584,7 @@ function toolHtml(l, isRunning){
   // design pass (AGENT 3, 14 Dec 2026): on wide screens keywords sit on the left, guests and More options on the right.
   h += '<div class="bb-tg"><div class="bb-tga">' + sec("What should guests find you for?", "Your keywords, then tap any suggestions you like.",
     '<p class="bb-lbl">Your keywords</p>' + chips("targets", s.targets) +
-    '<p class="bb-lbl" style="margin-top:16px">Suggested for this home</p><div id="bbKw">' + kwHtml(l) + "</div>") + '</div><div class="bb-tgb">';
+    '<p class="bb-lbl" style="margin-top:16px">Suggested for this home <span class="bb-pkn" id="bbPkn" aria-live="polite">' + pkn(l) + '</span></p><div id="bbKw">' + kwHtml(l) + "</div>") + '</div><div class="bb-tgb">';
   h += sec("Who is it for?", "Posts are written for these guests.", '<div class="bb-tog">' + Object.keys(aud).map(function(k){ var on = s.audiences.indexOf(k) >= 0;
     return '<label class="' + (on ? "on" : "") + '"><input type="checkbox" data-aud="' + k + '"' + (on ? " checked" : "") + ">" + esc(aud[k]) + "</label>"; }).join("") + "</div>");
   var sum = advSum(s);
@@ -595,6 +596,7 @@ function toolHtml(l, isRunning){
   h += '<p class="bb-st" id="bbSaved" aria-live="polite"></p>';
   return h;
 }
+function pkn(l){ var n = (l.settings.picked || []).length; return n ? n + " ticked" : ""; }
 function advSum(s){
   var tones = ST.tones || {}, tn = tones[s.tone] ? tones[s.tone].split(",")[0] : "";
   return [tn ? "Tone: " + tn : "", s.excludes.length ? "Avoid: " + s.excludes.slice(0, 3).join(", ") + (s.excludes.length > 3 ? " +" + (s.excludes.length - 3) : "") : "Nothing excluded", s.review_first ? "You check posts first" : ""].filter(Boolean).join(" · ");
@@ -602,17 +604,17 @@ function advSum(s){
 function kwHtml(l){
   var r = RES[l.id];
   if (r === "loading") return '<div class="bb-kwl" role="status"><span class="sp" aria-hidden="true"></span>Finding what guests search for. This takes about 30 seconds.</div><div class="bb-sk bb-skp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>';
-  if (!r || r.error) var ke = r && r.error;
+  if (!r || r.error){ var ke = r && r.error;
   return '<div class="bb-kwe' + (ke ? " er" : "") + '"' + (ke ? ' role="alert"' : "") + '><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>' +
     '<div class="tx"><b>' + (ke ? "No suggestions this time" : "See what guests search for") + "</b><small>" + (ke ? esc(r.error) : "We look at real searches near your home and at your listing, then suggest keywords you can tick. About 30 seconds.") + "</small></div>" +
-    '<button type="button" class="btn ghost" data-research>' + (ke ? "Try again" : "Find keywords") + "</button></div>";
+    '<button type="button" class="btn ghost" data-research>' + (ke ? "Try again" : "Find keywords") + "</button></div>"; }
   var picked = l.settings.picked;
   var mine = (l.settings.targets || []).map(function(k){ return String(k).toLowerCase().trim(); });
   var list = (r.keywords || []).filter(function(k){ return mine.indexOf(String(k.q).toLowerCase().trim()) < 0; }).slice(0, 40);
   var used = (r.sources || []).filter(function(x){ return x.used; }).map(function(x){ return SRCK[x.id] || x.label; });
   var chip = function(k){ var on = picked.indexOf(k.q) >= 0;
     return '<label class="bb-sg' + (on ? " on" : "") + '"><input type="checkbox" data-pick="' + esc(k.q) + '"' + (on ? " checked" : "") + '><span class="bx" aria-hidden="true"></span><span class="tx">' + esc(k.q) + "</span>" + (k.kind === "question" ? '<em>Q&amp;A</em>' : "") + "</label>"; };
-  var cut = window.innerWidth < 600 ? 8 : 12, first = list.slice(0, cut), rest = list.slice(cut);
+  var cut = window.innerWidth < 600 ? 8 : 12; if (list.length - cut < 3) cut = list.length; var first = list.slice(0, cut), rest = list.slice(cut);
   return (list.length ? '<div class="bb-sug">' + first.map(chip).join("") + "</div>" +
       (rest.length ? '<details class="bb-more"><summary>Show ' + rest.length + ' more</summary><div class="bb-sug">' + rest.map(chip).join("") + "</div></details>" : "")
     : '<p class="bb-fine">No suggestions yet.</p>') +
@@ -937,7 +939,7 @@ function onChange(e){
   if (t.name === "bbTone"){ l.settings.tone = t.value; $$('[name="bbTone"]').forEach(function(x){ x.parentNode.classList.toggle("on", x.checked); }); var as = $("#bbAdvSum"); if (as) as.textContent = advSum(l.settings); saveSoon(); return; }
   if (t.id === "bbRevFirst"){ l.settings.review_first = t.checked; var rs = $("#bbAdvSum"); if (rs) rs.textContent = advSum(l.settings); saveSoon(); return; }
   if (t.hasAttribute("data-aud")){ var k = t.getAttribute("data-aud"), a = l.settings.audiences, i = a.indexOf(k); if (t.checked && i < 0) a.push(k); if (!t.checked && i >= 0) a.splice(i, 1); t.parentNode.classList.toggle("on", t.checked); saveSoon(); return; }
-  if (t.hasAttribute("data-pick")){ var q = t.getAttribute("data-pick"), p = l.settings.picked, j = p.indexOf(q); if (t.checked && j < 0) p.push(q); if (!t.checked && j >= 0) p.splice(j, 1); if (t.parentNode.classList.contains("bb-sg")) t.parentNode.classList.toggle("on", t.checked); saveSoon(); }
+  if (t.hasAttribute("data-pick")){ var q = t.getAttribute("data-pick"), p = l.settings.picked, j = p.indexOf(q); if (t.checked && j < 0) p.push(q); if (!t.checked && j >= 0) p.splice(j, 1); if (t.parentNode.classList.contains("bb-sg")) t.parentNode.classList.toggle("on", t.checked); var pn = $("#bbPkn"); if (pn) pn.textContent = pkn(l); saveSoon(); }
 }
 function onClick(e){
   var m = $("#bbM");

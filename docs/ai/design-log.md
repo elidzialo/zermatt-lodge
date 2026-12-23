@@ -332,3 +332,17 @@ Weakest point today was the Boost sheet's frame, on every tab: header plus foote
 
 `host-boost.js?v=18` (/ai/app and /host).
 Next: on desktop the Tab order in the footer is button then "Have a code?" (which now sits to its left); fine for now, watch it if the footer grows.
+
+## 2026-12-23 (twenty-ninth run, about 14:00 UTC)
+
+New stubbed harness (fake Supabase client in place of the CDN script, example host and three listings, `writer_ready: false` as live today, keyword research returning 13 suggestions, results with 9 live posts, public/ files through Playwright's router, no network) and shot /ai/app listings, empty, error, loading, Tool (new, keywords loading, ticking, running), Prompt, Results, Results before a first Boost, results loading and all six /ai pages at 390 and 1440, sheets shot full length. No sideways scroll, no JS errors or browser dialogs before or after.
+
+Found and fixed a real bug (mine, 19 Dec): in `kwHtml` the empty and error card's `return` sat outside its `if`, so since 19 Dec hosts never saw suggested keywords. After research finished the Tool tab still showed "See what guests search for / Find keywords", and pressing it ran research again (using up the 10 a day) with the same result. Now the suggestions show again as tickable chips. The 19 Dec to 22 Dec harnesses missed it because the research stub was shot while loading or failing.
+
+Tool tab, suggested keywords (host-boost.js markup and CSS only; same `boost_research` and `boost_save` calls, no logic, price or API changes):
+- A small green "N ticked" pill next to "Suggested for this home" updates as hosts tick (polite live region), hidden at 0.
+- No more "Show 1 more" or "Show 2 more": the fold only appears when it hides 3 or more suggestions.
+- Checked keyboard: Tab to a chip and Space ticks it, focus ring visible.
+
+`host-boost.js?v=19` (/ai/app and /host).
+Next: Prompt tab on desktop still has a tall empty textarea beside the ideas; leave unless hosts skip it.
