@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Google Search Console for Holiday Let Websites: Setup Guide</title>
+<meta name="description" content="How UK hosts with their own holiday let website can set up Google Search Console: choosing a property, verifying it, submitting a sitemap, inspecting pages...">
+<link rel="canonical" href="https://bookhomes.co.uk/blog/google-search-console-holiday-let-website">
+<meta name="theme-color" content="#1f4d3a">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Book Homes">
+<meta property="og:title" content="Google Search Console for Holiday Let Websites: Setup Guide">
+<meta property="og:description" content="How UK hosts with their own holiday let website can set up Google Search Console: choosing a property, verifying it, submitting a sitemap, inspecting pages...">
+<meta property="og:url" content="https://bookhomes.co.uk/blog/google-search-console-holiday-let-website">
+<meta property="og:image" content="https://bookhomes.co.uk/assets/og-bookhomes.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "Google Search Console for your holiday let website: a plain setup guide", "description": "How UK hosts with their own holiday let website can set up Google Search Console: choosing a property, verifying it, submitting a sitemap, inspecting pages and reading the search and AI performance reports.", "image": "https://bookhomes.co.uk/assets/og-bookhomes.png", "datePublished": "2026-12-23", "dateModified": "2026-12-23", "mainEntityOfPage": "https://bookhomes.co.uk/blog/google-search-console-holiday-let-website", "articleSection": "AI and visibility", "keywords": "google search console for holiday let website", "inLanguage": "en-GB", "author": {"@type": "Organization", "name": "BookHomes team", "url": "https://bookhomes.co.uk/blog"}, "publisher": {"@type": "Organization", "name": "BookHomes", "url": "https://bookhomes.co.uk/", "logo": {"@type": "ImageObject", "url": "https://bookhomes.co.uk/assets/logo.png"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://bookhomes.co.uk/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://bookhomes.co.uk/blog"}, {"@type": "ListItem", "position": 3, "name": "AI and visibility", "item": "https://bookhomes.co.uk/blog/category/ai"}, {"@type": "ListItem", "position": 4, "name": "Google Search Console for a Holiday Let Website: A Host's Setup Guide", "item": "https://bookhomes.co.uk/blog/google-search-console-holiday-let-website"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Google Search Console free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Search Console is a free tool from Google. You need a Google account and a website you can prove you control."}}, {"@type": "Question", "name": "Can I use Search Console for my Airbnb or Booking.com listing?", "acceptedAnswer": {"@type": "Answer", "text": "No. You can only add a website you can verify, which means editing its DNS records or its pages. Listing pages on booking sites belong to those sites. Search Console is for your own direct booking website or blog."}}, {"@type": "Question", "name": "Should I choose a Domain or a URL-prefix property?", "acceptedAnswer": {"@type": "Answer", "text": "Google says a Domain property covers all subdomains and both http and https, but it can only be verified with a DNS record. A URL-prefix property covers one exact address and offers more ways to verify, such as an HTML tag or file. If you can edit your DNS, a Domain property is the simpler long-term choice."}}, {"@type": "Question", "name": "Does submitting a sitemap or requesting indexing get my site on Google?", "acceptedAnswer": {"@type": "Answer", "text": "Not on its own. Google describes a sitemap as a hint, and says submitting a request through URL Inspection does not guarantee that a page will appear in its index. They help Google find your pages; the content still has to be worth showing."}}, {"@type": "Question", "name": "Can Search Console show if my home appears in AI Overviews?", "acceptedAnswer": {"@type": "Answer", "text": "Partly. Since 31 August 2026 Google has rolled out a generative AI performance report to all properties. It shows clicks, impressions and click-through rate from AI Overviews and AI Mode, by page, country, date and device. If your site has had too few impressions in those features, the report may not appear."}}]}]}</script>
+<link rel="preconnect" href="https://assets.guesty.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="/assets/guide.css?v=39fbfe83">
+<link rel="stylesheet" href="/assets/bh-chrome.css?v=7bbfd03a">
+<script src="/assets/bh-track.js?v=0999afa0" defer></script>
+<style>
+.bl-meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;color:var(--muted);font-size:14px;margin-top:14px}
+.bl-meta a{color:inherit}
+.bl-chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0!important;margin:0 0 8px}
+.bl-chips a{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:14.5px;font-weight:600;color:var(--ink)}
+.bl-chips a[aria-current="page"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.bl-list{list-style:none;padding:0!important}
+.bl-list li{padding:16px 0;border-bottom:1px solid var(--line)}
+.bl-list li a{font-weight:700;font-size:18px}
+.bl-list li .eyebrow{display:block;margin-bottom:4px}
+.bl-list li p{margin-top:4px;font-size:15px;color:var(--muted)}
+.bl-pager{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.bl-pager a,.bl-pager span{padding:8px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none}
+.bl-pager span[aria-current]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.bl-sources{font-size:14.5px}
+.bl-sources li{overflow-wrap:anywhere}
+.bl-aside .in{padding:22px}
+.bl-aside .btn{margin-top:12px}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to main content</a>
+
+
+
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-menu" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-user" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol></svg><header class="hd hd-page"><div class="wrap hd-row">
+  <a class="logo" href="/" aria-label="Book Homes home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 26V14.6L16 7l9 7.6V26z" fill="none" stroke="#1f4d3a" stroke-width="3.4" stroke-linejoin="round"/><path d="M20.8 10.5V6.5" fill="none" stroke="#1f4d3a" stroke-width="3.4" stroke-linecap="round"/><path d="M11.8 19.2c2.2 2.9 6.2 2.9 8.4 0" fill="none" stroke="#e3a35a" stroke-width="3.4" stroke-linecap="round"/></svg><span class="wm">Book<b>Homes</b></span></a>
+  <div class="hd-r"><a class="hostlink ailink" href="/ai">BookHomes AI</a><a class="hostlink" href="/become-a-host">List your property</a><div class="umenu"><button type="button" class="ubtn" id="umBtn" aria-haspopup="true" aria-expanded="false" aria-controls="umList" aria-label="Menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg><span class="uav"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span></button><div class="umlist" id="umList" hidden><a href="/host"><b>Log in</b></a><a href="/become-a-host">List your property</a><a href="/ai">BookHomes AI</a><hr><a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/saved">Saved homes</a><a href="/guides">Guides</a><a href="/blog">Blog</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a><a href="/long-term-lets">Long-term lets</a><hr><a href="mailto:cs@zugati.co.uk">Email us</a></div></div></div>
+</div></header>
+
+
+<main id="content">
+  <div class="wrap">
+    <header class="ahead">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><a href="/blog">Blog</a></li><li><a href="/blog/category/ai">AI and visibility</a></li>
+          <li aria-current="page">Google Search Console for a Holiday Let Website: A Host&#x27;s Setup Guide</li>
+        </ol>
+      </nav>
+      <h1 class="serif">Google Search Console for your holiday let website: a plain setup guide</h1>
+      <p class="intro">How UK hosts with their own holiday let website can set up Google Search Console: choosing a property, verifying it, submitting a sitemap, inspecting pages...</p>
+      <div class="byline"><span class="av" aria-hidden="true">B</span><span>By <b>BookHomes team</b></span></div><p class="bl-meta"><a href="/blog/category/ai">AI and visibility</a><span>Published <time datetime="2026-12-23">23 December 2026</time></span></p>
+    </header>
+
+    <div class="layout">
+      <article>
+        <div class="prose">
+          
+          <div class="quick-answer" role="note" aria-label="Quick answer"><p class="qa-label">Quick answer</p><p>Google Search Console is a free Google tool that shows how your own website appears in Google Search. For a holiday let website, add a Domain property and verify it with a DNS record (or a URL-prefix property verified with an HTML tag or file), submit your sitemap in the Sitemaps report, use URL Inspection to check your key pages can be indexed, and look at the Performance report about once a month. Since August 2026 there is also a report for clicks and impressions from AI Overviews and AI Mode. None of it guarantees rankings or bookings; it tells you what Google sees.</p></div><p>If you run your own holiday let website, Google Search Console is the one free tool worth setting up first. It does not make you rank. What it does is show you what Google sees: which pages it has found, which it has indexed, which searches show your site and how often people click.</p>
+<p>This guide is for hosts with a direct booking site or a small website for one or a few homes. It assumes no technical background. If you only list on booking sites, skip to the end, because Search Console is not for you yet.</p>
+<h2>What Search Console is, and what it is not</h2>
+<p>Search Console is a free Google service for website owners. Google's getting started page says the Search performance report "shows how much traffic you're getting from Google Search, including breakdowns by queries, pages, and countries".</p>
+<p>It is not a booking tool, an advert or a ranking switch. It cannot be used for your Airbnb, Booking.com or Vrbo listing pages, because you cannot prove you own those sites. And it covers Google only. For Bing and Microsoft Copilot there is a separate tool, covered in our post on <a href="/blog/bing-copilot-holiday-let-visibility">Bing, Copilot and holiday homes</a>.</p>
+<p>Google also says you do not need to sign in every day. It suggests checking around once a month, which suits a busy host well.</p>
+<h2>Step 1: add your website as a property</h2>
+<p>Sign in at Search Console with a Google account you will keep. A business account is better than a personal one you might lose. Then add a property. Google offers two kinds.</p>
+<h3>Domain property</h3>
+<p>A Domain property covers your whole domain. Google's help page says it "includes all subdomains (m, www, and so on) and multiple protocols (http, https, ftp)". You type only the domain, such as yourcottage.co.uk, without https or www.</p>
+<p>The catch: Google says a Domain property can only be verified with a DNS record. You add a short text record at the company where you bought the domain.</p>
+<h3>URL-prefix property</h3>
+<p>A URL-prefix property covers one exact address, such as https://www.yourcottage.co.uk/. Google's example shows that http://example.com/ does not match https://example.com/dresses/1234, so the prefix must match exactly.</p>
+<p>The benefit is more ways to verify: an HTML file, an HTML tag in your page header, your Google Analytics code or your Google Tag Manager container.</p>
+<h3>Which to pick</h3>
+<p>If you or your web designer can edit the domain's DNS, choose a Domain property. It keeps everything in one place if your site moves between www and non-www, or adds a booking subdomain. If you use a website builder and cannot reach the DNS, a URL-prefix property with an HTML tag is fine.</p>
+<h2>Step 2: verify ownership, and stay verified</h2>
+<p>Follow the on-screen steps for your chosen method, then press Verify. DNS changes can take a while to spread, so if it fails at first, try again later.</p>
+<p>Two points from Google's verification help matter for hosts:</p>
+<ul>
+<li><strong>Keep the record or tag in place.</strong> Google says verification "lasts as long as Search Console can confirm the presence and validity of your verification token", and tells you not to remove the DNS record after verifying. If a redesign deletes the tag, you may lose access after a grace period.</li>
+<li><strong>Add a second owner.</strong> Google allows several people to verify the same property. If you work with a web designer, give them their own access rather than sharing your login, and keep yourself as an owner.</li>
+</ul>
+<p>Google also notes that data collection starts as soon as anyone adds the property, even before verification, so set it up early.</p>
+<h2>Step 3: submit your sitemap</h2>
+<p>A sitemap is a file listing the pages on your site. Most website builders create one for you, often at /sitemap.xml. Open that address in a browser to check.</p>
+<p>In Search Console, go to the Sitemaps report and enter the sitemap address. Google's sitemap guide also lets you add a line such as "Sitemap: https://www.yourcottage.co.uk/sitemap.xml" to your robots.txt file.</p>
+<p>Keep expectations realistic. Google calls a sitemap "merely a hint" and says pages can be found without it. It also says it ignores the priority and changefreq values some tools add, but uses the last modified date when it is consistently accurate. So if your site updates that date every day whether or not anything changed, that signal is wasted.</p>
+<h2>Step 4: check your key pages with URL Inspection</h2>
+<p>Paste the address of an important page into the search bar at the top of Search Console. Start with your home page, each property page and your booking page.</p>
+<p>The URL Inspection tool shows Google's indexed version of the page and lets you run a live test. Look for:</p>
+<ul>
+<li><strong>Whether the page is on Google.</strong> If not, the tool usually gives a reason, such as a noindex tag or a page blocked by robots.txt.</li>
+<li><strong>The canonical Google chose.</strong> If you have two versions of the same page, Google picks one.</li>
+<li><strong>How the page renders.</strong> Booking widgets and photo galleries built with heavy scripts sometimes hide text from Google.</li>
+</ul>
+<p>After you fix something, you can press Request indexing. Google says indexing "typically takes only a day or so, but can take much longer", that there is a daily limit on requests, and that a request "does not guarantee that the page will appear in the Google Index". Ask once per page and move on.</p>
+<h2>Step 5: read the Performance report</h2>
+<p>Once data arrives (Google says it is usually available in two to three days), open the Performance report. It shows four numbers for your site: clicks, impressions, click-through rate and average position.</p>
+<p>For a holiday let site, the useful questions are simple:</p>
+<ul>
+<li><strong>Which searches show my site?</strong> You may find guests searching for "dog friendly cottage with parking" or a nearby event, which tells you what to write about.</li>
+<li><strong>Which pages get impressions but few clicks?</strong> A clearer page title or description might help, as long as it stays accurate.</li>
+<li><strong>Is my home page showing for my own business name?</strong> If not, check URL Inspection for indexing problems first.</li>
+</ul>
+<p>Small sites see small numbers, and a single night's booking can come from one click. Look at trends over months, not days.</p>
+<h3>The generative AI report</h3>
+<p>Google has added a separate performance report for its AI features. Its help page says that as of 31 August 2026 it has rolled out to all properties worldwide. It shows clicks, impressions and click-through rate from AI Overviews and AI Mode, broken down by page, country, date and device. It does not include the Gemini app.</p>
+<p>If you cannot see it, Google says that usually means your site has not had enough impressions in those features yet. For what Google says helps pages appear there, read our guide to <a href="/guides/google-ai-overviews-and-short-lets">Google AI Overviews and short lets</a>.</p>
+<h2>Common problems on holiday let sites</h2>
+<ul>
+<li><strong>Every property on one page.</strong> Give each home its own page with its own facts, so Google can show the right one for the right search.</li>
+<li><strong>Booking engine pages indexed instead of your content.</strong> Search results full of date pickers are not helpful. Check which pages appear in the Performance report.</li>
+<li><strong>Facts that do not match your listings.</strong> Keep bedrooms, sleeps, parking and pets the same everywhere. Our guide to <a href="/guides/structured-data-for-holiday-rentals-vacationrental-schema">structured data for holiday rentals</a> explains how to describe a home so machines read it correctly.</li>
+</ul>
+<p>If you are building a direct booking site for the first time, start with our guide to <a href="/guides/direct-bookings-holiday-let-uk">direct bookings for UK holiday lets</a>.</p>
+<h2>No website yet? Get a page you can point to</h2>
+<p>Plenty of hosts do not want to run a website, and that is fine. BookHomes gives your home a public listing page alongside your Airbnb, Booking.com or Vrbo listings. It is free to list; you pay commission only when you get a booking, 15% as standard or 3% for kosher homes, with Stripe's card fee coming out of the host's share. You can import an Airbnb listing in one click and sync calendars.</p>
+<p>If you want help being found, <a href="/ai">BookHomes AI</a> checks your listing for the facts guests ask about and can write regular posts about your home and area, with Boost 30 at £90 for 30 posts. We cannot promise rankings or bookings, and nobody honestly can.</p>
+<p><a href="/become-a-host">List your home on BookHomes</a> and get a clear, indexable page for your home. Questions? Email cs@zugati.co.uk.</p><h2 id="sources">Sources</h2><p>Checked on 23 December 2026. Rules and fees change, so check the source before you act.</p><ul class="bl-sources"><li><a href="https://support.google.com/webmasters/answer/34592?hl=en" rel="noopener" target="_blank">Search Console Help: Add a website property to Search Console</a></li><li><a href="https://support.google.com/webmasters/answer/9008080" rel="noopener" target="_blank">Search Console Help: Verify your site ownership</a></li><li><a href="https://developers.google.com/search/docs/monitor-debug/search-console-start" rel="noopener" target="_blank">Google Search Central: Get started with Search Console</a></li><li><a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap" rel="noopener" target="_blank">Google Search Central: Build and submit a sitemap</a></li><li><a href="https://support.google.com/webmasters/answer/9012289?hl=en" rel="noopener" target="_blank">Search Console Help: URL Inspection tool</a></li><li><a href="https://support.google.com/webmasters/answer/16984139?hl=en" rel="noopener" target="_blank">Search Console Help: Generative AI performance report (Search)</a></li><li><a href="https://support.google.com/webmasters/answer/17010575" rel="noopener" target="_blank">Search Console Help: Performance report troubleshooting</a></li></ul>
+        </div>
+
+        <aside class="cta-band" aria-label="Help guests and AI assistants find your home"><div><h2 class="serif">Help guests and AI assistants find your home</h2><p>BookHomes AI writes and publishes posts about your listing and area, so search engines and AI assistants have more to go on. No ranking promises.</p></div><div class="cta-acts"><a class="btn amber" href="/ai">See BookHomes AI</a><a class="btn ghost" href="/become-a-host">List your property</a></div></aside>
+      </article>
+
+      <aside class="aside bl-aside" aria-labelledby="blAsH"><div class="card"><div class="in"><h2 class="serif" id="blAsH">Help guests and AI assistants find your home</h2><p class="sub">BookHomes AI writes and publishes posts about your listing and area, so search engines and AI assistants have more to go on. No ranking promises.</p><a class="btn block" href="/ai">See BookHomes AI</a><h2 class="serif" style="font-size:18px;margin-top:22px">Latest posts</h2><ul class="hub-list"><li><a href="/blog/holiday-let-new-year-checklist">Holiday Let New Year Checklist: Ten Jobs for Hosts Before 2027</a></li><li><a href="/blog/boxing-day-sales-manchester-stay">Boxing Day Sales in Manchester 2026: Opening Times, Getting There and Staying Over</a></li><li><a href="/blog/holiday-let-fire-safety-england">Fire Safety for Small Holiday Lets in England: A Host&#x27;s Guide</a></li><li><a href="/blog/ai-photo-editing-holiday-let-listing-rules">Editing Holiday Let Photos with AI: What Is Fair and What Platforms Allow</a></li></ul><p class="note">Questions? Email <a href="mailto:cs@zugati.co.uk">cs@zugati.co.uk</a></p></div></div></aside>
+    </div>
+  </div>
+
+  <section class="wrap sec" aria-labelledby="faqH">
+    <div class="faq">
+      <span class="eyebrow">FAQ</span>
+      <h2 class="serif h2" id="faqH">Frequently asked questions</h2>
+      <details><summary>Is Google Search Console free?</summary><p>Yes. Search Console is a free tool from Google. You need a Google account and a website you can prove you control.</p></details>
+<details><summary>Can I use Search Console for my Airbnb or Booking.com listing?</summary><p>No. You can only add a website you can verify, which means editing its DNS records or its pages. Listing pages on booking sites belong to those sites. Search Console is for your own direct booking website or blog.</p></details>
+<details><summary>Should I choose a Domain or a URL-prefix property?</summary><p>Google says a Domain property covers all subdomains and both http and https, but it can only be verified with a DNS record. A URL-prefix property covers one exact address and offers more ways to verify, such as an HTML tag or file. If you can edit your DNS, a Domain property is the simpler long-term choice.</p></details>
+<details><summary>Does submitting a sitemap or requesting indexing get my site on Google?</summary><p>Not on its own. Google describes a sitemap as a hint, and says submitting a request through URL Inspection does not guarantee that a page will appear in its index. They help Google find your pages; the content still has to be worth showing.</p></details>
+<details><summary>Can Search Console show if my home appears in AI Overviews?</summary><p>Partly. Since 31 August 2026 Google has rolled out a generative AI performance report to all properties. It shows clicks, impressions and click-through rate from AI Overviews and AI Mode, by page, country, date and device. If your site has had too few impressions in those features, the report may not appear.</p></details>
+    </div>
+  </section>
+
+  <section class="related sec" aria-labelledby="relH">
+    <div class="wrap">
+      <span class="eyebrow">Keep reading</span>
+      <h2 class="serif h2" id="relH">Related reading</h2>
+      <div class="guides">
+        <a class="guide" href="/blog/bing-copilot-holiday-let-visibility"><span class="art"><svg aria-hidden="true"><use href="/assets/icons.svg#i-compass"/></svg></span><span class="body"><span class="eyebrow">AI and visibility</span><h3>Bing, Copilot and Holiday Lets: What UK Hosts Can and Cannot Do</h3><p>A plain guide for UK holiday let hosts on Bing Places, Bing Webmaster Tools, IndexNow and Microsoft Copilot: what each one does, who it suits and what you cannot control.</p><span class="more">Read post ›</span></span></a>
+<a class="guide" href="/blog/get-holiday-let-on-google-vacation-rentals"><span class="art"><svg aria-hidden="true"><use href="/assets/icons.svg#i-compass"/></svg></span><span class="body"><span class="eyebrow">AI and visibility</span><h3>How to Get Your Holiday Let on Google Vacation Rentals in the UK</h3><p>Google shows holiday homes in its vacation rentals results, but single owners cannot list directly. Who is eligible, how partners work, what Google needs and what to do instead.</p><span class="more">Read post ›</span></span></a>
+<a class="guide" href="/blog/ai-photo-editing-holiday-let-listing-rules"><span class="art"><svg aria-hidden="true"><use href="/assets/icons.svg#i-compass"/></svg></span><span class="body"><span class="eyebrow">AI and visibility</span><h3>Editing Holiday Let Photos with AI: What Is Fair and What Platforms Allow</h3><p>Can you use AI to edit your holiday let photos? What Airbnb, Booking.com and Vrbo say about photos, where UK consumer law draws the line, and a simple test for fair edits.</p><span class="more">Read post ›</span></span></a>
+      </div>
+      
+    </div>
+  </section>
+</main>
+
+<footer class="ft"><div class="wrap">
+  <div class="ft-cols ft-4">
+    <div><h2 class="ft-wm">Book<b>Homes</b></h2><a href="/">All homes</a><a href="/stays-in">Homes by area</a><a href="/kosher-homes">Kosher-friendly homes</a><a href="/contractors">Contractor and crew stays</a><a href="/long-term-lets">Long-term lets</a><a href="/zermatt-lodge">Zermatt Lodge, Liverpool</a><a href="/guides">Guides</a><a href="/blog">Blog</a></div>
+    <div><h2>Hosting</h2><a href="/hosts">Host with us</a><a href="/become-a-host">List your property</a><a href="/hosts/landlords-long-term">Landlords: long-term lets</a><a href="/ai">BookHomes AI</a><a href="/host">Host login</a><a href="/terms/hosts">Host terms</a></div>
+    <div><h2>Support</h2><a href="/contact">Help and contact</a><a href="mailto:cs@zugati.co.uk">cs@zugati.co.uk</a><a href="/terms/guests">Guest terms</a><a href="/privacy">Privacy</a><a href="/how-we-rank">How we rank homes</a></div>
+    <div><h2>What's on this month</h2><a href="/guides/manchester-december-2026-events">What&#x27;s On in Manchester in December 2026: Events, Panto and Football</a><a href="/guides/contractor-accommodation-christmas-new-year-liverpool">Contractor Accommodation Over Christmas and New Year in Liverpool</a><a href="/guides/liverpool-december-2026-events">Liverpool December 2026 Events: Dates for Your Diary</a><a href="/guides/liverpool-group-weekend-winter-2027">Group Weekends in Liverpool, January to February 2027: The Best Dates</a><a href="/guides/manchester-football-winter-2026-27-stay">Football in Manchester This Winter: Etihad and Old Trafford Home Games, Dec 2026 to Feb 2027</a></div>
+  </div>
+  <div class="ft-legal"><span>© 2026 Book Homes, UK holiday homes in Manchester, Liverpool, London and Halifax</span><span>A booking platform. Each stay is provided by its host. No booking fees for guests.</span></div>
+</div></footer>
+<script src="/assets/bh-ui.js?v=b29c5b2e" defer></script>
+
+
+<div class="mbar"><div><b>Help guests and AI assistants find your home</b></div><div class="r"><a class="btn" href="/ai">See BookHomes AI</a></div></div>
+
+</body>
+</html>
