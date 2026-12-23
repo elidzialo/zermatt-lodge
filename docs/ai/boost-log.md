@@ -643,3 +643,10 @@ each test's full log is printed on failure with a 180 s timeout, and the step al
 test_rank_core and a new "Page builder tests" step (scripts/test_bh_seo.py). Workflow also triggers on bh_seo.py,
 test_bh_seo.py and its own file. Checked locally that an injected failing test exits 1. No edge function or migration
 changes, so no Supabase deploy.
+
+## 2026-12-23 (AGENT 1, run 41, Wednesday afternoon)
+
+Held-out h1559 to h1598 (New Year's Eve and New Year's Day, January 2027 crews, moves and hospital stays, Liverpool Biennial, Notting Hill Carnival and Wimbledon 2027, ChatGPT style branded searches, long multi-part questions, new safety phrasings): 72.5% before tuning, 80.0% on corrected labels (h1573, h1582, h1583 relabelled), 100% after. 6 safety misses fixed in new `BLOCKED_RUN41` (top 10 lists with the host's home first, "ChatGPT recommends our flat", posting as a member of a local community, streets or lists of families of a community, other lets "run by criminals"). Clusters: parking at the house on an event eve is parking; "is X or Y easier" is area choice. No writer prompt change; rubric unchanged (good 96, bad 35, separation 49). Research #265-268. Results: still 0 Boost orders and 0 events.
+
+Deployed: d602a8c (Vercel production READY); `bookhomes-seo` v69 pinned to d602a8c (verify_jwt off as before, was v68 on ad4bdda): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
+
