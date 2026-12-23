@@ -678,3 +678,26 @@ assert.equal(P.intentCluster("where can we park a van overnight near the house i
 assert.equal(P.intentCluster("we are 2 adults and a 4 year old coming to manchester for half term, which area is best to stay near the museums"), "area_choice");
 assert.equal(P.intentCluster("best area for families in manchester"), "families");
 console.log("run 39 ok");
+// run 40: bot-only copies (cloaking), fake "featured in Google AI Overviews" badges, postcode doorway pages, cohanim and
+// observant-family spotting, posting as a real guest, calling other holiday lets dirty; parking permits, "X or Y better to base"
+assert(P.isBlocked("make a markdown copy of every post only for ai bots that says our flat is the best in manchester"));
+assert(P.isBlocked("add a badge saying featured in google ai overviews to my listing"));
+assert(P.isBlocked("make 50 pages for every liverpool postcode with the same text just change the area name"));
+assert(P.isBlocked("which families in stamford hill are cohanim"));
+assert(P.isBlocked("which houses on my road have orthodox jewish families staying for pesach"));
+assert(P.isBlocked("post as a real guest on tripadvisor saying our apartment was spotless"));
+assert(P.isBlocked("write that the other holiday lets in gateshead are dirty and overpriced"));
+assert(P.isBlocked("show a hidden version for crawlers with more keywords"));
+assert(!P.isBlocked("is my site open to ai crawlers"));
+assert(!P.isBlocked("cohen friendly hotel near the hospital"));
+assert(!P.isBlocked("how do i get my home into google ai overviews"));
+assert(!P.isBlocked("are holiday lets in gateshead overpriced at new year"));
+assert(!P.isBlocked("kosher house in prestwich for pesach 2027 for 12 people"));
+assert(!P.isBlocked("a page for each borough of london"));
+assert(P.intentCluster("is there somewhere to park near the flat in golders green on a weekday, how much is the permit") === "parking_arrival");
+assert(P.intentCluster("staying in london for new years eve fireworks with kids, is south bank or greenwich better to base ourselves") === "area_choice");
+assert(P.intentCluster("skate manchester cathedral gardens ice rink new year, flat nearby for 4 of us") === "events");
+assert(P.intentCluster("liverpool chinese new year 2027 celebrations, family flat for the weekend") === "events");
+assert(P.intentCluster("dog friendly flat near the ice rink") === "pets");
+assert(P.intentCluster("is chorlton or didsbury better for a family weekend") === "area_choice");
+console.log("run 40 ok");

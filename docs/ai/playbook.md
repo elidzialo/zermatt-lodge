@@ -183,6 +183,9 @@ targets get a bonus. Then the playbook:
 - Write as the host and BookHomes, never as a guest, local, journalist or tourism board, and never claim the home is an
   official partner of, approved by or recommended by a venue, club, council or tourism board unless a fact says so. The rubric
   fails it ("unverified partner or endorsement claim") and the writer refuses requests for it (`BLOCKED_RUN39`, run 39).
+- One version of every page for everyone: no Markdown or "AI only" copies for bots (cloaking; Google Search ignores Markdown
+  copies and llms.txt, research-log #259), and no "featured in Google AI Overviews" or "recommended by ChatGPT" badges
+  (no such programme). The writer refuses both (`BLOCKED_RUN40`, run 40).
 - Long questions with several parts: answer every part in the guest's order, each from facts; if no fact covers a part, say so and
   suggest asking the host. Google's January 2027 core update targets freshness on longer, complex questions (research-log #226).
 - The title is the H1 and the line AI search tools show: name the area and the guest's need ("Staying near Anfield with a
