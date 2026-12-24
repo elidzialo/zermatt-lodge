@@ -562,6 +562,37 @@ export function pauseExpired(pausedAtIso: string | null | undefined, usedDays: n
   return end !== null && now >= Date.parse(end);
 }
 
+// ----------------------------------------------------------------------------- listing offline hold (AGENT 2, 24 Dec 2026)
+// If a boosted listing stops being live (archived, deleted, rejected), its posts are hidden from the site anyway, so the
+// Boost holds by itself: no new posts go live, no AI writing, and the clock stops. When the listing is live again the drip
+// start moves forward by the offline time (not counted against the host's MAX_PAUSE_DAYS), so the host still gets every
+// post at the same pace. State on seo_orders.boost: { offline_at: ISO while held, offline_days: total so far }.
+// Time when the host's own pause and the offline hold overlap is shifted once only (by whichever ends last).
+export const HOLDABLE = ["paid", "needs_setup", ...PAUSABLE];
+export function listingLive(l: { status?: unknown; deleted_at?: unknown } | null | undefined): boolean {
+  return !!l && l.status === "approved" && !l.deleted_at;
+}
+export type OfflineStep = { action: "none" } | { action: "hold" } | { action: "release"; shiftMs: number; offlineDays: number };
+export function offlineStep(o: { package?: unknown; status?: unknown; boost?: { offline_at?: unknown; offline_days?: unknown; paused_at?: unknown } | null },
+                            live: boolean, now = Date.now()): OfflineStep {
+  if (!isBoost(o.package)) return { action: "none" };
+  const off = o.boost?.offline_at ? String(o.boost.offline_at) : "";
+  if (!off) return !live && HOLDABLE.includes(String(o.status)) ? { action: "hold" } : { action: "none" };
+  if (!live) return { action: "none" };
+  const at = Date.parse(off), p = o.boost?.paused_at ? Date.parse(String(o.boost.paused_at)) : NaN;
+  // A host pause still running covers the time since it began; its own resume shifts that part.
+  const end = Number.isFinite(p) ? Math.min(now, Math.max(p, at)) : now;
+  const shiftMs = Number.isFinite(at) ? Math.max(0, end - at) : 0;
+  const used = Number(o.boost?.offline_days);
+  return { action: "release", shiftMs, offlineDays: Math.round(((Number.isFinite(used) && used > 0 ? used : 0) + shiftMs / DAY_MS) * 100) / 100 };
+}
+// Host resume while the listing is offline: only the paused time before the hold began is shifted here (the rest is
+// shifted when the listing is live again). Returns the end to measure the host pause to.
+export function pauseShiftEnd(pausedAtIso: string, offlineAtIso: unknown, now = Date.now()): number {
+  const o = offlineAtIso ? Date.parse(String(offlineAtIso)) : NaN, p = Date.parse(pausedAtIso);
+  return Number.isFinite(o) && Number.isFinite(p) ? Math.min(now, Math.max(p, o)) : now;
+}
+
 // Failed orders (AGENT 2, 8 Dec): the worker marks an order `failed` after MAX_ATTEMPTS errors in a row. The host sees
 // "Paused: Book Homes has been told", so admins must be emailed once, on that change only.
 export const MAX_ATTEMPTS = 4;

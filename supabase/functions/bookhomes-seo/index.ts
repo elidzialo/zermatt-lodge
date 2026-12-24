@@ -23,7 +23,7 @@ import {
   airbnbPrompt, type AreaInfo, areaFacts, BATCH, BOOST_AUDIENCES, BOOST_PACKAGES, boostPlanPrompt, type BoostSettings, cleanSettings, dedupeKey,
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
   refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
-  aiCaps, costHold, spendToday, compareTotals, refreshEventAnswer, pauseRefusal, oldCheckoutStep, resumeShift, pauseEndsAt, pauseExpired, pausedDaysUsed, MAX_PAUSE_DAYS,
+  aiCaps, costHold, spendToday, compareTotals, refreshEventAnswer, pauseRefusal, oldCheckoutStep, resumeShift, pauseEndsAt, pauseExpired, pausedDaysUsed, MAX_PAUSE_DAYS, offlineStep, pauseShiftEnd, listingLive, HOLDABLE,
   failedNotice, MAX_ATTEMPTS, funnelCutoff, funnelDay, funnelIds, funnelSummary, offeredIds, type FunnelStep, writerOffCheckout, airbnbGate, AIRBNB_OFF_MSG,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
@@ -410,6 +410,7 @@ async function work(req: Request): Promise<Response> {
   if (!row.length || !given || given !== row[0].v) throw new HttpError(401, "Not allowed");
   const t0 = Date.now(), done: string[] = [];
   await reconcile();
+  await boostOfflineHolds().catch((e) => console.error("boost offline holds", (e as Error).message));
   await boostNextBatch().catch((e) => console.error("boost next batch", (e as Error).message));
   await boostSummaries().catch((e) => console.error("boost summaries", (e as Error).message));
   await boostReviewTimeouts().catch((e) => console.error("boost review timeouts", (e as Error).message));
@@ -425,6 +426,7 @@ async function work(req: Request): Promise<Response> {
     const o = (await sql`update bookhomes.seo_orders set locked_until = now() + interval '3 minutes'
                           where id = (select id from bookhomes.seo_orders
                                        where status = any(${key ? ["paid", "needs_setup", "researching", "planning", "writing"] : ["paid"]})
+                                         and coalesce(boost->>'offline_at', '') = ''
                                          and (locked_until is null or locked_until < now()) order by paid_at limit 1 for update skip locked)
                           returning *`)[0];
     if (!o) break;
@@ -646,7 +648,7 @@ async function runResearch(l: Row, s: BoostSettings) {
 function orderSummary(o: Row) {
   return { id: o.id, package: o.package, posts: o.pages_target, status: o.status, paid_at: o.paid_at, created_at: o.created_at, drip_start: o.drip_start,
     period_days: o.period_days, written: o.written ?? 0, live: o.live ?? 0,
-    paused_at: o.paused_at ?? null, pause_ends_at: o.paused_at ? pauseEndsAt(String(o.paused_at), pausedDaysUsed({ paused_days: o.paused_days })) : null,
+    paused_at: o.paused_at ?? null, offline_at: o.offline_at ?? null, pause_ends_at: o.paused_at ? pauseEndsAt(String(o.paused_at), pausedDaysUsed({ paused_days: o.paused_days })) : null,
     pause_days_left: Math.max(0, Math.floor(MAX_PAUSE_DAYS - pausedDaysUsed({ paused_days: o.paused_days }))) };
 }
 // Host pause / resume of new posts going live (drip control). Owner only; compare-and-set so double taps do nothing twice.
@@ -668,7 +670,7 @@ async function resumeOrder(id: string, pausedAt: unknown): Promise<boolean> {
   if (!pausedAt) return false;
   const iso = String(pausedAt);
   const cur = await sql`select boost from bookhomes.seo_orders where id = ${id}`;
-  const { shiftMs, pausedDays } = resumeShift(iso, pausedDaysUsed(cur[0]?.boost));
+  const { shiftMs, pausedDays } = resumeShift(iso, pausedDaysUsed(cur[0]?.boost), pauseShiftEnd(iso, cur[0]?.boost?.offline_at));
   const r = await sql`update bookhomes.seo_orders set drip_start = case when drip_start is null then null else drip_start + make_interval(secs => ${shiftMs / 1000}) end,
                         boost = (coalesce(boost, '{}'::jsonb) - 'paused_at') || jsonb_build_object('paused_days', ${pausedDays}::numeric), updated_at = now()
                       where id = ${id} and boost->>'paused_at' = ${iso} returning id`;
@@ -680,6 +682,31 @@ async function boostPauseTimeouts() {
   for (const r of rows) {
     if (!pauseExpired(r.boost.paused_at, pausedDaysUsed(r.boost))) continue;
     if (await resumeOrder(r.id, r.boost.paused_at)) await audit(null, "boost_resume_timeout", "seo_order", r.id, {});
+  }
+}
+// Listing offline hold (BOOST.md "Listing offline"): a Boost whose listing is not live holds by itself and carries on,
+// with the drip start moved forward, once the listing is live again. Compare-and-set, so overlapping runs act once.
+async function boostOfflineHolds() {
+  const rows = await sql`select o.id, o.package, o.status, o.boost, l.status as l_status, l.deleted_at as l_deleted, l.title
+                         from bookhomes.seo_orders o join bookhomes.listings l on l.id = o.listing_id
+                         where o.package in ('boost30', 'boost90')
+                           and ((o.status = any(${HOLDABLE}) and (l.status <> 'approved' or l.deleted_at is not null) and coalesce(o.boost->>'offline_at', '') = '')
+                             or (coalesce(o.boost->>'offline_at', '') <> '' and l.status = 'approved' and l.deleted_at is null))
+                         limit 20`;
+  for (const r of rows) {
+    const st = offlineStep(r, listingLive({ status: r.l_status, deleted_at: r.l_deleted }));
+    if (st.action === "hold") {
+      const u = await sql`update bookhomes.seo_orders set boost = coalesce(boost, '{}'::jsonb) || jsonb_build_object('offline_at', now()), updated_at = now()
+                          where id = ${r.id} and coalesce(boost->>'offline_at', '') = '' returning id`;
+      if (!u.length) continue;
+      await audit(null, "boost_offline_hold", "seo_order", r.id, { listing_status: r.l_status, deleted: !!r.l_deleted });
+      await sendToAdmins(adminClient(), "bh_seo_offline_hold", adminNotice("Boost on hold: listing not live", [`A paid Boost is on hold because its listing (${String(r.title ?? "").slice(0, 80) || "untitled"}) is ${r.l_deleted ? "deleted" : String(r.l_status)}. No posts go live and nothing is written until the listing is live again; then it carries on by itself with the dates moved on. If the listing will not come back, check the order in Admin > SEO Boost.`], siteUrl(), "/admin/")).catch((e) => console.error("offline notice", (e as Error).message));
+    } else if (st.action === "release") {
+      const u = await sql`update bookhomes.seo_orders set drip_start = case when drip_start is null then null else drip_start + make_interval(secs => ${st.shiftMs / 1000}) end,
+                            boost = (coalesce(boost, '{}'::jsonb) - 'offline_at') || jsonb_build_object('offline_days', ${st.offlineDays}::numeric), updated_at = now()
+                          where id = ${r.id} and boost->>'offline_at' = ${String(r.boost.offline_at)} returning id`;
+      if (u.length) await audit(null, "boost_offline_release", "seo_order", r.id, { shifted_days: Math.round(st.shiftMs / 864000) / 100 });
+    }
   }
 }
 // Boost funnel (BOOST.md "Funnel"): which listings reached each step today. One atomic upsert on settings `boost_funnel`
@@ -726,7 +753,7 @@ async function boostStatus(req: Request, b: Record<string, unknown>) {
                 where h.user_id = ${user.id} and l.deleted_at is null and l.status <> 'archived' order by l.id`;
   const ids = ls.map((l: Row) => l.id);
   const orders = ids.length ? await sql`select o.id, o.listing_id, o.package, o.pages_target, o.status, o.paid_at, o.created_at, o.drip_start, o.period_days,
-        nullif(o.boost->>'paused_at', '') as paused_at, o.boost->>'paused_days' as paused_days,
+        nullif(o.boost->>'paused_at', '') as paused_at, o.boost->>'paused_days' as paused_days, nullif(o.boost->>'offline_at', '') as offline_at,
         (select count(*)::int from bookhomes.seo_pages p where p.order_id = o.id and p.status not in ('removed', 'unpublished')) as written,
         (select count(*)::int from bookhomes.seo_pages p where p.order_id = o.id and p.status = 'published') as live
       from bookhomes.seo_orders o where o.listing_id = any(${ids}) and o.status not in ('checkout', 'expired') order by o.created_at desc` : [];
@@ -1081,7 +1108,7 @@ async function boostSummaries() {
   if ((await getSetting("boost_summary_emails", true)) === false) return;
   const rows = await sql`select id, listing_id, pages_target, period_days, status, drip_start, coalesce((boost->>'summary_n')::int, 0) as sent
     from bookhomes.seo_orders where package in ('boost30', 'boost90') and drip_start is not null and drip_start < now() - interval '30 days'
-      and status not in ('cancelled', 'refunded', 'expired', 'checkout') order by drip_start limit 50`;
+      and status not in ('cancelled', 'refunded', 'expired', 'checkout') and coalesce(boost->>'offline_at', '') = '' order by drip_start limit 50`;
   let n = 0;
   for (const o of rows) {
     if (n >= 3) break;
@@ -1129,7 +1156,7 @@ async function boostNextBatch() {
       (select count(*)::int from bookhomes.seo_pages p where p.order_id = o.id and p.status <> 'removed') as written,
       (select count(*)::int from bookhomes.seo_pages p where p.order_id = o.id and p.status = 'queued') as queued
     from bookhomes.seo_orders o left join bookhomes.boost_settings s on s.listing_id = o.listing_id
-    where o.package in ('boost30', 'boost90') and o.status = 'publishing' limit 20`;
+    where o.package in ('boost30', 'boost90') and o.status = 'publishing' and coalesce(o.boost->>'offline_at', '') = '' limit 20`;
   for (const r of rows) {
     if (r.written >= r.pages_target || r.queued > 7) continue;
     const batches = Math.ceil(r.pages_target / BATCH);

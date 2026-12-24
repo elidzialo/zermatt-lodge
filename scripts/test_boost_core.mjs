@@ -436,3 +436,46 @@ console.log("airbnb gate ok");
   for (const s of K.FUNNEL_STEPS) assert.ok(adm.includes('["' + s + '", '), "admin funnel shows " + s);
 }
 console.log("funnel buy ok");
+
+// listing offline hold (AGENT 2, 24 Dec): no posts, no writing and no clock while the listing is not live
+{
+  const D = 86400000, t = (d) => Date.parse("2026-12-01T00:00:00Z") + d * D, iso = (d) => new Date(t(d)).toISOString();
+  assert(K.listingLive({ status: "approved", deleted_at: null }));
+  for (const l of [{ status: "paused" }, { status: "archived" }, { status: "rejected" }, { status: "approved", deleted_at: "2026-12-01" }, null]) assert(!K.listingLive(l));
+  const o = { package: "boost30", status: "publishing", boost: {} };
+  assert.deepEqual(K.offlineStep(o, false), { action: "hold" });
+  assert.deepEqual(K.offlineStep(o, true), { action: "none" });
+  assert.deepEqual(K.offlineStep({ ...o, package: "mini" }, false), { action: "none" }, "legacy orders untouched");
+  for (const st of ["published", "cancelled", "refunded", "failed", "checkout", "expired"]) assert.deepEqual(K.offlineStep({ ...o, status: st }, false), { action: "none" }, st);
+  for (const st of ["paid", "needs_setup", "writing", "cost_hold"]) assert.deepEqual(K.offlineStep({ ...o, status: st }, false), { action: "hold" }, st);
+  assert.deepEqual(K.offlineStep({ ...o, boost: { offline_at: iso(0) } }, false), { action: "none" }, "already held");
+  const rel = K.offlineStep({ ...o, boost: { offline_at: iso(2), offline_days: 1 } }, true, t(5.5));
+  assert.equal(rel.action, "release"); assert.equal(rel.shiftMs, 3.5 * D); assert.equal(rel.offlineDays, 4.5);
+  assert.equal(K.offlineStep({ ...o, status: "published", boost: { offline_at: iso(2) } }, true, t(3)).action, "release", "a held order is always released");
+  // overlap with the host's own pause is shifted once: the four orders of events all total the real 10 days
+  const pauseThenOff = () => { // pause 0, offline 1, back 5, resume 10
+    const a = K.offlineStep({ ...o, boost: { offline_at: iso(1), paused_at: iso(0) } }, true, t(5)).shiftMs;
+    const b = K.resumeShift(iso(0), 0, K.pauseShiftEnd(iso(0), null, t(10))).shiftMs; return a + b; };
+  const offThenPause = () => { // offline 0, pause 2, resume 5, back 10
+    const b = K.resumeShift(iso(2), 0, K.pauseShiftEnd(iso(2), iso(0), t(5))).shiftMs;
+    const a = K.offlineStep({ ...o, boost: { offline_at: iso(0) } }, true, t(10)).shiftMs; return a + b; };
+  const pauseOffResume = () => { // pause 0, offline 3, resume 5, back 10
+    const b = K.resumeShift(iso(0), 0, K.pauseShiftEnd(iso(0), iso(3), t(5))).shiftMs;
+    const a = K.offlineStep({ ...o, boost: { offline_at: iso(3) } }, true, t(10)).shiftMs; return a + b; };
+  const offPauseBack = () => { // offline 0, pause 3, back 5, resume 10
+    const a = K.offlineStep({ ...o, boost: { offline_at: iso(0), paused_at: iso(3) } }, true, t(5)).shiftMs;
+    const b = K.resumeShift(iso(3), 0, K.pauseShiftEnd(iso(3), null, t(10))).shiftMs; return a + b; };
+  for (const f of [pauseThenOff, offThenPause, pauseOffResume, offPauseBack]) assert.equal(f(), 10 * D, f.name);
+  assert.equal(K.resumeShift(iso(0), 0, K.pauseShiftEnd(iso(0), null, t(4))).pausedDays, 4, "no hold: same as before");
+  // wiring: worker holds, claim, next batch and summaries skip held orders; publish SQL skips them and offline listings
+  const fn = fs.readFileSync(new URL("../supabase/functions/bookhomes-seo/index.ts", import.meta.url), "utf8");
+  assert.ok(/await boostOfflineHolds\(\)/.test(fn));
+  assert.equal((fn.match(/coalesce\((o\.)?boost->>'offline_at', ''\) = ''/g) || []).length >= 5, true, "claim, next batch, summaries, hold guards");
+  assert.ok(/pauseShiftEnd\(iso, cur\[0\]\?\.boost\?\.offline_at\)/.test(fn), "host resume shifts only the time before a hold");
+  assert.ok(/offline_at: o\.offline_at/.test(fn), "boost_status shows the hold");
+  const mig = fs.readFileSync(new URL("../supabase/migrations/20261224120000_bookhomes_boost_offline_hold.sql", import.meta.url), "utf8");
+  assert.ok(/offline_at', ''\) = ''/.test(mig) && /l\.status = 'approved' and l\.deleted_at is null/.test(mig));
+  const hb = fs.readFileSync(new URL("../assets/host-boost.js", import.meta.url), "utf8");
+  assert.ok(/o\.offline_at \? OFFLINE/.test(hb) && /r && r\.offline_at/.test(hb));
+}
+console.log("offline hold ok");

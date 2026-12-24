@@ -338,7 +338,8 @@ var STATUS = {
   published: "All posts are live", failed: "Paused: Book Homes has been told", cost_hold: "Paused: Book Homes is checking", cancelled: "Cancelled", refunded: "Refunded"
 };
 
-function stLabel(o){ return o ? (o.paused_at ? "New posts paused by you" : STATUS[o.status] || o.status || "") : ""; }
+var OFFLINE = "On hold while this listing is not live";
+function stLabel(o){ return o ? (o.offline_at ? OFFLINE : o.paused_at ? "New posts paused by you" : STATUS[o.status] || o.status || "") : ""; }
 function load(force){
   if (!force && ST && Date.now() - LAST < 60000) return Promise.resolve(ST);
   if (LOADING) return LOADING;
@@ -367,8 +368,9 @@ function bar(o, cls){ var v = liveOf(o); return '<span class="' + cls + '" role=
 /* One quiet Boost row (listing cards and the listing editor). Edit stays the card's one filled button. */
 var NLROW = {pending: "Once Book Homes approves it", paused: "Unpause this listing first", rejected: "Make the changes first", draft: "Submit this listing first"};
 function lcRow(l){
-  var r = running(l), o = r || lastBoost(l), hold = r && (r.paused_at || r.status === "cost_hold"), t, sub;
-  if (!l.boostable){ t = "Boost with AI"; sub = (NLROW[l.status] || NLROW.draft) + " · from " + fromPrice(); }
+  var r = running(l), o = r || lastBoost(l), hold = r && (r.offline_at || r.paused_at || r.status === "cost_hold"), t, sub;
+  if (r && r.offline_at){ t = "Boost on hold"; sub = (NLROW[l.status] || "Your listing is not live") + " · it carries on by itself"; }
+  else if (!l.boostable){ t = "Boost with AI"; sub = (NLROW[l.status] || NLROW.draft) + " · from " + fromPrice(); }
   else if (r){ t = r.paused_at ? "Boost paused by you" : r.status === "cost_hold" ? "Boost paused: Book Homes is checking" : "Boost running"; sub = pkgLabel(r) + " · " + liveOf(r).n + " of " + liveOf(r).of + " posts live"; }
   else if (o && o.status === "published"){ t = "Boost results"; sub = pkgLabel(o) + " finished · " + liveOf(o).n + " posts live"; }
   else { t = "Boost with AI"; sub = "Posts that link to this home · from " + fromPrice(); }
@@ -494,8 +496,9 @@ function head(l){
 // design pass (AGENT 3, 17 Dec 2026): running Boost strip on Tool and Prompt. Name and state in plain words, a thin
 // progress bar once posts are planned, and one quiet way to Results. Amber when paused.
 function runStrip(r){
-  var nm = r.package === "boost90" ? "Boost 3 months" : "Boost 30", hold = r.paused_at || r.status === "cost_hold", v = liveOf(r);
-  var sub = r.status === "cost_hold" ? "Book Homes is checking it. Posts already live stay live."
+  var nm = r.package === "boost90" ? "Boost 3 months" : "Boost 30", hold = r.offline_at || r.paused_at || r.status === "cost_hold", v = liveOf(r);
+  var sub = r.offline_at ? OFFLINE + ". Posts are hidden for now; when it is live again you still get every post at the same pace."
+    : r.status === "cost_hold" ? "Book Homes is checking it. Posts already live stay live."
     : r.paused_at ? "New posts paused by you" + (r.pause_ends_at ? " until " + shortDate(r.pause_ends_at) : "") + "."
     : r.status === "publishing" ? "About one new post a day." : stLabel(r) + ".";
   return '<div class="bb-run v2' + (hold ? " hold" : "") + '"><div class="bb-rt"><b>' + esc(nm) + (hold ? " is paused" : " is running") + "</b><span>" + esc(sub) + "</span>" +

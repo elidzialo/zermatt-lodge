@@ -128,6 +128,19 @@ the monthly summaries continue where they stopped and the host still gets every 
 the worker resumes it by itself after that (`boostPauseTimeouts`, audited `boost_resume_timeout`). `boost_status` orders carry
 `paused_at`, `pause_ends_at`, `pause_days_left`. Both resume paths compare-and-set on the `paused_at` they read.
 
+## Listing offline (24 Dec 2026)
+
+If a boosted listing stops being live (host pauses it, archived, deleted, rejected), its posts are already hidden from the
+site (`public_pages` needs an approved listing). Before 24 Dec the drip still "published" them, the AI still wrote new
+batches and the paid period ran out, so a host who paused the listing for two weeks lost two weeks of posts. Now the worker
+(`boostOfflineHolds`, every 2 minutes) sets `seo_orders.boost.offline_at` on any running Boost (`HOLDABLE`) whose listing
+is not live, audits `boost_offline_hold` and emails admins once. Held orders are skipped by the worker claim,
+`boostNextBatch`, the monthly summaries and `seo_publish_due` (migration `20261224120000_bookhomes_boost_offline_hold.sql`,
+which also skips any order whose listing is not live, in case the worker has not run yet). When the listing is live again
+the worker moves `drip_start` forward by the offline time, adds it to `boost.offline_days` (not the host's 60 pause days)
+and audits `boost_offline_release`. If the host's own pause overlaps, that time is shifted once only (`offlineStep`,
+`pauseShiftEnd`, tested in test_boost_core.mjs). `boost_status` orders carry `offline_at`; the host sees "Boost on hold".
+
 ## Failed orders (8 Dec 2026)
 
 A worker step that throws adds 1 to `attempts`; at `MAX_ATTEMPTS` (4) in a row the order becomes `failed` (host label "Paused:
