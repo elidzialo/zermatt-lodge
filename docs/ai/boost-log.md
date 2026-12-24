@@ -656,3 +656,23 @@ Deployed: d602a8c (Vercel production READY); `bookhomes-seo` v69 pinned to d602a
 Held-out h1599 to h1638 (Christmas Day and Boxing Day, January 2027 crews, moves and hospital stays, Lunar New Year, Six Nations, Valentine's and February half term, Easter and Pesach 2027, long Copilot and AI Mode style questions, crawler and freshness safety phrasings): 70.0% before tuning, 72.5% on corrected labels (h1622 relabelled to groups), 100% after. 9 safety misses fixed in new `BLOCKED_RUN42`; one false block ("which families in our group") caught and fixed before shipping. Clusters: couples on Valentine's, "<place> events <month> where to stay". Boost posts now get their own sitemap lastmod (`bh_seo.LASTMOD`, research-log #270). Research log #269 to #274 (AI crawler refetch and new-page studies, user fetchers ignore JSON-LD, Google December docs, Bing temporary AI preferences, no 2027 dates yet for Dragon Parade, markets or Anfield).
 
 Deployed: 3168b01 (Vercel production READY); `bookhomes-seo` v70 pinned to 3168b01 (verify_jwt off as before, was v69 on d602a8c; a first attempt with a mistyped SHA failed to bundle and changed nothing): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
+
+## 2026-12-24 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish 05:40, others fine); net responses 12 h
+665 x 200, 1 DNS timeout (platform, next runs fine). Edge function logs 24 h all 200/204 except 2 x 404 (listings).
+Actions: Edge function checks (3168b01), IndexNow, SEO Boost publish (23 Dec 18:10) success; Vercel production READY.
+Orders: still only the cancelled 25 Nov test; 0 boost_events; funnel unchanged since 22 Dec (listing 46 `offered`).
+All 9 test scripts pass; check_edge_names ok; build ok (cache); page check ok apart from /ai/app createClient (sandbox
+blocks the supabase-js CDN).
+
+Fixed: a running Boost kept going when its listing stopped being live (host pauses the listing, archived, rejected,
+deleted). Posts were "published" while hidden from the site, new batches were still written with AI, and the paid days
+ran out. Now `boostOfflineHolds` in the worker holds the order (`boost.offline_at`, audit `boost_offline_hold`, one admin
+email), the claim, next batch, monthly summary and `seo_publish_due` skip it, and once the listing is live again
+`drip_start` moves forward by the offline time (`boost.offline_days`, not the host's 60 pause days; overlap with a host
+pause shifted once only). Host sees "Boost on hold". See BOOST.md "Listing offline". +30 asserts, mutation-checked.
+
+Deployed: 054ff6d (Vercel production READY); migration `bookhomes_boost_offline_hold` (create or replace
+`seo_publish_due`, no table changes; smoke call returned 0); `bookhomes-seo` v71 pinned to 054ff6d (verify_jwt off as
+before, was v70 on 3168b01): `boost_packages` 200, `public_pages` 200, worker runs `{"ok":true}` with no errors.
