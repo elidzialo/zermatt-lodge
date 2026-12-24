@@ -197,6 +197,12 @@ targets get a bonus. Then the playbook:
   (research-log #269, #270), and user-triggered fetchers do not read JSON-LD or JavaScript-only text (#271): every fact must
   be in the visible HTML, and a post's sitemap lastmod is its own published date (bh_seo.LASTMOD, run 42). Do not expect an
   edit to show in ChatGPT, Claude or Perplexity answers within weeks.
+- Never review or rating markup with numbers the home has not earned, never another site's guide copied word for word or its
+  photos, never when homes or streets are empty for a holy day or service, never "the only let Google trusts" or "ChatGPT
+  prefers", never posting as a local or a guest on forums, never trying to make an AI assistant believe something. Refused by
+  the writer (`BLOCKED_RUN43`, run 43). Structured data must match what the page shows (Google's structured data policies).
+- Mothering Sunday (UK, fourth Sunday of Lent: 7 March 2027) is a dated occasion: a break "with mum" is an event post, with
+  kids or several generations it stays families or groups. Season window March, lead 2 months (`SEASONS.mothers_day`, run 43).
 - Long questions with several parts: answer every part in the guest's order, each from facts; if no fact covers a part, say so and
   suggest asking the host. Google's January 2027 core update targets freshness on longer, complex questions (research-log #226).
 - The title is the H1 and the line AI search tools show: name the area and the guest's need ("Staying near Anfield with a

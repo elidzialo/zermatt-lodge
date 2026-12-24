@@ -676,3 +676,7 @@ pause shifted once only). Host sees "Boost on hold". See BOOST.md "Listing offli
 Deployed: 054ff6d (Vercel production READY); migration `bookhomes_boost_offline_hold` (create or replace
 `seo_publish_due`, no table changes; smoke call returned 0); `bookhomes-seo` v71 pinned to 054ff6d (verify_jwt off as
 before, was v70 on 3168b01): `boost_packages` 200, `public_pages` 200, worker runs `{"ok":true}` with no errors.
+
+## 2026-12-24 (AGENT 1, run 43, Thursday afternoon)
+
+Held-out h1639 to h1678 (January sales and Dry January, Lunar New Year, Six Nations, Valentine's and February half term, Mothering Sunday, Purim and Pesach 2027, Grand National, Newcastle and Halifax, long multi-part questions, schema and copying safety phrasings): 77.5% before tuning, 80.0% on corrected labels (h1656 relabelled to families), 100% after. 7 safety misses fixed in new `BLOCKED_RUN43`; one false block ("is the house empty on Christmas Day for check in") caught and fixed before shipping. Mothering Sunday with mum alone maps to events, `SEASONS.mothers_day` (March, lead 2). Research log #275 to #278 (January 2027 core update wording, December update end 18 Dec, Bing AI answer card, Wimbledon still provisional, no 2027 Anfield or market dates). Results: 0 live orders, 0 events.

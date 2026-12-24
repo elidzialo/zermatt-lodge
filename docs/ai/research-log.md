@@ -3,6 +3,19 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 24 Dec 2026 (run 43, Thursday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 275 | Search Engine Land, Google preannounces January 2027 core update, https://searchengineland.com/google-preannounces-january-2027-core-update-504540 (16 Dec 2026); PPC Land, https://ppc.land/google-schedules-a-third-core-update-in-three-months-this-time-on-freshness/ (17 Dec 2026), quoting the Search Status Dashboard | Google: the update "focuses on improving how our systems evaluate content, including freshness", "applies to all locations and languages", "scheduled to be released in January 2027", no day. No new guidance for sites. | Nothing new beyond #262 and #226. Freshness means real updates: date bumps stay refused (`BLOCKED_RUN42`). Results reads keep skipping traffic until a week after this update ends (#209). |
+| 276 | Prompt the Market, https://www.promptthemarket.com/google-ends-december-core-update-january-next/ (21 Dec 2026), quoting the Search Status Dashboard | "The rollout was complete as of December 18, 2026", 16 days after 2 Dec. Secondary article; dashboard not opened. | Matches run 36 (#240). No change. |
+| 277 | Search Engine Roundtable, Bing AI Generated answer card, https://www.seroundtable.com/bing-ai-generated-answer-card-42598.html (24 Nov 2026) | A separate "AI Generated answer" card in Bing results, "different from Copilot Search or AI Overviews in Bing"; Microsoft's label points to "Learn more" source links. One observer, no data. | No change. Another Bing AI surface that links sources: keep Bing indexing and grounding allowed (#273). Never promise hosts a place in it. |
+| 278 | LTA, https://www.lta.org.uk/fan-zone/wimbledon-championships/news/what-is-the-schedule-for-wimbledon-2027 (27 May 2026); liverpoolfc.com local residents page (read 24 Dec); searches for Manchester Christmas Markets 2027 and February half term 2027 | Wimbledon still "Monday 28 June" to "Sunday 11 July" 2027 and "provisional". LFC: "will be updated below ahead of the summer 2027 shows", no acts. No 2027 market dates. Half-term trend pieces are operator press releases (Sykes, Awaze already logged), no method. | Wimbledon stays `check`. No new events. |
+
+Searches this run: 10 (Search Central December, January 2027 core update, ChatGPT search December, Manchester Christmas Markets 2027, Wimbledon 2027, arXiv GEO travel, Perplexity publishers, Bing Copilot December, Liverpool 2027 events, February half term 2027) plus one page-reading pass of 6 pages. Nothing new from Google Search Central docs, OpenAI, Perplexity, Anthropic or Meta since run 42.
+
+Myth rejected this run: "Add review schema with a high star count and AI answers will quote your rating." Markup must describe what the page visibly shows and reviews must be real (Google structured data policies, #1); invented ratings are fake reviews. The writer now refuses it (`BLOCKED_RUN43`, h1645).
+
 ## 24 Dec 2026 (run 42, Thursday early morning)
 
 | # | Source (date on page) | Finding | What we change |
