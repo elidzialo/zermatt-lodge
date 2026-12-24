@@ -434,6 +434,7 @@ sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitem
 # lastmod: each guide's own last_updated; other pages get the newest guide date (keeps the build deterministic)
 _lm = {f"{DOMAIN}/guides/{sl}": str(m.get("last_updated") or "") for sl, (m, _) in pages.items()}
 _lm.update({u: d for u, d in _blog})
+_lm.update(_sys.modules["bh_seo"].LASTMOD if "bh_seo" in _sys.modules else {})  # Boost posts: their own published date
 _newest = max([d for d in _lm.values() if d] or ["2026-11-18"])
 sm += [f"  <url><loc>{u}</loc><lastmod>{_lm.get(u) or _newest}</lastmod></url>" for u in dict.fromkeys(urls)]
 sm.append("</urlset>")

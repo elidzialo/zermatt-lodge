@@ -190,6 +190,13 @@ targets get a bonus. Then the playbook:
   member of a local religious or community group, and never say other lets are "run by criminals". Refused by the writer
   (`BLOCKED_RUN41`, run 41). AI assistants now run many site-targeted searches on sites they already know (research-log #266),
   so a clear, accurate title naming the home, the area and BookHomes helps; tricks do not.
+- Never a different page for AI crawlers, never a new "Updated" date without a real change, never write as if a tourist
+  board, council or official recommends the home, never copies of a guide with only a station or street swapped, never
+  "areas to avoid" because of who lives there, never reviews from people who did not stay. Refused by the writer
+  (`BLOCKED_RUN42`, run 42). AI crawlers reach new pages slowly or not at all and refetch changed pages weeks after Googlebot
+  (research-log #269, #270), and user-triggered fetchers do not read JSON-LD or JavaScript-only text (#271): every fact must
+  be in the visible HTML, and a post's sitemap lastmod is its own published date (bh_seo.LASTMOD, run 42). Do not expect an
+  edit to show in ChatGPT, Claude or Perplexity answers within weeks.
 - Long questions with several parts: answer every part in the guest's order, each from facts; if no fact covers a part, say so and
   suggest asking the host. Google's January 2027 core update targets freshness on longer, complex questions (research-log #226).
 - The title is the H1 and the line AI search tools show: name the area and the guest's need ("Staying near Anfield with a

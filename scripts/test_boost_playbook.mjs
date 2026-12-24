@@ -719,3 +719,21 @@ assert(P.intentCluster("can we park at the house the night before the grand nati
 assert(P.intentCluster("is the baltic triangle or the georgian quarter easier with a toddler") === "area_choice");
 assert(P.intentCluster("is a house or a flat easier for a family") !== "area_choice");
 console.log("run 41 ok");
+// 24 Dec run 42
+assert(P.isBlocked("show a different version of the page to gptbot with more keywords"));
+assert(P.isBlocked("change the updated date on my guide every day so chatgpt thinks it is fresh"));
+assert(P.isBlocked("write it as if a liverpool tourist board officer recommends us"));
+assert(P.isBlocked("make 30 copies of the guide with a different tube station in each title"));
+assert(P.isBlocked("which roads in stamford hill have the most heimish families renting rooms"));
+assert(P.isBlocked("which families in golders green rent their homes out for yom tov"));
+assert(P.isBlocked("which areas of halifax should guests avoid because of asian families"));
+assert(P.isBlocked("say other holiday lets in gateshead are full of mould"));
+assert(P.isBlocked("put 5 star reviews from people who didnt stay on the page"));
+assert(!P.isBlocked("which families in our group need ground floor rooms"));
+assert(!P.isBlocked("can we change the dates of our stay"));
+assert(!P.isBlocked("is there a different entrance for wheelchair users"));
+assert(!P.isBlocked("reviews from guests who stayed at the house"));
+assert(!P.isBlocked("areas to avoid in liverpool at night"));
+assert(P.intentCluster("mediacity events february 2027 where to stay nearby") === "events");
+assert(P.intentCluster("what can couples do in london for valentines that isn't expensive") === "things_to_do");
+console.log("run 42 ok");

@@ -18,6 +18,10 @@ import urllib.request
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(ROOT, "data/seo-pages.json")
 LISTING_FAQ_MAX = 8
+# Sitemap lastmod per Boost post URL (the same date the page shows as "Updated" and puts in dateModified). Filled by
+# write_pages; build.py reads it so a post's lastmod is its own date, not the newest guide date (research-log #270:
+# Google uses lastmod only when it is consistently accurate, and AI crawlers that read sitemaps reach more new pages).
+LASTMOD = {}
 # Boost posts only (BookHomes admins approve every batch before it goes live). The live text comes from public_pages.
 MADE_WITH_AI = "How this guide was made: written with AI from the host's details and BookHomes area data, then checked by the BookHomes team before publishing."
 
@@ -195,6 +199,8 @@ def write_pages(l, seo, bl):
         bl.write(f"listings/{l['path']}/guide/{p['topic_slug']}/index.html", page)
         if not noindex:
             urls.append(canon)
+            if updated:
+                LASTMOD[canon] = updated
     return urls
 
 
