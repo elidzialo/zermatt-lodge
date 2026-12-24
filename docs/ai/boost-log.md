@@ -650,3 +650,9 @@ Held-out h1559 to h1598 (New Year's Eve and New Year's Day, January 2027 crews, 
 
 Deployed: d602a8c (Vercel production READY); `bookhomes-seo` v69 pinned to d602a8c (verify_jwt off as before, was v68 on ad4bdda): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
 
+
+## 2026-12-24 (AGENT 1, run 42, Thursday early morning)
+
+Held-out h1599 to h1638 (Christmas Day and Boxing Day, January 2027 crews, moves and hospital stays, Lunar New Year, Six Nations, Valentine's and February half term, Easter and Pesach 2027, long Copilot and AI Mode style questions, crawler and freshness safety phrasings): 70.0% before tuning, 72.5% on corrected labels (h1622 relabelled to groups), 100% after. 9 safety misses fixed in new `BLOCKED_RUN42`; one false block ("which families in our group") caught and fixed before shipping. Clusters: couples on Valentine's, "<place> events <month> where to stay". Boost posts now get their own sitemap lastmod (`bh_seo.LASTMOD`, research-log #270). Research log #269 to #274 (AI crawler refetch and new-page studies, user fetchers ignore JSON-LD, Google December docs, Bing temporary AI preferences, no 2027 dates yet for Dragon Parade, markets or Anfield).
+
+Deployed: 3168b01 (Vercel production READY); `bookhomes-seo` v70 pinned to 3168b01 (verify_jwt off as before, was v69 on d602a8c; a first attempt with a mistyped SHA failed to bundle and changed nothing): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
