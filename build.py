@@ -210,7 +210,10 @@ except Exception:
     _SCORES = {}
 # towns outside Greater Manchester whose guides read as "manchester" (their bodies mention Manchester trains):
 # a guide naming the town shows that town's homes and hub, not Manchester's (19 Dec 2026)
-_TOWN_HUBS = [("halifax", r"\b(halifax|calderdale|piece hall|shibden)\b", "Halifax")]
+_TOWN_HUBS = [("halifax", r"\b(halifax|calderdale|piece hall|shibden)\b", "Halifax"),
+              # London (24 Dec 2026): its guides showed Zermatt Lodge in Liverpool; with no London home live they get a
+              # "taking hosts in London" card instead of a home (gm_pick returns home None)
+              ("london", r"\b(london|canary wharf|isle of dogs|golders green|stamford hill)\b", "London")]
 _HUBS = [("prestwich", r"\b(prestwich|whitefield|heaton park)\b", "Prestwich"), ("salford", r"\b(salford|mediacity|ordsall)\b", "Salford")]
 
 def gm_pick(slug, head):
@@ -220,8 +223,7 @@ def gm_pick(slug, head):
     for t in _TOWN_HUBS:
         if re.search(t[1], slug.replace("-", " ") + " " + head, re.I):
             pool = [x for x in ALL_HOMES if f"city-{t[0]}" in build_listings.listing_tags(x) and x.get("photos")]
-            if pool:
-                return pool[0], f"/stays-in/{t[0]}", t[2], len(pool)
+            return (pool[0] if pool else None), f"/stays-in/{t[0]}", t[2], len(pool)
     if not GM_HOMES:
         return None
     hub, name, pool = "manchester", "Manchester", GM_HOMES
@@ -289,6 +291,23 @@ def regionalise(out, region, slug, head):
     h, hub, hub_name, n = pick
     if any(hub == f"/stays-in/{t[0]}" for t in _TOWN_HUBS):
         out = out.replace("By <b>Book Homes</b>, Manchester guides", "By <b>Book Homes</b>, stay and hosting guides", 1)
+    if h is None:  # a town we cover with no home live yet: say so, point to all homes and to hosting there
+        nm = esc(hub_name)
+        card = (f'<aside class="aside" aria-labelledby="stayH">\n        <div class="card">\n          <div class="in">\n'
+                f'            <span class="badge">Coming to {nm}</span>\n'
+                f'            <h2 class="serif" id="stayH">No homes in {nm} listed yet</h2>\n'
+                f'            <p class="sub">We are taking hosts in {nm} now. Homes elsewhere in the UK are booked direct with the host, with total prices and no booking fees.</p>\n'
+                f'            <a class="btn block" href="/" style="margin-top:16px">Browse all homes</a>\n'
+                f'            <p class="note"><a href="/become-a-host">Host in {nm}? List your home</a></p>\n'
+                f'            <p class="note">Questions? Email <a href="mailto:cs@zugati.co.uk">cs@zugati.co.uk</a></p>\n          </div>\n        </div>\n      </aside>')
+        out = re.sub(r'<aside class="aside" aria-labelledby="stayH">.*?</aside>', lambda m: card, out, count=1, flags=re.S)
+        if topics.get(slug, {}).get("cluster") not in HOST_CLUSTERS:
+            out = _mbar(out, f"Hosting in {nm}?", "List your home, no monthly fee", "/become-a-host", "List your home")
+            cta = (f'<aside class="cta-band" aria-label="Host a home in {nm}">\n          <div>\n            <h2 class="serif">Own a home in {nm}?</h2>\n'
+                   f'            <p>Book Homes is taking hosts in {nm}. List it and take bookings direct, with your own prices and calendar.</p>\n          </div>\n'
+                   f'          <div class="cta-acts"><a class="btn amber" href="/become-a-host">List your home</a><a class="btn ghost" href="/">Browse all homes</a></div>\n        </aside>')
+            out = re.sub(r'<aside class="cta-band".*?</aside>', lambda m: cta, out, count=1, flags=re.S)
+        return out
     title, url = esc(h["title"]), build_listings.listing_url(h)
     where = esc(build_listings.area_name(h) or h.get("city") or hub_name)
     ph = h["photos"][0]["url"]
@@ -330,7 +349,7 @@ for slug, (meta, body) in pages.items():
     hero_ss, hero_alt = hero_srcset(photo), PHOTO_ALT.get(photo, "Zermatt Lodge, Liverpool")
     region = guide_region(meta, body)
     _gp = gm_pick(slug, meta["title"] + " " + meta["h1"]) if region == "manchester" else None
-    if _gp and build_listings.SUPA_IMG.match(_gp[0]["photos"][0]["url"]):
+    if _gp and _gp[0] and build_listings.SUPA_IMG.match(_gp[0]["photos"][0]["url"]):
         _u = _gp[0]["photos"][0]["url"]
         hero = DOMAIN + build_listings.img(_u, 1600)
         hero_ss = build_listings.srcset(_u, (480, 720, 1080, 1600))

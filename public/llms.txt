@@ -43,7 +43,7 @@ Book Homes serves these UK areas. Counts are approved homes at the last site bui
 - [Liverpool](https://bookhomes.co.uk/stays-in/liverpool): 3 homes live. Whole houses and apartments in Liverpool for groups, families, hospital visits, match days and work crews.
 - [Prestwich (Manchester)](https://bookhomes.co.uk/stays-in/prestwich): 25 homes live. Large family homes in Prestwich, north Manchester, near Heaton Park and the Metrolink.
 - [Salford (Manchester)](https://bookhomes.co.uk/stays-in/salford): 2 homes live. Homes in Salford, next door to Manchester city centre and MediaCityUK.
-- [London](https://bookhomes.co.uk/stays-in/london): 1 home live. Whole homes in London booked direct, starting with Canary Wharf and the Isle of Dogs. Also taking hosts in Golders Green and Stamford Hill.
+- [London](https://bookhomes.co.uk/stays-in/london): now taking hosts. Whole homes in London booked direct, starting with Canary Wharf and the Isle of Dogs. Also taking hosts in Golders Green and Stamford Hill.
 - [Halifax](https://bookhomes.co.uk/stays-in/halifax): 1 home live. Whole homes in Halifax, West Yorkshire, near the Piece Hall, Eureka! and Shibden Hall.
 - [Golders Green (London)](https://bookhomes.co.uk/stays-in/golders-green): now taking hosts. Family homes in Golders Green, north west London. Now taking hosts.
 - [Stamford Hill (London)](https://bookhomes.co.uk/stays-in/stamford-hill): now taking hosts. Family homes in Stamford Hill, north east London. Now taking hosts.
@@ -87,9 +87,8 @@ Book Homes serves these UK areas. Counts are approved homes at the last site bui
 - [Double Bedroom Heaton Park Prestwich](https://bookhomes.co.uk/double-bedroom-heaton-park-prestwich-prestwich-31879): 1-bedroom room, 1 bathroom, sleeps 2, Prestwich, minimum stay 3 nights
 - [Luxurious 2 Bedroom Flat In Salford City - Kosher Kitchen](https://bookhomes.co.uk/my-home-e97e0): 2-bedroom flat, 1 bathroom, sleeps 4, Salford
 - [Adorable guest house in a stunning location](https://bookhomes.co.uk/my-home-ead51): 1-bedroom cottage, 1 bathroom, sleeps 2, Halifax
-- [Canary Wharf Apartment with City Views](https://bookhomes.co.uk/my-home-65194): 2-bedroom flat, 2 bathrooms, sleeps 4, Isle of Dogs
 
-34 approved homes at the last site build. New homes are added as hosts are approved.
+33 approved homes at the last site build. New homes are added as hosts are approved.
 
 ## Marketplace
 

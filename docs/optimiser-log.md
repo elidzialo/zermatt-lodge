@@ -356,3 +356,22 @@ Backlog:
 - Monday summary (28 Dec): top 3 (cancelled-payment host message, checkout analytics fix, Halifax guides), score 72.4 to 72.1 (new home), decisions: importer pets fix, my-home slugs, unanswered guest message.
 
 Deployed 7ba3906: Vercel READY; live bh-track.js has the new filter and the December guide shows the late-December description (both 200).
+
+## 2026-12-24 (Thu)
+
+Data: 33 approved homes, average score 72.4 (the Canary Wharf home, id 46, was archived by its host or admin on 22 Dec 10:51, so the average is back to 72.4). Since 22 Dec: 20 pageviews, no enquiries, messages, bookings or new hosts. The Boxing Day sales Manchester post got 3 visitors (Google AI, Gemini, Google); Google also sent visitors to the Women's Hospital guide, the winter walks guide and the home page.
+
+Shipped:
+1. **Archived London home taken off the site.** The site still built from the 21 Dec listings cache, so the archived Canary Wharf home (my-home-65194) was live and bookable-looking on the home page, /kosher-homes, /stays-in/london, /contractors/london, /saved data and the sitemap. data/listings.json now mirrors the 33 approved homes in the database (the build box still cannot reach Supabase). London drops to "taking hosts" (noindex hub, footer, meta description, areaServed).
+2. **London guides no longer claim a home or push Liverpool.** The two Canary Wharf guides said "Book Homes has a whole home here" and showed the Zermatt Lodge card and Liverpool banner. Copy now says no London home is listed and we are taking hosts there (quick answers and the stay section; heading "Whole homes in Canary Wharf"). build.py: London added to _TOWN_HUBS; a covered town with no live home gets a "No homes in London listed yet" card (Browse all homes, Host in London), a host banner and phone bar; when a London home is approved the guides show it automatically, like Halifax. Two guide hub blurbs (topic-map angle) carried internal notes ("supports the London hub now it has a live home", "supports the new Halifax hub"); reworded for readers.
+3. **Stripe cancel return cleans its URL** (backlog 22 Dec). After the hold is released and the message shown, cancelled and hold are removed with history.replaceState, keeping dates and guests, so a reload or shared link doesn't repeat "Payment cancelled". Tested at 390px with stubbed API: one release_hold call, message shown, clean URL, nothing on reload.
+
+Checked: check_pages on 16 pages at 390px and 1280px all ok (no JS errors, no sideways scroll, one h1, alt on all images); node --check on the assembled assets/stay.js; JSON-LD valid on changed pages; no em/en dashes added; sitemap 406 URLs, no archived home.
+
+Findings for Eli: none new beyond the London home being archived (the area task's London hub and Canary Wharf guides now read as "taking hosts"). Earlier ones stand (calendar imports, duplicates 16/40 and 17/29, £199 placeholder prices, importer pets setting, 15 Dec unanswered guest message, listing 42 street name, my-home slugs).
+
+Backlog:
+- Guides with no home of their own still use a Zermatt Lodge hero photo with alt "Zermatt Lodge, Liverpool" (London guides included); consider a neutral hero for towns with no home.
+- The listings cache only refreshes when a build can reach Supabase; an approved/archived change can sit live for days. Consider a check in this run comparing approved ids in the DB with data/listings.json (done by hand today).
+- After 26 Dec, refresh or mark Christmas guides for 2027; recheck Knowsley Safari, Speke Hall and Skate St George's dates when web fetch works.
+- Monday summary (28 Dec): top 3 (archived London home off the site with honest London guides, cancelled-payment host message and clean URL, checkout analytics fix), score 72.1 to 72.4 (London home archived), decisions: importer pets fix, my-home slugs, unanswered guest message.

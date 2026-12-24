@@ -144,6 +144,9 @@ releaseHold().then(loadAvailability).then(function(j){
     showBkErr("Payment cancelled.", "Your dates are not booked and you have not been charged.");
     // optimiser 22 Dec 2026: a guest who stops at payment often has a question; offer the host message form
     if (!LEGACY && document.querySelector("script[src*='bh-messages.js']")) bkErr.insertAdjacentHTML("beforeend", ' Questions first? <button type="button" class="bk-askhost" data-msghost>Message the host</button>');
+    // optimiser 24 Dec 2026: the hold is already released above; drop cancelled and hold from the address so a reload,
+    // a shared link or a bookmark doesn't repeat the message (dates and guests stay in the URL)
+    try { q.delete("cancelled"); q.delete("hold"); var qs = q.toString(); history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (e) {}
   }
 }).catch(function(){
   $("#months").innerHTML = '<p class="bd-empty">Live availability could not be loaded. Please refresh the page.</p>';

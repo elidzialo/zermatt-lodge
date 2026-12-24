@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-21T07:38:10.058Z",
- "average": 72.1,
+ "average": 72.4,
  "listings": {
   "42": {
    "slug": "my-home-e97e0",
@@ -102,28 +102,6 @@
     "Make your title specific: say what makes it special, for example bedrooms, parking or a garden.",
     "Write a fuller description, a few short paragraphs: the beds in each room, parking, check-in and what is nearby.",
     "Add house rules (parties, pets, smoking, quiet hours) so guests know what to expect."
-   ]
-  },
-  "46": {
-   "slug": "my-home-65194",
-   "score": 64,
-   "parts": {
-    "photos": 5,
-    "title": 10,
-    "description": 15,
-    "amenities": 10,
-    "house_rules": 4,
-    "work_details": 5,
-    "area": 5,
-    "price": 10,
-    "calendar": 0,
-    "reviews": 0
-   },
-   "tips": [
-    "Add more photos: you have 6. Homes with 12 or more (every bedroom, bathroom, kitchen and outside) get more clicks.",
-    "Your house rules are short. Say what you allow for pets and quiet hours, so guests know what to expect.",
-    "Connect your Airbnb or Booking.com calendar (Calendar, then Import). It stops double bookings and keeps your dates up to date.",
-    "Add your town to your title, for example \"Canary Wharf Apartment with City Views, Isle of Dogs\". Guests search by place."
    ]
   },
   "43": {

@@ -4,7 +4,7 @@ seo_title: "Canary Wharf Business Trip: Travel and Where to Stay"
 meta_description: "Working in Canary Wharf? Elizabeth line, Jubilee line and DLR links, Heathrow and City Airport times from TfL, and why a whole apartment suits longer trips."
 slug: canary-wharf-london-business-trip-stay
 h1: "A Business Trip to Canary Wharf: Getting In and Where to Stay"
-quick_answer: "Canary Wharf station is served by the Elizabeth line, the Jubilee line and the DLR. TfL says the DLR runs from Canary Wharf to London City Airport every 10 minutes (about 18 minutes), and gives 47 minutes from Heathrow to Canary Wharf on the Elizabeth line, changing at Paddington. For a trip of more than a few nights, a whole apartment near the offices gives you a kitchen, a desk and space. Book Homes has a whole home in Canary Wharf and the Isle of Dogs, booked direct with no guest booking fees."
+quick_answer: "Canary Wharf station is served by the Elizabeth line, the Jubilee line and the DLR. TfL says the DLR runs from Canary Wharf to London City Airport every 10 minutes (about 18 minutes), and gives 47 minutes from Heathrow to Canary Wharf on the Elizabeth line, changing at Paddington. For a trip of more than a few nights, a whole apartment near the offices gives you a kitchen, a desk and space. Book Homes is taking hosts in London and has no home listed here right now."
 primary_keyword: "canary wharf business accommodation"
 secondary_keywords:
   - "where to stay for work in canary wharf"
@@ -76,6 +76,6 @@ Our [contractor accommodation checklist](/guides/contractor-checklist-before-boo
 
 If you have time off, [London Museum Docklands](/guides/canary-wharf-isle-of-dogs-london-visitor-guide) at West India Quay is free and open every day, Mudchute Park and Farm is in the middle of the island, and the Greenwich Foot Tunnel takes you under the Thames to Greenwich on foot. Our [Canary Wharf and Isle of Dogs visitor guide](/guides/canary-wharf-isle-of-dogs-london-visitor-guide) has the opening times and Christmas closures.
 
-## Book a whole home in Canary Wharf
+## Whole homes in Canary Wharf
 
-Book Homes has [whole homes in London](/stays-in/london), starting with an apartment in Canary Wharf and the Isle of Dogs. You book direct with the host, the price you see is the total for the stay and there are no guest booking fees.
+Book Homes has no home listed in London right now. We are [taking hosts in London](/become-a-host), and homes listed here are booked direct with the host, with the total price shown and no guest booking fees.
