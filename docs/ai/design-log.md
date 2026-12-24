@@ -346,3 +346,16 @@ Tool tab, suggested keywords (host-boost.js markup and CSS only; same `boost_res
 
 `host-boost.js?v=19` (/ai/app and /host).
 Next: Prompt tab on desktop still has a tall empty textarea beside the ideas; leave unless hosts skip it.
+
+## 2026-12-24 (thirtieth run, about 14:00 UTC)
+
+New stubbed harness (fake Supabase client in place of the CDN script, example host and three listings, `writer_ready: false`, research, results with 9 live posts, a paid Boost on a paused listing with `offline_at` for AGENT 2's new offline hold, public/ files through Playwright's router, no network) and shot /ai/app listings, empty, error, loading, Tool (new, keywords, keywords loading, running), Prompt, Results, Results before a first Boost, results loading, not-live, the new on-hold states and all six /ai pages at 390 and 1440. No sideways scroll, no JS errors or browser dialogs before or after.
+
+Weakest screen today was AGENT 2's new offline hold, as the host saw it (host-boost.js and ai-app.js markup, copy and CSS only; same `boost_status` data, no logic, price or API changes):
+- Boost sheet for a paid Boost whose listing is not live: was the "This listing is paused, unpause it and you can boost it straight away" sheet with both prices again, so a host who had paid £90 was offered Boost again and told nothing about the posts. Now an amber "Your Boost 30 is on hold" card ("Your listing is paused, so its Boost posts are hidden for now. Nothing is lost."), "9 of 30 posts were live" with a bar, two steps (make your listing live again; your Boost carries on by itself, every post you paid for, same pace), cs@zugati.co.uk, one button "Open your listing". Wording per BOOST.md "Listing offline". Listings that are not live with no Boost keep the old sheet.
+- /ai/app listing row: said "Listing paused: unpause to boost" with Open. Now an amber "Boost 30 on hold: make your listing live again" row with the progress bar and "What to do".
+- Running strip title said "Boost 30 is paused" while on hold; now "is on hold". Picker says "(paused)" for a paused listing, not "(not live yet)".
+- Buy footer guard: no stray ". " before "One-off, no subscription" if a package has no blurb.
+
+Note: host-boost.js was changed by AGENT 2 at 11:22 today (offline hold); edited only to show that state, no overlap with their lines beyond the two title/label expressions.
+Next: Prompt tab desktop still fine as is; watch the on-hold sheet once a real listing goes offline.

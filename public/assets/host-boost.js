@@ -251,6 +251,8 @@ CSS += ".bb-nl{max-width:460px;margin:0 auto;padding:8px 0 4px}.bb-nlt{display:i
   ".bb-trk li.dn .dot{background:var(--brand,#1f4d3a);border-color:var(--brand,#1f4d3a);color:#fff}.bb-trk li.now .dot{border-color:var(--brand,#1f4d3a);color:var(--brand,#1f4d3a);box-shadow:0 0 0 4px rgba(31,77,58,.12)}" +
   ".bb-trk b{display:block;font-size:15.5px;line-height:1.3;margin-top:5px;color:#5d635f;font-weight:600}.bb-trk li.dn b,.bb-trk li.now b{color:var(--ink,#222)}.bb-trk small{display:block;color:var(--muted,#6a6a6a);font-size:13.5px;line-height:1.4;margin-top:2px}" +
   ".bb-nlp{margin:22px 0 0;padding:14px 16px;border-radius:14px;background:#f7f8f7;border:1px solid #eceeed;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:14px}.bb-nlp b{flex:0 0 100%;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:#6a706c}" +
+  ".bb-off .bb-hold{margin-bottom:16px}.bb-offp{display:flex;flex-direction:column;gap:8px;margin:0 0 22px;padding:14px 16px;border:1px solid #eceeed;border-radius:14px;font-size:14.5px;color:var(--muted,#6a6a6a)}.bb-offp b{color:var(--ink,#222)}" +
+  ".bb-offp .bb-rbar{display:block;width:100%;max-width:none;height:6px;border-radius:6px;background:#eef0ef;overflow:hidden}.bb-offp .bb-rbar i{display:block;height:100%;border-radius:6px;background:#c9ad7a}.bb-nl>.bb-offq{margin:22px 0 0;font-size:13.5px}" +
   ".bb-nlp span{font-weight:600;color:var(--ink,#222)}.bb-nlp small{flex:0 0 100%;color:var(--muted,#6a6a6a);font-size:13px}.bb-tabs[hidden]{display:none}";
 // design pass (AGENT 3, 8 Dec 2026 evening): listing editor Boost box = the same row as the listing cards (no second filled button).
 CSS += ".bb-ed{margin:12px 0 4px;padding:0;border:0}.bb-ed .bb-lc{margin:0;min-height:60px;padding:10px 12px 10px 10px;border-radius:16px}" +
@@ -485,7 +487,7 @@ function drawEmpty(){
 }
 function head(l){
   var opts = ST.listings.map(function(x){
-    return '<option value="' + x.id + '"' + (x.id === l.id ? " selected" : "") + ">" + esc(x.title) + (x.rental_type === "long" ? " (long-term let)" : "") + (x.boostable ? "" : " (not live yet)") + (ST.all && !x.own ? " - " + esc(x.owner_email || "") : "") + "</option>";
+    return '<option value="' + x.id + '"' + (x.id === l.id ? " selected" : "") + ">" + esc(x.title) + (x.rental_type === "long" ? " (long-term let)" : "") + (x.boostable ? "" : x.status === "paused" ? " (paused)" : " (not live yet)") + (ST.all && !x.own ? " - " + esc(x.owner_email || "") : "") + "</option>";
   }).join("");
   return "<h2>Boost with AI</h2>" +
     '<div class="bb-pick"><select id="bbL" aria-label="Choose a listing">' + opts + "</select>" +
@@ -501,7 +503,7 @@ function runStrip(r){
     : r.status === "cost_hold" ? "Book Homes is checking it. Posts already live stay live."
     : r.paused_at ? "New posts paused by you" + (r.pause_ends_at ? " until " + shortDate(r.pause_ends_at) : "") + "."
     : r.status === "publishing" ? "About one new post a day." : stLabel(r) + ".";
-  return '<div class="bb-run v2' + (hold ? " hold" : "") + '"><div class="bb-rt"><b>' + esc(nm) + (hold ? " is paused" : " is running") + "</b><span>" + esc(sub) + "</span>" +
+  return '<div class="bb-run v2' + (hold ? " hold" : "") + '"><div class="bb-rt"><b>' + esc(nm) + (r.offline_at ? " is on hold" : hold ? " is paused" : " is running") + "</b><span>" + esc(sub) + "</span>" +
     (v.of ? '<div class="bb-rb"><span class="bb-rbar" aria-hidden="true"><i style="width:' + Math.max(v.pct, v.n ? 3 : 0) + '%"></i></span><small>' + v.n + " of " + v.of + " live</small></div>" : "") +
     '</div><button type="button" class="bb-rl" data-bbtab="results">See results<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
 }
@@ -519,7 +521,7 @@ function stages(r){
 function draw(){
   var l = L(CUR); if (!l) return drawEmpty();
   $("#bbHd").innerHTML = head(l);
-  if (!l.boostable){ notLive(l); return; }
+  if (!l.boostable){ var rr = running(l); if (rr) offHold(l, rr); else notLive(l); return; }
   seen(l);
   var r = running(l);
   var top = r && TAB !== "results" ? runStrip(r) : "";
@@ -552,6 +554,22 @@ function notLive(l){
   $("#bbFt").innerHTML = l.own ? '<a class="btn" href="/host/#edit=' + l.id + '" data-bbclose data-editl="' + l.id + '">' + esc(c[3]) + "</a>"
     : '<button type="button" class="btn" data-bbclose>Done</button><small>Only the listing owner can change it.</small>';
 }
+// design pass (AGENT 3, 24 Dec 2026): a paid Boost whose listing is not live (AGENT 2's offline hold). Before, the host saw the
+// "you can boost it straight away" sheet with prices again. Now: amber "on hold" card, what is kept, two steps, one button.
+var OFFWHY = {paused: ["Your listing is paused", "Unpause it in your listing."], pending: ["Book Homes is checking your listing", "Usually within one working day. Nothing to do."],
+  rejected: ["Book Homes asked for a few changes", "Make the changes and send it again."], draft: ["Your listing is not live", "Finish it and send it to Book Homes."]};
+function offHold(l, r){
+  var w = OFFWHY[l.status] || OFFWHY.draft, v = liveOf(r), nm = r.package === "boost90" ? "Boost 3 months" : "Boost 30";
+  var ic = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>';
+  $("#bbBd").innerHTML = '<div class="bb-nl bb-off"><div class="bb-hold"><span class="ic">' + ic + "</span><div><h3>Your " + esc(nm) + " is on hold</h3>" +
+    "<p>" + esc(w[0]) + ", so its Boost posts are hidden for now. Nothing is lost.</p></div></div>" +
+    (v.of ? '<div class="bb-offp"><div><b>' + v.n + " of " + v.of + '</b> posts were live</div><span class="bb-rbar" aria-hidden="true"><i style="width:' + Math.max(v.pct, v.n ? 3 : 0) + '%"></i></span></div>' : "") +
+    '<ol class="bb-trk" aria-label="What happens next"><li class="now" aria-current="step"><span class="dot">1</span><div><b>Make your listing live again</b><small>' + esc(w[1]) + "</small></div></li>" +
+    '<li><span class="dot">2</span><div><b>Your Boost carries on by itself</b><small>Hidden posts come back and the rest go live at the same pace. You still get every post you paid for.</small></div></li></ol>' +
+    '<p class="bb-fine bb-offq">Questions? Email <a href="mailto:cs@zugati.co.uk">cs@zugati.co.uk</a>.</p></div>';
+  $("#bbFt").innerHTML = l.own ? '<a class="btn" href="/host/#edit=' + l.id + '" data-bbclose data-editl="' + l.id + '">' + (l.status === "pending" ? "See your listing" : "Open your listing") + "</a>"
+    : '<button type="button" class="btn" data-bbclose>Done</button><small>Only the listing owner can change it.</small>';
+}
 function foot(l, r){
   var f = $("#bbFt");
   if (TAB === "results" && inReview(l, r)){
@@ -568,7 +586,7 @@ function foot(l, r){
   var wo = ST.writer_ready === false && !CODE;
   f.innerHTML = (wo ? '<div class="bb-wo" id="bbWo" role="status"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Payments open again soon.</b> Set everything up now: it saves by itself.</span></div>' : "") +
     '<button type="button" class="btn" id="bbBuy">' + (CODE ? "Boost with code" : "Boost for " + money(p.price_pence)) + "</button>" +
-    '<div class="bb-buy"><small>' + '<span class="bb-bl">' + esc(p.blurb) + ". </span>One-off, no subscription. No ranking promises.</small>" + (CODE ? "" : '<button type="button" class="bb-linkbtn" data-code>Have a code?</button>') + "</div>" +
+    '<div class="bb-buy"><small>' + (p.blurb ? '<span class="bb-bl">' + esc(p.blurb) + ". </span>" : "") + "One-off, no subscription. No ranking promises.</small>" + (CODE ? "" : '<button type="button" class="bb-linkbtn" data-code>Have a code?</button>') + "</div>" +
     '<div class="bb-code"><div class="bb-add"' + (CODE ? "" : " hidden") + '><input type="text" id="bbCode" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Promo code" value="' + esc(CODE) + '"></div></div>';
 }
 function pkg(k){ return (ST.packages || []).filter(function(p){ return p.key === k; })[0] || ST.packages[0]; }

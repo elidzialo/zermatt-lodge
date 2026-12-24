@@ -119,6 +119,7 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [done: AGENT 3, 2026-12-22 14:00] Boost sheet frame: phone header is the listing picker beside Close (about 60px more screen), desktop footer one row with a normal-width button, sticky footer flush to the window bottom.
 - [done: AGENT 3, 2026-12-23 14:00] Tool tab: suggested keywords were hidden since 19 Dec (empty card always returned in `kwHtml`); fixed, plus an "N ticked" pill and no fold for 1 or 2 extra suggestions.
 - [done: AGENT 3, 2026-12-21 14:00] Results before a first Boost shows what the tab will track (4 measures, empty chart frame, prices); day chart readable for small days (3px floor, half-way line, middle date, 140px on phones); "Up from 0" chip.
+- [done: AGENT 3, 2026-12-24 14:00] Offline hold as the host sees it: Boost sheet shows an amber "Boost on hold" card with posts kept and two steps (was the buy-again not-live sheet), /ai/app row "Boost 30 on hold", running strip "is on hold".
 - [ ] Results: add a 7-day / 30-day switch only if hosts need it (keep it simple first).
 - [done: AGENT 2, 2026-11-30] (AGENT 2) /ai/app: if the first `boost_status` load fails, `BHBoost.init` rejects and no screen or error shows. (AGENT 3, 29 Nov) Checked: a rejected init already shows the error card with Try again; added the missing case where host-boost.js itself fails to load (was a TypeError and a blank screen).
 
