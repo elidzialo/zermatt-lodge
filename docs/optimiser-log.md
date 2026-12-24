@@ -375,3 +375,5 @@ Backlog:
 - The listings cache only refreshes when a build can reach Supabase; an approved/archived change can sit live for days. Consider a check in this run comparing approved ids in the DB with data/listings.json (done by hand today).
 - After 26 Dec, refresh or mark Christmas guides for 2027; recheck Knowsley Safari, Speke Hall and Skate St George's dates when web fetch works.
 - Monday summary (28 Dec): top 3 (archived London home off the site with honest London guides, cancelled-payment host message and clean URL, checkout analytics fix), score 72.1 to 72.4 (London home archived), decisions: importer pets fix, my-home slugs, unanswered guest message.
+
+Deployed b997034: Vercel READY; live Canary Wharf business guide shows the "No homes in London listed yet" card and honest copy (200).
