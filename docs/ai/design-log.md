@@ -359,3 +359,15 @@ Weakest screen today was AGENT 2's new offline hold, as the host saw it (host-bo
 
 Note: host-boost.js was changed by AGENT 2 at 11:22 today (offline hold); edited only to show that state, no overlap with their lines beyond the two title/label expressions.
 Next: Prompt tab desktop still fine as is; watch the on-hold sheet once a real listing goes offline.
+
+## 2026-12-25 (thirty-first run, about 14:00 UTC)
+
+The harness is now in the repo: `node scripts/boost_shots.mjs OUTDIR [filter]` (fake Supabase client, made-up host with three listings, `writer_ready: false`, keyword research, results with 9 live posts, an offline hold, files served from the repo root so edits show before a build, no network). It writes a report with sideways scroll, JS errors, browser dialogs and controls under 44px. Shot /ai/app listings, empty, error, loading, Tool (new, keywords loading, running), Prompt, Results, Results before a first Boost, results loading, not-live, on-hold and all six /ai pages at 390 and 1440. No sideways scroll, no JS errors or dialogs before or after. The small controls it lists (chip remove, Refresh, Have a code?) already have a 44px hit area through `::after`.
+
+Weakest screens today (markup in bh_ai.py, CSS in bh-ai.css and host-boost.js; no logic, price or API changes):
+- /ai and /ai/for-airbnb-hosts hero product shot still showed the early Boost screen ("Target keywords", "Guests to focus on", no prices). It now mirrors today's sheet: listing picker with the house icon, segmented Tool / Prompt / Results, "1 Choose your Boost" with the two Boosts and their prices from the live package data (Boost 30 chosen), "2 What should guests find you for?" with a keyword and a ticked suggestion, Boost for £90 and "One-off, no subscription". Still labelled Example, made-up home, no numbers or results.
+- /ai hero: seven AI names as bordered chips looked like buttons and had no label. Now a quiet line under a rule, "Written to be found in Google search and in AI answers such as" ChatGPT · Google AI Overviews · Gemini · Perplexity · Microsoft Copilot (five, plain text). Phones: the two hero buttons are full width and stacked evenly instead of two different widths.
+- Results tab, live posts on desktop (900px+): each post is one aligned row, title and figures left, the views bar in its own 200px column, Remove at the end (44px tall). Before, a thin bar ran under the whole 880px row with Remove floating above it. Phones unchanged.
+
+`host-boost.js?v=20` (/ai/app and /host).
+Next: watch the Results rows with Search Console lines (`bb-gsn`) once a real listing has them; they span the full row under the bar column.

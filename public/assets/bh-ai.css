@@ -163,3 +163,28 @@
 .ai-pf-go{flex:0 0 auto;align-self:center;font-size:12px;font-weight:700;color:#fff;background:var(--brand);border-radius:999px;padding:6px 14px}
 .ai-pf .ai-mock-post{width:min(260px,70%)}
 @media (max-width:520px){.ai-pf-l{padding:6px 6px 40px}}
+/* AGENT 3, 25 Dec 2026: hero product shot mirrors today's Boost sheet; the AI names are a quiet labelled line, not button-like chips */
+.ai-where{margin-top:22px;padding-top:16px;border-top:1px solid var(--ai-line);max-width:560px}
+.ai-where p{font-size:13px;color:var(--muted);margin:0 0 6px}
+.ai-where .ai-engines{margin:0;gap:4px 9px}
+.ai-where .ai-engines li{border:0;background:none;padding:0;border-radius:0;font-size:14px;font-weight:600;color:var(--ai-ink)}
+.ai-where .ai-engines li:not(:last-child)::after{content:"\00b7";margin-left:9px;color:#b5c0ba;font-weight:700}
+.ai-mock-in.v2{padding:14px 16px 46px}
+.ai-mock-in.v2 .ai-mock-sel{display:flex;align-items:center;gap:9px;padding:7px 34px 7px 7px;border-radius:12px;background:#f7f9f8}
+.ai-mock-sel u{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--brand-tint);align-items:center;justify-content:center}
+.ai-mock-sel u .ic{width:15px;height:15px;color:var(--brand)}
+.ai-mock-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#f0f3f1;border-radius:11px;padding:3px;margin:10px 0 2px;font-size:12.5px;text-align:center;color:var(--muted)}
+.ai-mock-seg>*{padding:6px 0;border-radius:8px}.ai-mock-seg b{background:#fff;color:var(--ai-ink);box-shadow:0 1px 3px rgba(15,42,32,.12)}
+.ai-mock-in.v2 .ai-mock-h{display:flex;align-items:center;gap:7px;margin:14px 0 7px;font-size:13px}
+.ai-mock-h em{font-style:normal;display:inline-flex;width:18px;height:18px;border-radius:50%;background:var(--brand);color:#fff;font-size:10.5px;font-weight:800;align-items:center;justify-content:center}
+.ai-mock-pk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ai-mock-pk>div{position:relative;border:1px solid #d9e1dc;border-radius:12px;padding:9px 11px;line-height:1.2}
+.ai-mock-pk>div.on{border:1.5px solid var(--brand);background:#fbfdfc}
+.ai-mock-pk b{display:block;font-size:12px;color:var(--ai-ink)}
+.ai-mock-pk strong{display:block;font-size:19px;font-weight:800;color:var(--ai-ink);margin:3px 0 1px;letter-spacing:-.01em}
+.ai-mock-pk small{font-size:11.5px;color:var(--muted)}
+.ai-mock-pk i{position:absolute;right:9px;bottom:9px;width:18px;height:18px;border-radius:50%;background:var(--brand);display:inline-flex;align-items:center;justify-content:center}
+.ai-mock-pk i .ic{width:11px;height:11px;color:#fff}
+.ai-mock-in.v2 .ai-mock-btn{margin-top:14px}
+.ai-mock-fine{font-size:11px;color:var(--muted);text-align:center;margin:6px 0 0}
+@media (max-width:520px){.ai-where .ai-engines li{font-size:13.5px}.ai-hero .ai-ctas{flex-direction:column;gap:10px}.ai-hero .ai-ctas .btn{width:100%;text-align:center;justify-content:center}}

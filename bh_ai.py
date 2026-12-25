@@ -20,7 +20,7 @@ from bh_icons import icon
 CHECKED = "29 November 2026"
 APP = "/ai/app"
 EMAIL = "cs@zugati.co.uk"
-ENGINES = ["ChatGPT", "Google AI Overviews", "Gemini", "Perplexity", "Claude", "Microsoft Copilot", "Meta AI"]
+ENGINES = ["ChatGPT", "Google AI Overviews", "Gemini", "Perplexity", "Microsoft Copilot"]
 
 
 def _load_packages():
@@ -129,19 +129,20 @@ def webpage(path, name, desc, typ="WebPage"):
 # --------------------------------------------------------------------------- shared blocks
 def post_card():
     """Hero product shot: the Boost screen and one post, for a made-up home. Clearly labelled, no numbers or results."""
-    return f"""<div class="ai-mock" role="img" aria-label="Example of the Boost screen for a made-up 3-bedroom house in Whitby: target keywords, guests to focus on, suggested keywords and a Boost for {gbp(P30['price_pence'])} button, next to an example Q&amp;A post about parking and arrival.">
+    # design pass (AGENT 3, 25 Dec 2026): the shot mirrors today's Boost sheet (segmented tabs, numbered steps, the two
+    # Boosts with their prices, ticked suggestions) instead of the early "Target keywords" screen.
+    return f"""<div class="ai-mock" role="img" aria-label="Example of the Boost screen for a made-up 3-bedroom house in Whitby: Boost 30 for {gbp(P30['price_pence'])} chosen over Boost 3 months for {gbp(P90['price_pence'])}, keywords and ticked suggestions, and a Boost for {gbp(P30['price_pence'])} button, next to an example Q&amp;A post about parking and arrival.">
 <div class="ai-mock-win" aria-hidden="true">
 <div class="ai-mock-top"><i></i><i></i><i></i><span>Boost with AI</span><b class="ai-tag">Example</b></div>
-<div class="ai-mock-in">
-<div class="ai-mock-sel">3-bedroom house in Whitby</div>
-<div class="ai-mock-tabs"><b>Tool</b><span>Prompt</span><span>Results</span></div>
-<p class="ai-mock-h">Target keywords</p>
-<div class="ai-mock-chips"><span>family house whitby <s>&times;</s></span><span>whitby with parking <s>&times;</s></span></div>
-<p class="ai-mock-h">Guests to focus on</p>
-<div class="ai-mock-chips"><span class="on">Families</span><span>Groups</span><span>Contractors</span></div>
-<p class="ai-mock-h ai-mock-hide">Suggested keywords</p>
-<div class="ai-mock-chips ai-mock-hide"><span class="on"><u>{icon("check")}</u>whitby cottage for 6</span><span><u>{icon("plus")}</u>is there parking in whitby</span></div>
+<div class="ai-mock-in v2">
+<div class="ai-mock-sel"><u>{icon("home")}</u>3-bedroom house in Whitby</div>
+<div class="ai-mock-seg"><b>Tool</b><span>Prompt</span><span>Results</span></div>
+<p class="ai-mock-h"><em>1</em>Choose your Boost</p>
+<div class="ai-mock-pk"><div class="on"><b>{esc(P30['label'])}</b><strong>{gbp(P30['price_pence'])}</strong><small>{P30['posts']} posts</small><i>{icon("check")}</i></div><div><b>{esc(P90['label'])}</b><strong>{gbp(P90['price_pence'])}</strong><small>{P90['posts']} posts</small></div></div>
+<p class="ai-mock-h"><em>2</em>What should guests find you for?</p>
+<div class="ai-mock-chips"><span>family house whitby <s>&times;</s></span><span class="on"><u>{icon("check")}</u>whitby cottage for 6</span><span class="ai-mock-hide"><u>{icon("plus")}</u>is there parking in whitby</span></div>
 <div class="ai-mock-btn">Boost for {gbp(P30['price_pence'])}</div>
+<p class="ai-mock-fine">One-off, no subscription</p>
 </div></div>
 <div class="ai-mock-post" aria-hidden="true">
 <p class="ai-mock-k">Q&amp;A post on bookhomes.co.uk</p>
@@ -257,7 +258,7 @@ def ai_home():
 <p class="ai-lead">Pick a listing and press Boost. BookHomes AI researches what guests search for, then writes guide and Q&amp;A posts about your home and its area, published on bookhomes.co.uk and linking to your listing.</p>
 {ctas()}
 <p class="ai-small">List your home first (about 2 minutes to start). Boost 30 is {gbp(P30['price_pence'])}, one-off.</p>
-<ul class="ai-engines" aria-label="Where guests search">{engines}</ul></div>
+<div class="ai-where"><p>Written to be found in Google search and in AI answers such as</p><ul class="ai-engines">{engines}</ul></div></div>
 {post_card()}
 </div></section>
 <section class="ai-sec"><div class="ai-w"><h2>How it works</h2><p class="ai-sub">Three steps. One button.</p>{steps_html()}</div></section>

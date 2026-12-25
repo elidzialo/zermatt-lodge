@@ -332,6 +332,13 @@ CSS += "@media(max-width:600px){.bb-hd{padding:10px 16px 10px}.bb-hd h2{position
   ".bb-ft>.bb-wo{grid-column:1;grid-row:1;margin:0;align-items:center;padding:8px 12px}.bb-ft>.bb-buy{grid-column:1;margin:0}.bb-ft>.bb-buy small{font-size:13px}" +
   ".bb-ft>.bb-buy .bb-linkbtn{min-height:36px;position:relative}.bb-ft>.bb-buy .bb-linkbtn::after{content:\"\";position:absolute;inset:-4px -6px}" +
   ".bb-ft>.bb-code{grid-column:1/-1}.bb-ft>.bb-code .bb-add{max-width:360px}}";
+// design pass (AGENT 3, 25 Dec 2026): on wide screens each live post is one aligned row: title and figures on the left,
+// a views bar in its own column, Remove at the end, instead of a bar stretched under the whole row with Remove floating above it.
+CSS += "@media (min-width:900px){.bb-plv li.lv{align-items:center}.bb-plv li.lv .w{display:grid;grid-template-columns:minmax(0,1fr) 200px 76px;column-gap:20px;align-items:center}" +
+  ".bb-plv li.lv .tt{grid-column:1;grid-row:1}.bb-plv li.lv .mt{display:contents}.bb-plv li.lv .mt>span{grid-column:1;grid-row:2;margin-top:2px;font-size:13px;color:var(--muted,#6a6a6a)}" +
+  ".bb-plv li.lv .bb-bar{grid-column:2;grid-row:1/span 2;height:8px;margin:0;border-radius:99px}.bb-plv li.lv .bb-bar i{border-radius:99px}" +
+  ".bb-plv li.lv .mt .bb-rm{grid-column:3;grid-row:1/span 2;justify-self:end;margin:0;min-height:44px}" +
+  ".bb-plv li.lv .w>.bb-gsn,.bb-plv li.lv .w>.bb-evt,.bb-plv li.lv .w>.bb-pvw{grid-column:1/-1}.bb-plv li.lv .bb-pvw:empty{display:none}}";
 var styl = document.createElement("style"); styl.textContent = CSS; document.head.appendChild(styl);
 
 var STATUS = {
