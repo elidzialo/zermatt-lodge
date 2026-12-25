@@ -689,3 +689,22 @@ Held-out h1679 to h1718 (Boxing Day and between the years, January 2027 crews, m
 
 
 Deployed: 24ca5ee (Vercel production READY); `bookhomes-seo` v73 pinned to 24ca5ee (verify_jwt off as before, was v72 on f640018): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
+
+## 2026-12-25 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish 05:40, others fine); net responses 12 h
+665 x 200, 1 DNS timeout (platform, next runs fine). Edge function logs 24 h all 200/204 except 8 x 404 on
+bookhomes-listings (a crawler asking for /about, /terms, /privacy-policy and similar as listing slugs: correct 404).
+Actions: Edge function checks (24ca5ee), IndexNow, SEO Boost publish (24 Dec 17:54) success; Vercel production READY.
+Orders: still only the cancelled 25 Nov test; 0 boost_events; 1 boost_settings row (17 Dec). All 9 test scripts pass;
+check_edge_names ok; build ok (cache); page check ok apart from /ai/app createClient (sandbox blocks the supabase-js CDN).
+
+Added: daily "still waiting" digest to admins. Admin review, cost hold, failed and offline hold each emailed once when they
+started and then went quiet, so a paid batch nobody approved could wait for weeks. Now `waitingDigestSend` in the worker
+sends one admin email a day (from 08:00 UTC) listing paid orders waiting a day or more in paid, needs_setup, admin_review,
+cost_hold or failed, plus offline holds over a week; claimed on settings `boost_waiting_told` before sending; off switch
+`boost_waiting_emails`. Hosts get nothing new. See BOOST.md "Waiting digest". +30 asserts, mutation-checked.
+
+Deployed: d733480 (Vercel production READY); `bookhomes-seo` v74 pinned to d733480 (verify_jwt off as before, was v73 on
+24ca5ee): `boost_packages` 200, `public_pages` 200, worker runs `{"ok":true}`; today's digest claimed with count 0 (nothing
+waiting, no email). No migrations.
