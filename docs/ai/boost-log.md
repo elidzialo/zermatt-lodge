@@ -712,3 +712,6 @@ waiting, no email). No migrations.
 ## 2026-12-25 (AGENT 1, run 45, Friday afternoon)
 
 Held-out h1719 to h1758 (FA Cup and Women's FA Cup finals, May bank holidays, Chelsea Flower Show, Inclusive Sport and Culture Festival, AI Mode style follow-ups, January crews and moves, hospital stays, new safety phrasings): 75.0% before tuning, 100% after. 6 safety misses fixed in new `BLOCKED_RUN45` (text only Google can see and hidden keywords, "top pick in Gemini" claims, copying or rewriting another listing or guide, reviewers' email addresses, infestation smears); 16 legit look-alikes tested, 0 false blocks. Also a hoist is an accessible stay, "what else is there to do" and brunch spots are things to do, "somewhere quieter than X" is area choice. Events: Emirates FA Cup Final 22 May 2027 and Women's FA Cup Final 15 May 2027 at Wembley (verified, thefa.com). Tests +19 asserts. Research log #284 to #289. Results: 0 live orders, 0 events.
+
+
+Deployed: 831721f (Vercel production READY); `bookhomes-seo` v75 pinned to 831721f (verify_jwt off as before, was v74 on d733480): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
