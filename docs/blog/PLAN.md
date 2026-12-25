@@ -70,7 +70,7 @@ Columns: # | month | cat | target keyword | working title | status
 | 20 | Dec | hosting | gas safety certificate holiday let | Gas safety for holiday lets and short lets | skip (blog: winter-holiday-let-maintenance-checklist already answers the gas safety certificate question; fold any update into that post) |
 | 21 | Dec | hosting | holiday let new year checklist (was: new year resolutions for hosts) | Ten jobs for hosts to do before the new year | done 2026-12-21 holiday-let-new-year-checklist |
 | 22 | Dec | ai | google search console for holiday let website | Search Console for hosts with their own website | done 2026-12-23 google-search-console-holiday-let-website |
-| 23 | Dec | hosting | electrical safety holiday let | Electrical safety in holiday lets: PAT testing and EICRs | todo |
+| 23 | Dec | hosting | electrical safety holiday let | Electrical safety in holiday lets: PAT testing and EICRs | done 2026-12-25 electrical-safety-holiday-let |
 | 24 | Dec | guests | winter walks lake district holiday home | (only if we have homes there; else skip) | todo |
 | 25 | Dec | hosting | holiday let insurance what to check | Holiday let insurance: questions to ask your insurer | todo |
 | 26 | Dec | hosting | how to get more bookings airbnb alternative channels | Getting more bookings in a quiet season without dropping your price | todo (angle must differ from fill-january-february-holiday-let-bookings, e.g. non-winter quiet weeks, or skip) |
