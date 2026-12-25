@@ -479,3 +479,46 @@ console.log("funnel buy ok");
   assert.ok(/o\.offline_at \? OFFLINE/.test(hb) && /r && r\.offline_at/.test(hb));
 }
 console.log("offline hold ok");
+
+// Waiting digest (AGENT 2, 25 Dec 2026): one admin email a day listing paid orders that have waited for Book Homes.
+{
+  const D = 864e5, now = Date.parse("2026-12-25T09:00:00Z"), ago = (d) => new Date(now - d * D).toISOString();
+  const paid = ago(10);
+  assert.equal(K.waitingDigest([], now), null);
+  assert.equal(K.waitingDigest([{ status: "admin_review", updated_at: ago(0.5), paid_at: paid, package: "boost30", title: "A" }], now), null, "under a day: nothing");
+  assert.equal(K.waitingDigest([{ status: "admin_review", updated_at: ago(3), paid_at: null, package: "boost30" }], now), null, "unpaid never listed");
+  assert.equal(K.waitingDigest([{ status: "writing", updated_at: ago(3), paid_at: paid, package: "boost30" }], now), null, "worker states not listed");
+  assert.equal(K.waitingDigest([{ status: "published", updated_at: ago(30), paid_at: paid, package: "boost30", offline_at: ago(3) }], now), null, "offline under a week");
+  const d = K.waitingDigest([
+    { status: "admin_review", updated_at: ago(2.2), paid_at: paid, package: "boost30", title: "Garden  House\nLiverpool" },
+    { status: "needs_setup", updated_at: ago(5), paid_at: paid, package: "boost90", title: "Flat — Leeds" },
+    { status: "failed", updated_at: ago(1), paid_at: paid, package: "mini", title: "" },
+    { status: "published", updated_at: ago(1), paid_at: paid, package: "boost30", title: "Off", offline_at: ago(8) },
+  ], now);
+  assert.equal(d.count, 4);
+  assert.equal(d.subject, "Boost: 4 paid orders waiting for you");
+  assert.ok(/^4 paid orders are waiting/.test(d.lines[0]));
+  assert.ok(/^Off \(Boost\): on hold/.test(d.lines[1]) && /8 days\.$/.test(d.lines[1]), "longest first");
+  assert.ok(/^Flat - Leeds \(Boost\): paid, waiting for the post writer/.test(d.lines[2]) && /5 days/.test(d.lines[2]));
+  assert.ok(/^Garden House Liverpool \(Boost\): posts written, waiting for your review/.test(d.lines[3]) && /2 days/.test(d.lines[3]));
+  assert.ok(/^A listing \(SEO Boost\): failed/.test(d.lines[4]) && /1 day\.$/.test(d.lines[4]));
+  for (const l of [d.subject, ...d.lines]) assert.ok(!/[\u2013\u2014]/.test(l), "no dashes");
+  const many = K.waitingDigest(Array.from({ length: 13 }, (_, i) => ({ status: "admin_review", updated_at: ago(1 + i), paid_at: paid, package: "boost30", title: "L" + i })), now);
+  assert.equal(many.lines.length, 1 + K.WAITING_MAX_LINES + 2);
+  assert.ok(/^And 3 more/.test(many.lines[K.WAITING_MAX_LINES + 1]));
+  const one = K.waitingDigest([{ status: "cost_hold", updated_at: ago(1.5), paid_at: paid, package: "boost30", title: "X" }], now);
+  assert.equal(one.subject, "Boost: 1 paid order waiting for you"); assert.ok(/^1 paid order is waiting/.test(one.lines[0]) && /host is not/.test(one.lines[0]));
+  // due once a UTC day from WAITING_HOUR
+  assert.equal(K.waitingDue(null, Date.parse("2026-12-25T07:59:00Z")), null);
+  assert.equal(K.waitingDue(null, now), "2026-12-25");
+  assert.equal(K.waitingDue("2026-12-24", now), "2026-12-25");
+  assert.equal(K.waitingDue("2026-12-25", now), null);
+  // wiring: worker calls it, claims the day before sending, has the off switch
+  const fn = fs.readFileSync(new URL("../supabase/functions/bookhomes-seo/index.ts", import.meta.url), "utf8");
+  assert.ok(/await waitingDigestSend\(\)/.test(fn));
+  const body = fn.slice(fn.indexOf("async function waitingDigestSend"), fn.indexOf("async function work("));
+  assert.ok(body.indexOf("boost_waiting_told") < body.indexOf("sendToAdmins"), "claim before send");
+  assert.ok(/where coalesce\(t\.value->>'day', ''\) <> \$\{day\} returning key/.test(body) && /if \(!claimed\.length \|\| !d\) return/.test(body));
+  assert.ok(/boost_waiting_emails", true\)\) === false/.test(body));
+}
+console.log("waiting digest ok");

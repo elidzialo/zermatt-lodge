@@ -148,6 +148,18 @@ Book Homes has been told"). That change, and only that one, emails admins (`bh_s
 listing, stage, last error cut to 200 characters) and is audited as `seo_order_failed`. Admin > SEO Boost > Retry starts again
 from the same stage; nothing is charged again.
 
+## Waiting digest (25 Dec 2026, admins only)
+
+Each state that needs Book Homes emails admins once when it starts (admin review, cost hold, failed, offline hold), then
+never again, so a batch nobody approved could sit for weeks while the paying host waits. Now the worker (`waitingDigestSend`)
+sends one admin email per UTC day, from 08:00 UTC (`WAITING_HOUR`), listing every paid order that has waited at least a day
+in `paid`, `needs_setup` (writer key missing), `admin_review`, `cost_hold` or `failed`, and offline holds older than 7 days
+(`waitingDigest` / `waitingDue` in bh_boost_core.ts, tests in test_boost_core.mjs). Waiting time = `updated_at`. Longest
+first, 10 lines, then "And N more". The day is claimed with one conditional upsert on settings row `boost_waiting_told`
+({day, count}) before sending, so overlapping runs send once; a day with nothing waiting is stamped too, so the query runs
+once a day. Audit `boost_waiting_digest`, email template `bh_seo_waiting`. Hosts get nothing new. Off switch: settings key
+`boost_waiting_emails` = false.
+
 ## Checkout safety (9 Dec 2026)
 
 Never two payable Stripe pages for one listing. When `boost_checkout` opens a new page it expires older `checkout` rows for the

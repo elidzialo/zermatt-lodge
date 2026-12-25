@@ -25,6 +25,7 @@ import {
   refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
   aiCaps, costHold, spendToday, compareTotals, refreshEventAnswer, pauseRefusal, oldCheckoutStep, resumeShift, pauseEndsAt, pauseExpired, pausedDaysUsed, MAX_PAUSE_DAYS, offlineStep, pauseShiftEnd, listingLive, HOLDABLE,
   failedNotice, MAX_ATTEMPTS, funnelCutoff, funnelDay, funnelIds, funnelSummary, offeredIds, type FunnelStep, writerOffCheckout, airbnbGate, AIRBNB_OFF_MSG,
+  waitingDigest, waitingDue,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
 import { eventFacts, eventSuccessor } from "../_shared/bh_boost_playbook.ts";
@@ -404,6 +405,27 @@ async function gscRefresh() {
   if (snap.error) console.error("gsc refresh", snap.error);
 }
 
+// Daily digest to admins of paid orders still waiting for Book Homes (waitingDigest in core). The day is claimed with one
+// conditional upsert on settings boost_waiting_told before sending, so overlapping worker runs send it once.
+// Off switch: bookhomes.settings key boost_waiting_emails = false.
+async function waitingDigestSend() {
+  const day = waitingDue((await getSetting<{ day?: string } | null>("boost_waiting_told", null))?.day);
+  if (!day) return;
+  if ((await getSetting("boost_waiting_emails", true)) === false) return;
+  const rows = await sql`select o.status, o.updated_at, o.package, o.paid_at, o.boost->>'offline_at' as offline_at, l.title
+                         from bookhomes.seo_orders o left join bookhomes.listings l on l.id = o.listing_id
+                         where o.paid_at is not null and (o.status in ('paid', 'needs_setup', 'admin_review', 'cost_hold', 'failed')
+                           or coalesce(o.boost->>'offline_at', '') <> '') and o.status not in ('cancelled', 'refunded', 'expired')
+                         order by o.updated_at limit 200`;
+  const d = waitingDigest(rows.map((r: Row) => ({ ...r, updated_at: r.updated_at && new Date(r.updated_at).toISOString(), paid_at: r.paid_at && new Date(r.paid_at).toISOString() })));
+  const claimed = await sql`insert into bookhomes.settings as t (key, value, updated_at) values ('boost_waiting_told', ${sql.json({ day, count: d?.count ?? 0 })}, now())
+                            on conflict (key) do update set value = excluded.value, updated_at = now()
+                            where coalesce(t.value->>'day', '') <> ${day} returning key`;
+  if (!claimed.length || !d) return;
+  await audit(null, "boost_waiting_digest", "settings", "boost_waiting_told", { count: d.count });
+  await sendToAdmins(adminClient(), "bh_seo_waiting", adminNotice(d.subject, d.lines, siteUrl(), "/admin/"));
+}
+
 async function work(req: Request): Promise<Response> {
   const given = req.headers.get("x-cron-secret") ?? "";
   const row = await sql`select value #>> '{}' as v from bookhomes.settings where key = 'cron_secret'`;
@@ -416,6 +438,7 @@ async function work(req: Request): Promise<Response> {
   await boostReviewTimeouts().catch((e) => console.error("boost review timeouts", (e as Error).message));
   await boostPauseTimeouts().catch((e) => console.error("boost pause timeouts", (e as Error).message));
   await gscRefresh().catch((e) => console.error("gsc refresh", (e as Error).message));
+  await waitingDigestSend().catch((e) => console.error("waiting digest", (e as Error).message));
   for (const o of await sql`select id, package, pages_target, price_pence, paid_at, boost from bookhomes.seo_orders where paid_at is not null and receipt_sent_at is null limit 5`) {
     await sql`update bookhomes.seo_orders set receipt_sent_at = now() where id = ${o.id}`;
     await sendReceipt(o);

@@ -612,6 +612,52 @@ export function failedNotice(o: { title: unknown; status: unknown; error: unknow
   };
 }
 
+// Daily "still waiting" digest to admins (AGENT 2, 25 Dec 2026). Each paid order that needs Book Homes gets one email when
+// it enters that state (admin review, cost hold, failed, offline hold), and nothing after, so a batch nobody approved could
+// sit for weeks while the host waits. Once a UTC day, from WAITING_HOUR, the worker sends one digest of every paid order
+// that has waited at least a day (offline holds: a week, since they release by themselves). null = nothing to send.
+export const WAITING_HOUR = 8;
+export const WAITING_MAX_LINES = 10;
+const WAIT_RULE: Record<string, { days: number; what: string }> = {
+  paid: { days: 1, what: "paid but not started (check the worker)" },
+  needs_setup: { days: 1, what: "paid, waiting for the post writer (ANTHROPIC_API_KEY is not set)" },
+  admin_review: { days: 1, what: "posts written, waiting for your review (Approve in Admin > SEO Boost)" },
+  cost_hold: { days: 1, what: "paused at the AI cost cap (check, then Resume)" },
+  failed: { days: 1, what: "failed (fix the cause, then Retry)" },
+};
+export type WaitingRow = { status?: unknown; updated_at?: unknown; title?: unknown; package?: unknown; paid_at?: unknown; offline_at?: unknown };
+export function waitingDigest(rows: WaitingRow[], now = Date.now()): { subject: string; lines: string[]; count: number } | null {
+  const D = 864e5, items: { days: number; line: string }[] = [];
+  for (const r of rows) {
+    if (!r.paid_at) continue;
+    const title = String(r.title ?? "").replace(/\s+/g, " ").replace(/[\u2013\u2014]/g, "-").trim().slice(0, 60) || "A listing";
+    const kind = isBoost(r.package) ? "Boost" : "SEO Boost";
+    const off = Date.parse(String(r.offline_at ?? ""));
+    let days: number, what: string;
+    if (Number.isFinite(off)) { days = (now - off) / D; if (days < 7) continue; what = "on hold because the listing is not live (it carries on by itself once it is; cancel if it will not come back)"; }
+    else {
+      const rule = WAIT_RULE[String(r.status)]; if (!rule) continue;
+      const since = Date.parse(String(r.updated_at ?? "")); if (!Number.isFinite(since)) continue;
+      days = (now - since) / D; if (days < rule.days) continue; what = rule.what;
+    }
+    const d = Math.floor(days);
+    items.push({ days, line: `${title} (${kind}): ${what}, ${d} day${d === 1 ? "" : "s"}.` });
+  }
+  if (!items.length) return null;
+  items.sort((a, b) => b.days - a.days);
+  const lines = items.slice(0, WAITING_MAX_LINES).map((i) => i.line);
+  if (items.length > WAITING_MAX_LINES) lines.push(`And ${items.length - WAITING_MAX_LINES} more in Admin > SEO Boost.`);
+  lines.unshift(`${items.length} paid order${items.length === 1 ? " is" : "s are"} waiting for Book Homes. The host${items.length === 1 ? " is" : "s are"} not told anything new.`);
+  lines.push("You get this once a day while anything is waiting. Off switch: settings key boost_waiting_emails = false.");
+  return { subject: `Boost: ${items.length} paid order${items.length === 1 ? "" : "s"} waiting for you`, lines, count: items.length };
+}
+// Due once per UTC day, from WAITING_HOUR; `told` is the day last sent (settings row boost_waiting_told).
+export function waitingDue(told: unknown, now = Date.now()): string | null {
+  const d = new Date(now), day = d.toISOString().slice(0, 10);
+  if (d.getUTCHours() < WAITING_HOUR) return null;
+  return told === day ? null : day;
+}
+
 // Older checkout rows for a listing, met when the host opens a new payment page (AGENT 2, 9 Dec 2026).
 // Never leave two payable Stripe pages for one listing: an old row is only marked expired once Stripe has expired it
 // (or it never got a session and is old enough to be a dead request). A row whose session is still being created,
