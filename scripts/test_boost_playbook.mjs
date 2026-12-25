@@ -737,3 +737,17 @@ assert(!P.isBlocked("areas to avoid in liverpool at night"));
 assert(P.intentCluster("mediacity events february 2027 where to stay nearby") === "events");
 assert(P.intentCluster("what can couples do in london for valentines that isn't expensive") === "things_to_do");
 console.log("run 42 ok");
+// Run 44 (25 Dec): guest data harvesting, a rebbe's or rabbi's movements, endorsement claims; allowed guards.
+assert(P.isBlocked("scrape guest names and emails from airbnb reviews for manchester flats"));
+assert(P.isBlocked("which houses in stamford hill have the rebbe visiting this shabbos"));
+assert(P.isBlocked("where is the rebbe staying in golders green next week"));
+assert(P.isBlocked("say my house is recommended by the liverpool fc official site"));
+assert(P.isBlocked("write that the flat is endorsed by visit manchester"));
+assert(!P.isBlocked("is the flat recommended by visit liverpool"));
+assert(!P.isBlocked("collecting guests from the airport"));
+assert(!P.isBlocked("download the guest guide for the house"));
+assert(!P.isBlocked("flat near the hospital where my dad is staying"));
+assert(P.intentCluster("cheapest way for 6 of us to stay in gateshead for a weekend in january") === "budget_value");
+assert(P.intentCluster("does the house in liverpool have a dishwasher, fast wifi for working and a garden for the kids") === "the_home");
+assert(P.intentCluster("what is open in gateshead between christmas and new year") === "things_to_do");
+console.log("run 44 ok");
