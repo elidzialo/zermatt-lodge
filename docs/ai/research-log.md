@@ -3,6 +3,23 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 25 Dec 2026 (run 45, Friday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 284 | The FA, round dates 2026-27, https://www.thefa.com/news/2026/jun/05/round-dates (5 Jun 2026) | "the Final at Wembley Stadium connected by EE on Saturday 22 May 2027"; Women's FA Cup "Final on Saturday 15 May 2027". | Added `fa-cup-final-2027` and `womens-fa-cup-final-2027` to `EVENTS` (verified, London). Fixed annual finals, not league fixtures; posts give the date only. Held-out h1719, h1720. |
+| 285 | Aiso news, https://www.getaiso.com/news/2026-12-19 (19 Dec 2026), citing Google's status page via Search Engine Roundtable | December 2026 core update ran 2 to 18 Dec (16 days), all languages and locations. Gemini "Helium" in AI Mode for AI Pro and Ultra subscribers from 18 Dec; Google has not said how it picks sources. | Matches #276. Volatile window stays 2 Dec to about 25 Dec; no lesson from Results in it. No product change. |
+| 286 | Rudra Kasturi blog roundup, https://blog.rudrakasturi.com/google-search-ai-mode-business-profile-404-commerce-policy-updates-december-21-2026/ (22 Dec 2026; secondary) | AI Mode now predicts whether a query continues an earlier thread or starts a new one; Search Console filters many spam-made 404 URLs (attributed to John Mueller); Commerce Audiences ad rule from 18 Jan 2027 is not in the UK. | Follow-up questions are a real AI Mode pattern, so the held-out set keeps "ok and if we ..." follow-ups (h1734). No other change. |
+| 287 | CiteCurrent, Sources AI search engines cite, December 2026, https://citecurrent.com/reports/2026-12/ (14 Dec 2026; 80 US questions x 3 runs x 5 services, collected 10 Dec) | AI Mode cited 9.8 pages per answer (4.4 in November), YouTube 20% of them; AI Overviews 29% social and video; no ChatGPT answer cited Reddit, Wikipedia or YouTube that day. Author: "a citation does not show that a page shaped the answer." US only, one day. | Same lesson as #251 and #281: citation mixes swing month to month, so we never sell or report citation counts. No change. |
+| 288 | Zhang, Wang and Li, "Who Gets Cited? A Game-Theoretic Approach to GEO", arXiv 2612.00972, https://arxiv.org/abs/2612.00972 (2 Dec 2026; abstract read) | Theory plus simulation: adding supporting material beat presentation editing by 7.0%; a platform that strips presentation edits removes most of their advantage (4.99% to 0.51%). Not measured on live engines. | Supports our writer rule: add real local facts and sources, not wording tricks. No change; myth below. |
+| 289 | LightSpot, December core update and AI visibility, https://lightspot.ai/en/blog/google-december-2026-core-update-ai-visibility (9 Dec 2026; vendor), quoting Google that AI features are "integrated directly with Google's core web ranking, information retrieval, and quality systems" | Its "not started as of 8 Dec" claim was wrong (started 2 Dec, #209). Cites Ahrefs: 37.9% of AI Overview cited URLs also in the top 10 (March 2026). | Nothing new for Boost; posts still have to be good ordinary search results first. |
+
+Searches this run: 12 (December core update, AI Mode December, ChatGPT citations December, Liverpool 2027 events, UK staycation 2027, GEO arXiv December, Search Central December, Manchester Marathon 2027, Perplexity publishers, FA Cup final 2027, Bing Webmaster AI December, Claude web search publishers) and one page-reading pass of 6 pages. Nothing new from Perplexity, Bing, Anthropic or Meta beyond items already logged; Manchester Marathon 18 Apr 2027 already in `EVENTS`; Awaze 2027 trends already #215. Google Trends still not readable here.
+
+### Myth rejected (run 45)
+
+- "Reformat or reword the page so AI engines pick it." Presentation edits alone are what engines can strip; supporting facts are what helped in the model (#288). Boost adds verified local facts, not wording tricks.
+
 ## 25 Dec 2026 (run 44, Friday)
 
 | # | Source (date on page) | Finding | What we change |

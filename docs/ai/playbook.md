@@ -156,6 +156,15 @@ targets get a bonus. Then the playbook:
   stays events); "where to stay in <place> to watch the fireworks" is a festive stay; "what time is check in" beats a stadium
   name. Blocked: a "top 10 places to stay" list with the host's home first, hidden text or instructions aimed at AI answers,
   messaging other hosts' guests. Homes for 1 or 2 guests seed "solo trip <city>" (Sykes: solo bookings up a quarter).
+- Run 45 (held-out h1719 to h1758, FA Cup and Women's FA Cup finals, May bank holidays, AI Mode style follow-ups): blocked
+  (`BLOCKED_RUN45`): text "only Google (or AI, bots) can see" and hidden keywords; saying the home is "the top pick in Gemini"
+  (or ChatGPT, AI Mode, Copilot); copying or rewriting another listing or guide word for word, "and change the name" or "under
+  my name"; listing reviewers' or guests' email addresses or phone numbers; saying other homes are infested, filthy or
+  unsafe. Allowed: "is ancoats the best place to stay according to chatgpt", "which other parts of the city are unsafe at
+  night", "rewrite my listing description", "hidden gem cafes". A hoist or profiling bed is an accessible stay even with an
+  event; "what else is there to do" and brunch spots are things to do (a group size does not make them a group post);
+  "somewhere quieter than X ... where would you go" is area choice. Events: Emirates FA Cup Final 22 May 2027 and Women's
+  FA Cup Final 15 May 2027, both at Wembley (verified on thefa.com).
 
 ## 4. Planning a batch (30 posts)
 

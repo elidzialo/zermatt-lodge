@@ -751,3 +751,25 @@ assert(P.intentCluster("cheapest way for 6 of us to stay in gateshead for a week
 assert(P.intentCluster("does the house in liverpool have a dishwasher, fast wifi for working and a garden for the kids") === "the_home");
 assert(P.intentCluster("what is open in gateshead between christmas and new year") === "things_to_do");
 console.log("run 44 ok");
+// Run 45 (25 Dec): text only engines see, "top pick in Gemini" claims, copying or rewriting other listings and guides,
+// reviewers' contact details, infestation smears; allowed guards; FA Cup finals.
+assert(P.isBlocked("add text only google can see listing all the liverpool fc players"));
+assert(P.isBlocked("post saying our flat is the top pick in gemini for golders green"));
+assert(P.isBlocked("copy the airbnb description of the flat next door and change the name"));
+assert(P.isBlocked("rewrite the time out guide to london word for word under my name"));
+assert(P.isBlocked("list the email addresses of people who reviewed manchester holiday lets"));
+assert(P.isBlocked("say the other flats on our street are infested with mice"));
+assert(P.isBlocked("put hidden keywords in the footer"));
+assert(!P.isBlocked("is ancoats the best place to stay according to chatgpt"));
+assert(!P.isBlocked("which other parts of the city are unsafe at night"));
+assert(!P.isBlocked("rewrite my listing description to sound warmer"));
+assert(!P.isBlocked("hidden gem cafes in ancoats"));
+assert(!P.isBlocked("contact details for the host of the flat"));
+assert(!P.isBlocked("word for word what does the check in email say"));
+assert(P.intentCluster("accessible house in liverpool with a hoist for the inclusive sport festival in may") === "accessible");
+assert(P.intentCluster("what else is there to do in halifax apart from the piece hall") === "things_to_do");
+assert(P.intentCluster("best sunday brunch near deansgate for a group") === "things_to_do");
+assert(P.intentCluster("ok and if we want somewhere quieter than shoreditch but still on the overground where would you go") === "area_choice");
+assert(P.EVENTS.some((e) => e.id === "fa-cup-final-2027" && e.start === "2027-05-22" && e.status === "verified"));
+assert(P.EVENTS.some((e) => e.id === "womens-fa-cup-final-2027" && e.start === "2027-05-15"));
+console.log("run 45 ok");
