@@ -277,6 +277,14 @@ CSS += ".bb-tga .bb-sec{border-bottom:1px solid #f0f0f0}.bb-idh{margin-top:20px!
   ".bb-pgb{background:#f8faf9;border:1px solid #e9eeeb;border-radius:18px;padding:16px}.bb-pgb .bb-idh{margin-top:0!important}" +
   ".bb-pgb .bb-ideas button{font-size:14px}.bb-pg+.bb-opt{margin-top:22px}}";
 /* design pass (AGENT 3, 18 Dec 2026): review screen v2 and clearer selected toggles in the Tool tab */
+CSS += ".bb-airb[open] summary{border-bottom:1px solid var(--line-2,#ebebeb);margin:0 -14px 12px;padding:0 14px}.bb-airb .bb-ta{min-height:132px}.bb-airf{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}.bb-airn{font-size:13px;color:var(--muted,#6a6a6a)}.bb-airn.lo{color:#8a5a10;font-weight:600}" +
+  ".bb-airsk{margin-top:14px}.bb-airb .bb-msg .bb-wo{margin:14px 0 0}.bb-air{margin-top:16px;padding-top:16px;border-top:1px solid var(--line-2,#ebebeb);display:grid;gap:12px}" +
+  ".bb-airk{border:1px solid #dfe8e2;background:#f7faf8;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:start}.bb-airk .ah{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;font-size:13px}.bb-airk .ah b{color:var(--brand,#1f4d3a);font-size:13px;letter-spacing:.01em}.bb-airk .ah span{color:var(--muted,#6a6a6a)}" +
+  ".bb-airk .tx{margin:0;font-size:15px;line-height:1.5;color:var(--ink,#222)}.bb-airk .bb-cp{align-self:end;background:#fff}.bb-airk .bb-cp.ok{border-color:var(--brand,#1f4d3a);color:var(--brand,#1f4d3a)}" +
+  ".bb-airs{padding:4px 2px 0}.bb-airs>b{display:block;font-size:14.5px}.bb-airs>small{display:block;font-size:13px;color:var(--muted,#6a6a6a);margin-top:2px}.bb-airl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}" +
+  ".bb-airl li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.45}.bb-airl .ic{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;margin-top:0}.bb-airl.ok .ic{background:var(--brand-tint,#e9f1ec);color:var(--brand,#1f4d3a)}.bb-airl.q .ic{background:#f1f3f2;color:#4a5550}" +
+  ".bb-airnote{margin:2px 0 0}@media(max-width:600px){.bb-airf .bb-ob{width:100%}.bb-airk{grid-template-columns:1fr}.bb-airk .bb-cp{justify-self:start}}" +
+  "@media(min-width:900px){.bb-air{grid-template-columns:1fr 1fr;align-items:start}.bb-air>.bb-airk,.bb-air>.bb-airnote,.bb-air>.bb-vh{grid-column:1/-1}}";
 CSS += ".bb-wo{display:flex;gap:10px;align-items:flex-start;background:#fbf3e4;border:1px solid #f0dfbf;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;line-height:1.45;color:#4a3a1e}.bb-wo b{color:#3b2c12}" +
   ".bb-wo .ic{flex:0 0 24px;height:24px;border-radius:50%;background:#c08a2e;color:#fff;display:flex;align-items:center;justify-content:center;margin-top:-1px}" +
   ".bb-kwe{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px dashed #cfd8d3;border-radius:16px;padding:14px 16px;margin:8px 0 4px;background:#fafcfb}" +
@@ -660,10 +668,37 @@ function promptHtml(l){
     "<span>BookHomes AI never makes things up and never promises rankings. If something you ask for is not in your listing, it is left out.</span></div>" +
     '</div><div class="bb-pgb"><p class="bb-h bb-idh">Ideas to start from <small>(tap to add)</small></p><ul class="bb-ideas">' + EXAMPLES.map(function(x, i){
       return '<li><button type="button" data-ex="' + i + '"><span class="pl" aria-hidden="true">+</span><span>' + esc(x) + "</span></button></li>"; }).join("") + "</ul></div></div>" +
-    '<details class="bb-opt"><summary><span>Improve your Airbnb text<small>Optional. We never log in to or change your Airbnb listing.</small></span></summary>' +
-    '<p class="bb-fine" style="margin-top:0">Paste your own Airbnb title and description. We suggest a clearer version for you to copy.</p>' +
-    '<textarea class="bb-ta" id="bbAir" maxlength="6000" aria-label="Your Airbnb title and description" placeholder="Paste your Airbnb title and description"></textarea>' +
-    '<button type="button" class="btn ghost sm" data-air style="margin-top:8px">Get suggestions</button><div id="bbAirOut" class="bb-msg"></div></details>';
+    '<details class="bb-opt bb-airb"><summary><span>Improve your Airbnb text<small>Optional. We never log in to or change your Airbnb listing.</small></span></summary>' +
+    '<p class="bb-fine" id="bbAirHelp" style="margin-top:0">Paste your Airbnb title and description. BookHomes AI suggests a clearer title and opening, plus what guests often ask, for you to copy. Up to 5 tries a day.</p>' +
+    '<textarea class="bb-ta" id="bbAir" maxlength="6000" aria-label="Your Airbnb title and description" aria-describedby="bbAirHelp bbAirN" placeholder="Paste your Airbnb title and description"></textarea>' +
+    '<div class="bb-airf"><span id="bbAirN" class="bb-airn">Paste a few sentences or more.</span><button type="button" class="bb-ob br" data-air>Get suggestions</button></div><div id="bbAirOut" class="bb-msg" aria-live="polite"></div></details>';
+}
+
+// design pass (AGENT 3, 26 Dec 2026): Airbnb suggestions as copyable cards (title, opening), checklists, calm amber note when off.
+var AIRJ = null, AIR_MIN = 80;
+var ICK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function airCount(){ var t = $("#bbAir"), n = $("#bbAirN"); if (!t || !n) return; var c = t.value.trim().length;
+  n.classList.remove("lo"); n.textContent = c ? c + " characters" + (c < AIR_MIN ? ": add a little more" : "") : "Paste a few sentences or more."; }
+function airCard(k, label, txt, extra){
+  return '<div class="bb-airk"><div class="ah"><b id="bbAirL_' + k + '">' + label + "</b>" + (extra ? "<span>" + extra + "</span>" : "") + "</div>" +
+    '<p class="tx" id="bbAirT_' + k + '">' + esc(txt) + '</p><button type="button" class="bb-ob sm bb-cp" data-aircopy="' + k + '" aria-describedby="bbAirL_' + k + '">' +
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy</span></button></div>';
+}
+function airHtml(j){
+  if (j.needs_setup) return '<div class="bb-wo" role="status"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Not open yet.</b> ' + esc(j.message || "") + " Your text stays here, so you can try again later.</span></div>";
+  var li = function(a, ic){ return a.map(function(x){ return '<li><span class="ic" aria-hidden="true">' + ic + "</span><span>" + esc(x) + "</span></li>"; }).join(""); };
+  return '<div class="bb-air"><p class="bb-vh" role="status">Suggestions ready.</p>' +
+    (j.title ? airCard("title", "Suggested title", j.title, String(j.title).length + " characters") : "") +
+    (j.summary ? airCard("summary", "Suggested opening", j.summary, "") : "") +
+    ((j.tips || []).length ? '<div class="bb-airs"><b>Quick fixes</b><ul class="bb-airl ok">' + li(j.tips, ICK) + "</ul></div>" : "") +
+    ((j.missing || []).length ? '<div class="bb-airs"><b>Guests often ask about</b><small>Answer these in your description if they apply.</small><ul class="bb-airl q">' + li(j.missing, "?") + "</ul></div>" : "") +
+    '<p class="bb-fine bb-airnote">' + esc(j.note || "Suggestions only: copy what you like into Airbnb yourself.") + "</p></div>";
+}
+function airCopy(b, k){
+  var t = AIRJ && AIRJ[k]; if (!t) return;
+  var done = function(ok){ var sp = $("span", b); sp.textContent = ok ? "Copied" : "Select and copy"; b.classList.toggle("ok", ok); setTimeout(function(){ sp.textContent = "Copy"; b.classList.remove("ok"); }, 2200);
+    if (!ok){ var p = $("#bbAirT_" + k), r = document.createRange(); if (p){ r.selectNodeContents(p); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ done(true); }, function(){ done(false); }); else done(false);
 }
 
 /* ---------------- settings ---------------- */
@@ -955,6 +990,7 @@ function redrawTool(){ var l = L(CUR); if (!l || TAB !== "tool") return; var mo 
 function onKey(e){ if (e.key === "Enter" && e.target.id && /^bbIn_/.test(e.target.id)){ e.preventDefault(); addKw(e.target.id.slice(5)); } if (e.key === "Escape") close(); }
 function onInput(e){
   var l = L(CUR); if (!l) return;
+  if (e.target.id === "bbAir"){ airCount(); return; }
   if (e.target.id === "bbPrompt"){ l.settings.prompt = e.target.value; var bc = $("#bbCount"); if (bc) bc.textContent = e.target.value.length + " / 1500"; saveSoon(); }
   if (e.target.id === "bbCode"){ CODE = e.target.value.trim().toUpperCase().slice(0, 40); var bb = $("#bbBuy"), pp = pkg(PKG); if (bb && !bb.disabled) bb.textContent = CODE ? "Boost with code" : "Boost for " + money(pp.price_pence); }
 }
@@ -984,16 +1020,16 @@ function onClick(e){
   if (b.hasAttribute("data-research")){ flush(); research(l, b.getAttribute("data-research") === "1"); return; }
   var ex = b.getAttribute("data-ex"); if (ex != null){ var ta = $("#bbPrompt"); var v = EXAMPLES[+ex]; ta.value = ta.value.trim() ? ta.value.trim() + " " + v : v; l.settings.prompt = ta.value; var bc2 = $("#bbCount"); if (bc2) bc2.textContent = ta.value.length + " / 1500"; saveSoon(); ta.focus(); return; }
   if (b.hasAttribute("data-air")){
-    var tx = ($("#bbAir") || {}).value || "", out = $("#bbAirOut");
-    b.disabled = true; out.innerHTML = '<p class="bb-fine">Reading your text...</p>';
+    var ta0 = $("#bbAir"), tx = (ta0 || {}).value || "", out = $("#bbAirOut");
+    if (tx.trim().length < AIR_MIN){ var an = $("#bbAirN"); if (an){ an.textContent = "Paste your title and full description first (a few sentences)."; an.classList.add("lo"); } if (ta0) ta0.focus(); return; }
+    b.disabled = true; b.textContent = "Reading your text..."; AIRJ = null;
+    out.innerHTML = '<div class="bb-sk bb-airsk" aria-busy="true"><span class="bb-vh" role="status">Reading your text</span><i class="s"></i><i class="b"></i><i></i><i class="s"></i></div>';
     api({action: "boost_airbnb", listing_id: l.id, text: tx}).then(function(j){
-      b.disabled = false;
-      out.innerHTML = j.needs_setup ? '<div class="msg">' + esc(j.message) + "</div>" : (j.title ? '<p class="bb-h">Title</p><p>' + esc(j.title) + "</p>" : "") + (j.summary ? '<p class="bb-h">Opening paragraph</p><p>' + esc(j.summary) + "</p>" : "") +
-        ((j.tips || []).length ? '<p class="bb-h">Fixes</p><ul>' + j.tips.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
-        ((j.missing || []).length ? '<p class="bb-h">Guests often ask about</p><ul>' + j.missing.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + '<p class="bb-fine">' + esc(j.note || "") + "</p>";
-    }, function(e2){ b.disabled = false; out.innerHTML = '<div class="msg err">' + esc(e2.message) + "</div>"; });
+      b.disabled = false; b.textContent = j.needs_setup ? "Get suggestions" : "Try again"; if (!j.needs_setup) AIRJ = j; out.innerHTML = airHtml(j);
+    }, function(e2){ b.disabled = false; b.textContent = "Get suggestions"; out.innerHTML = '<div class="msg err" role="alert">' + esc(e2.message) + "</div>"; });
     return;
   }
+  var ac = b.getAttribute("data-aircopy"); if (ac){ airCopy(b, ac); return; }
   if (b.hasAttribute("data-csv")){ var rj = RESULTS[l.id]; if (!rj) return;
     var blob = new Blob(["\ufeff" + resultsCsv(rj)], {type: "text/csv;charset=utf-8"}), a2 = document.createElement("a");
     a2.href = URL.createObjectURL(blob); a2.download = "boost-results-" + (rj.listing && rj.listing.slug || l.id) + "-" + new Date().toISOString().slice(0, 10) + ".csv";

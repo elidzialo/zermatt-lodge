@@ -60,7 +60,23 @@ const SCEN = [
   ["results-loading", "", "slow", "ok", (p) => open(p, 42)],
   ["notlive", "", "", "ok", (p) => open(p, 43)],
   ["onhold", "hold", "", "ok", (p) => open(p, 43)],
+  // Airbnb suggestions (Prompt tab, folded box): result, writer off, and too-short text.
+  ["airbnb", "", "", "ok", (p) => air(p, AIR_TXT), "ok"],
+  ["airbnb-off", "", "", "ok", (p) => air(p, AIR_TXT), "off"],
+  ["airbnb-short", "", "", "ok", (p) => air(p, "Lovely house."), "ok"],
+  // Checkout return: back from Stripe with ?boost=paid (boost_confirm stubbed).
+  ["paid", "", "full", "ok", (p) => p.waitForTimeout(1200), "", "?boost=paid&order=o1#boost=42"],
 ];
+const AIR_TXT = "Spacious family house in Allerton with free parking for two cars. Sleeps 8 in 4 bedrooms. Big kitchen, garden, fast wifi. 10 minutes to Sefton Park, 20 minutes to the city centre by bus. Self check-in with a lockbox.";
+const AIR_OUT = { title: "Allerton family house, 4 bedrooms, free parking", summary: "A calm 4-bedroom house in Allerton that sleeps 8, with free parking for two cars and a garden. Sefton Park is a 10-minute walk and the bus gets you to the city centre in about 20 minutes. Self check-in, fast wifi and a big kitchen for family meals.",
+  tips: ["Say how many beds and what sizes in the first lines.", "Mention the garden is enclosed only if it is.", "Put self check-in near the top: late arrivals look for it."], missing: ["Is there a cot or high chair?", "How far is the nearest shop?", "Can we park a van?"],
+  note: "Suggestions only: copy what you like into Airbnb yourself. We never log in to or change your Airbnb listing." };
+async function air(p, txt, noClick) {
+  await open(p, 41, "prompt");
+  await p.click(".bb-opt summary"); await p.fill("#bbAir", txt);
+  if (!noClick) { await p.click("[data-air]"); await p.waitForTimeout(600); }
+  await p.evaluate(() => { const d = document.querySelector(".bb-opt"); if (d) d.scrollIntoView(); });
+}
 async function open(p, id, tab) {
   await p.waitForFunction(() => window.BHBoost && window.BHBoost.state());
   await p.evaluate(([id, tab]) => window.BHBoost.open(id, tab), [id, tab]);
@@ -95,6 +111,7 @@ for (const w of [390, 1440]) {
         if (b.action === "boost_status") { if (st === "error") return j({ error: "Server error" }, 500); if (st === "slow") await new Promise((x) => setTimeout(x, 20000)); return j(status(st)); }
         if (b.action === "boost_research") { if (kw === "slow") await new Promise((x) => setTimeout(x, 20000)); return j({ research: RESEARCH }); }
         if (b.action === "boost_results") { if (rs === "slow") await new Promise((x) => setTimeout(x, 20000)); return j(results(rs)); }
+        if (b.action === "boost_airbnb") { if (sc[5] === "off") return j({ needs_setup: true, message: "The AI writer switches on soon." }); if ((b.text || "").length < 80) return j({ error: "Paste your Airbnb title and description (at least a few sentences). We never log in to Airbnb." }, 400); return j(AIR_OUT); }
         if (b.action === "boost_save") return j({ settings: b.settings, saved_at: new Date().toISOString() });
         return j({ ok: true });
       }
@@ -115,7 +132,7 @@ for (const w of [390, 1440]) {
     report.push({ shot: fn, sideways: sw, errors: errs, small: small.slice(0, 12) });
     await ctx.close();
   };
-  for (const s of SCEN) await run(s[0], "/ai/app", [s[1], s[2], s[3], null, s[4]]);
+  for (const s of SCEN) await run(s[0], "/ai/app" + (s[6] || ""), [s[1], s[2], s[3], null, s[4], s[5]]);
   for (const u of PAGES) await run("page" + u.replace(/\//g, "_"), u, null);
 }
 await browser.close();

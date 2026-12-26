@@ -371,3 +371,16 @@ Weakest screens today (markup in bh_ai.py, CSS in bh-ai.css and host-boost.js; n
 
 `host-boost.js?v=20` (/ai/app and /host).
 Next: watch the Results rows with Search Console lines (`bb-gsn`) once a real listing has them; they span the full row under the bar column.
+
+## 2026-12-26 (thirty-second run, about 14:00 UTC)
+
+Harness (`scripts/boost_shots.mjs`) now also covers the checkout return (`?boost=paid`, boost_confirm stubbed) and the Airbnb suggestions box on the Prompt tab (result, writer off, text too short). Shot all 23 scenes at 390 and 1440: no sideways scroll, no JS errors or dialogs before or after. Small controls listed are the known ones with a 44px `::after` hit area. Listings, Tool, Results, checkout return, on-hold and /ai pages unchanged.
+
+Weakest screen today was "Improve your Airbnb text" after AGENT 2's 26 Dec fix made it reliable (host-boost.js markup, copy and CSS only; same `boost_airbnb` call and fields, no logic, price or API changes):
+- Results were four bold labels over plain lines with no bullets, nothing to copy and the note run in. Now a card each for "Suggested title" (with its character count) and "Suggested opening", each with a Copy button (Copied for 2 seconds; if the clipboard is blocked the text is selected instead), then "Quick fixes" as a ticked list and "Guests often ask about" with "Answer these in your description if they apply." Desktop puts the two lists side by side. Screen readers hear "Suggestions ready".
+- Too-short text: a live character count under the box, and pressing the button with under 80 characters shows an amber hint and focuses the box instead of a server round trip (the server checks the same length before any try is counted).
+- Writer off: was a grey box with "The AI writer switches on soon."; now the same amber clock note as the footer ("Not open yet... Your text stays here, so you can try again later").
+- Loading is a skeleton, the button reads "Reading your text..." then "Try again"; help text says up to 5 tries a day (the server limit). The open box has a divider under its heading. Fixed on the way: a `.hd` class clashed with the site header style (renamed).
+
+`host-boost.js?v=21` (/ai/app and /host).
+Next: Prompt tab desktop textarea is still tall beside the ideas; leave unless hosts skip it.
