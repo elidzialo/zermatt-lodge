@@ -11,6 +11,8 @@ secondary_keywords:
   - "everyman panto 2026"
   - "royal court christmas show 2026"
 last_updated: 2026-11-19
+season_end: 2027-01-16
+season_note: "Liverpool's 2026 panto season has finished; the Everyman's Rock 'n' Roll Panto ran until 16 January 2027. 2027 shows will be added once they are announced."
 related:
   - liverpool-december-2026-events
   - christmas-holidays-liverpool-kids-2026

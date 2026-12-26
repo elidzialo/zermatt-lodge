@@ -11,6 +11,8 @@ secondary_keywords:
   - "boxing day 2026 football liverpool"
   - "boxing day accommodation liverpool"
 last_updated: 2026-11-19
+season_end: 2026-12-26
+season_note: "Boxing Day 2026 has passed. For what's on in Liverpool up to New Year, see [Liverpool events in December 2026](/guides/liverpool-december-2026-events) and [New Year's Day in Liverpool 2027](/guides/new-years-day-liverpool-2027)."
 related:
   - liverpool-everton-christmas-fixtures-2026
   - aintree-racecourse-accommodation

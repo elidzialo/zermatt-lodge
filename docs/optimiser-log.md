@@ -377,3 +377,21 @@ Backlog:
 - Monday summary (28 Dec): top 3 (archived London home off the site with honest London guides, cancelled-payment host message and clean URL, checkout analytics fix), score 72.1 to 72.4 (London home archived), decisions: importer pets fix, my-home slugs, unanswered guest message.
 
 Deployed b997034: Vercel READY; live Canary Wharf business guide shows the "No homes in London listed yet" card and honest copy (200).
+
+## 2026-12-26 (Sat)
+
+Data: 33 approved homes, average score 72.4 (flat); DB approved ids match data/listings.json (no listing changes since 22 Dec). Last 2 days: 35 pageviews, 24 of them on the Boxing Day sales Manchester post (Google); no enquiries, messages, bookings or new hosts.
+
+Shipped:
+1. **Season notes for finished Christmas guides.** New guide front matter `season_end` + `season_note` (build.py season_note_html, style in design/guide-template.html): from the day after season_end a "Season update" box shows above the quick answer, so a January visitor sees at once the dates are over, without rewriting or removing the guide. Set on 9 guides from facts already in them: Manchester Christmas Markets (live now: most sites closed 22 Dec, Albert Square and Cathedral Gardens to 3 Jan), Santa grottos and lights Liverpool (live now), Boxing Day Liverpool (from 27 Dec, links to December events and New Year's Day guides), December events Liverpool and Manchester (from 1 Jan, links onward), Liverpool ONE Christmas (after 3 Jan), Manchester light trails (after 2 Jan), Greater Manchester pantos (after 10 Jan), Liverpool panto (after 16 Jan). Notes appear when a build runs after the date (builds run daily).
+2. **Boxing Day sales post kept useful after today.** Quick answer and meta description (now 152 chars, was cut) lead with the post-Boxing Day hours already in its verified table (27 and 28 Dec, Arndale 29 and 30 Dec, New Year's Day). Removed two "availability is limited, check soon" lines (urgency we can't back up) in favour of "pick your dates to see the total price and whether it is free". No new facts, last_updated left.
+
+Checked: check_pages on 15 pages at 390px and 1280px all ok; season note screenshotted at 390px; JSON-LD valid on changed pages; no em/en dashes added. Build used cached listings (build box cannot reach Supabase; cache matches DB).
+
+Findings for Eli: none new. Earlier ones stand (calendar imports, duplicates 16/40 and 17/29, £199 placeholder prices, importer pets setting, 15 Dec unanswered guest message, listing 42 street name, my-home slugs).
+
+Backlog:
+- Boxing Day sales post: after 1 Jan add a season note (blog template has no season_note yet; add the same hook to bh_blog.py if it proves useful on guides).
+- Guides with no home of their own still use a Zermatt Lodge hero photo with alt "Zermatt Lodge, Liverpool"; consider a neutral hero.
+- Listings cache vs DB check by hand each run until the build box can reach Supabase.
+- Monday summary (28 Dec): top 3 (archived London home off the site with honest London guides, season notes on finished Christmas guides, cancelled-payment host message with clean URL), score 72.4 flat, decisions: importer pets fix, my-home slugs, unanswered guest message.

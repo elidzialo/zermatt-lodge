@@ -12,6 +12,8 @@ secondary_keywords:
   - "bolton panto 2026"
   - "lowry christmas show 2026"
 last_updated: 2026-11-25
+season_end: 2027-01-10
+season_note: "The Greater Manchester panto and Christmas show season for 2026 has finished; the last, A Christmas Carol at The Lowry, ran until 10 January 2027. 2027 shows will be added once they are announced."
 related:
   - manchester-december-2026-events
   - christmas-light-trails-manchester-2026

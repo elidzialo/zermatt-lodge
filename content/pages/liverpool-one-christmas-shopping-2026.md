@@ -12,6 +12,8 @@ secondary_keywords:
   - "liverpool one christmas tree"
   - "curling liverpool one"
 last_updated: 2026-11-25
+season_end: 2027-01-03
+season_note: "Christmas 2026 at Liverpool ONE has finished, including curling at Chavasse Park, which ran until 3 January 2027. This guide stays up for reference until 2027 plans are announced."
 related:
   - liverpool-christmas-markets-guide
   - liverpool-christmas-lights-and-grotto

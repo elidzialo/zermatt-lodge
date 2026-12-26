@@ -11,6 +11,8 @@ secondary_keywords:
   - "knowsley safari santa 2026"
   - "where to see santa liverpool"
 last_updated: 2026-11-19
+season_end: 2026-12-24
+season_note: "Santa visits for 2026 have finished; the last dates were on 24 December. The rest of this guide stays up for reference, and 2027 dates will be added once they are announced."
 related:
   - christmas-holidays-liverpool-kids-2026
   - liverpool-ice-skating-winter

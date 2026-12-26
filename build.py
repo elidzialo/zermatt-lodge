@@ -166,7 +166,22 @@ def quick_answer_html(meta, body_html):
         if not m:
             return ""
         text = m.group(1).strip()
-    return f'<div class="quick-answer" role="note" aria-label="Quick answer"><p class="qa-label">Quick answer</p><p>{text}</p></div>'
+    return season_note_html(meta) + f'<div class="quick-answer" role="note" aria-label="Quick answer"><p class="qa-label">Quick answer</p><p>{text}</p></div>'
+
+def season_note_html(meta):
+    """Seasonal guides (optimiser, 26 Dec 2026): front matter `season_end: YYYY-MM-DD` and `season_note` (one line,
+    markdown links allowed). From the day after season_end the note shows above the quick answer, so a reader landing
+    on a Christmas guide in January sees at once that the dates are over, without the guide being rewritten or removed."""
+    import datetime
+    end, note = meta.get("season_end"), str(meta.get("season_note") or "").strip()
+    if not end or not note:
+        return ""
+    if isinstance(end, str):
+        end = datetime.date.fromisoformat(end)
+    if datetime.date.today() <= end:
+        return ""
+    inner = re.sub(r"^<p>|</p>$", "", fix_links(markdown.markdown(note)).strip())
+    return f'<div class="season-note" role="note"><p class="qa-label">Season update</p><p>{inner}</p></div>'
 
 def strip_empty_faq(h):
     """Drop the FAQ section when a page has no questions (no empty heading, no empty FAQPage)."""

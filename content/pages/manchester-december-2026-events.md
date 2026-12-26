@@ -12,6 +12,8 @@ secondary_keywords:
   - "things to do manchester christmas 2026"
   - "manchester december 2026 where to stay"
 last_updated: 2026-11-23
+season_end: 2026-12-31
+season_note: "December 2026 has passed. For the winter months, see [Manchester Arena concerts, December 2026 to February 2027](/guides/manchester-arena-concerts-december-2026-february-2027) and the [Manchester football winter guide](/guides/manchester-football-winter-2026-27-stay)."
 related:
   - manchester-christmas-markets-2026-stay
   - christmas-light-trails-manchester-2026

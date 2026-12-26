@@ -3,12 +3,12 @@ slug: boxing-day-sales-manchester-stay
 title: "Boxing Day Sales in Manchester 2026: Opening Times, Getting There and Staying Over"
 seo_title: "Boxing Day Sales Manchester 2026: Times and Travel"
 h1: "Boxing Day and January sales in Manchester: opening times, travel and staying over"
-meta_description: "Boxing Day 2026 in Manchester: Trafford Centre opens 8am to 8pm, Manchester Arndale 9am to 9pm. Festive opening times, trams and buses, and why staying over makes the sales easier."
+meta_description: "Manchester sales hours from Boxing Day to New Year 2026: Trafford Centre and Arndale opening times for 27 December to 1 January, trams and staying over."
 category: guests
 keyword: "boxing day sales manchester"
 date: 2026-12-18
 last_updated: 2026-12-18
-quick_answer: "Boxing Day falls on Saturday 26 December 2026. The Trafford Centre opens from 8am to 8pm and Manchester Arndale's shops from 9am to 9pm, with the Arndale food court open 8am to 10pm. Both are closed on Christmas Day. There are no Metrolink trams on Christmas Day, and on Boxing Day trams run on selected routes with only selected bus services, so check TfGM before you travel. If you are coming from further away, staying over on Christmas night or Boxing Day night avoids the thin holiday transport and lets you shop early and rest in between."
+quick_answer: "After Boxing Day (Saturday 26 December 2026: Trafford Centre 8am to 8pm, Arndale shops 9am to 9pm), the sales carry on. On Sunday 27 December the Trafford Centre opens 12pm to 6pm and the Arndale 11:30am to 5:30pm; on bank holiday Monday 28 December, 10am to 8pm and 10am to 6pm. The Arndale is open 9am to 9pm on 29 and 30 December, and both open on New Year's Day (Trafford Centre 12pm to 6pm, Arndale 10am to 6pm). Over the festive period trams run every 15 minutes on selected routes, so check TfGM before you travel. If you are coming from further away, staying a night or two lets you shop early and rest in between."
 related:
   - newcastle-gateshead-christmas-market-guide
   - fill-january-february-holiday-let-bookings
@@ -33,7 +33,7 @@ faqs:
   - q: "Is Manchester busy on Boxing Day 2026?"
     a: "Expect it to be. Boxing Day is a Saturday this year, and Manchester United are listed at home at Old Trafford that afternoon, so the Trafford Park area will be busy and the Trafford Centre says no match day parking is allowed. Kick-off times can move for TV, so check the club's website."
   - q: "Can I book a whole home in Greater Manchester for Christmas and Boxing Day?"
-    a: "Yes. BookHomes has homes across Greater Manchester, including family houses in Prestwich, and the price you see is the total for your stay. Availability over Christmas is limited, so check the dates you need as early as you can."
+    a: "Yes. BookHomes has homes across Greater Manchester, including family houses in Prestwich, and the price you see is the total for your stay. Pick your dates on a home's page to see if it is free."
 ---
 
 Boxing Day is the biggest shopping day of the holidays in Manchester. The two big centres open early, the city is full, and for many families it is the one day of the break when everyone heads out together.
@@ -130,6 +130,6 @@ Boxing Day is only the start. Between Christmas and New Year there is plenty to 
 
 ## Find a home for the holidays
 
-If you want to be close to the sales, the light trails and the family over Christmas, a whole home gives you the space to enjoy it. Christmas week availability is limited, so check your dates soon.
+If you want to be close to the sales, the light trails and the family over Christmas, a whole home gives you the space to enjoy it. Pick your dates on any home to see the total price and whether it is free.
 
 [Browse homes in Greater Manchester](/stays-in/manchester)

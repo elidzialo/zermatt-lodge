@@ -10,6 +10,8 @@ secondary_keywords:
   - "where to stay for manchester christmas markets"
   - "manchester christmas markets with family"
 last_updated: 2026-11-23
+season_end: 2026-12-22
+season_note: "Most Manchester Christmas Market sites closed on 22 December 2026. Albert Square and Cathedral Gardens stay open until Sunday 3 January 2027. 2027 dates will be added here once they are announced."
 related:
   - heaton-park-prestwich-visitor-guide
   - kosher-accommodation-prestwich-whitefield

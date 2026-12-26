@@ -10,6 +10,8 @@ secondary_keywords:
   - "liverpool events christmas 2026"
   - "things to do in liverpool in december"
 last_updated: 2026-11-19
+season_end: 2026-12-31
+season_note: "December 2026 has passed. For the new year, see [New Year's Day in Liverpool 2027](/guides/new-years-day-liverpool-2027) and [things to do in Liverpool in winter](/guides/liverpool-winter-things-to-do)."
 related:
   - becher-chase-weekend-liverpool
   - liverpool-christmas-markets-guide

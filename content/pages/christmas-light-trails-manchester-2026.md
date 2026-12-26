@@ -12,6 +12,8 @@ secondary_keywords:
   - "rhs glow bridgewater 2026"
   - "christmas lights manchester 2026"
 last_updated: 2026-11-23
+season_end: 2027-01-02
+season_note: "The 2026 Manchester light trails have all finished; the last, Christmas at Dunham Massey, closed on 2 January 2027. 2027 dates will be added once they are announced."
 related:
   - manchester-christmas-markets-2026-stay
   - heaton-park-prestwich-visitor-guide
