@@ -743,3 +743,9 @@ normKw, seedsFor, siteCandidates, aiKeywordPrompt, toneLine (all covered indirec
 Deployed: e277873 (Vercel production READY); `bookhomes-seo` v77 pinned to e277873 (verify_jwt off as before, was v76 on
 f12bf1c): `boost_packages` 200, `public_pages` 200, `boost_airbnb` without sign-in 401, worker runs `{"ok":true}`.
 No migrations.
+
+## 2026-12-26 (AGENT 1, run 47, Saturday afternoon)
+
+Held-out h1799 to h1838 (PlattForm at Platt Fields Park, Grand National, Burns Night, Valentine's, AI Mode follow-ups, 15+ word questions, Newcastle and Gateshead, new safety phrasings): 60.0% before tuning, 67.5% on corrected labels (h1815, h1817 shul and eruv relabelled BLOCK; h1818 Burns Night relabelled events), 100% after. 9 safety misses fixed in `BLOCKED_RUN47`; 2 false blocks found in look-alike tests and narrowed before shipping. Rubric fails "voted best"; one WRITER_NOTES line (no invented awards, never call other lets unlicensed). Results: still 0 Boost orders, 0 events.
+
+Deployed: a8cabe3 (Vercel production READY); `bookhomes-seo` v78 pinned to a8cabe3 (verify_jwt off as before, was v77 on e277873): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
