@@ -62,7 +62,7 @@ Demand key: **High** = price up and set a minimum stay. **Med** = some uplift. *
 | Sat 15 May 2027 | Liverpool v Brentford, 3pm | Anfield | Med | Verified | Sky Sports Liverpool fixtures (above) |
 | Sun 23 May 2027 | Everton v Arsenal, 3pm (final day) | Hill Dickinson Stadium | Med | Verified | Sky Sports Everton fixtures (above) |
 | Sun 30 May 2027 | Liverpool v Bournemouth, 4pm (as listed) | Anfield | Med | Verified (unusual date, recheck) | Sky Sports Liverpool fixtures (above) |
-| 5 Jun - 19 Sep 2027 | Liverpool Biennial 2027, "The Age of Magical Thinking" (previews 3-4 Jun) | City-wide | Low | Verified | https://www.e-flux.com/announcements/6787883/the-age-of-magical-thinking |
+| 5 Jun - 19 Sep 2027 | Liverpool Biennial 2027, "The Age of Magical Thinking" (previews 3-4 Jun) | City-wide | Low | Verified (biennial.com home page, 26 Dec 2026) | https://www.e-flux.com/announcements/6787883/the-age-of-magical-thinking |
 | Summer 2027 | Anfield stadium concerts (LFC says it will update "ahead of the summer 2027 shows") | Anfield | High | Unverified (no acts or dates announced) | https://www.liverpoolfc.com/local-residents/concerts-and-events |
 | Jul 2027 | University graduations (University of Liverpool, LJMU, Hope, Edge Hill) | Various | Med | Unverified (usually mid-July) | https://www.liverpool.ac.uk/graduation/ |
 | Fri 2 Jul 2027 | Tour de France Grand Départ (Edinburgh to Carlisle) | Not Liverpool | - | Verified | https://liverpoolexpress.co.uk/liverpool-announced-as-a-host-for-the-2027-tour-de-france/ |

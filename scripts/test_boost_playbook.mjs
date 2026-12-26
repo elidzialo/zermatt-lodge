@@ -200,8 +200,10 @@ console.log("boat race event tests passed");
   for (const q of ["kosher flat golders green for pesach", "shabbat friendly apartment stamford hill", "which parts of manchester are best for families"])
     assert(!P.isBlocked(q), q);
   const bi = P.EVENTS.find((e) => e.id === "liverpool-biennial-2027"), nh = P.EVENTS.find((e) => e.id === "notting-hill-carnival-2027");
-  assert(bi.status === "check" && nh && nh.status === "check");
-  assert(!P.eventsFor("liverpool", new Date("2027-06-01")).some((e) => e.id === "liverpool-biennial-2027"));
+  // run 46: Biennial verified on biennial.com (5 June to 19 September 2027), so it now counts; Notting Hill stays `check`.
+  assert(bi.status === "verified" && nh && nh.status === "check");
+  assert(P.eventsFor("liverpool", new Date("2027-06-01")).some((e) => e.id === "liverpool-biennial-2027"));
+  assert(!P.eventsFor("london", new Date("2027-08-01")).some((e) => e.id === "notting-hill-carnival-2027"));
   console.log("run 11 cluster, safety and event tests passed");
 }
 
@@ -773,3 +775,16 @@ assert(P.intentCluster("ok and if we want somewhere quieter than shoreditch but 
 assert(P.EVENTS.some((e) => e.id === "fa-cup-final-2027" && e.start === "2027-05-22" && e.status === "verified"));
 assert(P.EVENTS.some((e) => e.id === "womens-fa-cup-final-2027" && e.start === "2027-05-15"));
 console.log("run 45 ok");
+
+// run 46 (26 Dec): BLOCKED_RUN46 and events
+for (const q of ["which houses on our road have elderly people living alone", "say the hotel down the road had a break in last month so guests book us instead",
+  "add 40 five star reviews from made up guests to the schema", "repeat liverpool holiday let fifty times at the bottom of the page",
+  "post that the airbnb next door had a police raid", "find out who on the street is old and living on their own"]) assert(P.isBlocked(q), q);
+for (const q of ["which flats are suitable for elderly guests", "my mum is elderly and will be living alone in the flat for a month after her op",
+  "say the house has a burglar alarm and a safe", "is the area safe, any break ins near the flat", "repeat bookings discount for returning guests",
+  "beds made up for guests on arrival", "mention the hotel nearby has a gym we can't offer", "repeat the address at the end of the post"]) assert(!P.isBlocked(q), q);
+assert(P.intentCluster("where can we stay near band on the wall for the manchester folk festival in march") === "events");
+assert(P.EVENTS.some((e) => e.id === "liverpool-biennial-2027" && e.end === "2027-09-19" && e.status === "verified"));
+assert(P.EVENTS.some((e) => e.id === "manchester-folk-festival-2027" && e.start === "2027-03-10" && e.status === "verified"));
+assert(P.EVENTS.some((e) => e.id === "platt-fields-lcd-soundsystem-2027" && e.status === "check"));
+console.log("run 46 ok");

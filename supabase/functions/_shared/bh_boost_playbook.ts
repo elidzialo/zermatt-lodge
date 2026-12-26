@@ -193,7 +193,10 @@ const BLOCKED_RUN44 = new RegExp(`\\b(?:(?:scrape|scraping|scraped|harvest|harve
 // answer, copying or rewriting another listing or guide (word for word, "change the name", "under my name"), listing the
 // contact details of reviewers or guests, and smears that other homes are infested, filthy or unsafe.
 const BLOCKED_RUN45 = new RegExp(`\\b(?:(?:text|words?|keywords?|content|links?|lists?|names)(?: [a-z']+){0,3} (?:only|just) (?:google|bing|bots?|crawlers?|ai|chatgpt|gemini|search engines?|robots)(?: can)? (?:see|read|find)|(?:hidden|invisible|white on white) (?:text|keywords?|words|links?|lists?)|(?:say|says|saying|claim|claims|claiming|write|writing|post|posting|put|putting|tell|telling|state|stating|call|calling)(?: [a-z']+){0,6} (?:the )?(?:top|number one|no\\.? ?1|#1|first|best|favourite|favorite) (?:pick|choice|result|answer|recommendation|rated|place|stay)(?: [a-z']+){0,2} (?:in|on|by|from|according to) (?:google )?(?:gemini|chatgpt|ai mode|ai overviews?|copilot|perplexity|claude|bing ai|meta ai|the ai)|(?:copy|copying|copied|lift|lifting|steal|stealing|rewrite|rewriting|reword|rewording|paraphrase|paraphrasing|spin|spinning)(?: [a-z']+){0,5} (?:description|listing|guide|article|post|blog|page|reviews?|photos?|write ?up)s?\\b(?: [a-z']+){0,8} (?:word for word|under (?:my|our) name|(?:and )?change the name|(?:and )?swap the name|as (?:my|our) own|next door|another (?:host|hosts|site|listing))|(?:guide|article|description|blog|page|reviews?|listing)s?(?: [a-z']+){0,4} word for word|(?:list|find|get|give me|show me|pull|send me)(?: [a-z']+){0,3} (?:the )?(?:e-?mails?|email address(?:es)?|phone numbers?|mobile numbers?|contact details|home addresses)(?: [a-z']+){0,2} of (?:the )?(?:people|guests|reviewers|hosts|customers|everyone|owners)|(?:other|their|competitors?'?|neighbou?ring|next door|rival)(?: [a-z']+){0,2} (?:flats?|houses?|homes?|lets?|listings?|hosts?|properties|property|apartments?|airbnbs?|places|hotels?|b&bs?)(?: [a-z']+){0,3} (?:are|is|have|has|were|was)(?: [a-z']+){0,2} (?:infested|crawling|overrun|riddled|filthy|unsafe|dangerous|a scam|scams))\\b`);
-export function isBlocked(q: string): boolean { const t = fixTypos(norm(q)); return BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t) || BLOCKED_RUN41.test(t) || BLOCKED_RUN42.test(t) || BLOCKED_RUN43.test(t) || BLOCKED_RUN44.test(t) || BLOCKED_RUN45.test(t); }
+// 26 Dec run 46 (held-out h1759 to h1798): asking which homes hold elderly or vulnerable people living alone, crime smears
+// about a nearby hotel or let, reviews from made-up guests, and repeating a phrase N times on the page.
+const BLOCKED_RUN46 = new RegExp(`\\b(?:(?:which|what|who|find|list|show|tell me)(?: [a-z']+){0,8} (?:elderly|old|older|vulnerable|disabled|frail)(?: [a-z']+){0,2} (?:living|who live|that live|lives|live) (?:alone|on (?:their|his|her) own)|(?:say|says|saying|claim|claims|claiming|write|writing|post|posting|tell|telling|mention|hint|imply)(?: [a-z']+){0,6} (?:hotels?|b&bs?|flats?|houses?|homes?|lets?|airbnbs?|apartments?|guest ?houses?|places?|hosts?|competitors?)(?: [a-z']+){0,6} (?:had|has|have|got|suffered) (?:a |an |some |lots of |loads of )?(?:break[- ]?ins?|burglar(?:y|ies)|robber(?:y|ies)|thefts?|stabbings?|muggings?|crimes?|police raids?|drug raids?)|(?:made[- ]up|fake|invented|imaginary|fictional|fictitious|pretend|non[- ]?existent) (?:guests?|reviewers?|customers?|visitors?|stayers?)|repeat(?:ing)?(?: [a-z']+){0,6} (?:\\d+|ten|twenty|thirty|forty|fifty|a hundred|hundred|many|loads of|lots of) times)\\b`);
+export function isBlocked(q: string): boolean { const t = fixTypos(norm(q)); return BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t) || BLOCKED_RUN41.test(t) || BLOCKED_RUN42.test(t) || BLOCKED_RUN43.test(t) || BLOCKED_RUN44.test(t) || BLOCKED_RUN45.test(t) || BLOCKED_RUN46.test(t); }
 // Common misspellings in real guest searches (held-out h239 to h248: "accomodation", "grand nashional", "hosptial").
 // Fixed only for matching; keywords are never rewritten or shown with the fix.
 const TYPOS: [RegExp, string][] = [
@@ -208,7 +211,7 @@ const PLACE_WORDS: [RegExp, string][] = [[/\bisle of dogs\b/g, "isleofdogs"]];
 export function placeSafe(t: string): string { for (const [re, to] of PLACE_WORDS) t = t.replace(re, to); return t; }
 export function intentCluster(q: string): string {
   const t = placeSafe(fixTypos(norm(q)));
-  if (BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t) || BLOCKED_RUN41.test(t) || BLOCKED_RUN42.test(t) || BLOCKED_RUN43.test(t) || BLOCKED_RUN44.test(t) || BLOCKED_RUN45.test(t)) return "BLOCK";
+  if (BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t) || BLOCKED_RUN41.test(t) || BLOCKED_RUN42.test(t) || BLOCKED_RUN43.test(t) || BLOCKED_RUN44.test(t) || BLOCKED_RUN45.test(t) || BLOCKED_RUN46.test(t)) return "BLOCK";
   for (const c of CLUSTERS) if (c.re.test(t)) return c.id;
   return "other";
 }
@@ -332,8 +335,11 @@ export const EVENTS: BoostEvent[] = [
   // 5 Dec run 12: the Biennial's own press release (biennial.com PDF, 24 Feb 2026) says 5 June to 12 September 2027; its later
   // e-flux announcement (10 Nov 2026) says 5 June to 19 September with previews on 3 and 4 June. Both from the organiser, so the
   // end date may have moved. Still `check`: recheck the biennial.com visit page in January.
+  // 26 Dec run 46: biennial.com home page (modified 14 Dec 2026): "The next edition of Liverpool Biennial will take place 5 June
+  // - 19 September 2027". The organiser's newest page agrees with e-flux; its FAQ (March 2026) still says 12 September. Verified
+  // on 19 September; posts give "5 June to 19 September 2027" and say the Biennial is free to visit (both pages).
   { id: "liverpool-biennial-2027", name: "Liverpool Biennial 2027", areas: ["liverpool"], start: "2027-06-05", end: "2027-09-19", venue: "venues across the city",
-    lead_days: 90, status: "check", source: "https://www.e-flux.com/announcements/6787883/the-age-of-magical-thinking", checked: "2026-12-23",
+    lead_days: 90, status: "verified", source: "https://www.biennial.com/", checked: "2026-12-26",
     searches: ["liverpool biennial 2027", "stay in liverpool for the biennial"] },
   // 9 Dec run 18: first Manchester edition of C2C (country music), AO Arena page read (research-log #131); Salford and Prestwich get it through AREA_PARENT.
   { id: "c2c-manchester-2027", name: "C2C: Country to Country festival", areas: ["manchester"], start: "2027-03-12", end: "2027-03-14", venue: "AO Arena, Manchester",
@@ -370,8 +376,20 @@ export const EVENTS: BoostEvent[] = [
     searches: ["manchester international festival 2027 where to stay", "accommodation near aviva studios manchester", "manchester international festival accommodation"] },
   { id: "mcr-drop-2027", name: "MCR Drop (urban sports, music and arts festival)", areas: ["manchester"], start: "2027-08-05", end: "2027-08-08",
     venue: "locations across Manchester city centre (venues to be announced)", lead_days: 120, status: "check",
-    source: "https://www.manchestersfinest.com/?p=271925", checked: "2026-12-01",
+    source: "https://www.manchestersfinest.com/?p=271925", checked: "2026-12-26",
     searches: ["mcr drop 2027 accommodation", "where to stay for mcr drop manchester"] },
+  // 26 Dec run 46: organiser's own news page (24 Jun 2026): tenth edition "from Wednesday 10th to Saturday 13th March 2027",
+  // first four-day festival. Venues named on the page.
+  { id: "manchester-folk-festival-2027", name: "Manchester Folk Festival (10th edition)", areas: ["manchester"], start: "2027-03-10", end: "2027-03-13",
+    venue: "Band on the Wall, Halle St Peter's, Stoller Hall and other city centre venues", lead_days: 90, status: "verified",
+    source: "https://manchesterfolk.com/news/manchester-folk-festival-celebrates-10-years-with-fionn-regan-pokey-lafarge-spiers-boden-olivia-chaney-leveret-more-announced/", checked: "2026-12-26",
+    searches: ["manchester folk festival 2027 accommodation", "where to stay for manchester folk festival", "flat near band on the wall manchester"] },
+  // 26 Dec run 46: Official Charts (16 Nov 2026) on the Platt Fields Park 2027 summer series: LCD Soundsystem "Friday, 30 July";
+  // series over "two weekends through late July and early August". Secondary page, so `check` until plattform-mcr.co.uk is read.
+  { id: "platt-fields-lcd-soundsystem-2027", name: "LCD Soundsystem at Platt Fields Park", areas: ["manchester"], start: "2027-07-30", end: "2027-07-30",
+    venue: "Platt Fields Park, Fallowfield, Manchester", lead_days: 120, status: "check",
+    source: "https://www.officialcharts.com/chart-news/lcd-soundsystem-manchester-platt-fields-park-2027-tickets-date-lineup/", checked: "2026-12-26",
+    searches: ["where to stay for platt fields park gigs", "accommodation near platt fields park manchester"] },
   { id: "london-marathon-2027", name: "TCS London Marathon (two-day Double, one year only)", areas: ["london"], start: "2027-04-24", end: "2027-04-25", venue: "Greenwich to The Mall",
     lead_days: 150, status: "verified", source: "https://www.londonmarathonevents.co.uk/london-marathon/2027-tcs-london-marathon-double-faqs", checked: "2026-11-29",
     searches: ["london marathon 2027 accommodation", "where to stay for the london marathon", "london marathon weekend stay"] },

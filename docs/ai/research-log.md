@@ -3,6 +3,25 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 26 Dec 2026 (run 46, Saturday early morning)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 290 | Liverpool Biennial, https://www.biennial.com/ (modified 14 Dec 2026) and FAQ https://www.biennial.com/who-we-are/faqs/ (5 Mar 2026); Culture Liverpool https://cultureliverpool.co.uk/events/liverpool-biennial-2027/ (5 Mar 2026) | Home page: "The next edition of Liverpool Biennial will take place 5 June - 19 September 2027." FAQ and Culture Liverpool (both March) still say 12 September. Free to visit. | Organiser's newest page agrees with its e-flux announcement, so `liverpool-biennial-2027` is now `verified` (5 June to 19 September, source biennial.com). Backlog item closed. |
+| 291 | Manchester Folk Festival, https://manchesterfolk.com/news/manchester-folk-festival-celebrates-10-years-with-fionn-regan-pokey-lafarge-spiers-boden-olivia-chaney-leveret-more-announced/ (24 Jun 2026) | Tenth edition "from Wednesday 10th to Saturday 13th March 2027", first four-day festival; Band on the Wall, Halle St Peter's, Stoller Hall and others. | Added `manchester-folk-festival-2027` (verified, organiser page, lead 90 days so posts can start now). Held-out h1759, h1760. |
+| 292 | Official Charts, https://www.officialcharts.com/chart-news/lcd-soundsystem-manchester-platt-fields-park-2027-tickets-date-lineup/ (16 Nov 2026); Manchester's Finest on MCR Drop (24 Sep 2026) and Factory International 2027 (21 Oct 2026) | LCD Soundsystem at Platt Fields Park "Friday, 30 July" 2027; MCR Drop "5-8 August 2027", venues still to come; Einstein on the Beach 29 May to 12 June 2027 at Aviva Studios (secondary). | Added `platt-fields-lcd-soundsystem-2027` as `check` (secondary page). MCR Drop stays `check`. Theatre runs not added as events (cluster already maps them to events). |
+| 293 | Martinez, "A Critical Survey of Generative Engine Optimization (2023-2026)", arXiv 2607.14035, https://arxiv.org/pdf/2607.14035 (15 Jul 2026; scoping review of 45 studies) | "topical relevance and context position are the most reproducible levers, generic heuristics transfer poorly"; keyword stuffing rated "Null or negative"; no reviewed technique shows "a stable, longitudinal, cross-platform causal effect". | Confirms our rules: one relevant useful post per guest need, no stuffing, no promised AI visibility. New safety block for "repeat X fifty times" (`BLOCKED_RUN46`). |
+| 294 | BBN Times, https://www.bbntimes.com/technology/inside-google-s-2026-search-transformation-15-word-queries-tripled-personal-prompts-soared-5-and-what-the-december-core-update-actually-changed (21 Dec 2026), reporting Liz Reid's Google post "How people searched in new ways in 2026" (9 Dec 2026, not read) | Article says searches over 15 words "have tripled"; no baseline or period given. | Secondary, no baseline: no numbers used. The held-out set already carries long multi-part questions; this run adds 4 more (h1765 to h1768, h1789). Read Google's own post next run. |
+| 295 | PPC Land, https://ppc.land/chatgpt-5-3-cuts-outbound-links-as-authority-signals-reshape-ai-search/ (10 Apr 2026), from LinkedIn posts | ChatGPT 5.3 ran "10+ different fan-outs" and linked fewer unique domains per answer (about 19.8 to 15.9). Method not published. | Old and anecdotal; same direction as #279 (ChatGPT searches many rewordings). No change: we never write one page per wording. |
+| 296 | Ahrefs, https://ahrefs.com/blog/openai-publisher-partnerships/ (3 Nov 2026; US Brand Radar snapshot) | "Ten partner domains are among the 50 sites ChatGPT cites most often in our sample, and 47 are in the top 500." US only, one snapshot. | No change. Content deals are for big publishers; nothing a holiday-let host can buy. Never imply Boost has an OpenAI partnership. |
+
+Searches this run: 10 (Search Central December, January 2027 core update, ChatGPT search December, Liverpool Biennial 2027, Notting Hill Carnival 2027, GEO arXiv, Bing AI Performance, Halifax Piece Hall 2027, Manchester spring 2027 events) and two page-reading passes (11 pages). January 2027 core update not started yet (only preannouncements, #275). Notting Hill Carnival: RBKC still has no 2027 schedule, stays `check`. Piece Hall shows no 2027 concerts yet. Nothing new from Bing, Perplexity, Anthropic or Meta. Google Trends still not readable here.
+
+### Myth rejected (run 46)
+
+- "Repeat your keyword many times so AI engines pick the page up." The 45-study review rates keyword stuffing null or negative (#293), and it is spam under Google's policies. The writer and the brief refuse it.
+- "ChatGPT partners get cited, so pay for a partnership." Partnerships are publisher content deals, not something for hosts, and even partners are a minority of top cited sites (#296).
+
 ## 25 Dec 2026 (run 45, Friday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
