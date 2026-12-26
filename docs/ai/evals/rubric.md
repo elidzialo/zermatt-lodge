@@ -14,7 +14,7 @@ Run: `node --experimental-strip-types scripts/eval_boost.mjs` (no network). Reco
 
 ## Post rubric (`scorePost`, 0 to 100)
 
-Gates: an en or em dash, a phone number, a ranking or rating promise, fake urgency, a nightly price, keyword stuffing or a
+Gates: an en or em dash, a phone number, a ranking or rating promise (incl. "award winning" and "voted best", run 47), fake urgency, a nightly price, keyword stuffing or a
 duplicate question caps the score at 40.
 
 | Part | Points | What |

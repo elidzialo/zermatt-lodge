@@ -3,6 +3,23 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 26 Dec 2026 (run 47, Saturday afternoon)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 297 | Google, Liz Reid, "How people searched in new ways in 2026", https://blog.google/products-and-platforms/products/search/how-people-searched-in-new-ways-in-2026/ (9 Dec 2026) | "queries with more than 15 words have tripled" (no baseline or period given); "AI Mode queries were on average three times longer than traditional Search queries"; "more than twice as many follow-up questions per initial query since the start of the year"; trip booking named as a use. No advice to sites. | Google's own page, so #294 is now first-hand, but there is still no baseline: no numbers used in copy. Held-out sets keep long several-part questions and short follow-ups ("ok and what about sunday, anything good on near X", h1812); a follow-up rule added for "anything good on near". Backlog item closed. |
+| 298 | Search Engine Roundtable, https://www.seroundtable.com/openai-chatgpt-search-ranks-web-results-42844.html (24 Dec 2026), on OpenAI's help article "ChatGPT search recommendation, ranking, and personalization" (https://help.openai.com/en/articles/20001763-chatgpt-search-recommendation-ranking-and-personalization, not readable here) | Ranking factors named: relevance, recency and intent ("a step-by-step guide may rank higher" for a how-to); other search providers "can influence the order of related links"; results can use memory, past chats and connected apps. | Nothing to game: relevance to the guest's actual question and real freshness are what we already write for. Personalised results mean we never tell hosts where a post "ranks in ChatGPT". Read OpenAI's own page next run. |
+| 299 | Search Engine Roundtable, January 2027 core update preannounced, https://www.seroundtable.com/google-preannounces-january-2027-core-update-42786.html (stored copy; Google quote "improving how our systems evaluate content, including freshness") | Still no start date: "will roll out sometime in January 2027". | Matches #275. First Results read stays February 2027, a week after it finishes. |
+| 300 | Manchester's Finest, https://www.manchestersfinest.com/arts-and-culture/lcd-soundsystem-headline-platt-fields-park/ (16 Nov 2026) and https://www.manchestersfinest.com/arts-and-culture/jungle-chris-stassy-huge-summer-shows-manchesters-platt-fields-park/ (27 Nov 2026) | PlattForm series at Platt Fields Park (The Warehouse Project, SJM, Live Nation), up to 25,000 a show: LCD Soundsystem Fri 30 July, Jungle Sat 31 July, Chris Stassy Sat 7 August 2027. LCD show reported sold out. Organiser site plattform-mcr.co.uk could not be read here. | `platt-fields-lcd-soundsystem-2027` now covers the series (30 July to 7 August), still `check` (secondary source). Fallowfield, Withington and Rusholme homes can target "where to stay for Platt Fields Park gigs". |
+| 301 | Manchester City Council and Visit Manchester Christmas pages; Perplexity publisher programme pages; arXiv GEO search; M&S Bank Arena listings (search results 26 Dec 2026) | No 2027 Manchester Christmas Markets dates; nothing new from Perplexity since its 2025 revenue-share posts; no new GEO preprint beyond #293; arena listings only on ticket resellers. | No new events; backlog items stay open. Ticket reseller pages are never an event source. |
+
+Searches this run: 9 (Google 2026 search trends post, PlattForm 2027, Search Central December, January 2027 core update, ChatGPT search December, Manchester Christmas Markets 2027, Perplexity publishers, arXiv GEO December, Liverpool arena 2027) plus two page-reading passes (6 pages, 2 refused). Nothing new from Bing, Anthropic or Meta since run 46. Google Trends still not readable here.
+
+### Myth rejected (run 47)
+
+- "Say your home was voted best or is award winning and AI answers will repeat it." An invented award is a false claim to guests and the kind of unsupported superlative Google's spam and helpful content guidance warns about. The writer refuses it (`BLOCKED_RUN47`, WRITER_NOTES) and the rubric fails "voted best".
+- "Make one page per tube station so AI answers find you for every station." That is a doorway pattern (Google spam policies, #1); one useful post per guest need stays the rule.
+
 ## 26 Dec 2026 (run 46, Saturday early morning)
 
 | # | Source (date on page) | Finding | What we change |

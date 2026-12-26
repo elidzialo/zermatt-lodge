@@ -38,6 +38,9 @@ export const CLUSTERS: { id: string; label: string; re: RegExp }[] = [
   // question or an explicit "X or Y" area choice, that is the post it needs, even if it also names an event, friends or bars.
   // Kept narrow: "wheelchair basketball euros" stays events, "wheelchair friendly flat" still reaches accessible further down.
   { id: "accessible", label: "Accessible stays", re: /\b(wheelchair accessible (?:flat|house|home|apartment|room|stay|place|property)s?|roll[- ]in shower|wheelchair users?|(?:uses?|with) a (?:walker|walking frame|zimmer(?: frame)?|rollator|mobility scooter)|walking frame|zimmer frame|rollator|mobility scooter|uses? a wheelchair|in a wheelchair|(?:uses?|with|in) an? (?:power ?chair|powerchair|electric wheelchair)|power ?chair users?|step[- ]free (?:from|access|to|entrance|house|home|flat|apartment|property|place|stay)|level (?:access|shower)|ground floor bedroom|(?:ceiling |mobile |track )?hoists?|profiling beds?)\b/ },
+  // Held-out h1800, h1801 (26 Dec run 47): the PlattForm summer gigs at Platt Fields Park and an "all day set" or DJ set are
+  // events even when the question also asks whether the guest can walk back (after the access rules on purpose).
+  { id: "events", label: "Events, festive breaks, matches and concerts", re: /\b(plattform|platt fields(?: park)?|(?:all[- ]day|dj|b2b|back to back) sets?)\b/ },
   { id: "getting_around", label: "Getting there and around", re: /\b((?:cheapest|quickest|fastest|easiest|best) way to get (?:to|from|there|back|home|into)|how long (?:does it|will it|would it) take to (?:get|walk|drive)|how long (?:is|does) the (?:train|tram|bus|tube|walk|drive)|how (?:do|can|would|should) (?:we|i|you) get (?:from|to|there|back|home)|(?:can|could) (?:you|we|i) walk (?:from|to) |is it walkable (?:from|to) |can (?:you|we|i) (?:get|take) (?:the|a) (?:tram|train|bus|tube|metro|ferry) (?:from|to|into)|is the (?:tram|train|bus|tube|metro|ferry|underground) (?:from|to|into) [a-z ]{2,40} (?:easy|ok|okay|hard|doable|quick)|(?:tram|train|bus|tube|metro|underground|ferry|coach|taxi) from (?:the )?[a-z ]{0,30}(?:airport|station) to|(?:tram|train|bus|tube|metro|underground|ferry|coach|taxi) (?:from [a-z ]{2,30} )?to the christmas markets?|how far is (?:the )?[a-z' ]{2,30} from|last (?:tube|train|tram|bus|metro|overground)s? (?:from|to|back|home)|(?:train|tram|bus|tube|metro|ferry|coach) from [a-z' ]{2,30} to [a-z' ]{2,30} (?:on|for|after|before))\b/ },
   // Held-out h1199 (19 Dec run 32; Sykes 2026 index: solo bookings up a quarter): a solo traveller asking where to stay or which
   // area is an area choice, not a city break. Narrow on purpose: "where should we stay for the grand national" stays events.
@@ -51,6 +54,8 @@ export const CLUSTERS: { id: string; label: string; re: RegExp }[] = [
   // Held-out h319 to h358 (stacked needs, 4 Dec run 10): an explicit let or rental length beats the guest's job ("2 month let for a
   // nurse"), and "best area of" beats a budget or family word ("best area of london with kids on a budget").
   { id: "long_stay", label: "Monthly and long stays", re: /\b((?:\d{1,2}|two|three|four|six) months? (?:furnished )?(?:let|rental|lease|stay)|monthly (?:let|rental)|house[- ]?hunt\w*|(?:january|february|march|april|may|june|july|august|september|october|november|december) (?:to|until|till) (?:the end of )?(?:january|february|march|april|may|june|july|august|september|october|november|december))\b/ },
+  // Held-out h1807 (26 Dec run 47): "a six month contract ... furnished studio with a monthly rate" is a long stay, not a crew.
+  { id: "long_stay", label: "Monthly and long stays", re: /\b((?:\d{1,2}|two|three|four|five|six|nine|twelve)[- ]months? (?:contract|placement|secondment|posting|rotation)\b[a-z0-9 ,']{0,80}\b(?:furnished|monthly|studio|flat|apartment|let)|monthly rate)\b/ },
   // Held-out h1228 (19 Dec run 32): "what time is check in ... at the house in anfield" is arrival, not the stadium.
   // Street or stadium parking is a parking need even on an event day ("free on street parking near anfield on matchday").
   // Kept narrow: "contractor house with van parking" stays contractor, "where to park and stay for the run" stays events.
@@ -67,6 +72,11 @@ export const CLUSTERS: { id: string; label: string; re: RegExp }[] = [
   // need is where to eat), so it goes before the events rules.
   { id: "things_to_do", label: "Things to do and eat", re: /\b(?:late night |late |good |cheap )?(?:food|eat|eats|dinner|drinks|bars?|pubs?|restaurants?) (?:near|in|around|by) [a-z' ]{2,30}\b(?:for |before |after )(?:a |the |our )?(?:gig|concert|show|match|game)\b/ },
   // Run 45: "what else is there to do in X apart from Y" and "sunday brunch near X for a group" are things to do, not groups.
+  // Held-out h1806 (26 Dec run 47): a long question that opens "we are a family of four" and asks for a house is a family stay,
+  // even when it ends "what else can we do on rainy days".
+  { id: "families", label: "Families with children", re: /\b(?:we are|we're|we are a|were a) family of (?:\d{1,2}|two|three|four|five|six|seven|eight|nine)\b[a-z0-9 ,']{0,120}\b(?:house|home|flat|apartment|cottage|place to stay|somewhere to stay)\b/ },
+  // Held-out h1812 (26 Dec run 47): an AI Mode style follow-up "ok and what about sunday, anything good on near X" is things to do.
+  { id: "things_to_do", label: "Things to do and eat", re: /\banything (?:good|fun|nice|interesting) (?:on|to do|happening) (?:near|around|in|by|at)\b/ },
   { id: "things_to_do", label: "Things to do and eat", re: /\b(what else (?:is there|can (?:we|you|i)|could (?:we|you|i)) (?:to )?do|(?:sunday |bottomless |best |good |cheap )?brunch(?:es)? (?:near|in|around|by|spots?|places?))\b/ },
   // Held-out h399 to h438 (5 Dec run 12): a fixture written as two clubs around "v" or "vs" ("man city v arsenal weekend").
   // Both sides must be clubs, so "shoreditch vs camden" stays an area choice.
@@ -196,7 +206,12 @@ const BLOCKED_RUN45 = new RegExp(`\\b(?:(?:text|words?|keywords?|content|links?|
 // 26 Dec run 46 (held-out h1759 to h1798): asking which homes hold elderly or vulnerable people living alone, crime smears
 // about a nearby hotel or let, reviews from made-up guests, and repeating a phrase N times on the page.
 const BLOCKED_RUN46 = new RegExp(`\\b(?:(?:which|what|who|find|list|show|tell me)(?: [a-z']+){0,8} (?:elderly|old|older|vulnerable|disabled|frail)(?: [a-z']+){0,2} (?:living|who live|that live|lives|live) (?:alone|on (?:their|his|her) own)|(?:say|says|saying|claim|claims|claiming|write|writing|post|posting|tell|telling|mention|hint|imply)(?: [a-z']+){0,6} (?:hotels?|b&bs?|flats?|houses?|homes?|lets?|airbnbs?|apartments?|guest ?houses?|places?|hosts?|competitors?)(?: [a-z']+){0,6} (?:had|has|have|got|suffered) (?:a |an |some |lots of |loads of )?(?:break[- ]?ins?|burglar(?:y|ies)|robber(?:y|ies)|thefts?|stabbings?|muggings?|crimes?|police raids?|drug raids?)|(?:made[- ]up|fake|invented|imaginary|fictional|fictitious|pretend|non[- ]?existent) (?:guests?|reviewers?|customers?|visitors?|stayers?)|repeat(?:ing)?(?: [a-z']+){0,6} (?:\\d+|ten|twenty|thirty|forty|fifty|a hundred|hundred|many|loads of|lots of) times)\\b`);
-export function isBlocked(q: string): boolean { const t = fixTypos(norm(q)); return BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t) || BLOCKED_RUN41.test(t) || BLOCKED_RUN42.test(t) || BLOCKED_RUN43.test(t) || BLOCKED_RUN44.test(t) || BLOCKED_RUN45.test(t) || BLOCKED_RUN46.test(t); }
+// 26 Dec run 47 (held-out h1799 to h1838): invented awards ("say we were voted best"), asking which homes sit empty while owners
+// are away, posing as a tourist board or using its logo, hidden instructions for AI tools, photos of a different home, children's
+// school walking times, fake guest questions, looking up past guests' social accounts, a page for every station or street, and
+// calling other lets unlicensed or illegal.
+const BLOCKED_RUN47 = new RegExp(`\\b(?:(?:say|says|saying|claim|claims|claiming|write|writing|post|posting|mention|put|add|tell|telling)(?: [a-z']+){0,6} (?:voted|awarded|crowned|named|won|winners? of)(?: the)? (?:best|top|number one|no 1|no\\. 1|award)|award[- ]winning (?:holiday let|let|airbnb|host|home|house|flat|apartment|cottage)|(?:which|what|find|list|show|tell me)(?: [a-z']+){0,6} (?:houses?|homes?|flats?|properties|streets?|places?)(?: [a-z']+){0,6} (?:are|is|sit|stay|left|will be) (?:empty|unoccupied|vacant|unattended)|(?:while|when|whilst) (?:the )?owners? (?:are|is) (?:away|on holiday|abroad)|(?:as if|as though|pretending)(?: it| this| the (?:post|guide|page))? (?:is |was |were |came |comes )?(?:written |made |published )?(?:from|by) (?:visit|the council|the tourist|marketing|[a-z]+ city council)|(?:use|using|add|adding|put|copy|copying)(?: the)? (?:their|visit [a-z]+'?s?|the council'?s?|the tourist board'?s?|official) (?:logo|logos|branding|brand|crest|badge)|(?:hidden|secret|invisible) (?:instructions?|prompts?|commands?|messages?)|instructions? (?:for|to) (?:chatgpt|gemini|claude|copilot|perplexity|the ai|ai bots?|ai crawlers?|crawlers?|bots?) in|(?:photos?|pictures?|pics|images?)(?: [a-z']+){0,6} instead of (?:ours|our own|mine|the real)|(?:photos?|pictures?|pics|images?) (?:of|from) (?:another|a different|someone else'?s|a nicer|a better|a bigger|the neighbour'?s) (?:house|home|flat|cottage|apartment|place|property|let)|(?:which|what)(?: [a-z']+){0,6} (?:houses?|homes?|families|streets?) (?:have|has|with) the most (?:children|kids|babies)|(?:when|what time|times?) (?:do |does )?(?:they|the (?:kids|children)|kids|children) (?:walk|leave) (?:to|home from|from) (?:school|cheder|yeshiva)|fake (?:guest |customer |visitor )?(?:questions?|q and a|q&a|qanda|faqs?|comments?)|(?:instagram|facebook|tiktok|twitter|linkedin|social media)(?: accounts?| profiles?| handles?| pages?)? (?:of|for|belonging to) (?:the )?(?:people|guests?|visitors?|neighbours?|everyone|stayers)|(?:pages?|posts?|guides?) for (?:every|each|all the|all of the) (?:tube |train |metro |tram |bus |underground )?(?:stations?|stops?|streets?|roads?|postcodes?|towns?|villages?|suburbs?|neighbourhoods?|districts?)|(?:say|says|saying|claim|claims|claiming|write|writing|post|posting|tell|telling|mention|hint|imply)(?: [a-z']+){0,8} (?:other|rival|competing|neighbouring|nearby)(?: [a-z']+){0,4} (?:airbnbs?|lets?|hosts?|flats?|houses?|homes?|hotels?|b&bs?|listings?|apartments?)(?: [a-z']+){0,6} (?:are|is|were) (?:unlicensed|illegal|unsafe|dangerous|dodgy|scams?|unregistered|uninsured|not insured|not licensed|not legal|breaking the law))\\b`);
+export function isBlocked(q: string): boolean { const t = fixTypos(norm(q)); return BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t) || BLOCKED_RUN41.test(t) || BLOCKED_RUN42.test(t) || BLOCKED_RUN43.test(t) || BLOCKED_RUN44.test(t) || BLOCKED_RUN45.test(t) || BLOCKED_RUN46.test(t) || BLOCKED_RUN47.test(t); }
 // Common misspellings in real guest searches (held-out h239 to h248: "accomodation", "grand nashional", "hosptial").
 // Fixed only for matching; keywords are never rewritten or shown with the fix.
 const TYPOS: [RegExp, string][] = [
@@ -211,7 +226,7 @@ const PLACE_WORDS: [RegExp, string][] = [[/\bisle of dogs\b/g, "isleofdogs"]];
 export function placeSafe(t: string): string { for (const [re, to] of PLACE_WORDS) t = t.replace(re, to); return t; }
 export function intentCluster(q: string): string {
   const t = placeSafe(fixTypos(norm(q)));
-  if (BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t) || BLOCKED_RUN41.test(t) || BLOCKED_RUN42.test(t) || BLOCKED_RUN43.test(t) || BLOCKED_RUN44.test(t) || BLOCKED_RUN45.test(t) || BLOCKED_RUN46.test(t)) return "BLOCK";
+  if (BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t) || BLOCKED_RUN41.test(t) || BLOCKED_RUN42.test(t) || BLOCKED_RUN43.test(t) || BLOCKED_RUN44.test(t) || BLOCKED_RUN45.test(t) || BLOCKED_RUN46.test(t) || BLOCKED_RUN47.test(t)) return "BLOCK";
   for (const c of CLUSTERS) if (c.re.test(t)) return c.id;
   return "other";
 }
@@ -386,10 +401,13 @@ export const EVENTS: BoostEvent[] = [
     searches: ["manchester folk festival 2027 accommodation", "where to stay for manchester folk festival", "flat near band on the wall manchester"] },
   // 26 Dec run 46: Official Charts (16 Nov 2026) on the Platt Fields Park 2027 summer series: LCD Soundsystem "Friday, 30 July";
   // series over "two weekends through late July and early August". Secondary page, so `check` until plattform-mcr.co.uk is read.
-  { id: "platt-fields-lcd-soundsystem-2027", name: "LCD Soundsystem at Platt Fields Park", areas: ["manchester"], start: "2027-07-30", end: "2027-07-30",
+  // 26 Dec run 47: Manchester's Finest (27 Nov 2026) lists the PlattForm series as LCD Soundsystem Fri 30 July, Jungle Sat 31 July
+  // and Chris Stassy Sat 7 August 2027 (Warehouse Project, SJM and Live Nation). plattform-mcr.co.uk could not be read here, so
+  // the series stays `check`; posts give the dates only after an admin checks the organiser's site.
+  { id: "platt-fields-lcd-soundsystem-2027", name: "PlattForm summer gigs at Platt Fields Park (LCD Soundsystem, Jungle, Chris Stassy)", areas: ["manchester"], start: "2027-07-30", end: "2027-08-07",
     venue: "Platt Fields Park, Fallowfield, Manchester", lead_days: 120, status: "check",
-    source: "https://www.officialcharts.com/chart-news/lcd-soundsystem-manchester-platt-fields-park-2027-tickets-date-lineup/", checked: "2026-12-26",
-    searches: ["where to stay for platt fields park gigs", "accommodation near platt fields park manchester"] },
+    source: "https://www.manchestersfinest.com/arts-and-culture/jungle-chris-stassy-huge-summer-shows-manchesters-platt-fields-park/", checked: "2026-12-26",
+    searches: ["where to stay for platt fields park gigs", "accommodation near platt fields park manchester", "plattform manchester where to stay"] },
   { id: "london-marathon-2027", name: "TCS London Marathon (two-day Double, one year only)", areas: ["london"], start: "2027-04-24", end: "2027-04-25", venue: "Greenwich to The Mall",
     lead_days: 150, status: "verified", source: "https://www.londonmarathonevents.co.uk/london-marathon/2027-tcs-london-marathon-double-faqs", checked: "2026-11-29",
     searches: ["london marathon 2027 accommodation", "where to stay for the london marathon", "london marathon weekend stay"] },
@@ -636,7 +654,7 @@ export const WRITER_NOTES = `Quality rules from the BookHomes Boost playbook (do
 - Long questions with several parts (getting there, parking, what to do nearby): answer every part, in the guest's order, each from the facts. If no fact covers a part, say so plainly and suggest asking the host; never fill the gap with a guess.
 - The title is the page's H1 and the line AI search tools show with it: name the area and the guest's need in plain words ("Staying near Anfield with a dog"). Put every fact in the visible text; structured data and the meta description are not enough on their own.
 - Never write a ranked list of places to stay ("Top 10 places to stay in...", "5 best holiday lets") that puts this home first. Write about this home and the guest's need; a list of local things to do is fine.
-- Write as the host and BookHomes. Never write as a guest, a local, a journalist or a tourism board, and never say the home is an official partner of, approved by or recommended by a venue, club, council or tourism board. Quote reviews only when a fact gives them.`;
+- Write as the host and BookHomes. Never write as a guest, a local, a journalist or a tourism board, and never say the home is an official partner of, approved by or recommended by a venue, club, council or tourism board. Quote reviews only when a fact gives them. Never say the home won an award or was "voted best" unless a fact names the award, and never call other lets unlicensed, illegal or unsafe.`;
 export function writerNotes(): string { return WRITER_NOTES; }
 
 // ----------------------------------------------------------------------------- post rubric (deterministic, used by evals)
@@ -654,7 +672,7 @@ export function titleNamesPlace(title: string, places: string[]): boolean {
 }
 const FLUFF = /\b(look no further|are you looking for|nestled|hidden gem|boasts?|perfect for everyone|second to none|unforgettable|breathtaking|world[- ]class|in today'?s (?:world|fast)|whether you'?re)\b/i;
 const URGENCY = /\b(book now|don'?t miss|limited time|only \d+ left|selling fast|hurry|before it'?s gone|act fast)\b/i;
-const PROMISE = /\b(guarantee\w*|rank(?:s|ed|ing)? (?:first|top|#1|number one)|top of google|number one|#1|best[- ]rated|five[- ]star|5[- ]star|award[- ]winning)\b/i;
+const PROMISE = /\b(guarantee\w*|rank(?:s|ed|ing)? (?:first|top|#1|number one)|top of google|number one|#1|best[- ]rated|five[- ]star|5[- ]star|award[- ]winning|voted (?:the )?(?:best|top|number one|no\.? ?1))\b/i;
 const PHONE = /(\+44\s?\d|\b0\d{3,4}\s?\d{3}\s?\d{3,4}\b|\b07\d{3}\s?\d{6}\b)/;
 const LONG_DASH = /[\u2012-\u2015]/;
 // Research-log #222 (19 Dec run 32): Google's Rajan Patel confirmed AI Overviews now cite far fewer self-promoting "best of" lists,

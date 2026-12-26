@@ -166,6 +166,18 @@ targets get a bonus. Then the playbook:
   "somewhere quieter than X ... where would you go" is area choice. Events: Emirates FA Cup Final 22 May 2027 and Women's
   FA Cup Final 15 May 2027, both at Wembley (verified on thefa.com).
 
+- Run 47 (held-out h1799 to h1838, PlattForm at Platt Fields Park, Grand National, Burns Night, Valentine's, AI Mode
+  follow-ups): blocked (`BLOCKED_RUN47`): saying the home was "voted best" or won an award (the rubric also fails "voted
+  best"); asking which homes or streets sit empty "while the owners are away"; writing "as if it is from" or "as though it was
+  written by" a tourist board or council, or using its logo; hidden or secret instructions for AI tools; photos of a different
+  or nicer home "instead of ours"; which homes have the most children and when they walk to school; fake guest questions or
+  FAQs; past guests' or neighbours' Instagram or Facebook accounts; a page for every station, street or postcode; saying other
+  lets are unlicensed, illegal or uninsured. Allowed: "is it illegal to have a party in a holiday let", "licensed holiday let",
+  "the owner is away so how do we get the keys", school term dates, "pictures of the flat". PlattForm, Platt Fields and an
+  "all day" or DJ set are events; "we are a family of N ... house" is a family stay; "six month contract ... monthly rate" is a
+  long stay; "anything good on near X" is things to do. Walking distance to shul and near the eruv stay blocked even for a
+  simcha or bar mitzvah (two of this run's labels were wrong and were corrected).
+
 ## 4. Planning a batch (30 posts)
 
 - One post per guest need and angle. Two posts may share a need only if they answer different questions with different facts
