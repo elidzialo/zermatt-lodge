@@ -522,3 +522,33 @@ console.log("offline hold ok");
   assert.ok(/boost_waiting_emails", true\)\) === false/.test(body));
 }
 console.log("waiting digest ok");
+
+// Airbnb suggestions output (airbnbOut): contact details cut, off-Airbnb and ranking tips dropped, empty -> null
+{
+  assert.equal(K.airbnbOut(null), null); assert.equal(K.airbnbOut("x"), null); assert.equal(K.airbnbOut([1]), null);
+  assert.equal(K.airbnbOut({}), null, "nothing usable");
+  assert.equal(K.airbnbOut({ title: "Guaranteed #1 stay", tips: ["Book direct with us and save"] }), null, "only promises and off-site tips");
+  const o = K.airbnbOut({
+    title: "Bright 3 bed house – near Anfield",
+    summary: "A bright family house near Stanley Park. Call 07700 900123 or email host@example.com, see www.myhouse.co.uk for more.",
+    tips: ["Say which beds are doubles", "Add your WhatsApp so guests can reach you", "Mention you are five-star rated", "Text me on +44 7700 900123", "Say the parking is on the drive", "Link to myhouse.com", 7, null],
+    missing: ["Is there a cot?", "Contact us directly for discounts", "Check in time"],
+  });
+  assert.ok(o);
+  assert.equal(o.title, "Bright 3 bed house - near Anfield", "dash made plain");
+  assert.ok(!/0770|@|www|myhouse/.test(o.summary), "contact details cut: " + o.summary);
+  assert.equal(o.summary, "A bright family house near Stanley Park.", "contact sentence left out whole");
+  assert.equal(K.airbnbOut({ title: "Call 07700 900123 now", summary: "Quiet street. Book direct and save. Garden at the back." }).summary, "Quiet street. Garden at the back.");
+  assert.equal(K.airbnbOut({ title: "Call 07700 900123 now", summary: "Quiet street." }).title, "", "title with a number dropped");
+  assert.deepEqual(o.tips, ["Say which beds are doubles", "Say the parking is on the drive"], "tips: " + JSON.stringify(o.tips));
+  assert.deepEqual(o.missing, ["Is there a cot?", "Check in time"]);
+  assert.ok(K.airbnbOut({ tips: Array.from({ length: 12 }, (_, i) => "Tip number " + i) }).tips.length === 8, "at most 8 tips");
+  const sameNums = K.airbnbOut({ summary: "Sleeps 6 in 3 bedrooms, 2 bathrooms, from £120 a night, 10 minutes to Lime Street in 2026." });
+  assert.equal(sameNums.summary, "Sleeps 6 in 3 bedrooms, 2 bathrooms, from £120 a night, 10 minutes to Lime Street in 2026.", "ordinary numbers kept");
+  const p = K.airbnbPrompt("x".repeat(100), []);
+  assert.ok(/No phone numbers/.test(p.system) && /never suggest booking direct/.test(p.system));
+  const src = fs.readFileSync(new URL("../supabase/functions/bookhomes-seo/index.ts", import.meta.url), "utf8");
+  const fn = src.slice(src.indexOf("async function boostAirbnb"), src.indexOf("// Worker: one Boost step"));
+  assert.ok(/airbnbOut\(j\)/.test(fn) && /AIRBNB_RETRY_MSG/.test(fn) && !/j\.title/.test(fn), "handler uses airbnbOut, no raw j.title");
+  console.log("airbnb output ok");
+}

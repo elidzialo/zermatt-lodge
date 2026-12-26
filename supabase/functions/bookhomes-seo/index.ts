@@ -24,7 +24,7 @@ import {
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
   refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
   aiCaps, costHold, spendToday, compareTotals, refreshEventAnswer, pauseRefusal, oldCheckoutStep, resumeShift, pauseEndsAt, pauseExpired, pausedDaysUsed, MAX_PAUSE_DAYS, offlineStep, pauseShiftEnd, listingLive, HOLDABLE,
-  failedNotice, MAX_ATTEMPTS, funnelCutoff, funnelDay, funnelIds, funnelSummary, offeredIds, type FunnelStep, writerOffCheckout, airbnbGate, AIRBNB_OFF_MSG,
+  failedNotice, MAX_ATTEMPTS, funnelCutoff, funnelDay, funnelIds, funnelSummary, offeredIds, type FunnelStep, writerOffCheckout, airbnbGate, AIRBNB_OFF_MSG, airbnbOut, AIRBNB_RETRY_MSG,
   waitingDigest, waitingDue,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
@@ -994,11 +994,13 @@ async function boostAirbnb(req: Request, b: Record<string, unknown>) {
   const p = airbnbPrompt(text, facts);
   const r = await claude(key, s.model, p.system, p.user, 1500);
   await addSpend(costUsd(r.usage, s)).catch(() => {});
-  // deno-lint-ignore no-explicit-any
-  const j: any = extractJson(r.text);
-  const ok = (x: unknown, n: number) => { const t = clean(x, n); return t && !/guarantee|number one|#1|five[- ]star|best[- ]rated/i.test(t) ? t : ""; };
-  return jsonRes({ title: ok(j.title, 60), summary: ok(j.summary, 900), tips: (Array.isArray(j.tips) ? j.tips : []).map((x: unknown) => ok(x, 200)).filter(Boolean).slice(0, 8),
-    missing: (Array.isArray(j.missing) ? j.missing : []).map((x: unknown) => ok(x, 160)).filter(Boolean).slice(0, 8), note: "Suggestions only: copy what you like into Airbnb yourself. We never log in to or change your Airbnb listing." });
+  // A reply that is not JSON, or has nothing usable once contact details and off-Airbnb tips are cut, gets a calm
+  // "try again" (502) instead of a server error or an empty box (airbnbOut in core).
+  let j: unknown = null;
+  try { j = extractJson(r.text); } catch { /* handled below */ }
+  const out = airbnbOut(j);
+  if (!out) throw new HttpError(502, AIRBNB_RETRY_MSG);
+  return jsonRes({ ...out, note: "Suggestions only: copy what you like into Airbnb yourself. We never log in to or change your Airbnb listing." });
 }
 
 // Worker: one Boost step. Returns null when the order is not a Boost order (the old SEO Boost step handles it).

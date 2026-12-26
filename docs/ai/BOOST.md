@@ -48,6 +48,9 @@ Settings save by themselves (`boost_save`, debounced). Checkout: Stripe Checkout
 
 Actions: `boost_packages` (public), `track` (public, via `/api/boost`), `boost_status`, `boost_save`,
 `boost_research` (cached 6 h, 10 a day), `boost_checkout`, `boost_confirm`, `boost_results`, `boost_airbnb` (5 a day).
+`boost_airbnb` output goes through `airbnbOut` (core, 26 Dec): sentences or tips with phone numbers, emails, links or
+"book direct / contact us outside Airbnb" pushes are left out (Airbnb's rules and ours), rating promises dropped; a
+reply that is not JSON or has nothing left gets a 502 "please try again" (`AIRBNB_RETRY_MSG`), never a 500 or empty box.
 Admins with 2-step can read and edit any listing; only the owner can buy.
 `boost_results` posts carry `event_ended` (answers hidden because the event they cite has ended) and
 `hidden_from_search` (the post is noindex and out of the sitemap, same rule as `public_pages`) only when that happens.

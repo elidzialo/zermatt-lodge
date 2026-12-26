@@ -271,7 +271,7 @@ export function airbnbPrompt(pasted: string, facts: Fact[]) {
   return {
     system: `You suggest improvements to a host's own Airbnb listing text. You never log in to or edit Airbnb: the host copies what they like.
 Rules: use only the host's pasted text and the facts given. Never invent amenities, distances, prices, reviews or ratings. No street address or postcode.
-No ranking promises. British English. Plain hyphens only, never en or em dashes. Reply with JSON only.`,
+No ranking promises. No phone numbers, email addresses, links or social handles, and never suggest booking direct or contacting the host outside Airbnb (Airbnb does not allow it). British English. Plain hyphens only, never en or em dashes. Reply with JSON only.`,
     user: `Facts from the host's BookHomes listing:
 ${facts.slice(0, 30).map((f) => `- ${f.text}`).join("\n")}
 
@@ -690,6 +690,41 @@ export function writerOffCheckout(keySet: boolean, promo: { coupon?: { percent_o
 
 // Airbnb suggestions gate (20 Dec 2026): checked before the host's 5-a-day allowance is counted, so a try that can not
 // run (writer off, or today's AI cap reached) never uses one up. Returns the message to show, or null to go ahead.
+// Airbnb suggestions reply -> what the host sees. The model may echo contact details from the pasted text or suggest
+// taking guests off Airbnb; both break Airbnb's rules (no contact details before booking, no off-platform payments)
+// and our own (no phone numbers). A title or summary sentence that carries contact details is left out; a tip or "missing" item that
+// carries them (or a link), pushes direct booking, or promises ratings is dropped. Returns null when nothing usable is left
+// (the handler then says "please try again" instead of an empty box).
+const AIR_PHONE = /(?:\+44\s?|\(?0)(?:[\d()]\s?-?){9,11}\d|\b\d{5}\s?\d{6}\b/g;
+const AIR_EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+const AIR_URL = /\b(?:https?:\/\/|www\.)\S+|\b[\w-]+\.(?:com|co\.uk|uk|net|org|io)(?:\/\S*)?\b/gi;
+const AIR_OFFSITE = /\b(?:book(?:ing)? (?:with us )?direct(?:ly)?|contact (?:me|us) directly|off (?:of )?airbnb|outside (?:of )?airbnb|pay (?:by )?(?:cash|bank transfer)|whats ?app|text (?:me|us)|call (?:me|us)|phone (?:me|us)|email (?:me|us))\b/i;
+const AIR_PROMISE = /guarantee|number one|#1|five[- ]star|5[- ]star|best[- ]rated|superhost status|rank(?:s|ing)? (?:higher|first|top)|top of (?:the )?(?:search|airbnb)/i;
+function airCut(x: unknown, n: number): string {
+  if (typeof x !== "string") return "";
+  // Sentence by sentence: a sentence with contact details, a link or an off-Airbnb push is left out whole.
+  const parts = clean(x, n + 400).split(/(?<=[.!?])\s+/);
+  return parts.filter((t) => { AIR_URL.lastIndex = 0; return !(AIR_OFFSITE.test(t) || t.search(AIR_EMAIL) >= 0 || t.search(AIR_PHONE) >= 0 || t.search(AIR_URL) >= 0); })
+    .join(" ").trim().slice(0, n).trim();
+}
+function airItem(x: unknown, n: number): string {
+  if (typeof x !== "string") return "";
+  const raw = clean(x, n + 200);
+  AIR_URL.lastIndex = 0;
+  if (raw.length < 3 || AIR_OFFSITE.test(raw) || AIR_PROMISE.test(raw) || raw.search(AIR_EMAIL) >= 0 || raw.search(AIR_PHONE) >= 0 || raw.search(AIR_URL) >= 0) return "";
+  return raw.slice(0, n);
+}
+export interface AirbnbOut { title: string; summary: string; tips: string[]; missing: string[] }
+export function airbnbOut(j: unknown): AirbnbOut | null {
+  if (!j || typeof j !== "object" || Array.isArray(j)) return null;
+  // deno-lint-ignore no-explicit-any
+  const o = j as any;
+  const head = (x: unknown, n: number) => { const t = airCut(x, n); return t && !AIR_PROMISE.test(t) && !AIR_OFFSITE.test(t) ? t : ""; };
+  const list = (v: unknown, n: number) => (Array.isArray(v) ? v : []).map((x) => airItem(x, n)).filter(Boolean).slice(0, 8);
+  const out = { title: head(o.title, 60), summary: head(o.summary, 900), tips: list(o.tips, 200), missing: list(o.missing, 160) };
+  return out.title || out.summary || out.tips.length || out.missing.length ? out : null;
+}
+export const AIRBNB_RETRY_MSG = "BookHomes AI could not make suggestions from that text this time. Please try again in a minute.";
 export const AIRBNB_OFF_MSG = "The AI writer switches on soon.";
 export const AIRBNB_BUSY_MSG = "Suggestions are busy today. Please try again tomorrow.";
 export function airbnbGate(keySet: boolean, spentUsd: number, dailyCapUsd: number): string | null {
