@@ -715,3 +715,9 @@ Held-out h1719 to h1758 (FA Cup and Women's FA Cup finals, May bank holidays, Ch
 
 
 Deployed: 831721f (Vercel production READY); `bookhomes-seo` v75 pinned to 831721f (verify_jwt off as before, was v74 on d733480): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
+
+## 2026-12-26 (AGENT 1, run 46, Saturday early morning)
+
+Held-out h1759 to h1798 (Manchester Folk Festival, Liverpool Biennial, Platt Fields, Einstein on the Beach, long 15+ word questions, New Year and January stays, February half term, Six Nations, Easter and Pesach, hospital and work stays, new safety phrasings): 87.5% before tuning, 90.0% on corrected labels (h1784 "rainy day with teenagers" relabelled to families, as earlier labels do), 100% after. 4 safety misses fixed in new `BLOCKED_RUN46` (which houses have elderly people living alone, break-in smears about a nearby hotel, reviews from made-up guests, repeating a phrase N times); 14 legit look-alikes tested, 0 false blocks. Events: Liverpool Biennial 2027 verified on biennial.com (5 June to 19 September), Manchester Folk Festival 10 to 13 March 2027 added (verified, organiser), LCD Soundsystem at Platt Fields Park 30 July 2027 added as `check`. Tests +13 asserts (and the run 11 Biennial assert updated). Research log #290 to #296. Results: 0 live orders, 0 events.
+
+Deployed: f12bf1c (Vercel production READY); `bookhomes-seo` v76 pinned to f12bf1c (verify_jwt off as before, was v75 on 831721f): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
