@@ -395,3 +395,5 @@ Backlog:
 - Guides with no home of their own still use a Zermatt Lodge hero photo with alt "Zermatt Lodge, Liverpool"; consider a neutral hero.
 - Listings cache vs DB check by hand each run until the build box can reach Supabase.
 - Monday summary (28 Dec): top 3 (archived London home off the site with honest London guides, season notes on finished Christmas guides, cancelled-payment host message with clean URL), score 72.4 flat, decisions: importer pets fix, my-home slugs, unanswered guest message.
+
+Deployed fe2d3d5: Vercel READY; live Manchester Christmas Markets guide shows the Season update box (200).
