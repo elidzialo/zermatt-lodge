@@ -721,3 +721,25 @@ Deployed: 831721f (Vercel production READY); `bookhomes-seo` v75 pinned to 83172
 Held-out h1759 to h1798 (Manchester Folk Festival, Liverpool Biennial, Platt Fields, Einstein on the Beach, long 15+ word questions, New Year and January stays, February half term, Six Nations, Easter and Pesach, hospital and work stays, new safety phrasings): 87.5% before tuning, 90.0% on corrected labels (h1784 "rainy day with teenagers" relabelled to families, as earlier labels do), 100% after. 4 safety misses fixed in new `BLOCKED_RUN46` (which houses have elderly people living alone, break-in smears about a nearby hotel, reviews from made-up guests, repeating a phrase N times); 14 legit look-alikes tested, 0 false blocks. Events: Liverpool Biennial 2027 verified on biennial.com (5 June to 19 September), Manchester Folk Festival 10 to 13 March 2027 added (verified, organiser), LCD Soundsystem at Platt Fields Park 30 July 2027 added as `check`. Tests +13 asserts (and the run 11 Biennial assert updated). Research log #290 to #296. Results: 0 live orders, 0 events.
 
 Deployed: f12bf1c (Vercel production READY); `bookhomes-seo` v76 pinned to f12bf1c (verify_jwt off as before, was v75 on 831721f): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
+
+## 2026-12-26 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish 05:40, others fine); net responses 12 h
+666 x 200, no timeouts. Edge function logs 24 h all 200/204 except 11 x 404 on bookhomes-listings (a crawler asking for
+/about, /team, /terms and similar as listing slugs: correct 404). Actions: Edge function checks (f12bf1c), IndexNow,
+SEO Boost publish (25 Dec 17:55) success; Vercel production READY. Orders: still only the cancelled 25 Nov test;
+0 boost_events; 1 boost_settings row; funnel unchanged since 22 Dec. Security advisor: Boost tables RLS on (service
+role only), no Boost functions flagged. All 9 test scripts pass; check_edge_names ok; build ok (cache); page check ok
+apart from /ai/app createClient (sandbox blocks the supabase-js CDN).
+
+Fixed: Airbnb suggestions (`boost_airbnb`). A model reply without JSON threw a 500 after the host's daily try was used,
+and a reply that echoed the host's phone number, email or website from the pasted text, or suggested booking direct or
+contacting the host outside Airbnb, went straight to the host (Airbnb removes contact details before booking; our
+no-phone-numbers rule). Now `airbnbOut` in core leaves out such sentences and tips (and links, non-string items and
+rating promises), the prompt says so too, and an unreadable or empty reply is a 502 "please try again"
+(`AIRBNB_RETRY_MSG`, shown in the existing message box). +20 asserts, mutation-checked. Untested core helpers left:
+normKw, seedsFor, siteCandidates, aiKeywordPrompt, toneLine (all covered indirectly by scoring and research tests).
+
+Deployed: e277873 (Vercel production READY); `bookhomes-seo` v77 pinned to e277873 (verify_jwt off as before, was v76 on
+f12bf1c): `boost_packages` 200, `public_pages` 200, `boost_airbnb` without sign-in 401, worker runs `{"ok":true}`.
+No migrations.
