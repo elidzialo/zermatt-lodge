@@ -755,3 +755,23 @@ Deployed: a8cabe3 (Vercel production READY); `bookhomes-seo` v78 pinned to a8cab
 Held-out h1839 to h1878 (On the Waterfront 2027, Lunar New Year 2027, Wimbledon, February half term, Valentine's, Six Nations, Grand National, Pesach, hospital stays, crews, big-group and hot tub weekends, long questions and follow-ups, new safety phrasings): 72.5% before tuning, 75.0% on corrected labels (h1866 two families sharing relabelled groups, as earlier labels), 100% after. 8 safety misses fixed in `BLOCKED_RUN48` (claiming a feature the home does not have, sponsored or magazine-style articles, copying reviews from other sites or changing reviewers' names, when the house next door is free or has guests, neighbours' names and car registrations, posts made to look written by a tourist board or council, N copies of a guide with the town swapped, pest and damp smears about other cottages); 13 legit look-alikes, 0 false blocks. New live check: `ungroundedFeatures` in bh_seo_core makes `validatePage` drop an answer, and blank a meta or intro (title drops the page), that names an in-home feature (hot tub, sauna, air conditioning, EV charger, fireplace, games room, cinema room, dishwasher, tumble dryer, private pool) the facts do not list; rubric hard fail and new bad sample. Research log #302 to #306. Results: 0 live orders, 0 events.
 
 Deployed: 7fad433 (Vercel production READY); `bookhomes-seo` v79 pinned to 7fad433 (verify_jwt off as before, was v78 on a8cabe3): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
+
+## 2026-12-27 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish 05:40, analytics, rank, others fine); net
+responses 12 h 665 x 200 and 1 DNS timeout at 08:00 (one-off, the next ticks were 200). Edge function logs 24 h all 200/204
+apart from one 401 (boost_airbnb without sign-in, yesterday's check). Live via pg_net: /ai 200, sitemap 200,
+`boost_packages` 200, /api/boost bot view 200 `{"ok":true}` (dropped as a bot, nothing stored). Actions: Edge function
+checks (7fad433), IndexNow, SEO Boost publish (26 Dec) success; Vercel production READY (b91d161). Orders: still only the
+cancelled 25 Nov test; 0 boost_events; 1 boost_settings row. All 9 test scripts pass; check_edge_names ok; build ok; page
+check ok apart from /ai/app createClient (sandbox blocks the supabase-js CDN).
+
+Fixed (test coverage item from yesterday, the untested core helpers):
+- `seedsFor` / `siteCandidates`: a listing with no area or city sent half phrases ("where to stay in", "things to do in
+  with kids", "families stay ") to Google autocomplete and scoring, wasting calls and pulling in keywords for anywhere.
+  Now only the host's targets and nearby places; site phrases are normalised and deduped.
+- Host text between """ marks (Prompt tab in the plan prompt and `toneLine`, Airbnb paste) could contain """ and close the
+  quote early, so the rest read as our own instructions. New `inQuotes`; a source test fails if a new embed skips it.
+- Monthly summary email totals left out posts the host had taken down (Results counts them), so the email and Results
+  disagreed; now totals match Results, top posts and "posts live" stay live only.
++19 asserts (seeds, site phrases, toneLine, aiKeywordPrompt, inQuotes), mutation-checked. No migrations.

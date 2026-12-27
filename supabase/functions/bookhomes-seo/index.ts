@@ -1149,10 +1149,12 @@ async function boostSummaries() {
         count(e.*) filter (where e.event = 'view')::int as views, count(e.*) filter (where e.event = 'click')::int as clicks,
         count(e.*) filter (where e.event = 'enquiry')::int as enquiries, count(e.*) filter (where e.event = 'booking')::int as bookings
       from bookhomes.seo_pages p left join bookhomes.boost_events e on e.page_id = p.id and e.created_at > now() - interval '30 days'
-      where p.listing_id = ${o.listing_id} and p.status = 'published' group by p.id order by views desc, clicks desc limit 200`;
+      where p.listing_id = ${o.listing_id} and p.status in ('published', 'unpublished') group by p.id order by p.status = 'published' desc, views desc, clicks desc limit 200`;
+    // Totals include posts the host took down (their views happened, and Results counts them too); top posts and "live" are live only.
     const t = (f: string) => posts.reduce((m: number, p: Row) => m + (p[f] || 0), 0);
-    const top: SummaryPost[] = posts.slice(0, 3).map((p: Row) => ({ title: p.title, url: h.slug ? `/${h.slug}/guide/${p.topic_slug}` : null, views: p.views, clicks: p.clicks, enquiries: p.enquiries, bookings: p.bookings }));
-    const lines = summaryLines({ name: h.name, listingTitle: h.title, n: k, total: Math.floor(Math.max(30, o.period_days || 30) / 30), postsLive: posts.length, postsTarget: o.pages_target, periodDays: o.period_days || 30 },
+    const live = posts.filter((p: Row) => p.status === "published");
+    const top: SummaryPost[] = live.slice(0, 3).map((p: Row) => ({ title: p.title, url: h.slug ? `/${h.slug}/guide/${p.topic_slug}` : null, views: p.views, clicks: p.clicks, enquiries: p.enquiries, bookings: p.bookings }));
+    const lines = summaryLines({ name: h.name, listingTitle: h.title, n: k, total: Math.floor(Math.max(30, o.period_days || 30) / 30), postsLive: live.length, postsTarget: o.pages_target, periodDays: o.period_days || 30 },
       { views: t("views"), clicks: t("clicks"), enquiries: t("enquiries"), bookings: t("bookings") }, top, siteUrl());
     const status = await sendLogged(adminClient(), { toRole: "guest", to: h.email, template: "bh_boost_summary", email: adminNotice(`Your Boost summary - ${h.title}`.slice(0, 120), lines, siteUrl(), `/host/#boost=${o.listing_id}`) });
     await audit(null, "boost_summary", "seo_order", o.id, { month: k, status });

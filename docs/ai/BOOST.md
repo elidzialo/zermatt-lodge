@@ -79,6 +79,10 @@ competition + PAA; SerpApi: PAA, related searches, Google Trends related queries
 Scoring: intent (stay words high, area words medium) 38%, relevance (area, nearby, chosen guests, targets) 40%, low
 competition 14%, plus volume and multi-source bonuses; deduped by word set; excludes, community-safety terms
 (seo/next-posts.md), junk and kosher terms (unless Kosher is ticked) are dropped.
+Seeds (`seedsFor`) and our own site phrases (`siteCandidates`) always name the listing's area or city; a listing with
+neither gets only the host's targets and "stay near <nearby>" (27 Dec 2026), never half phrases like "where to stay in".
+Host text sent to the model between """ marks (prompt, Airbnb paste) goes through `inQuotes` so it cannot close the quote
+and read as our instructions; a test fails if a new """ embed skips it.
 
 ## Tracking (`assets/bh-track.js`, table `bookhomes.boost_events`)
 
@@ -94,7 +98,7 @@ ai; the tag alone, without a Google Referer, is ignored because tagged links get
 
 Transactional, to the paying host about their own Boost only: every 30 days from the drip start while the Boost runs
 (Boost 30: day 30; Boost 3 months: days 30, 60, 90; `summaryDue`). Posts live, 30-day views, clicks, enquiries, bookings,
-top 3 posts, one tip, "rankings are not guaranteed". Claimed before sending with a compare-and-set on
+top 3 posts, one tip, "rankings are not guaranteed". Totals include posts the host took down (as Results does); top posts and "posts live" are live posts only. Claimed before sending with a compare-and-set on
 `seo_orders.boost.summary_n` (never twice), at most 3 per worker run, logged in email_log (`bh_boost_summary`) and audit.
 Off switch: `bookhomes.settings` key `boost_summary_emails` = false.
 
