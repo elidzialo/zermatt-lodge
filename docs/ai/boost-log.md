@@ -788,3 +788,7 @@ webmaster report incl. Google's back button hijacking FAQ; GEO-at-scale paper, l
 5 safety misses fixed in `BLOCKED_RUN49`, 5 intent rules; all held-out 100% after, 0 false blocks. +27 asserts in
 test_boost_playbook. Writer prompt unchanged. Results: 0 live Boost orders, 0 events.
 
+
+Deployed: 937d7b0 (Vercel production READY); `bookhomes-seo` v81 pinned to 937d7b0 (verify_jwt off as before, was v80 on 290d00b;
+one bundle attempt with a mistyped SHA was rejected and changed nothing): `boost_packages` 200 and `public_pages` 200 via pg_net.
+No migrations.
