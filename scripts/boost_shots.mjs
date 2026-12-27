@@ -25,6 +25,8 @@ function status(kind) {
     { id: 43, title: "Studio by the river", area: "Chester", status: "pending", boostable: false, own: true, settings: set(), orders: [] }
   ];
   if (kind === "empty") L.length = 0;
+  if (kind === "fresh") L[0].orders = [Object.assign({}, RUNO, { id: "o2", status: "paid", live: 0, paid_at: day(31) + "T10:00:00Z", drip_start: null })];
+  if (kind === "writing") L[0].orders = [Object.assign({}, RUNO, { id: "o2", status: "writing", live: 0, paid_at: day(30) + "T10:00:00Z", drip_start: null })];
   if (kind === "hold") { L[2].status = "paused"; L[2].orders = [Object.assign({}, RUNO, { id: "o3", offline_at: day(28) })]; }
   return { listings: L, packages: PK, writer_ready: false, is_admin: false,
     audiences: { families: "Families", couples: "Couples", groups: "Groups and friends", business: "Work trips", events: "Events and concerts", pets: "Dog owners" },
@@ -55,6 +57,10 @@ const SCEN = [
   ["tool-kwloading", "", "", "slow", (p) => open(p, 41)],
   ["tool-running", "", "", "ok", (p) => open(p, 42, "tool")],
   ["prompt", "", "", "ok", (p) => open(p, 41, "prompt")],
+  // Prompt with one idea added (toggle state).
+  ["prompt-idea", "", "", "ok", async (p) => { await open(p, 41, "prompt"); await p.click('[data-ex="0"]'); await p.click('[data-ex="2"]'); await p.click('[data-ex="2"]'); await p.waitForTimeout(300);
+    const v = await p.$eval("#bbPrompt", (t) => t.value), pr = await p.$$eval("[data-ex]", (b) => b.map((x) => x.getAttribute("aria-pressed")).join(","));
+    if (v !== "Focus on Christmas and New Year family stays, and mention parking for vans." || pr !== "true,false,false,false") throw new Error("idea toggle: " + v + " / " + pr); }],
   ["results", "", "full", "ok", (p) => open(p, 42)],
   ["results-before", "", "none", "ok", (p) => open(p, 41, "results")],
   ["results-loading", "", "slow", "ok", (p) => open(p, 42)],
@@ -66,6 +72,9 @@ const SCEN = [
   ["airbnb-short", "", "", "ok", (p) => air(p, "Lovely house."), "ok"],
   // Checkout return: back from Stripe with ?boost=paid (boost_confirm stubbed).
   ["paid", "", "full", "ok", (p) => p.waitForTimeout(1200), "", "?boost=paid&order=o1#boost=42"],
+  // First Boost just paid (no posts yet), and a day later while posts are written.
+  ["paid-first", "fresh", "none", "ok", (p) => p.waitForTimeout(1200), "", "?boost=paid&order=o2#boost=41"],
+  ["results-way", "writing", "none", "ok", (p) => open(p, 41, "results")],
 ];
 const AIR_TXT = "Spacious family house in Allerton with free parking for two cars. Sleeps 8 in 4 bedrooms. Big kitchen, garden, fast wifi. 10 minutes to Sefton Park, 20 minutes to the city centre by bus. Self check-in with a lockbox.";
 const AIR_OUT = { title: "Allerton family house, 4 bedrooms, free parking", summary: "A calm 4-bedroom house in Allerton that sleeps 8, with free parking for two cars and a garden. Sefton Park is a 10-minute walk and the bus gets you to the city centre in about 20 minutes. Self check-in, fast wifi and a big kitchen for family meals.",

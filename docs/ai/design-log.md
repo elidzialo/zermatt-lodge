@@ -384,3 +384,14 @@ Weakest screen today was "Improve your Airbnb text" after AGENT 2's 26 Dec fix m
 
 `host-boost.js?v=21` (/ai/app and /host).
 Next: Prompt tab desktop textarea is still tall beside the ideas; leave unless hosts skip it.
+
+## 2026-12-27 (thirty-third run, about 14:00 UTC)
+
+Harness (`scripts/boost_shots.mjs`) now also covers a first Boost just paid with no posts yet (`paid-first`), a Boost whose first posts are being written (`results-way`) and the Prompt tab with an idea added (`prompt-idea`, which also checks that tapping an idea twice takes it out). Shot all 27 scenes at 390 and 1440: no sideways scroll, no JS errors or dialogs before or after. Small controls listed are the known ones with a 44px `::after` hit area. The checkout return, first-posts and Results screens were already clear; left as they are.
+
+Weakest screens today (ai-app.css and host-boost.js markup, copy and CSS only; same `boost_save` data, no logic, price or API changes):
+- /ai/app listings on phones: a card inside a card, so each home had about 290px, and the action was a 132px button indented under the text. Now each home is its own full-width card (the outer frame drops away under 480px), the action is one full-width 48px button under the home (filled for the one to act on, outline for the rest), and the progress bar spans the card. Desktop unchanged.
+- Prompt tab "Ideas to start from": tapping an idea added its text but the idea looked the same, so a second tap added it again (and could pass the 1500 limit, since script ignores maxlength). Ideas are now toggles: plus icon, then a filled tick, green border and an "Added" pill; tapping again takes the text out; aria-pressed for screen readers, kept in step while the host types. An idea that would not fit says so in the save line instead of overflowing. Hint reads "(tap to add, tap again to take out)". Desktop textarea 180px tall instead of 236px, so the empty box no longer towers beside the ideas.
+
+`host-boost.js?v=22`, `ai-app.css?v=6` (/ai/app and /host).
+Next: the first idea mentions Christmas and New Year; swap it for a season-neutral one in January if AGENT 1 has no objection.

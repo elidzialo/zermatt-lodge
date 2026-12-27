@@ -172,3 +172,15 @@ label.f small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
 #settings{scroll-margin-top:76px}
 .seg button{min-height:40px}.gbtn{min-height:48px}.ai-top .btn.sm{min-height:44px}
 .ai-card h2.sp-h{font-size:24px;line-height:1.2;margin:0 0 8px}
+/* design pass (AGENT 3, 27 Dec 2026): phones. Listings without the card-in-card frame (each home is its own card, full width),
+   the action is a full-width 48px button under the home, the progress bar spans the card */
+@media(max-width:480px){
+.ai-dash{background:none;border:0;box-shadow:none;padding:6px 2px 0}
+.ai-dash h1{font-size:26px}.ai-dash .lead{font-size:15px;margin-bottom:14px}
+.bl2{gap:12px}
+.bl2 li{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:start;gap:12px;padding:16px;border-radius:16px;box-shadow:var(--shadow-s)}
+.bl2 .w{min-width:0}
+.bl2 .pg{max-width:none;height:6px}
+.bl2 .pb{grid-column:1/-1;margin:2px 0 0;width:100%;min-height:48px;font-size:15px}
+.ai-dash .fine{padding:0 2px}
+}

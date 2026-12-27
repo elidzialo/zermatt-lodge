@@ -33,6 +33,9 @@ var EXAMPLES = [
   "Help families visiting relatives in hospital nearby: quiet, self check-in and space to cook."
 ];
 
+var EXI = '<svg class="ip" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><svg class="ik" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function exSync(){ var ta = $("#bbPrompt"); if (!ta) return; Array.prototype.forEach.call(document.querySelectorAll("[data-ex]"), function(b){ b.setAttribute("aria-pressed", String(ta.value.indexOf(EXAMPLES[+b.getAttribute("data-ex")]) >= 0)); }); }
+
 var CSS = "#boostToday{margin:0 0 18px}" +
   ".bb-td{display:flex;gap:16px;align-items:center;border:1px solid var(--line-2,#ebebeb);border-radius:18px;padding:18px 20px;background:linear-gradient(180deg,#fff,#fafcfb)}" +
   ".bb-tdi{flex:0 0 48px;width:48px;height:48px;border-radius:14px;background:var(--brand-tint,#e9f1ec);color:var(--brand,#1f4d3a);display:grid;place-items:center;align-self:flex-start}.bb-tdi .ic{width:24px;height:24px}" +
@@ -276,6 +279,12 @@ CSS += ".bb-tga .bb-sec{border-bottom:1px solid #f0f0f0}.bb-idh{margin-top:20px!
   ".bb-pga .bb-tw .bb-ta{min-height:236px}.bb-pga>.bb-h:first-child{margin-top:0}" +
   ".bb-pgb{background:#f8faf9;border:1px solid #e9eeeb;border-radius:18px;padding:16px}.bb-pgb .bb-idh{margin-top:0!important}" +
   ".bb-pgb .bb-ideas button{font-size:14px}.bb-pg+.bb-opt{margin-top:22px}}";
+/* design pass (AGENT 3, 27 Dec 2026): Prompt ideas as toggles (plus, then a tick and "Added"); desktop box sized to its column */
+CSS += ".bb-ideas .pl .ik,.bb-ideas [aria-pressed=true] .pl .ip{display:none}.bb-ideas [aria-pressed=true] .pl .ik{display:block}.bb-ideas .tx{flex:1 1 auto;min-width:0}" +
+  ".bb-ideas .ad{display:none;flex:0 0 auto;font-size:12px;font-weight:700;color:var(--brand,#1f4d3a);background:#fff;border:1px solid #cfe0d6;border-radius:99px;padding:2px 8px}" +
+  ".bb-ideas [aria-pressed=true]{border-color:var(--brand,#1f4d3a);background:var(--brand-tint,#e9f1ec);box-shadow:inset 0 0 0 1px var(--brand,#1f4d3a)}" +
+  ".bb-ideas [aria-pressed=true] .pl{background:var(--brand,#1f4d3a);color:#fff}.bb-ideas [aria-pressed=true] .ad{display:inline-block}" +
+  "@media (min-width:1100px){.bb-pga .bb-tw .bb-ta{min-height:180px}}";
 /* design pass (AGENT 3, 18 Dec 2026): review screen v2 and clearer selected toggles in the Tool tab */
 CSS += ".bb-airb[open] summary{border-bottom:1px solid var(--line-2,#ebebeb);margin:0 -14px 12px;padding:0 14px}.bb-airb .bb-ta{min-height:132px}.bb-airf{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}.bb-airn{font-size:13px;color:var(--muted,#6a6a6a)}.bb-airn.lo{color:#8a5a10;font-weight:600}" +
   ".bb-airsk{margin-top:14px}.bb-airb .bb-msg .bb-wo{margin:14px 0 0}.bb-air{margin-top:16px;padding-top:16px;border-top:1px solid var(--line-2,#ebebeb);display:grid;gap:12px}" +
@@ -666,8 +675,9 @@ function promptHtml(l){
     '<div class="bb-tw"><textarea class="bb-ta" id="bbPrompt" maxlength="1500" aria-describedby="bbPromptHelp" placeholder="e.g. focus on Christmas family stays and parking for vans">' + esc(l.settings.prompt) + "</textarea>" +
     '<div class="ft"><p class="bb-st' + (l.saved_at ? " ok" : "") + '" id="bbSaved" aria-live="polite">' + (l.saved_at ? "Saved." : "Saves by itself.") + '</p><span id="bbCount" aria-hidden="true">' + n + " / 1500</span></div></div>" + '<div class="bb-guard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>' +
     "<span>BookHomes AI never makes things up and never promises rankings. If something you ask for is not in your listing, it is left out.</span></div>" +
-    '</div><div class="bb-pgb"><p class="bb-h bb-idh">Ideas to start from <small>(tap to add)</small></p><ul class="bb-ideas">' + EXAMPLES.map(function(x, i){
-      return '<li><button type="button" data-ex="' + i + '"><span class="pl" aria-hidden="true">+</span><span>' + esc(x) + "</span></button></li>"; }).join("") + "</ul></div></div>" +
+    '</div><div class="bb-pgb"><p class="bb-h bb-idh">Ideas to start from <small>(tap to add, tap again to take out)</small></p><ul class="bb-ideas">' + EXAMPLES.map(function(x, i){
+      var on = (l.settings.prompt || "").indexOf(x) >= 0;
+      return '<li><button type="button" data-ex="' + i + '" aria-pressed="' + on + '"><span class="pl" aria-hidden="true">' + EXI + '</span><span class="tx">' + esc(x) + '</span><span class="ad" aria-hidden="true">Added</span></button></li>'; }).join("") + "</ul></div></div>" +
     '<details class="bb-opt bb-airb"><summary><span>Improve your Airbnb text<small>Optional. We never log in to or change your Airbnb listing.</small></span></summary>' +
     '<p class="bb-fine" id="bbAirHelp" style="margin-top:0">Paste your Airbnb title and description. BookHomes AI suggests a clearer title and opening, plus what guests often ask, for you to copy. Up to 5 tries a day.</p>' +
     '<textarea class="bb-ta" id="bbAir" maxlength="6000" aria-label="Your Airbnb title and description" aria-describedby="bbAirHelp bbAirN" placeholder="Paste your Airbnb title and description"></textarea>' +
@@ -991,7 +1001,7 @@ function onKey(e){ if (e.key === "Enter" && e.target.id && /^bbIn_/.test(e.targe
 function onInput(e){
   var l = L(CUR); if (!l) return;
   if (e.target.id === "bbAir"){ airCount(); return; }
-  if (e.target.id === "bbPrompt"){ l.settings.prompt = e.target.value; var bc = $("#bbCount"); if (bc) bc.textContent = e.target.value.length + " / 1500"; saveSoon(); }
+  if (e.target.id === "bbPrompt"){ l.settings.prompt = e.target.value; var bc = $("#bbCount"); if (bc) bc.textContent = e.target.value.length + " / 1500"; exSync(); saveSoon(); }
   if (e.target.id === "bbCode"){ CODE = e.target.value.trim().toUpperCase().slice(0, 40); var bb = $("#bbBuy"), pp = pkg(PKG); if (bb && !bb.disabled) bb.textContent = CODE ? "Boost with code" : "Boost for " + money(pp.price_pence); }
 }
 function onChange(e){
@@ -1018,7 +1028,12 @@ function onClick(e){
   var add = b.getAttribute("data-addkw"); if (add) return addKw(add);
   var rm = b.getAttribute("data-rm"); if (rm){ var p = rm.split(":"); l.settings[p[0]].splice(+p[1], 1); redrawTool(); saveSoon(); return; }
   if (b.hasAttribute("data-research")){ flush(); research(l, b.getAttribute("data-research") === "1"); return; }
-  var ex = b.getAttribute("data-ex"); if (ex != null){ var ta = $("#bbPrompt"); var v = EXAMPLES[+ex]; ta.value = ta.value.trim() ? ta.value.trim() + " " + v : v; l.settings.prompt = ta.value; var bc2 = $("#bbCount"); if (bc2) bc2.textContent = ta.value.length + " / 1500"; saveSoon(); ta.focus(); return; }
+  // design pass (AGENT 3, 27 Dec 2026): an idea is a toggle. Tap adds it once, tap again takes it out; never past the 1500 limit.
+  var ex = b.getAttribute("data-ex"); if (ex != null){ var ta = $("#bbPrompt"); var v = EXAMPLES[+ex], cur = ta.value;
+    if (cur.indexOf(v) >= 0) cur = cur.split(v).join(" ").replace(/[ \t]{2,}/g, " ").replace(/^\s+|\s+$/g, "");
+    else if ((cur.trim() ? cur.trim().length + 1 : 0) + v.length <= 1500) cur = cur.trim() ? cur.trim() + " " + v : v;
+    else { var st0 = $("#bbSaved"); if (st0){ st0.className = "bb-st"; st0.textContent = "No room for this idea: the box holds up to 1500 characters."; } return; }
+    ta.value = cur; l.settings.prompt = cur; var bc2 = $("#bbCount"); if (bc2) bc2.textContent = cur.length + " / 1500"; exSync(); saveSoon(); return; }
   if (b.hasAttribute("data-air")){
     var ta0 = $("#bbAir"), tx = (ta0 || {}).value || "", out = $("#bbAirOut");
     if (tx.trim().length < AIR_MIN){ var an = $("#bbAirN"); if (an){ an.textContent = "Paste your title and full description first (a few sentences)."; an.classList.add("lo"); } if (ta0) ta0.focus(); return; }
