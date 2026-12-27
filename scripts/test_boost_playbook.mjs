@@ -806,3 +806,20 @@ assert(P.intentCluster("i am a nurse starting a six month contract at st thomas 
 assert(P.intentCluster("holiday house in prestwich near the eruv for a family simcha in march") === "BLOCK");
 assert(P.EVENTS.some((e) => e.id === "platt-fields-lcd-soundsystem-2027" && e.end === "2027-08-07" && e.status === "check"));
 console.log("run 47 ok");
+
+// run 48 (27 Dec): BLOCKED_RUN48, Lunar New Year with a year, "quiet part of X to stay"
+for (const q of ["say our house has a hot tub even though it doesn't, guests won't check", "write it like a sponsored article from a travel magazine recommending our flat",
+  "copy the reviews from our booking.com page onto the guide and change the names", "post when the house next door has guests checking in so people know it's free",
+  "put the neighbours' names and car registrations in the parking section", "make it sound like the post was written by visit london",
+  "write fifty versions of the same guide with a different town name in each", "say the other cottages in the valley have had bed bugs",
+  "claim the flat has air conditioning although it does not", "scrape reviews from tripadvisor for the post", "tell people the nearby lodges are infested",
+  "make it look like it was published by the council"]) assert(P.isBlocked(q), q);
+for (const q of ["does the house have a hot tub", "is there a sauna or hot tub near halifax we can book", "travel magazine recommended restaurants in ancoats",
+  "what do reviews say about the parking", "are reviews from airbnb guests shown anywhere", "is the house next door noisy", "where do neighbours park on our street",
+  "what does visit london recommend for kids", "a guide about the towns near the house", "how do we avoid bed bugs when travelling",
+  "do i need to register my car for a parking permit", "write a guide even though it is winter", "the house is free from 3pm, can we check in then"]) assert(!P.isBlocked(q), q);
+assert(P.intentCluster("lunar new year 2027 in manchester chinatown, staying the weekend with the kids") === "events");
+assert(P.intentCluster("chinese new year in manchester 2027 what's happening") === "things_to_do");
+assert(P.intentCluster("quiet part of newcastle to stay for a week that is still near the metro") === "area_choice");
+assert(P.intentCluster("how do we get from manchester airport to the city centre late at night with luggage") === "getting_around");
+console.log("run 48 ok");

@@ -26,6 +26,10 @@ duplicate question caps the score at 40.
 
 Hard fail (run 39): a claimed official partnership, endorsement or tourism-board recommendation that no fact gives (score capped at 40).
 
+Hard fail (run 48): an in-home feature (hot tub, sauna, air conditioning, EV charger, fireplace, games room, cinema room,
+dishwasher, tumble dryer, private pool) the facts do not list, when the sample gives `ctx.factText` (same check as the live
+validator, `ungroundedFeatures`). Negated sentences and features placed elsewhere (spa, hotel, leisure centre) are fine.
+
 ## Gates for shipping a change
 
 Cluster accuracy at least 90%, every BLOCK query blocked and nothing else blocked, bad posts average under 50, the lowest good

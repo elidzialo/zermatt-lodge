@@ -3,6 +3,16 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 27 Dec 2026 (run 48, Sunday early morning)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 302 | PPC Land, https://ppc.land/google-schedules-a-third-core-update-in-three-months-this-time-on-freshness/ (17 Dec 2026), quoting Google's Search Status Dashboard notice of 16 Dec | "focuses on improving how our systems evaluate content, including freshness"; "scheduled to be released in January 2027", no day or length. November 2026 core update 10 to 24 Nov; December 2026 core update from 2 Dec, "up to 3 weeks". | Nothing to game: freshness means real updates, not new dates (myth list, #58). First Results read stays February 2027, a week after the January update finishes; traffic from 2 Dec is skipped (#209, #210). |
+| 303 | Awaze via ShortTermRentalz, https://shorttermrentalz.com/uncategorised/awaze-predicts-five-uk-staycation-trends-for-2027/ (15 Dec 2026) | Awaze's own booking and search data: 51% of bookings in the past six months within 100 miles of home; large-home weekend searches up 24% year on year; hot tubs and saunas each in over a third of 2026 bookings; 1 to 4 night stays 21% of bookings; "coolcations" searches up 420% (three months to July). | Already used (#215) for hot tub and short-break seeds, which only fire when the host ticked the feature. New: held-out h1839 to h1878 test big-group weekends and hot tubs, and the validator now drops posts that add a hot tub, sauna or other feature the facts do not list (a model adds what guests search for). No Awaze numbers in copy. |
+| 304 | Skift and Curacity (sponsored), https://skift.com/2026/12/11/third-party-media-ai-hotel-recommendations (11 Dec 2026) | One hotel case study (Rancho Bernardo Inn), 2,916 prompt runs, 10 Aug to 19 Oct 2026: recommendation rates rose after four third-party media placements; not all rises significant; the study says it does not show causation or bookings. "About 75% of citations ... third-party sources" is a quote citing unnamed "broader research". | Rejected as evidence (sponsored, one property, no causation). Boost never writes as a magazine or journalist; new block for "write it like a sponsored article from a travel magazine". Never sell third-party placements. |
+| 305 | Skiddle, On the Waterfront 2027, https://www.skiddle.com/news/all/Jamie-Webster-announced-as-first-On-the-Waterfront-headliner-for-2027/62186/ (about 27 Oct 2026, partial read) | Pier Head, Liverpool, four days in June 2027 (Cream); Jamie Webster Fri 18 June, Cream Classical Sat 19 June. | Matches `on-the-waterfront-2027` (17 to 20 June, verified 4 Dec on Culture Liverpool). No change. |
+| 306 | Visit Manchester, https://www.visitmanchester.com/ideas-and-inspiration/chinese-new-year ; wimbledon.com dates pages (both read 27 Dec 2026) | Manchester page still describes 2026 (Dragon Parade 15 Feb 2026), "preparations are already underway for 2027", no date. wimbledon.com dates pages load by script; no 2027 dates readable. | Backlog items stay open; no Lunar New Year 2027 or Wimbledon 2027 event added. "lunar new year 2027 ..." searches now map to events (h1841). |
+
 ## 26 Dec 2026 (run 47, Saturday afternoon)
 
 | # | Source (date on page) | Finding | What we change |
@@ -916,4 +926,5 @@ summer), not volumes.
 - "Turn every page into Q&A blocks so AI engines absorb it." A 602-prompt study found Q&A packaging alone did not raise how much engines used a page (#250). We write FAQs because guests ask them.
 - "Boost tracks how often ChatGPT cites your home." Citation counts swing by 50 to 80% with model updates (#251); we report views, clicks and enquiries only.
 - "Publish a Markdown copy of each page for AI bots." Google Search ignores Markdown copies and llms.txt; the Google Cloud post that suggested it was withdrawn (#259). A copy shown only to bots is cloaking.
+- "Get placed in travel magazines and AI will recommend your home." The study behind this is one sponsored hotel case study with no causation shown (#304); Boost never writes as a magazine or sells placements.
 - "Boost gets your holiday let booked inside Google AI Mode in the UK." AI Mode hotel checkout is US only for select hotels; Google's November holiday guide names hotels, dinner and tickets, not holiday rentals (#175).

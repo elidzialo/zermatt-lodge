@@ -233,6 +233,11 @@ targets get a bonus. Then the playbook:
 - Zermatt Lodge is only ever "a 4-bedroom house in Liverpool".
 - Dates only from a fact (event facts or a dated listing fact). The validator drops any answer, and blanks any meta or intro,
   with a day and month or month and year that is not in the facts; a title like that drops the page. Seasons and weekdays are fine.
+- In-home features only from a fact (run 48, 27 Dec 2026). A sentence that names a hot tub, sauna, air conditioning, EV charger,
+  log burner or fireplace, games room or pool table, cinema room, dishwasher, tumble dryer or private pool as part of the home
+  needs that feature in the facts (amenities, host notes or description). `ungroundedFeatures` in bh_seo_core.ts drops such an
+  answer and blanks a meta or intro (a title drops the page). Saying the listing does not mention it, telling the guest to ask
+  the host, or naming it somewhere else (a spa, hotel, leisure centre, gym, pub) is fine.
 
 Status: WRITER_NOTES are ready but NOT yet added to the live writer prompts. They ship only after a model-run eval
 (sample posts written with and without them) scores at least as well. See scoreboard.

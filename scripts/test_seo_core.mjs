@@ -67,3 +67,19 @@ assert(/candidate_queries/.test(pp.user) && !/[–—]/.test(pp.system + pp.user
   assert.equal(vp.title, ""); assert.equal(vp.meta, ""); assert.equal(vp.intro, "A guide.");
 }
 console.log("bh_seo_core: all tests passed");
+
+// AGENT 1, 27 Dec run 48: invented in-home features are dropped (facts above list wifi, free parking, a pool table, games room)
+{
+  assert.deepEqual(C.ungroundedFeatures("Relax in the hot tub after a day out.", ft), ["hot tub"]);
+  assert.deepEqual(C.ungroundedFeatures("The games room has a pool table for rainy evenings.", ft), []);
+  assert.deepEqual(C.ungroundedFeatures("The listing does not mention a hot tub, so ask the host.", ft), []);
+  assert.deepEqual(C.ungroundedFeatures("The leisure centre nearby has a sauna.", ft), []);
+  assert.deepEqual(C.ungroundedFeatures("There is a log burner in the lounge and air conditioning upstairs.", ft), ["air conditioning", "fireplace"]);
+  assert.deepEqual(C.ungroundedFeatures("Charge your car at the EV charger on the drive.", C.factsText(C.buildFacts({ ...listing, amenities: ["ev_charger"] }, answers))), []);
+  const long = "The house has a hot tub in the garden, which is good after a long walk along the waterfront in the evening. " + "Parking is free on the driveway for two cars, and check-in is from 15:00 with check-out by 11:00 on the day you leave. ".repeat(3);
+  const id = facts[0].id;
+  assert(/feature not in the facts: hot tub/.test(C.checkItem("Is there a hot tub at the house?", long, [id], { facts, requireFacts: true })));
+  const v = C.validatePage({ title: "Liverpool house with a hot tub", meta_description: "A Liverpool house with a games room and free parking for families.", intro: "", items: [] }, facts);
+  assert.equal(v.title, ""); assert(v.meta.length > 0);
+  console.log("run 48 features ok");
+}

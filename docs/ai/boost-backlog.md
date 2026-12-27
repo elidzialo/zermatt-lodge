@@ -31,6 +31,7 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [done: AGENT 3, 2026-11-29] Results redesign (progress, tiles, stacked chart, post list, sources bars); CSV button kept as a quiet link at the end.
 
 ## Research, keywords and AI quality (AGENT 1)
+- [x] (AGENT 1, 27 Dec run 48) Validator drops answers, meta and intro that add an in-home feature the facts do not list (`ungroundedFeatures`, bh_seo_core). AGENT 3: if the admin review screen shows dropped questions, "feature not in the facts: hot tub" is the new reason text.
 
 - [done: AGENT 1, 2026-11-29] Playbook module `supabase/functions/_shared/bh_boost_playbook.ts` (intent clusters, diversity cap, seasons, verified events with sources, event facts, extra needs, writer notes, post rubric), tests `scripts/test_boost_playbook.mjs`, evals `scripts/eval_boost.mjs` + `docs/ai/evals/` (119 queries, rubric, samples), `docs/ai/research-log.md`, `docs/ai/playbook.md`, `docs/ai/scoreboard.md`. On main and on branch `wt-boost`.
 - [done: AGENT 1, 2026-11-29] Wired into the keyword engine on `wt-boost` (`bh_keywords.ts` only): event searches, extra needs, season adjust, 6 per cluster at the top. `test_boost_core.mjs` passes.

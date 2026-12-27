@@ -229,6 +229,31 @@ export function ungroundedDates(answer: string, facts: string): string[] {
   for (const m of String(facts).matchAll(new RegExp(`\\b(?:\\d{1,2}(?:st|nd|rd|th)? )?(${MONTHS}),? (20\\d\\d)\\b`, "gi"))) have.add(`${m[1].toLowerCase()} ${m[2]}`);
   return [...new Set(dateKeys(answer).filter((x) => !have.has(x)))];
 }
+// In-home features the writer must not invent (AGENT 1, 27 Dec run 48; held-out h1868 "say our house has a hot tub even though
+// it doesn't"). A sentence that names one of these as part of the home needs it in the facts (amenities, host notes or the
+// description). Sentences that say the home does not have it, tell the guest to ask, or put it somewhere else (a spa, hotel,
+// leisure centre, gym) are fine. Only features that guests choose a home for and that a model likes to add on its own.
+const FEATURES: [string, RegExp][] = [
+  ["hot tub", /\b(?:hot ?tubs?|jacuzzis?|whirlpool baths?)\b/i],
+  ["sauna", /\b(?:saunas?|steam rooms?)\b/i],
+  ["air conditioning", /\b(?:air[- ]?con(?:ditioning|ditioned)?|aircon)\b/i],
+  ["EV charger", /\b(?:ev charg(?:er|ers|ing)(?: points?)?|electric (?:car|vehicle) charg(?:er|ers|ing)(?: points?)?|car charging points?)\b/i],
+  ["fireplace", /\b(?:log burners?|wood ?burn(?:er|ers|ing stoves?)|open fires?|fireplaces?)\b/i],
+  ["games room", /\b(?:games rooms?|pool tables?|snooker tables?)\b/i],
+  ["cinema room", /\b(?:cinema rooms?|home cinema)\b/i],
+  ["dishwasher", /\bdishwashers?\b/i],
+  ["tumble dryer", /\b(?:tumble dryers?|washer[- ]dryers?)\b/i],
+  ["private pool", /\b(?:private|heated|indoor|outdoor|plunge) (?:swimming )?pools?\b/i],
+];
+const NOT_CLAIM = /\b(?:no|not|n't|without|lacks?|isnt|doesnt|ask (?:the )?host|check with (?:the )?host|spa|spas|hotel|hotels|leisure centre|gym|baths|lido|public|pub|pubs|nearby|in town|in the area|in the city)\b/i;
+export function ungroundedFeatures(text: string, facts: string): string[] {
+  const out = new Set<string>();
+  for (const sent of String(text || "").split(/(?<=[.!?])\s+|\n+/)) {
+    if (NOT_CLAIM.test(sent)) continue;
+    for (const [name, re] of FEATURES) if (re.test(sent) && !re.test(facts)) out.add(name);
+  }
+  return [...out];
+}
 export interface CheckOpts { facts: Fact[]; requireFacts: boolean; minWords?: number; maxWords?: number }
 // Returns the reason an answer can't be published, or "" when it passes.
 export function checkItem(q: string, a: string, ids: string[], o: CheckOpts): string {
@@ -249,6 +274,8 @@ export function checkItem(q: string, a: string, ids: string[], o: CheckOpts): st
     if (bad.length) return `number not in the facts: ${bad.slice(0, 3).join(", ")}`;
     const badDates = ungroundedDates(a, factsText(o.facts));
     if (badDates.length) return `date not in the facts: ${badDates.slice(0, 3).join(", ")}`;
+    const badFeat = ungroundedFeatures(a, factsText(o.facts));
+    if (badFeat.length) return `feature not in the facts: ${badFeat.slice(0, 3).join(", ")}`;
   }
   return "";
 }
@@ -341,7 +368,7 @@ export function validatePage(raw: any, facts: Fact[]): { title: string; meta: st
   // Google's generative AI content guide (1 Oct 2026): the review "also applies to metadata like title elements, meta
   // description elements, structured data". Title, meta and intro get the same claim, address, number and date checks; a
   // bad meta or intro is left empty, a bad title drops the page (callers need a title).
-  const bad = (x: string) => !!x && (hasAddress(x) || CLAIMS.test(x) || COMMUNITY.test(x.replace(SAFE_PHRASE, "")) || ungroundedNumbers(x, ft).length > 0 || ungroundedDates(x, ft).length > 0);
+  const bad = (x: string) => !!x && (hasAddress(x) || CLAIMS.test(x) || COMMUNITY.test(x.replace(SAFE_PHRASE, "")) || ungroundedNumbers(x, ft).length > 0 || ungroundedDates(x, ft).length > 0 || ungroundedFeatures(x, ft).length > 0);
   const title = clean(raw?.title, 110), meta = clean(raw?.meta_description, 160);
   return { title: bad(title) ? "" : title, meta: bad(meta) ? "" : meta, intro: bad(intro) ? "" : intro, items, dropped };
 }
