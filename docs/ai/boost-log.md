@@ -775,3 +775,7 @@ Fixed (test coverage item from yesterday, the untested core helpers):
 - Monthly summary email totals left out posts the host had taken down (Results counts them), so the email and Results
   disagreed; now totals match Results, top posts and "posts live" stay live only.
 +19 asserts (seeds, site phrases, toneLine, aiKeywordPrompt, inQuotes), mutation-checked. No migrations.
+
+Deployed: 290d00b (Vercel production READY); `bookhomes-seo` v80 pinned to 290d00b (verify_jwt off as before, was v79 on
+7fad433): `boost_packages` 200, `public_pages` 200, `boost_research` without sign-in 401, worker ticks 11:23 and 11:24
+`{"ok":true}`. No migrations.
