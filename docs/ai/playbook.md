@@ -254,3 +254,8 @@ Results". AGENT 1 also records the per-need rates in docs/ai/scoreboard.md each 
 Since 5 Dec 2026 views from Google AI answers in the UK (`googsrc=ai-uk` with a Google Referer) count in the `ai` source, so
 once posts are live we can see which guest needs earn AI answer clicks, not only classic Google clicks. Search Console's new
 "Generative AI features" query groups (research-log #84) are read by hand as a seasonality hint when bookhomes.co.uk gets them.
+- Run 49 (27 Dec 2026) refusals, in `BLOCKED_RUN49`: back-button hijacking (Google spam FAQ, research-log #308), AI-made photos of
+  features the home does not have, trying to write a listing into ChatGPT memory (#307: memory personalises the guest's own query),
+  writing as a footballer, celebrity or influencer, and publishing guests' addresses, phone numbers or emails. New intent rules:
+  The Hoppings is an event; "free things to do" without children is things to do even "on a budget"; "is it cheaper ... than" is
+  value even for a group; blackout blinds, cots and high chairs are the home; "what is actually on in" is things to do.

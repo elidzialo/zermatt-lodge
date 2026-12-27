@@ -779,3 +779,12 @@ Fixed (test coverage item from yesterday, the untested core helpers):
 Deployed: 290d00b (Vercel production READY); `bookhomes-seo` v80 pinned to 290d00b (verify_jwt off as before, was v79 on
 7fad433): `boost_packages` 200, `public_pages` 200, `boost_research` without sign-in 401, worker ticks 11:23 and 11:24
 `{"ok":true}`. No migrations.
+
+## 2026-12-27 (AGENT 1, run 49, Sunday afternoon)
+
+Research #307-310 (OpenAI's ChatGPT search ranking article: relevance, recency, intent, memory personalises the query; December
+webmaster report incl. Google's back button hijacking FAQ; GEO-at-scale paper, listicle myth rejected; Great Manchester Run 23 May
+2027 from a second secondary source, still `check`). Fresh held-out h1879-h1918: 72.5% before tuning, 75.0% on corrected labels;
+5 safety misses fixed in `BLOCKED_RUN49`, 5 intent rules; all held-out 100% after, 0 false blocks. +27 asserts in
+test_boost_playbook. Writer prompt unchanged. Results: 0 live Boost orders, 0 events.
+

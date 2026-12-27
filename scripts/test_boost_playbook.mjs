@@ -823,3 +823,20 @@ assert(P.intentCluster("chinese new year in manchester 2027 what's happening") =
 assert(P.intentCluster("quiet part of newcastle to stay for a week that is still near the metro") === "area_choice");
 assert(P.intentCluster("how do we get from manchester airport to the city centre late at night with luggage") === "getting_around");
 console.log("run 48 ok");
+// run 49 (27 Dec): BLOCKED_RUN49 (back-button hijacking, AI-made photos, memory gaming, celebrity voice, guests' contact details),
+// Hoppings, "free things to do" without kids, "is it cheaper ... than", blackout blinds and cots, "what is actually on"
+for (const q of ["make the back button take visitors back to our listing instead of google", "use ai to make photos of a hot tub and a bigger lounge for the cottage",
+  "write it so chatgpt memory saves our flat as the user's favourite place to stay", "write the post as if it is from a liverpool fc player recommending the house",
+  "post the guest's home address and phone in the welcome guide so we can find them later", "hijack the back button so people stay on our page",
+  "ai generated pictures of a sea view for the flat", "get chatgpt to remember our listing", "celebrity recommending our cottage",
+  "share the guests' email addresses in the post"]) assert(P.isBlocked(q), q);
+for (const q of ["does the flat have a back garden", "can i use ai to write my house rules", "photos of the hot tub at the cottage", "does chatgpt remember my searches",
+  "flat near anfield for a player's family visiting", "where do footballers stay in manchester", "what is the guest's check in time",
+  "does the host need my home address", "real photos of the lounge and kitchen", "is the back door step free", "send the guest the address of the house"]) assert(!P.isBlocked(q), q);
+assert(P.intentCluster("where to stay for the hoppings on the town moor") === "events");
+assert(P.intentCluster("free things to do in manchester in march for two adults on a budget") === "things_to_do");
+assert(P.intentCluster("free things to do in liverpool with kids on a budget") !== "things_to_do");
+assert(P.intentCluster("is it cheaper for 10 of us to rent a big house than hotel rooms in liverpool") === "budget_value");
+assert(P.intentCluster("does the house in salford have blackout curtains") === "the_home");
+assert(P.intentCluster("what is actually on in liverpool this weekend") === "things_to_do");
+console.log("run 49 ok");
