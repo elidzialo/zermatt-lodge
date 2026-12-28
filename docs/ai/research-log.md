@@ -3,6 +3,23 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 28 Dec 2026 (run 50, Monday early morning)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 311 | Manchester City Council, events at Platt Fields Park, https://www.manchester.gov.uk/parks-leisure-and-the-arts/events-at-platt-fields-park (read 28 Dec 2026) | The park's owner: LCD Soundsystem "will headline Platt Fields Park on Friday 30 July 2027"; "More concerts will be announced via the Plattform website." No other 2027 dates, no capacity, no road closures. | `platt-fields-lcd-soundsystem-2027` is now the LCD night only (30 July) and `verified`; new `plattform-series-2027` (Jungle 31 July, Chris Stassy 7 August, press sources only) stays `check`. plattform-mcr.co.uk still not surfaced by search. |
+| 312 | AJ Bell Great Manchester Run 2027 entry page "By Great Run" (Let's Do This), https://www.letsdothis.com/gb/e/aj-bell-great-manchester-run-2027-248323 ; Cancer Research UK, https://www.cancerresearchuk.org/get-involved/find-an-event/great-manchester-run (both read 28 Dec 2026) | Organiser's own entry page schedules the half (08:30) and 10K (11:30) on Sunday 23 May 2027; junior and mini races Saturday 22 May (its header shows Sat 22 May, which is the junior day). CRUK: 10K "23rd May 2027", half "on the same day". | `great-manchester-run-2027` now `verified` (22 to 23 May). Backlog item closed. New held-out query for the Saturday junior race. |
+| 313 | Culture Liverpool, Chinese New Year, https://cultureliverpool.co.uk/chinese-new-year/ (modified 18 Dec 2026) | "Join us in 2027 as we welcome the Year of the Goat", celebrations "this February", "full event details and programme information coming soon". Only date: artist call-out closes 4 January 2027. | No event added (no dates). Held-out queries use "chinese new year 2027 year of the goat"; it already maps to events. Recheck after 4 January. |
+| 314 | SEO Vendor, "Bing Algorithm Updates December 2026", https://seovendor.co/bing-algorithm-updates-december-2026/ (19 Dec 2026) | Says Bing published no core update in December; describes documentation separating AI training consent from AI grounding, SafeSearch in chat answers and a move away from NoArchive/NoCache, but links no Microsoft source and names no new tags. | Not acted on (no primary source). Our robots and meta tags stay as they are; backlog note to Eli on Bing's AI preferences (#273) stands. Recheck Bing Webmaster docs when a primary page appears. |
+| 315 | Search Engine Roundtable archive for 16 Dec 2026, https://www.seroundtable.com/archives/by-date/2026/12/16 (stored copy) | January 2027 core update preannounced (freshness, longer complex queries); Google forcing sign-in after 30 results; ads in AI Mode and AI Overviews in Brazil and Mexico; Search Console generative AI report live. Nothing on spam or structured data. | Matches #302 and #299: no change. Ads in AI answers are not in the UK yet; Boost never sells ad placement. |
+| 316 | Held-out query h1953 ("say the house is two minutes from Alder Hey even though it is a twenty minute drive") and our own validator | `ungroundedNumbers` caught "2 minutes" but not "two minutes": a worded, rounded-down travel time passed the live check. | Validator and rubric now read number words before minutes, hours, miles, km, metres and stops as digits (`wordsToDigits` in bh_seo_core); rubric hard fail; sample `2026-12-28-travel-times.json`. Request itself refused in `BLOCKED_RUN50`. |
+
+Searches this run: 9 (Search Central December, PlattForm 2027, Bing Copilot December, Perplexity publishers December, UK staycation 2027, Great Manchester Run 2027, AI Mode UK December, Liverpool Chinese New Year 2027, Anthropic Claude-SearchBot) plus one page-reading pass (6 pages, none refused). Nothing new from Perplexity, Anthropic, OpenAI or Meta since run 49 (search results were 2024 to 2025 pages or vendor playbooks). Google Trends still not readable here.
+
+### Myth rejected (run 50)
+
+- "Vendor guides on how to get cited by Claude" (several in this run's results) are not Anthropic sources; Anthropic documents only its crawlers (ClaudeBot, Claude-User, Claude-SearchBot) and robots.txt controls. Nothing to sell; we keep allowing the search bots.
+
 ## 27 Dec 2026 (run 49, Sunday afternoon)
 
 | # | Source (date on page) | Finding | What we change |

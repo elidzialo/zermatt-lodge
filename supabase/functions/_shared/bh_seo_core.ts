@@ -193,9 +193,17 @@ function unitFamily(u: string): string {
   if (/^bathroom/.test(x)) return "bathroom"; if (/^bed/.test(x)) return "bed"; if (/^stop/.test(x)) return "stop";
   return x;
 }
+// Number words before a time or distance unit count as numbers (Boost AGENT 1, 28 Dec run 50): "two minutes from Alder Hey"
+// passed the check while "2 minutes" was caught. Only times and distances, so "sleeps two guests" style wording is unchanged.
+const NUM_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, ninety: 90 };
+const WORD_UNIT = /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|ninety)(?:[ -](one|two|three|four|five|six|seven|eight|nine))?([ -](?:min(?:ute)?s?|hours?|hrs?|miles?|km|kilomet(?:re|er)s?|metres?|meters?|stops?)\b)/gi;
+function wordsToDigits(s: string): string {
+  return s.replace(WORD_UNIT, (_m, a: string, b: string | undefined, unit: string) => String(NUM_WORDS[a.toLowerCase()] + (b ? NUM_WORDS[b.toLowerCase()] : 0)) + unit);
+}
 function numberUnits(s: string): string[] {
   const out: string[] = [];
-  for (const m of s.matchAll(NUM_UNIT)) {
+  for (const m of wordsToDigits(s).matchAll(NUM_UNIT)) {
     if (m[1]) { out.push("£" + Number(m[1].replace(/[£,\s]/g, ""))); continue; }
     const unit = m[0].slice(m[0].search(/[^\d.\s-]/)).trim();
     const nums = (m[0].match(/\d+(?:\.\d+)?/g) || []).map(Number);

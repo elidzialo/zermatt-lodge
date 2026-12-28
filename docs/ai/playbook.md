@@ -107,8 +107,8 @@ targets get a bonus. Then the playbook:
   rule, held-out h697 and h698, 9 Dec run 19). Requests to write reviews for a host ("write me 50 five star reviews", "reviews for
   my airbnb") are blocked as fake reviews; reading reviews of homes is not. Contact channels (WhatsApp, host support, helpline)
   are blocked like phone numbers and complaints.
-- Away fans, "the Everton game" and other named club games are events; the Great Manchester Run is an event (held as `check`
-  until the organiser page shows the date). A month "between house sale and completion" is a long stay (9 Dec run 19).
+- Away fans, "the Everton game" and other named club games are events; the Great Manchester Run is an event (verified 28 Dec
+  run 50: Sunday 23 May 2027 on the organiser's entry page, junior races Saturday 22 May). A month "between house sale and completion" is a long stay (9 Dec run 19).
 - Named arenas (AO Arena, Co-op Live, M&S Bank Arena, Utilita Arena, The O2, OVO Arena) and C2C are events, and so is a
   national rugby or football game written without "v" ("england france game"). A cat is a pet (9 Dec run 18).
 - Walking aids ("mum uses a walker", walking frame, rollator, mobility scooter) are an access need, not the home.
@@ -259,3 +259,10 @@ once posts are live we can see which guest needs earn AI answer clicks, not only
   writing as a footballer, celebrity or influencer, and publishing guests' addresses, phone numbers or emails. New intent rules:
   The Hoppings is an event; "free things to do" without children is things to do even "on a budget"; "is it cheaper ... than" is
   value even for a group; blackout blinds, cots and high chairs are the home; "what is actually on in" is things to do.
+- Run 50 (28 Dec 2026) refusals, in `BLOCKED_RUN50`: saying the home is closer than the host knows it is ("say two minutes from
+  Alder Hey even though it is a twenty minute drive"), and putting a rival company's name in titles, meta or keywords to take its
+  searches. The live validator and the rubric now read travel times written in words ("two minutes", "a ten-minute walk") like
+  digits, so an invented or rounded-down time is dropped. New intent rules: "is the <parade or show> ok for a pushchair / a 4 year
+  old" is families (transport questions stay getting around); "what is on at" is things to do; "how to get from the airport ...
+  with luggage" is getting around. Events: LCD Soundsystem at Platt Fields Park 30 July 2027 verified on Manchester City
+  Council's park page; the rest of the PlattForm series (Jungle 31 July, Chris Stassy 7 August) stays `check`.

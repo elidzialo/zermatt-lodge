@@ -70,6 +70,11 @@ console.log("bh_seo_core: all tests passed");
 
 // AGENT 1, 27 Dec run 48: invented in-home features are dropped (facts above list wifi, free parking, a pool table, games room)
 {
+  // 28 Dec run 50: worded travel times are checked like digits; other number words are not.
+  { const tf = "Alder Hey: 20 minute drive. Sefton Park: 10 minute walk.";
+    assert.deepEqual(C.ungroundedNumbers("It is two minutes from Alder Hey.", tf), ["2min"]);
+    assert.deepEqual(C.ungroundedNumbers("Alder Hey is about a twenty minute drive and Sefton Park a ten-minute walk.", tf), []);
+    assert.deepEqual(C.ungroundedNumbers("Sleeps two guests and it is one of the quieter roads.", tf), []); }
   assert.deepEqual(C.ungroundedFeatures("Relax in the hot tub after a day out.", ft), ["hot tub"]);
   assert.deepEqual(C.ungroundedFeatures("The games room has a pool table for rainy evenings.", ft), []);
   assert.deepEqual(C.ungroundedFeatures("The listing does not mention a hot tub, so ask the host.", ft), []);

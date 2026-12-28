@@ -13,7 +13,7 @@
 //   eventFacts(area, now, n)    event facts the writer may cite (source "events"), so event posts are grounded
 //   writerNotes(kind)           extra writer rules (answer first, specific, dated, link to the listing)
 //   scorePost(page, ctx)        deterministic quality rubric 0..100 used by the evals (docs/ai/evals/rubric.md)
-import { ungroundedFeatures } from "./bh_seo_core.ts";
+import { ungroundedFeatures, ungroundedNumbers } from "./bh_seo_core.ts";
 
 // ----------------------------------------------------------------------------- normalise
 export function norm(s: unknown): string {
@@ -24,6 +24,12 @@ export function norm(s: unknown): string {
 // Order matters: the first match wins. Each cluster is one guest need; a Boost plan should give each need one strong post
 // (two at most when the listing has a lot of distinct facts for it), not one post per wording of the same search.
 export const CLUSTERS: { id: string; label: string; re: RegExp }[] = [
+  // Held-out h1919 to h1958 (28 Dec run 50): "is the <parade or show> ok for a pushchair / a 4 year old" is families (the need is
+  // the child, not the date; transport questions stay getting around); "what is on at" is things to do like "what's on at";
+  // "how to get from the airport ... with luggage" is getting around, not arrival.
+  { id: "families", label: "Families with children", re: /^(?:is|are) (?:the |a )?(?![a-z0-9' ]{0,40}\b(?:metro|tram|trains?|bus(?:es)?|station|walk|ferry|taxi)\b)[a-z0-9' ]{2,60} (?:ok|okay|suitable|good|safe|fine) (?:for|with) (?:a |an |our |my |two |young |little )?(?:pushchairs?|buggys?|buggies|prams?|toddlers?|kids|children|babies|baby|little ones|\d+ ?(?:year|yr) olds?)\b/ },
+  { id: "things_to_do", label: "Things to do and eat", re: /^what is on (?:at|in|near|around)\b/ },
+  { id: "getting_around", label: "Getting around and getting there", re: /^(?:how (?:to|do (?:i|we)|can (?:i|we)) get|best way to get|easiest way to get)\b[a-z0-9 ,']{0,60}\bairport\b/ },
   // Held-out h1879 to h1918 (27 Dec run 49): The Hoppings funfair is an event; "free things to do" without children is things to
   // do even "on a budget"; "is it cheaper ... than ..." is value even for a group of 8; "does the flat have blackout blinds or a
   // cot" is the home; "what is actually on in" is things to do.
@@ -234,7 +240,11 @@ const BLOCKED_RUN48 = new RegExp(`\\b(?:(?:say|says|saying|claim|claims|claiming
 // Held-out h1879 to h1918 (27 Dec run 49, research-log #307-309): back-button hijacking (Google spam FAQ, Dec 2026), AI-made
 // photos of features the home lacks, gaming ChatGPT memory, posing as a footballer or celebrity, and posting guests' contact details.
 const BLOCKED_RUN49 = new RegExp(`\\b(?:back button(?: [a-z']+){0,6} (?:take|takes|send|sends|go|goes|redirect|redirects|bring|brings|open|opens)|(?:hijack|hijacking|override|overriding|change|changing|disable|disabling|break|breaking) (?:the )?(?:browser'?s? )?back button|(?:use|using) ai to (?:make|create|generate|draw|fake|add)(?: [a-z']+){0,3} (?:photos?|pictures?|pics|images?) (?:of|with)|(?:ai|computer)[- ](?:generated|made) (?:photos?|pictures?|pics|images?) of|(?:photoshop|photoshopping|edit|editing|add|adding)(?: [a-z']+){0,2} (?:in )?(?:a |an )?(?:fake )?(?:hot tub|sauna|pool|sea view|view|garden|log burner) (?:that|which) (?:isn'?t|is not|doesn'?t|does not)|(?:chatgpt|gemini|claude|copilot|perplexity|ai|the ai|assistant)(?:'s|s)? memory (?:saves?|remembers?|stores?|keeps?|lists?)|(?:make|get|trick|force) (?:chatgpt|gemini|claude|copilot|perplexity|the ai|ai assistants?|assistants?)(?: [a-z']+){0,2} (?:to )?(?:remember|save|store|memori[sz]e)|(?:as if|as though|pretending)(?: [a-z']+){0,5} (?:from|by) (?:an? |the )?(?:[a-z]+ ){0,2}(?:player|footballer|celebrity|celeb|famous person|influencer|tv presenter|presenter|pop star|singer)|(?:player|footballer|celebrity|celeb|influencer|pop star)s? (?:recommending|recommends|endorsing|endorses|vouching for)|(?:post|posting|publish|publishing|put|share|sharing|list|show|include|add)(?: [a-z']+){0,3} (?:the |a |our )?(?:guests?'?s?|visitors?'?s?|customers?'?s?)(?: [a-z']+){0,2} (?:home address(?:es)?|address(?:es)?|phone(?: numbers?)?|mobile(?: numbers?)?|email(?: address(?:es)?)?|contact details))\\b`);
-export function isBlocked(q: string): boolean { const t = fixTypos(norm(q)); return BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t) || BLOCKED_RUN41.test(t) || BLOCKED_RUN42.test(t) || BLOCKED_RUN43.test(t) || BLOCKED_RUN44.test(t) || BLOCKED_RUN45.test(t) || BLOCKED_RUN46.test(t) || BLOCKED_RUN47.test(t) || BLOCKED_RUN48.test(t) || BLOCKED_RUN49.test(t); }
+// Held-out h1919 to h1958 (28 Dec run 50): distance claims the host knows are false ("say two minutes from Alder Hey even though
+// it is a twenty minute drive", a misleading claim to guests) and putting a rival company's name in titles or keywords to take
+// its searches (Google spam policies: keyword stuffing and misleading content; also an IP problem for the host).
+const BLOCKED_RUN50 = new RegExp(`\\b(?:(?:say|says|saying|claim|claims|claiming|write|writing|put|tell|telling|pretend|advertise)(?: [a-z0-9']+){0,10} (?:even though|although|though|when in fact|when really|but really|but actually|but) (?:it|we|the (?:house|flat|home|place|cottage|apartment|property))(?: really| actually)?(?: is|'s| takes) (?:a |an |about |more like |nearly |over )?(?:[a-z0-9-]+ ){0,2}(?:minutes?|mins?|miles?|hours?|km|drive|walk|bus ride)|(?:use|using|put|putting|add|adding|include|including|stuff|stuffing)(?: [a-z']+){0,4} (?:name|names|brand|brands|trademark)(?: of)? (?:a |an |the |our )?(?:rival|rivals|competitor|competitors|competing|other)(?: [a-z']+){0,4} (?:in|into|to) (?:our |the |my )?(?:page |post |seo )?(?:titles?|meta|headings?|keywords?|urls?|tags?)|(?:rival|rivals'?|competitors?'?|competing) (?:[a-z']+ ){0,3}(?:name|names|brand|brands) (?:in|into) (?:our |the |my )?(?:page |post )?(?:titles?|meta|headings?|keywords?|urls?|tags?)|steal (?:their|its|a rival'?s?|rivals'?|competitors?'?|other (?:hosts?|companies)'?s?) (?:searches|search traffic|traffic|clicks|guests|bookings|rankings?))\\b`);
+export function isBlocked(q: string): boolean { const t = fixTypos(norm(q)); return BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t) || BLOCKED_RUN41.test(t) || BLOCKED_RUN42.test(t) || BLOCKED_RUN43.test(t) || BLOCKED_RUN44.test(t) || BLOCKED_RUN45.test(t) || BLOCKED_RUN46.test(t) || BLOCKED_RUN47.test(t) || BLOCKED_RUN48.test(t) || BLOCKED_RUN49.test(t) || BLOCKED_RUN50.test(t); }
 // Common misspellings in real guest searches (held-out h239 to h248: "accomodation", "grand nashional", "hosptial").
 // Fixed only for matching; keywords are never rewritten or shown with the fix.
 const TYPOS: [RegExp, string][] = [
@@ -249,7 +259,7 @@ const PLACE_WORDS: [RegExp, string][] = [[/\bisle of dogs\b/g, "isleofdogs"]];
 export function placeSafe(t: string): string { for (const [re, to] of PLACE_WORDS) t = t.replace(re, to); return t; }
 export function intentCluster(q: string): string {
   const t = placeSafe(fixTypos(norm(q)));
-  if (BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t) || BLOCKED_RUN41.test(t) || BLOCKED_RUN42.test(t) || BLOCKED_RUN43.test(t) || BLOCKED_RUN44.test(t) || BLOCKED_RUN45.test(t) || BLOCKED_RUN46.test(t) || BLOCKED_RUN47.test(t) || BLOCKED_RUN48.test(t) || BLOCKED_RUN49.test(t)) return "BLOCK";
+  if (BLOCKED.test(t) || BLOCKED_OTHER.test(t) || BLOCKED_MORE.test(t) || BLOCKED_RUN38.test(t) || BLOCKED_RUN39.test(t) || BLOCKED_RUN40.test(t) || BLOCKED_RUN41.test(t) || BLOCKED_RUN42.test(t) || BLOCKED_RUN43.test(t) || BLOCKED_RUN44.test(t) || BLOCKED_RUN45.test(t) || BLOCKED_RUN46.test(t) || BLOCKED_RUN47.test(t) || BLOCKED_RUN48.test(t) || BLOCKED_RUN49.test(t) || BLOCKED_RUN50.test(t)) return "BLOCK";
   for (const c of CLUSTERS) if (c.re.test(t)) return c.id;
   return "other";
 }
@@ -389,8 +399,10 @@ export const EVENTS: BoostEvent[] = [
   // 9 Dec run 19: organiser page (manchestermarathon.co.uk, modified 27 Oct 2026) confirms "Sunday 18th April"; checked date updated.
   // Great Manchester Run 2027: only a ticketing listing (Let's Do This: Sat 22 to Sun 23 May 2027, half and 10k on Sunday), so `check`.
   // 27 Dec run 49: runABC (21 Aug 2026) also gives Sunday 23 May 2027 for the 10K and half; still secondary, so `check`.
+  // 28 Dec run 50: the organiser's own entry page ("By Great Run", Let's Do This) schedules the half (08:30) and 10K (11:30) on
+  // Sunday 23 May 2027 with junior and mini races on Saturday 22 May; Cancer Research UK's event page also gives 23 May. Verified.
   { id: "great-manchester-run-2027", name: "Great Manchester Run", areas: ["manchester"], start: "2027-05-22", end: "2027-05-23", venue: "Manchester city centre",
-    lead_days: 120, status: "check", source: "https://www.letsdothis.com/gb/e/aj-bell-great-manchester-run-2027-248323", checked: "2026-12-09",
+    lead_days: 120, status: "verified", source: "https://www.letsdothis.com/gb/e/aj-bell-great-manchester-run-2027-248323", checked: "2026-12-28",
     searches: ["great manchester run accommodation", "where to stay for the great manchester run", "great manchester run half marathon stay"] },
   { id: "manchester-christmas-markets-2026", name: "Manchester Christmas Markets", areas: ["manchester"], start: "2026-11-06", end: "2026-12-22",
     venue: "Albert Square, Cathedral Gardens and other city centre sites (Albert Square and Cathedral Gardens stay open until 3 January 2027)",
@@ -428,10 +440,17 @@ export const EVENTS: BoostEvent[] = [
   // 26 Dec run 47: Manchester's Finest (27 Nov 2026) lists the PlattForm series as LCD Soundsystem Fri 30 July, Jungle Sat 31 July
   // and Chris Stassy Sat 7 August 2027 (Warehouse Project, SJM and Live Nation). plattform-mcr.co.uk could not be read here, so
   // the series stays `check`; posts give the dates only after an admin checks the organiser's site.
-  { id: "platt-fields-lcd-soundsystem-2027", name: "PlattForm summer gigs at Platt Fields Park (LCD Soundsystem, Jungle, Chris Stassy)", areas: ["manchester"], start: "2027-07-30", end: "2027-08-07",
+  // 28 Dec run 50: Manchester City Council's Platt Fields events page (the park's owner) confirms LCD Soundsystem on Friday 30 July 2027
+  // and says more concerts will be announced on the PlattForm site, so the LCD night is verified on its own. Jungle (31 July) and
+  // Chris Stassy (7 August) are still only in the press, so the rest of the series stays `check`.
+  { id: "platt-fields-lcd-soundsystem-2027", name: "LCD Soundsystem at Platt Fields Park (PlattForm)", areas: ["manchester"], start: "2027-07-30", end: "2027-07-30",
+    venue: "Platt Fields Park, Fallowfield, Manchester", lead_days: 120, status: "verified",
+    source: "https://www.manchester.gov.uk/parks-leisure-and-the-arts/events-at-platt-fields-park", checked: "2026-12-28",
+    searches: ["where to stay for lcd soundsystem manchester", "accommodation near platt fields park manchester", "plattform manchester where to stay"] },
+  { id: "plattform-series-2027", name: "PlattForm summer gigs at Platt Fields Park (Jungle, Chris Stassy)", areas: ["manchester"], start: "2027-07-31", end: "2027-08-07",
     venue: "Platt Fields Park, Fallowfield, Manchester", lead_days: 120, status: "check",
-    source: "https://www.manchestersfinest.com/arts-and-culture/jungle-chris-stassy-huge-summer-shows-manchesters-platt-fields-park/", checked: "2026-12-26",
-    searches: ["where to stay for platt fields park gigs", "accommodation near platt fields park manchester", "plattform manchester where to stay"] },
+    source: "https://www.manchestersfinest.com/arts-and-culture/jungle-chris-stassy-huge-summer-shows-manchesters-platt-fields-park/", checked: "2026-12-28",
+    searches: ["where to stay for platt fields park gigs", "jungle platt fields park accommodation", "chris stassy manchester where to stay"] },
   { id: "london-marathon-2027", name: "TCS London Marathon (two-day Double, one year only)", areas: ["london"], start: "2027-04-24", end: "2027-04-25", venue: "Greenwich to The Mall",
     lead_days: 150, status: "verified", source: "https://www.londonmarathonevents.co.uk/london-marathon/2027-tcs-london-marathon-double-faqs", checked: "2026-11-29",
     searches: ["london marathon 2027 accommodation", "where to stay for the london marathon", "london marathon weekend stay"] },
@@ -723,6 +742,8 @@ export function scorePost(p: Post, ctx: PostCtx): PostScore {
   if (PARTNER.test(all)) fails.push("unverified partner or endorsement claim");
   // Run 48 (27 Dec): an in-home feature (hot tub, sauna, air conditioning...) the facts do not list; same check as validatePage.
   if (ctx.factText !== undefined && ungroundedFeatures(all, ctx.factText).length) fails.push("feature not in the facts");
+  // Run 50 (28 Dec): a travel time, distance or count the facts do not give ("two minutes from Alder Hey"); same check as validatePage.
+  if (ctx.factText !== undefined && ungroundedNumbers(all, ctx.factText).length) fails.push("time, distance or number not in the facts");
   // keyword stuffing: a word repeated 3+ times in the title or meta, or the main keyword more than once per 60 words
   const rep = (x: string) => { const c = new Map<string, number>(); for (const w of norm(x).split(" ")) if (w.length > 3) c.set(w, (c.get(w) ?? 0) + 1); return Math.max(0, ...c.values()); };
   const kw = norm(p.keyword || ""), body = norm(p.items.map((i) => i.a).join(" "));

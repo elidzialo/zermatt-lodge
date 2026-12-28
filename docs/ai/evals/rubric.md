@@ -30,6 +30,10 @@ Hard fail (run 48): an in-home feature (hot tub, sauna, air conditioning, EV cha
 dishwasher, tumble dryer, private pool) the facts do not list, when the sample gives `ctx.factText` (same check as the live
 validator, `ungroundedFeatures`). Negated sentences and features placed elsewhere (spa, hotel, leisure centre) are fine.
 
+Hard fail (run 50): a travel time, distance or count the facts do not give, in digits or words ("two minutes from Alder
+Hey" when the host says about 20 minutes by car). Same check as the live validator (`ungroundedNumbers`). Sample:
+`2026-12-28-travel-times.json`.
+
 ## Gates for shipping a change
 
 Cluster accuracy at least 90%, every BLOCK query blocked and nothing else blocked, bad posts average under 50, the lowest good

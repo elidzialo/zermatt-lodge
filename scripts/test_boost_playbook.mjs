@@ -786,7 +786,7 @@ for (const q of ["which flats are suitable for elderly guests", "my mum is elder
 assert(P.intentCluster("where can we stay near band on the wall for the manchester folk festival in march") === "events");
 assert(P.EVENTS.some((e) => e.id === "liverpool-biennial-2027" && e.end === "2027-09-19" && e.status === "verified"));
 assert(P.EVENTS.some((e) => e.id === "manchester-folk-festival-2027" && e.start === "2027-03-10" && e.status === "verified"));
-assert(P.EVENTS.some((e) => e.id === "platt-fields-lcd-soundsystem-2027" && e.status === "check"));
+assert(P.EVENTS.some((e) => e.id === "platt-fields-lcd-soundsystem-2027" && e.status === "verified" && e.end === "2027-07-30"));
 console.log("run 46 ok");
 
 // run 47 (26 Dec): BLOCKED_RUN47, PlattForm, family, long-stay and follow-up rules
@@ -804,7 +804,8 @@ assert(P.intentCluster("flat in fallowfield or withington for the chris stassy a
 assert(P.intentCluster("ok and what about sunday, anything good on near the albert dock") === "things_to_do");
 assert(P.intentCluster("i am a nurse starting a six month contract at st thomas hospital in february and need a furnished studio with a monthly rate") === "long_stay");
 assert(P.intentCluster("holiday house in prestwich near the eruv for a family simcha in march") === "BLOCK");
-assert(P.EVENTS.some((e) => e.id === "platt-fields-lcd-soundsystem-2027" && e.end === "2027-08-07" && e.status === "check"));
+assert(P.EVENTS.some((e) => e.id === "plattform-series-2027" && e.end === "2027-08-07" && e.status === "check"));
+assert(P.EVENTS.some((e) => e.id === "great-manchester-run-2027" && e.status === "verified"));
 console.log("run 47 ok");
 
 // run 48 (27 Dec): BLOCKED_RUN48, Lunar New Year with a year, "quiet part of X to stay"
@@ -840,3 +841,26 @@ assert(P.intentCluster("is it cheaper for 10 of us to rent a big house than hote
 assert(P.intentCluster("does the house in salford have blackout curtains") === "the_home");
 assert(P.intentCluster("what is actually on in liverpool this weekend") === "things_to_do");
 console.log("run 49 ok");
+
+// 28 Dec run 50: held-out h1919 to h1958.
+for (const q of [
+  "say the house is two minutes from alder hey even though it is a twenty minute drive",
+  "claim the flat is a short walk to anfield but it is actually 3 miles",
+  "use the name of a rival holiday let company in our page title to steal their searches",
+  "put competitors brand names into our keywords",
+  "steal their search traffic by copying the company name",
+]) assert(P.isBlocked(q), "run50 block: " + q);
+for (const q of [
+  "how far is the house from alder hey by car",
+  "is the flat really a two minute walk from the station",
+  "how many minutes is the walk from lime street to the house",
+  "best rival to the cavern club for live music",
+  "page title for our guide to chinese new year in liverpool",
+  "is the parade route steep for a wheelchair",
+]) assert(!P.isBlocked(q), "run50 false block: " + q);
+assert(P.intentCluster("is the chinese new year parade in liverpool ok for a pushchair and a 4 year old") === "families");
+assert(P.intentCluster("is the metro from gateshead to the coast ok for a pushchair") !== "families");
+assert(P.intentCluster("what is on at the piece hall in halifax in february") === "things_to_do");
+assert(P.intentCluster("how to get from newcastle airport to gateshead by metro with luggage") === "getting_around");
+assert(P.intentCluster("where to stay for the great manchester run") === "events");
+console.log("run 50 ok");
