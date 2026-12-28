@@ -804,3 +804,21 @@ held-out 100% after, 0 false blocks. Validator gap fixed: worded travel times ("
 
 Deployed: 76fc9f1 (Vercel production READY); `bookhomes-seo` v82 pinned to 76fc9f1 (verify_jwt off as before, was v81 on 937d7b0):
 `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
+
+## 2026-12-28 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish, analytics, rank, others fine); net responses
+12 h 665 x 200 and 1 DNS timeout at 10:05 (one-off, same as yesterday, next ticks 200). Edge function logs 24 h all
+200/204 apart from one 401 and one 404 (probes). Live via pg_net: /ai 200, /ai/app 200, sitemap 200. Actions: Edge function
+checks (76fc9f1), IndexNow, SEO Boost publish (27 Dec) success; Vercel production READY. Orders: still only the cancelled
+25 Nov test; 0 boost_events; 1 boost_settings row; 0 published Boost posts. All 8 test scripts pass; check_edge_names ok;
+build ok; page check (local server) ok apart from /ai/app createClient (sandbox blocks the supabase-js CDN).
+
+Fixed (honest Results): a "booking" in Results was whatever the browser sent, so anyone could POST bookings to
+/api/boost (10 a minute per post). Now booked.js sends the Stripe Checkout session id with the booking and `track`
+stores it only for a paid BookHomes booking of the post's own listing paid in the last 3 hours, once per booking
+(`bookingCredit` in core; session id looked up, never stored). +19 asserts in test_boost_core (incl. a source check that
+`track` calls it before the insert, mutation-checked) and 2 new cases in test_boost_track. No migrations.
+
+Deployed: c8a1a72 (Vercel production READY); `bookhomes-seo` v83 pinned to c8a1a72 (verify_jwt off as before, was v82 on
+76fc9f1): `boost_packages` 200, `public_pages` 200, track booking for no live post 400, worker tick 11:23 `{"ok":true}`.
