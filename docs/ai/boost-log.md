@@ -800,3 +800,7 @@ organiser's entry page; Liverpool Year of the Goat has no dates yet; Bing Decemb
 h1919-h1958: 85.0% before tuning, 87.5% on corrected labels; 2 safety misses fixed in `BLOCKED_RUN50`, 3 intent rules; all
 held-out 100% after, 0 false blocks. Validator gap fixed: worded travel times ("two minutes") are now checked like digits in
 `ungroundedNumbers` and the rubric. Writer prompt unchanged. Results: 0 live Boost orders, 0 events.
+
+
+Deployed: 76fc9f1 (Vercel production READY); `bookhomes-seo` v82 pinned to 76fc9f1 (verify_jwt off as before, was v81 on 937d7b0):
+`boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
