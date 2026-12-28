@@ -832,3 +832,6 @@ Live verified). Fresh held-out h1959-h1998: 77.5% before tuning, 87.5% on correc
 ("recommended by ChatGPT", "Claude and Perplexity recommend"), "official partner", "endorsed by" and trust badges are now dropped
 by `CLAIMS` in bh_seo_core (before, they could reach a live title from a host's Prompt tab); rubric and one WRITER_NOTES clause.
 Writer prompt unchanged. Results: 0 live Boost orders, 0 events.
+
+Deployed: 16ad780 (Vercel production READY); `bookhomes-seo` v84 pinned to 16ad780 (verify_jwt off as before, was v83 on
+c8a1a72): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
