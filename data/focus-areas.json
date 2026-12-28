@@ -127,7 +127,7 @@
       "name": "Halifax",
       "region": "West Yorkshire",
       "parent": null,
-      "priority": 6,
+      "priority": 5,
       "kosher_focus": false,
       "indexing": "auto",
       "match": [
@@ -160,7 +160,7 @@
       "name": "London",
       "region": "Greater London",
       "parent": null,
-      "priority": 5,
+      "priority": 6,
       "kosher_focus": true,
       "indexing": "auto",
       "match": [
@@ -173,8 +173,8 @@
         -0.1278
       ],
       "radius_km": 22,
-      "short": "Whole homes in London booked direct, starting with Canary Wharf and the Isle of Dogs. Also taking hosts in Golders Green and Stamford Hill.",
-      "intro": "Book whole homes in London direct with the host, starting with apartments in Canary Wharf and the Isle of Dogs, close to the offices, the docks and the river. We are also taking hosts in north London, including Golders Green and Stamford Hill. Every price is the total for the stay, with no guest booking fees.",
+      "short": "Whole homes in London booked direct. Now taking hosts, including Canary Wharf, the Isle of Dogs, Golders Green and Stamford Hill.",
+      "intro": "Book Homes is now taking hosts in London, including apartments in Canary Wharf and the Isle of Dogs and family homes in north London, such as Golders Green and Stamford Hill. Once homes go live you will be able to book a whole home direct with the host, with total prices and no booking fees.",
       "getting_there": [
         "Canary Wharf station is served by the Elizabeth line, the Jubilee line and the DLR. TfL says the Elizabeth line runs to Heathrow terminals 2, 3 and 4 every 15 minutes.",
         "TfL says the DLR runs from Canary Wharf to London City Airport every 10 minutes, with a journey time of about 18 minutes.",

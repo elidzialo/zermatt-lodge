@@ -32,11 +32,7 @@ with `center` and `radius_km`) its lat/lng is inside that circle. A city hub als
   (fetch `https://bookhomes.co.uk/api/bh/listings?action=list`, for example with the Vercel MCP `web_fetch_vercel_url`,
   keep the existing `reviews` key) or a newly live area stays noindex until the next refresh.
 
-Status at 14 Dec 2026 (33 live homes): indexed = Manchester (29 incl. Prestwich, Crumpsall and Salford; priority 1), Liverpool (3; priority 2,
-kept above Prestwich because it gets most of the search visits), Prestwich (25), Salford (2), Halifax (1; new focus area, priority 5,
-West Yorkshire, added 14 Dec with hub copy and two guides). Noindex, now taking hosts = London, Golders Green, Stamford Hill, Gateshead.
-Home description names live cities first (Manchester, Liverpool, Halifax), then Prestwich and Salford; the 'now taking hosts' clause is
-dropped when it would be cut off at 155 characters. Organization/WebSite areaServed lists live areas only, Halifax included.
+Status at 28 Dec 2026 (33 live homes, unchanged since 14 Dec): indexed = Manchester (29 incl. Prestwich, Crumpsall and Salford; priority 1), Liverpool (3; priority 2, kept above Prestwich because it gets most of the search visits), Prestwich (25), Salford (2), Halifax (1; priority 5). Noindex, now taking hosts = London (priority 6; the two Isle of Dogs homes were archived on 18 and 22 Dec, so its hub copy and llms.txt now say 'now taking hosts'), Golders Green, Stamford Hill, Gateshead. Home description names live cities first (Manchester, Liverpool, Halifax), then Prestwich and Salford. Organization/WebSite areaServed lists live areas only. Analytics 14 to 27 Dec: most visits to the Boxing Day sales Manchester post, the homepage, /zermatt-lodge and Liverpool guides; /stays-in/manchester had a few. Guides added 28 Dec: salford-lads-club-visitor-guide, hardcastle-crags-day-trip-from-halifax.
 
 ## Safety rules (same as seo/next-posts.md)
 
