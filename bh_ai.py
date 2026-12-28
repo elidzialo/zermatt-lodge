@@ -199,15 +199,29 @@ def features_html():
     return '<ul class="ai-feat">' + "".join(f"<li>{icon(i)}<h3>{esc(t)}</h3><p>{esc(d)}</p></li>" for i, t, d in FEATURES) + "</ul>"
 
 
+BOTH = [("search", "Keyword research", "See what guests search for near your home."),
+        ("chat", "The Prompt box", "Tell BookHomes AI who to write for, in your words."),
+        ("shield", "Every post checked", "Checked by BookHomes before it goes live. Remove any later."),
+        ("gauge", "Results for every post", "Views, clicks to your listing and enquiries."),
+        ("clock", "Pause when you need to", "Fully booked? Pause new posts, then carry on."),
+        ("receipt", "Pay once", "No subscription, nothing renews.")]
+
+
 def pricing_cards():
     out = []
     for p in PACKAGES:
-        bul = [f"{p['posts']} guide and Q&A posts, about one a day", "Keyword research and the Prompt box", "Every post checked before it goes live", "Results for every post", "One-off payment, no subscription"]
-        lis = "".join(f"<li>{icon('check')}<span>{esc(b)}</span></li>" for b in bul)
+        pop = p["key"] == "boost90"
+        runs = "About 3 months" if pop else "About 30 days"
+        rows = [("Posts", str(p["posts"])), ("Pace", "About one a day"), ("Runs for", runs), ("Per post", gbp(round(p["price_pence"] / p["posts"])))]
+        dl = "".join(f"<div><dt>{esc(a)}</dt><dd>{esc(b)}</dd></div>" for a, b in rows)
         save = f' <span class="ai-tag" style="position:static">Save {gbp(p["save_pence"])}</span>' if p.get("save_pence") else ""
-        out.append(f'<div class="ai-plan{" pop" if p["key"] == "boost90" else ""}"><h3>{esc(p["label"])}{save}</h3><p class="ai-small">{esc(p["blurb"])}</p>'
-                   f'<p class="pr">{gbp(p["price_pence"])} <small>one-off</small></p><p class="ai-pp">{gbp(round(p["price_pence"] / p["posts"]))} a post</p><ul>{lis}</ul><a class="btn{" ghost" if p["key"] == "boost30" else ""}" href="{APP}">Boost a listing</a></div>')
-    return ('<div class="ai-plans">' + "".join(out) + '</div><p class="ai-small" style="margin-top:12px">Prices in GBP. List your home on BookHomes first, then boost it. '
+        out.append(f'<div class="ai-plan{" pop" if pop else ""}"><h3>{esc(p["label"])}{save}</h3>'
+                   f'<p class="pr">{gbp(p["price_pence"])} <small>one-off</small></p><dl class="ai-pdl">{dl}</dl>'
+                   f'<a class="btn{"" if pop else " ghost"}" href="{APP}" aria-label="{esc(p["label"])}: boost a listing">Boost a listing</a></div>')
+    both = "".join(f"<li>{icon(i)}<div><b>{esc(t)}</b><span>{esc(d)}</span></div></li>" for i, t, d in BOTH)
+    return ('<div class="ai-plans">' + "".join(out) + '</div>'
+            f'<div class="ai-both"><h3>Both include</h3><ul>{both}</ul></div>'
+            '<p class="ai-small" style="margin-top:12px">Prices in GBP, no VAT added. Your home must be listed on BookHomes first. '
             'Rankings are not guaranteed: search engines and AI assistants decide what they show.</p>')
 
 
@@ -294,7 +308,7 @@ def ai_pricing():
     body = f"""<div class="ai-w">{crumbs_html("Pricing")}</div>
 <section class="ai-sec" style="padding-top:28px"><div class="ai-w"><span class="ai-kick">{icon("tag")}Pricing</span>
 <h1 style="max-width:20ch">Two choices. Both one-off.</h1>
-<p class="ai-lead">List your home on BookHomes, then boost it. No subscription. Prices in GBP.</p>
+<p class="ai-lead">Same posts, same checks. Pick how long you want BookHomes AI to write for your home.</p>
 {pricing_cards()}
 <p class="ai-small" style="margin-top:6px">We use listing details and results, with personal details removed, to improve BookHomes AI. You can switch this off in Settings at any time. <a href="/privacy">Privacy policy</a>.</p></div></section>
 <section class="ai-sec alt"><div class="ai-w"><h2>Questions</h2>{faq_html(FAQ_PRICE)}</div></section>

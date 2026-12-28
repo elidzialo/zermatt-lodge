@@ -188,3 +188,17 @@
 .ai-mock-in.v2 .ai-mock-btn{margin-top:14px}
 .ai-mock-fine{font-size:11px;color:var(--muted);text-align:center;margin:6px 0 0}
 @media (max-width:520px){.ai-where .ai-engines li{font-size:13.5px}.ai-hero .ai-ctas{flex-direction:column;gap:10px}.ai-hero .ai-ctas .btn{width:100%;text-align:center;justify-content:center}}
+/* pricing: per-plan facts + shared "Both include" (AGENT 3, 28 Dec) */
+.ai-pdl{margin:14px 0 22px;display:grid;gap:0;border-top:1px solid var(--ai-line)}
+.ai-pdl div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--ai-line);font-size:15px}
+.ai-pdl dt{color:var(--muted);margin:0}
+.ai-pdl dd{margin:0;font-weight:700;color:var(--ai-ink);text-align:right}
+.ai-plan h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
+.ai-both{max-width:880px;margin-top:18px;border:1px solid var(--ai-line);border-radius:var(--ai-r);padding:24px 26px;background:var(--brand-tint,#eef4f0)}
+.ai-both h3{margin:0 0 14px;font-size:17px}
+.ai-both ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 22px;margin:0;padding:0;list-style:none}
+.ai-both li{display:flex;gap:10px;align-items:flex-start}
+.ai-both li .ic{width:20px;height:20px;color:var(--brand);flex:none;margin-top:2px}
+.ai-both b{display:block;font-size:15px;color:var(--ai-ink)}
+.ai-both span{display:block;font-size:14px;color:var(--muted);line-height:1.45;margin-top:2px}
+@media (max-width:760px){.ai-both ul{grid-template-columns:1fr;gap:14px}.ai-both{padding:20px}}

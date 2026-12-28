@@ -27,7 +27,7 @@ var CODE = "";
 var MORE = false, JUST_PAID = false;  // "More options" open in the Tool tab; just back from checkout  // promo code typed in "Have a code?" (e.g. FREEAI), applied at checkout
 
 var EXAMPLES = [
-  "Focus on Christmas and New Year family stays, and mention parking for vans.",
+  "Focus on families visiting for a long weekend, and mention parking and what is close by.",
   "Write for contractors and work crews: weekly stays, parking, washing machine and fast wifi.",
   "Aim at groups coming for concerts and matches, and how to get to the venues.",
   "Help families visiting relatives in hospital nearby: quiet, self check-in and space to cook."
@@ -672,7 +672,7 @@ function promptHtml(l){
   var n = (l.settings.prompt || "").length;
   return '<div class="bb-pg"><div class="bb-pga"><p class="bb-h"><label for="bbPrompt">Tell BookHomes AI what you want</label></p>' +
     '<p class="bb-lead" id="bbPromptHelp">In your own words: who you want to reach and what to mention. Every post follows it where your listing facts back it up.</p>' +
-    '<div class="bb-tw"><textarea class="bb-ta" id="bbPrompt" maxlength="1500" aria-describedby="bbPromptHelp" placeholder="e.g. focus on Christmas family stays and parking for vans">' + esc(l.settings.prompt) + "</textarea>" +
+    '<div class="bb-tw"><textarea class="bb-ta" id="bbPrompt" maxlength="1500" aria-describedby="bbPromptHelp" placeholder="e.g. focus on family weekends and mention free parking">' + esc(l.settings.prompt) + "</textarea>" +
     '<div class="ft"><p class="bb-st' + (l.saved_at ? " ok" : "") + '" id="bbSaved" aria-live="polite">' + (l.saved_at ? "Saved." : "Saves by itself.") + '</p><span id="bbCount" aria-hidden="true">' + n + " / 1500</span></div></div>" + '<div class="bb-guard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>' +
     "<span>BookHomes AI never makes things up and never promises rankings. If something you ask for is not in your listing, it is left out.</span></div>" +
     '</div><div class="bb-pgb"><p class="bb-h bb-idh">Ideas to start from <small>(tap to add, tap again to take out)</small></p><ul class="bb-ideas">' + EXAMPLES.map(function(x, i){

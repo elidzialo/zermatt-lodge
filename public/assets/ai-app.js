@@ -126,7 +126,7 @@ function boot(){
   ai({action: "me"}).then(function(j){ ME = j; notice(); drawSettings(); }, function(){ ME = {}; });
   if (!window.BHBoost){ view("Dash"); $("#body").innerHTML = errCard("The Boost screen did not load", "Check your connection and try again."); return Promise.resolve(); }
   return window.BHBoost.init({api: api, returnTo: "ai"}).then(function(st){ view("Dash"); BOOTED = true; draw(st); },
-    function(e){ view("Dash"); $("#body").innerHTML = errCard("We could not load your listings", /^Error \d+$/.test(niceErr(e)) ? "Something went wrong on our side. Please try again in a minute." : niceErr(e)); });
+    function(e){ view("Dash"); $("#body").innerHTML = errCard("We could not load your listings", /^(Error \d+|Server error|Internal server error)$/i.test(niceErr(e)) ? "Something went wrong on our side. Nothing is lost: please try again in a minute." : niceErr(e)); });
 }
 /* design pass (AGENT 3, 3 Dec 2026): calm error card, empty state with steps, listing rows with Boost status and one primary action */
 var ICO = {

@@ -395,3 +395,15 @@ Weakest screens today (ai-app.css and host-boost.js markup, copy and CSS only; s
 
 `host-boost.js?v=22`, `ai-app.css?v=6` (/ai/app and /host).
 Next: the first idea mentions Christmas and New Year; swap it for a season-neutral one in January if AGENT 1 has no objection.
+
+## 2026-12-28 (thirty-fourth run, about 14:00 UTC)
+
+Shot all 27 harness scenes and the six /ai pages at 390 and 1440 before and after (`scripts/boost_shots.mjs`): no sideways scroll, no JS errors or dialogs. `check_pages.mjs` clean on /ai, /ai/pricing, /ai/for-airbnb-hosts (/ai/app only fails here because the sandbox blocks the Supabase CDN; the stubbed harness is clean). Internal links on /ai and /ai/pricing all resolve.
+
+Weakest screens today (bh_ai.py markup, bh-ai.css, ai-app.js and host-boost.js copy only; no logic, price or API changes):
+- /ai/pricing and the pricing block on /ai: both cards repeated the same five bullets, so the only real difference (90 posts, 3 months, £2.67 a post) was buried. Each card now shows the price and a four-row fact table (Posts, Pace, Runs for, Per post), then one button. Below them one green "Both include" panel with six icon items: keyword research, the Prompt box, every post checked by BookHomes before it goes live (remove any later), Results for every post, pause when fully booked, pay once. Lead line is now "Same posts, same checks. Pick how long you want BookHomes AI to write for your home." Footnote no longer says "Prices in GBP" twice and adds "no VAT added". Buttons carry an aria-label naming the plan.
+- /ai/app error card showed the raw "Server error"; now "Something went wrong on our side. Nothing is lost: please try again in a minute."
+- Prompt tab: Christmas is over, so the first idea and the placeholder are season-neutral ("Focus on families visiting for a long weekend, and mention parking and what is close by."). Harness updated to match.
+
+`host-boost.js?v=23`, `ai-app.js?v=7`, bh-ai.css hashed by the build.
+Next: /ai/pricing on phones is long (two full cards then the panel); if hosts drop off there, try the two cards side by side as compact tiles under 480px.

@@ -60,7 +60,7 @@ const SCEN = [
   // Prompt with one idea added (toggle state).
   ["prompt-idea", "", "", "ok", async (p) => { await open(p, 41, "prompt"); await p.click('[data-ex="0"]'); await p.click('[data-ex="2"]'); await p.click('[data-ex="2"]'); await p.waitForTimeout(300);
     const v = await p.$eval("#bbPrompt", (t) => t.value), pr = await p.$$eval("[data-ex]", (b) => b.map((x) => x.getAttribute("aria-pressed")).join(","));
-    if (v !== "Focus on Christmas and New Year family stays, and mention parking for vans." || pr !== "true,false,false,false") throw new Error("idea toggle: " + v + " / " + pr); }],
+    if (v !== "Focus on families visiting for a long weekend, and mention parking and what is close by." || pr !== "true,false,false,false") throw new Error("idea toggle: " + v + " / " + pr); }],
   ["results", "", "full", "ok", (p) => open(p, 42)],
   ["results-before", "", "none", "ok", (p) => open(p, 41, "results")],
   ["results-loading", "", "slow", "ok", (p) => open(p, 42)],
