@@ -126,6 +126,30 @@ assert(r1.keywords.some((k) => /park near anfield/.test(k.q)));
   assert.deepEqual(sm.results_30d, { views: 12, clicks: 3, enquiries: 0, bookings: 0 });
   assert.equal(K.boostAdminSummary([]).revenue_pence, 0);
 }
+// bookingCredit: a Boost booking counts only for a paid booking of the post's own listing, paid in the last 3 hours
+{
+  const now = Date.UTC(2026, 11, 28, 12), paid = (h) => new Date(now - h * 3600e3).toISOString();
+  const C = (bk, l = 45) => K.bookingCredit(bk, l, now);
+  assert.deepEqual(C({ listing_id: 45, status: "paid", paid_at: paid(0.5) }), { ok: true });
+  assert.deepEqual(C({ listing_id: "45", status: "paid", paid_at: paid(2.9) }, 45n), { ok: true });
+  assert.equal(C(null).why, "no_booking"); assert.equal(C(undefined).why, "no_booking");
+  for (const st of ["held", "pending", "cancelled", "refunded"]) assert.equal(C({ listing_id: 45, status: st, paid_at: paid(1) }).why, "not_paid");
+  assert.equal(C({ listing_id: 45, status: "paid", paid_at: null }).why, "not_paid");
+  assert.equal(C({ listing_id: 46, status: "paid", paid_at: paid(1) }).why, "other_listing");
+  assert.equal(C({ listing_id: 45, status: "paid", paid_at: paid(3.01) }).why, "too_old");
+  assert.equal(C({ listing_id: 45, status: "paid", paid_at: new Date(now + 3600e3).toISOString() }).why, "too_old");
+  assert.equal(C({ listing_id: 45, status: "paid", paid_at: "not a date" }).why, "too_old");
+  assert(K.STRIPE_SESSION_RE.test("cs_live_a1B2c3D4e5F6g7")); assert(K.STRIPE_SESSION_RE.test("cs_test_abc123XYZ0"));
+  for (const bad of ["", "cs_live_", "cs_live_short", "pi_live_a1B2c3D4e5F6g7", "cs_live_a1B2c3D4e5F6g7'--", "cs_test_" + "a".repeat(201)]) assert(!K.STRIPE_SESSION_RE.test(bad), bad);
+  // the worker's track action checks bookings with it before storing a booking event, once per booking
+  const SEO = fs.readFileSync(new URL("../supabase/functions/bookhomes-seo/index.ts", import.meta.url), "utf8");
+  const tr = SEO.slice(SEO.indexOf("async function track("), SEO.indexOf("async function boostResults("));
+  const ins = tr.indexOf("insert into bookhomes.boost_events");
+  assert(tr.indexOf("bookingCredit(") > 0 && tr.indexOf("bookingCredit(") < ins, "track stores bookings without bookingCredit");
+  assert(tr.indexOf('rateLimit("boost_booking"') > 0 && tr.indexOf('rateLimit("boost_booking"') < ins, "booking not deduped per booking");
+  assert(!/insert[^`]*\${sid}/.test(tr), "session id stored");
+}
+
 // referrer buckets (refSource): whole host labels only
 {
   const R = K.refSource;

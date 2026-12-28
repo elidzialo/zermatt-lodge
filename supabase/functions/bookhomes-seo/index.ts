@@ -24,7 +24,7 @@ import {
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
   refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
   aiCaps, costHold, spendToday, compareTotals, refreshEventAnswer, pauseRefusal, oldCheckoutStep, resumeShift, pauseEndsAt, pauseExpired, pausedDaysUsed, MAX_PAUSE_DAYS, offlineStep, pauseShiftEnd, listingLive, HOLDABLE,
-  failedNotice, MAX_ATTEMPTS, funnelCutoff, funnelDay, funnelIds, funnelSummary, offeredIds, type FunnelStep, writerOffCheckout, airbnbGate, AIRBNB_OFF_MSG, airbnbOut, AIRBNB_RETRY_MSG,
+  bookingCredit, STRIPE_SESSION_RE, failedNotice, MAX_ATTEMPTS, funnelCutoff, funnelDay, funnelIds, funnelSummary, offeredIds, type FunnelStep, writerOffCheckout, airbnbGate, AIRBNB_OFF_MSG, airbnbOut, AIRBNB_RETRY_MSG,
   waitingDigest, waitingDue,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
@@ -909,6 +909,14 @@ async function track(req: Request, b: Record<string, unknown>) {
   try { await rateLimit("boost_track", `${page}:${ev}`, TRACK_CAPS[ev], 60); } catch { return jsonRes({ ok: true, capped: true }); }
   const r = await sql`select listing_id from bookhomes.seo_pages where id = ${page} and status = 'published'`;
   if (!r.length) return jsonRes({ ok: false }, 404);
+  if (ev === "booking") {
+    // Only a real, just-paid booking of this post's listing counts (bookingCredit); once per booking.
+    const sid = String(b.s || "");
+    if (!STRIPE_SESSION_RE.test(sid)) return jsonRes({ ok: true, counted: false });
+    const bk = (await sql`select id, listing_id, status, paid_at from bookhomes.bookings where stripe_checkout_session_id = ${sid} limit 1`)[0];
+    if (!bookingCredit(bk as never, r[0].listing_id).ok) return jsonRes({ ok: true, counted: false });
+    try { await rateLimit("boost_booking", String(bk.id), 1, 86400); } catch { return jsonRes({ ok: true, counted: false }); }
+  }
   const ref = String(b.r || "").toLowerCase().slice(0, 120);
   await sql`insert into bookhomes.boost_events (page_id, listing_id, event, source) values (${page}, ${r[0].listing_id}, ${ev}, ${refSource(ref)})`;
   return jsonRes({ ok: true });

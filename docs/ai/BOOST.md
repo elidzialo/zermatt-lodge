@@ -93,6 +93,12 @@ reduced to google / bing / ai / social / bookhomes / other / direct (`refSource`
 gemini.google.com is ai, microsoft.com is not t.co). A click from Google that carries `googsrc=ai-uk` (Google adds it for UK
 users clicking from AI Overviews, AI Mode and Discover AI features, since 1 Dec 2026) is sent as `google-ai-uk` and counted as
 ai; the tag alone, without a Google Referer, is ignored because tagged links get reshared (research-log #82, #83).
+Bookings are checked (28 Dec 2026): booked.js sends the Stripe Checkout session id (`s`) with `booking`, and `track`
+stores the event only when that session is a `paid` BookHomes booking of the post's own listing, paid within the last
+3 hours (`bookingCredit`, `BOOKING_CREDIT_HOURS` in core), once per booking (rate key = booking id). The session id is
+only looked up, never stored. A booking event without a valid session (old cached script, the Zermatt
+/booking-confirmed page, a script) is answered 200 `counted: false` and not stored, so Results never show a booking
+that did not happen. Views, clicks and enquiries stay as before (capped per post per minute).
 
 ## Monthly summary email (`boostSummaries` in the worker)
 

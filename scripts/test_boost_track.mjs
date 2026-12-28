@@ -103,8 +103,12 @@ const POST = { id: 77, listing: "/stays/flat-in-salford" };
   // 4. Booking (booked.js calls bhBoost("booking") after Stripe confirms), once per tab.
   tab.now += 30 * 60e3;
   const k = load(tab, { url: SITE + "/stays/booked/?session_id=cs_test_abc" });
-  k.window.bhBoost("booking"); k.window.bhBoost("booking");
-  assert.deepEqual(k.boost(), [{ e: "booking", p: 77, r: "" }]);
+  k.window.bhBoost("booking", "cs_test_abc123XYZ"); k.window.bhBoost("booking", "cs_test_abc123XYZ");
+  // the Stripe session id travels with a booking only, so the server can check the booking is real and paid
+  assert.deepEqual(k.boost(), [{ e: "booking", p: 77, r: "", s: "cs_test_abc123XYZ" }]);
+  const k2 = load(tab, { url: SITE + "/stays/booked/" });
+  k2.window.bhBoost("enquiry", "cs_test_abc123XYZ");
+  assert.equal(k2.boost().length, 0, "enquiry already counted in this window");
 
   // A new click from the post opens a fresh window for one more enquiry.
   const p2 = load(tab, { url: SITE + "/flat-in-salford/guide/parking", post: POST });
@@ -123,6 +127,17 @@ const POST = { id: 77, listing: "/stays/flat-in-salford" };
   const k = load(tab, { url: SITE + "/stays/booked/?session_id=cs_test_abc" });
   k.window.bhBoost("booking"); k.window.bhBoost("enquiry");
   assert.equal(k.boost().length, 0, "stale click still attributed");
+}
+
+// 5b. A booking with a malformed session id is sent without it (the server then does not count it); an enquiry
+// never carries one.
+{
+  const tab = newTab();
+  const p = load(tab, { url: SITE + "/flat-in-salford/guide/parking", post: POST });
+  p.fire("click", el("a", { href: POST.listing }));
+  const k = load(tab, { url: SITE + "/stays/booked/" });
+  k.window.bhBoost("booking", "cs_test_<script>"); k.window.bhBoost("enquiry", "cs_test_abc123XYZ");
+  assert.deepEqual(k.boost(), [{ e: "booking", p: 77, r: "" }, { e: "enquiry", p: 77, r: "" }]);
 }
 
 // 6. No post click in this tab: a booking is not credited to Boost.
@@ -161,9 +176,9 @@ const POST = { id: 77, listing: "/stays/flat-in-salford" };
 
 // 9. booked.js credits a Boost booking only after the server says the booking is paid.
 {
-  const i = BOOKED.indexOf('bhBoost("booking")');
-  assert.ok(i > 0, "booked.js no longer calls bhBoost(\"booking\")");
-  assert.equal(BOOKED.split('bhBoost("booking")').length, 2, "booked.js calls bhBoost(\"booking\") more than once");
+  const i = BOOKED.indexOf('bhBoost("booking", sid)');
+  assert.ok(i > 0, "booked.js no longer calls bhBoost(\"booking\", sid)");
+  assert.equal(BOOKED.split('bhBoost("booking"').length, 2, "booked.js calls bhBoost(\"booking\") more than once");
   const paid = BOOKED.indexOf('j.status === "paid"');
   assert.ok(paid > 0 && paid < i && i - paid < 200, "bhBoost(\"booking\") is not inside the paid branch");
 }

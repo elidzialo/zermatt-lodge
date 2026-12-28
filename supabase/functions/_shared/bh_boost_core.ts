@@ -303,6 +303,24 @@ export function crossListingFilter(kws: string[], taken: Set<string>, bs: BoostS
 // real traffic (a post with 60 real views a minute is very unlikely), tight enough that a loop cannot fill Results.
 export const TRACK_CAPS: Record<string, number> = { view: 60, click: 30, enquiry: 10, booking: 10 };
 
+// Bookings in Results must be real (28 Dec 2026): a "booking" event carries the Stripe Checkout session id from
+// /stays/booked/ (`s`), and `track` counts it only when that session is a paid BookHomes booking of the post's own
+// listing, paid in the last BOOKING_CREDIT_HOURS (the guest has just paid). The session id is only looked up, never
+// stored; the dedupe key is the booking id. Anything else is dropped quietly (200), so a script cannot add bookings.
+export const BOOKING_CREDIT_HOURS = 3;
+export const STRIPE_SESSION_RE = /^cs_(live|test)_[A-Za-z0-9]{10,200}$/;
+export function bookingCredit(
+  bk: { listing_id: number | string | bigint; status: string; paid_at: string | Date | null } | null | undefined,
+  pageListingId: number | string | bigint, nowMs = Date.now(),
+): { ok: true } | { ok: false; why: "no_booking" | "not_paid" | "other_listing" | "too_old" } {
+  if (!bk) return { ok: false, why: "no_booking" };
+  if (bk.status !== "paid" || !bk.paid_at) return { ok: false, why: "not_paid" };
+  if (String(bk.listing_id) !== String(pageListingId)) return { ok: false, why: "other_listing" };
+  const t = new Date(bk.paid_at).getTime();
+  if (!Number.isFinite(t) || nowMs - t > BOOKING_CREDIT_HOURS * 3600e3 || t - nowMs > 600e3) return { ok: false, why: "too_old" };
+  return { ok: true };
+}
+
 // Admin > SEO Boost summary for Boost orders. Money taken uses amount_paid_pence (0 for a FREEAI order), never the
 // list price. `rows` are admin_list rows; `res30` is the 30-day event totals on Boost posts.
 // deno-lint-ignore no-explicit-any

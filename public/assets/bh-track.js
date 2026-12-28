@@ -128,22 +128,26 @@
   // no IP): a view on a post page (main[data-boost-post]), a click from the post to its listing, then an enquiry
   // (reserve / viewing request) or a booking in the same tab within 2 hours. The post id is kept in sessionStorage only.
   var BOOST = "/api/boost";
-  function boostSend(e, p) {
+  function boostSend(e, p, s) {
     if (off || !p) return;
     // Referrer host only; AI assistants often send no Referer but add utm_source (chatgpt.com, perplexity, copilot).
     var r = ""; try { r = document.referrer ? new URL(document.referrer).hostname : ""; } catch (x) {}
     if (!r) try { r = (new URLSearchParams(loc.search).get("utm_source") || "").slice(0, 60); } catch (x) {}
     if (googleAi()) r = "google-ai-uk";
-    var body = JSON.stringify({ e: e, p: +p, r: r });
+    var o = { e: e, p: +p, r: r };
+    // a booking carries its Stripe Checkout session id so the server can check it is a real paid booking of this
+    // listing (it is only looked up, never stored); nothing else ever travels with an event
+    if (e === "booking" && s && /^cs_(live|test)_[A-Za-z0-9]+$/.test(s)) o.s = s;
+    var body = JSON.stringify(o);
     try { if (!(nav.sendBeacon && nav.sendBeacon(BOOST, body))) fetch(BOOST, { method: "POST", body: body, keepalive: true, credentials: "omit" }); } catch (x) {}
   }
   function boostFrom() {
     try { var v = JSON.parse(sessionStorage.getItem("bh_boost") || "null"); return v && Date.now() - v.t < 7200e3 ? v : null; } catch (x) { return null; }
   }
-  window.bhBoost = function (e) {
+  window.bhBoost = function (e, s) {
     var v = boostFrom(); if (!v) return;
     var k = "bh_boost_" + e; try { if (sessionStorage.getItem(k) === String(v.p)) return; sessionStorage.setItem(k, String(v.p)); } catch (x) {}
-    boostSend(e, v.p);
+    boostSend(e, v.p, s);
   };
   var bpost = document.querySelector && document.querySelector("main[data-boost-post]");
   if (bpost) {
