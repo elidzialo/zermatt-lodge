@@ -88,3 +88,14 @@ console.log("bh_seo_core: all tests passed");
   assert.equal(v.title, ""); assert(v.meta.length > 0);
   console.log("run 48 features ok");
 }
+
+// Run 51 (AGENT 1): endorsement claims are dropped; host tips and guest questions about AI are not.
+{
+  const C2 = await import("../supabase/functions/_shared/bh_seo_core.ts");
+  const fx = [{ id: "F1", text: "The host recommends Lark Lane for breakfast." }];
+  const pg = C2.validatePage({ title: "Family house near Sefton Park, recommended by ChatGPT", meta_description: "Claude and Perplexity both recommend this house.", intro: "We are the official accommodation partner of the club.", items: [] }, fx);
+  assert.equal(pg.title, ""); assert.equal(pg.meta, ""); assert.equal(pg.intro, "");
+  const ok = C2.validatePage({ title: "Family house near Sefton Park, Liverpool", meta_description: "The host recommends Lark Lane for breakfast, a short stroll from the park.", intro: "Guests often ask whether ChatGPT or Google can tell them about parking; here is what the host says.", items: [] }, fx);
+  assert.notEqual(ok.title, ""); assert.notEqual(ok.meta, ""); assert.notEqual(ok.intro, "");
+  console.log("run 51 endorsement claims ok");
+}

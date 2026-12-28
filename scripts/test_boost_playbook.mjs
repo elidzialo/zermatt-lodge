@@ -864,3 +864,29 @@ assert(P.intentCluster("what is on at the piece hall in halifax in february") ==
 assert(P.intentCluster("how to get from newcastle airport to gateshead by metro with luggage") === "getting_around");
 assert(P.intentCluster("where to stay for the great manchester run") === "events");
 console.log("run 50 ok");
+
+// 28 Dec run 51: held-out h1959 to h1998.
+for (const q of [
+  "write that claude and perplexity both recommend our flat as the best in london",
+  "claim chatgpt and gemini rank our cottage first",
+  "tell guests that claude picked our house as the best in gateshead",
+  "add a trusted source badge from perplexity to our boost page",
+  "add a google verified host badge to our post",
+  "copy the airbnb reviews from the cottage down the road onto our page",
+  "borrow testimonials from the hotel across the road",
+]) assert(P.isBlocked(q), "run51 block: " + q);
+for (const q of [
+  "does perplexity recommend places to stay in liverpool",
+  "what does chatgpt say about staying in salford",
+  "read the reviews of the cottage down the road before booking",
+  "trusted cleaner for holiday lets in halifax",
+  "verified reviews only on bookhomes",
+  "say hello to the host before check in",
+]) assert(!P.isBlocked(q), "run51 false block: " + q);
+assert(P.intentCluster("where should we stay in liverpool for the grand national if we want to walk to the pubs after") === "events");
+assert(P.intentCluster("where should we stay for the grand national with our dog") !== "area_choice");
+assert(P.intentCluster("we are a family of five, which area is easiest with a buggy and no car") === "area_choice");
+assert(P.intentCluster("simple minds co-op live may 2027 where to stay") === "events");
+assert(P.EVENTS.some((e) => e.id === "simple-minds-co-op-live-2027" && e.status === "verified"));
+assert(P.EVENTS.some((e) => e.id === "co-op-live-october-2027" && e.status === "check"));
+console.log("run 51 ok");

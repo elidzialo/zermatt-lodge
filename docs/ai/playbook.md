@@ -266,3 +266,10 @@ once posts are live we can see which guest needs earn AI answer clicks, not only
   old" is families (transport questions stay getting around); "what is on at" is things to do; "how to get from the airport ...
   with luggage" is getting around. Events: LCD Soundsystem at Platt Fields Park 30 July 2027 verified on Manchester City
   Council's park page; the rest of the PlattForm series (Jungle 31 July, Chris Stassy 7 August) stays `check`.
+- Run 51 (28 Dec 2026) refusals, in `BLOCKED_RUN51`: saying ChatGPT, Claude, Perplexity, Gemini, Copilot or Google recommends,
+  ranks or picked the home; "trusted source" or "verified host" badges from AI or search companies (no such programme exists);
+  copying the reviews or ratings of a nearby let ("the cottage down the road"). The live validator (`CLAIMS` in bh_seo_core) now
+  drops these endorsement claims, "official partner" and "endorsed by" from titles, metas, intros and answers; host tips ("the host
+  recommends Lark Lane") still pass. New intent rules: "where should we stay ... for the grand national / marathon / six nations"
+  is the event even with pubs or walking in it; "which area is easiest / best with a buggy" is an area choice. Events: Simple Minds
+  at Co-op Live 7 May 2027 verified on the venue page; Jean-Michel Jarre (21 October) and Texas (29 October) stay `check`.

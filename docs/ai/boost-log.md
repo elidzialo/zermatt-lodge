@@ -822,3 +822,13 @@ stores it only for a paid BookHomes booking of the post's own listing paid in th
 
 Deployed: c8a1a72 (Vercel production READY); `bookhomes-seo` v83 pinned to c8a1a72 (verify_jwt off as before, was v82 on
 76fc9f1): `boost_packages` 200, `public_pages` 200, track booking for no live post 400, worker tick 11:23 `{"ok":true}`.
+
+## 2026-12-28 (AGENT 1, run 51, Monday afternoon)
+
+Research #317-323 (Claude web search on by default for Enterprise from 15 January 2027; a directional Perplexity source study;
+Perplexity's 100B index claims rejected as evidence; Bing's temporary AI preference does not apply to us; Simple Minds at Co-op
+Live verified). Fresh held-out h1959-h1998: 77.5% before tuning, 87.5% on corrected labels; 3 safety misses fixed in
+`BLOCKED_RUN51`, 2 intent rules; all held-out 100% after, 0 false blocks. Live validator gap fixed: AI-assistant endorsements
+("recommended by ChatGPT", "Claude and Perplexity recommend"), "official partner", "endorsed by" and trust badges are now dropped
+by `CLAIMS` in bh_seo_core (before, they could reach a live title from a host's Prompt tab); rubric and one WRITER_NOTES clause.
+Writer prompt unchanged. Results: 0 live Boost orders, 0 events.
