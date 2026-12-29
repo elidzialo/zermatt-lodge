@@ -867,3 +867,11 @@ there); bookhomes-stripe-webhook and bookhomes-seo up to date. No migrations.
 
 Deployed: 425959a; `bookhomes-ai` v5 and `bookhomes-ai-cron` v5 pinned to 425959a (verify_jwt off as before, were v4 on
 004ba62): ai `config` 200, `public_profiles` 200, `me` unsigned 401, ai-cron without secret 401.
+
+## 2026-12-29 (AGENT 1, run 53, afternoon)
+
+Deployed: bc2b2a6 (Vercel production READY); `bookhomes-seo` v86, `bookhomes-ai` v6 and `bookhomes-ai-cron` v6 pinned to
+bc2b2a6 (verify_jwt off as before; were v85 on 57c8a2a and v5 on 425959a). pin_drift showed only this run's bh_boost_playbook
+and bh_seo_core changes. Checked via pg_net: `boost_packages` 200, `public_pages` 200, bookhomes-ai 400 "Unknown action" and
+bookhomes-ai-cron 401 "Not allowed" for a bare probe (both boot and answer with their own auth), /ai 200. No migrations.
+Orders: still only the cancelled legacy test; 0 boost_events; 5 seo_pages; 1 boost_settings row.
