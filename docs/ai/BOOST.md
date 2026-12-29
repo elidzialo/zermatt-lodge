@@ -239,3 +239,6 @@ in Admin > SEO Boost only after reading them. Tests: `node --experimental-strip-
 Before deploying any edge function: `node scripts/check_edge_names.mjs` (must say ok; it catches a call to a function that
 does not exist, which TypeScript-free Deno only finds at run time). The "Edge function checks" GitHub Action runs it and the
 tests on every push that touches `supabase/functions/`. After a deploy, check the next `bookhomes-seo-work` response is 200.
+Shared files reach a function only when that function is redeployed (each wrapper pins one commit). Check with
+`node scripts/pin_drift.mjs <function>=<pinned sha> ...` (the sha from get_edge_function): it lists the imported files that
+changed since the pin. bookhomes-ai and bookhomes-ai-cron import bh_seo_core (validatePage) too: redeploy them after a validator change.
