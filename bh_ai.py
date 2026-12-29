@@ -371,12 +371,16 @@ def for_pms():
 <li>{icon("chat")}<h3>Different guests per home</h3><p>Families, contractors, groups, kosher-keeping guests or long-term lets: tick who each home suits.</p></li>
 <li>{icon("gauge")}<h3>Results for owners</h3><p>Views, clicks to the listing, enquiries and bookings for every post, with a CSV download.</p></li>
 </ul></div></section>
-<section class="ai-sec"><div class="ai-w ai-prose"><h2 id="serviced-accommodation">Serviced accommodation operators</h2>
+<section class="ai-sec"><div class="ai-w"><h2>Two common setups</h2><p class="ai-sub">How managers with different kinds of stays use Boost.</p>
+<div class="ai-duo">
+<article id="serviced-accommodation"><span class="ai-duo-ic">{icon("work")}</span><h3>Serviced accommodation operators</h3>
 <p>Corporate, relocation and insurance stays depend on details: invoices, longer-stay terms, workspace, parking and laundry. Use the Prompt box to tell BookHomes AI what to focus on.</p>
-<h2>Your own website</h2>
+<div class="ai-duo-ex"><small>Example Prompt</small><p>Write for relocation and insurance stays. Mention invoices, weekly rates, the desk and the parking space.</p></div></article>
+<article><span class="ai-duo-ic">{icon("search")}</span><h3>Your own website</h3>
 <p>If you run a direct booking site, your public pages matter as much as your listings. Google says AI features in Search are built on its core ranking systems and that normal SEO best practice still applies, so clear, crawlable, helpful pages come first.</p>
-{src_html(["g_opt"])}
-<h2>Questions</h2></div><div class="ai-w">{faq_html(FAQ_PM)}</div></section>
+{src_html(["g_opt"])}</article>
+</div></div></section>
+<section class="ai-sec" style="padding-top:0"><div class="ai-w ai-prose"><h2>Questions</h2></div><div class="ai-w">{faq_html(FAQ_PM)}</div></section>
 {band("Boost your first listing", "Start with one home. Boost the rest when you are ready.")}"""
     graph = [webpage(path, "BookHomes AI Boost for property managers", desc), crumbs_schema(("For property managers", path)), faq_schema(FAQ_PM)]
     return page(path, "BookHomes AI Boost for Property Managers", desc, body, graph)

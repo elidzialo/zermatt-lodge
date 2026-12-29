@@ -202,3 +202,15 @@
 .ai-both b{display:block;font-size:15px;color:var(--ai-ink)}
 .ai-both span{display:block;font-size:14px;color:var(--muted);line-height:1.45;margin-top:2px}
 @media (max-width:760px){.ai-both ul{grid-template-columns:1fr;gap:14px}.ai-both{padding:20px}}
+/* AGENT 3, 29 Dec 2026: /ai/for-property-managers "Two common setups" cards (was two bare headings in prose) */
+.ai-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ai-duo article{border:1px solid var(--ai-line);border-radius:18px;padding:24px;background:#fff;display:flex;flex-direction:column}
+.ai-duo-ic{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#eef5f0;color:var(--brand);margin-bottom:14px}
+.ai-duo-ic .ic{width:22px;height:22px}
+.ai-duo h3{font-size:19px;color:var(--ai-ink)}
+.ai-duo p{color:var(--ink-2);font-size:15px;line-height:1.55;margin-top:8px}
+.ai-duo-ex{margin-top:auto;padding-top:18px}
+.ai-duo-ex small{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.ai-duo-ex p{margin-top:6px;padding:12px 14px;border-left:3px solid var(--brand);background:#f6f9f7;border-radius:0 10px 10px 0;font-size:14.5px;color:var(--ai-ink)}
+.ai-duo .ai-src{margin-top:auto;padding-top:18px}
+@media (max-width:760px){.ai-duo{grid-template-columns:1fr}.ai-duo article{padding:20px}}

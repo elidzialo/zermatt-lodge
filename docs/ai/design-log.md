@@ -407,3 +407,14 @@ Weakest screens today (bh_ai.py markup, bh-ai.css, ai-app.js and host-boost.js c
 
 `host-boost.js?v=23`, `ai-app.js?v=7`, bh-ai.css hashed by the build.
 Next: /ai/pricing on phones is long (two full cards then the panel); if hosts drop off there, try the two cards side by side as compact tiles under 480px.
+
+## 2026-12-29 (thirty-fifth run, about 14:00 UTC)
+
+Shot all 27 harness scenes and the six /ai pages at 390 and 1440 before and after (`scripts/boost_shots.mjs`): no sideways scroll, no JS errors or dialogs. Internal links on /ai/for-property-managers resolve (the footer /zermatt-lodge link is a site route, unchanged). Tool, Prompt, listings, checkout return, on-hold and pricing left as they are.
+
+Weakest screens today (bh_ai.py markup, bh-ai.css and host-boost.js CSS only; no logic, price or API changes):
+- /ai/for-property-managers: after the hero and the three portfolio cards, the page fell back to two bare prose headings ("Serviced accommodation operators", "Your own website") with a lot of empty space, so it read as unfinished. Now one "Two common setups" section with two equal cards, each with an icon tile: the serviced accommodation card adds a labelled "Example Prompt" ("Write for relocation and insurance stays. Mention invoices, weekly rates, the desk and the parking space.") so managers see what the Prompt box is for; the website card keeps the Google source inside it. Stacks on phones. Same `#serviced-accommodation` anchor, same FAQ and schema.
+- Results "Going live soon" on phones: the title was squeezed into about 120px beside "Read post" and "Remove", wrapping to three lines. Under 521px the title now takes the full width with Read post and Remove on a row below; wider screens keep the one-line row.
+
+`host-boost.js?v=24` (/ai/app and /host), bh-ai.css hashed by the build.
+Next: /ai/pricing on phones is still long; revisit if hosts drop off there.
