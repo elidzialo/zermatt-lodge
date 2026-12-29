@@ -835,3 +835,17 @@ Writer prompt unchanged. Results: 0 live Boost orders, 0 events.
 
 Deployed: 16ad780 (Vercel production READY); `bookhomes-seo` v84 pinned to 16ad780 (verify_jwt off as before, was v83 on
 c8a1a72): `boost_packages` 200 and `public_pages` 200 via pg_net. No migrations.
+
+## 2026-12-29 (AGENT 1, run 52, Tuesday early morning)
+
+Research #324-330 (Teddy Swims at Co-op Live 16 to 18 April 2027 verified on the venue page; Gracie Abrams seen only on a
+reseller, not added; UK AI Mode booking is restaurants only; January 2027 core update still unscheduled; SALT AI Overview city
+bias, weak). Fresh held-out h1999-h2038: 80.0% before tuning, 82.5% on corrected labels; 4 safety misses fixed in
+`BLOCKED_RUN52` (invented fan and councillor quotes, newspaper-style praise, "say we are ... even though it is ..."), 2 intent
+rules; all held-out 100% after, 0 false blocks. Live validator gap fixed: `CLAIMS` in bh_seo_core drops "as featured in <paper>"
+and "recommended by a local councillor" (test, mutation-checked); rubric `PARTNER` and one WRITER_NOTES clause. Writer prompt
+unchanged. Results: 0 live Boost orders, 0 events. Note: bookhomes-ai also imports bh_seo_core (validatePage) and was not
+redeployed this run; it picks up the stricter CLAIMS on its next redeploy.
+
+Deployed: 57c8a2a (Vercel production READY); `bookhomes-seo` v85 pinned to 57c8a2a (verify_jwt off as before, was v84 on
+16ad780): `boost_packages` 200, `public_pages` 200 and /ai 200 via pg_net. No migrations.
