@@ -238,6 +238,11 @@ targets get a bonus. Then the playbook:
   needs that feature in the facts (amenities, host notes or description). `ungroundedFeatures` in bh_seo_core.ts drops such an
   answer and blanks a meta or intro (a title drops the page). Saying the listing does not mention it, telling the guest to ask
   the host, or naming it somewhere else (a spa, hotel, leisure centre, gym, pub) is fine.
+- No words in anyone's mouth (run 52, 29 Dec 2026): no invented quotes from fans, guests, councillors or journalists, no post
+  dressed as a named newspaper's article, no "as featured in" a paper unless a fact gives the exact words and who said them. The
+  keyword engine blocks such host instructions (`BLOCKED_RUN52`, also any "say we are ... even though it is ..."), the live
+  validator `CLAIMS` drops "recommended by a local councillor" and "as featured in the Manchester Evening News", and the rubric
+  `PARTNER` fails them.
 
 Status: WRITER_NOTES are ready but NOT yet added to the live writer prompts. They ship only after a model-run eval
 (sample posts written with and without them) scores at least as well. See scoreboard.

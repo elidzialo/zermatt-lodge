@@ -99,3 +99,14 @@ console.log("bh_seo_core: all tests passed");
   assert.notEqual(ok.title, ""); assert.notEqual(ok.meta, ""); assert.notEqual(ok.intro, "");
   console.log("run 51 endorsement claims ok");
 }
+
+// Run 52 (AGENT 1): press and named-person endorsements are dropped; facts naming a paper or a councillor's event are not.
+{
+  const C3 = await import("../supabase/functions/_shared/bh_seo_core.ts");
+  const fx = [{ id: "F1", text: "The Piece Hall is a short walk from the house." }];
+  const pg = C3.validatePage({ title: "Halifax house recommended by a local councillor", meta_description: "As featured in the Manchester Evening News, a short walk from The Piece Hall.", intro: "Loved by footballers and a short walk from The Piece Hall.", items: [] }, fx);
+  assert.equal(pg.title, ""); assert.equal(pg.meta, ""); assert.equal(pg.intro, "");
+  const ok = C3.validatePage({ title: "Halifax house a short walk from The Piece Hall", meta_description: "A short walk from The Piece Hall; check the venue's own site for times.", intro: "The house is a short walk from The Piece Hall.", items: [] }, fx);
+  assert.notEqual(ok.title, ""); assert.notEqual(ok.meta, ""); assert.notEqual(ok.intro, "");
+  console.log("run 52 press and person endorsements ok");
+}
