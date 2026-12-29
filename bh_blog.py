@@ -181,6 +181,14 @@ def build(tpl, domain, root, guides_published):
         qa = str(m.get("quick_answer") or "").strip()
         if qa:
             bh = f'<div class="quick-answer" role="note" aria-label="Quick answer"><p class="qa-label">Quick answer</p><p>{esc(qa)}</p></div>' + bh
+        # Seasonal posts (optimiser, 29 Dec 2026): same `season_end` + `season_note` front matter as guides; from the
+        # day after season_end a "Season update" box shows above the quick answer (style in guide.css).
+        s_end, s_note = m.get("season_end"), str(m.get("season_note") or "").strip()
+        if s_end and s_note:
+            if isinstance(s_end, str):
+                s_end = datetime.date.fromisoformat(s_end)
+            if datetime.date.today() > s_end:
+                bh = f'<div class="season-note" role="note"><p class="qa-label">Season update</p><p>{esc(s_note)}</p></div>' + bh
         srcs = m.get("sources") or []
         if srcs:
             bh += ('<h2 id="sources">Sources</h2><p>Checked on ' + esc(_human(m["last_updated"])) + '. Rules and fees change, so check the source before you act.</p><ul class="bl-sources">'

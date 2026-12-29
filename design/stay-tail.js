@@ -82,6 +82,20 @@ if (mb) mb.addEventListener("click", function(){
   if (B.ci && B.co){ showDetails(true); }
   else openDp($("#bookcard"), B.ci ? "co" : "ci");
 });
+/* Calendar (optimiser, 29 Dec 2026): in the current month, hide whole weeks that are already past, so near the end of a
+   month a phone visitor sees bookable dates at the top of the picker instead of rows of greyed-out days. The buttons
+   stay in the DOM (display none), so keyboard moves onto them never break. Weeks start on Monday. */
+var _draw = draw;
+draw = function(inst){
+  _draw(inst);
+  var days = inst.el && inst.el.querySelector(".month .days"), t = parse(todayIso);
+  if (!days) return;
+  var fb = days.querySelector(".day");
+  if (!fb || fb.getAttribute("data-date").slice(0, 7) !== todayIso.slice(0, 7)) return;
+  var cut = $$(".blank", days).length + t.getDate() - (t.getDay() + 6) % 7 - 1;
+  if (cut < 7) return;
+  for (var k = 0, kids = days.children; k < cut && k < kids.length; k++) kids[k].style.display = "none";
+};
 var _summary = summary;
 summary = function(){ _summary(); mbar(); };
 var _setBusy = setBusy;

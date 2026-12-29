@@ -121,7 +121,12 @@
     var t = e.target && e.target.closest ? e.target.closest("#spGo, #reserveBtn, #mbookBtn") : null;
     if (!t) return;
     if (t.id === "spGo") searched();
-    else { track("reserve_click", { listing: slug, where: t.id === "mbookBtn" ? "mobile_bar" : "booking_box" }); if (window.bhBoost) window.bhBoost("enquiry"); }
+    else {
+      // dates: 1 when the button already reads "Reserve" (dates priced), 0 when it opens the date picker ("Check dates")
+      var lab = (t.textContent || "").trim();
+      track("reserve_click", { listing: slug, where: t.id === "mbookBtn" ? "mobile_bar" : "booking_box", dates: /^reserve/i.test(lab) ? "1" : "0" });
+      if (window.bhBoost) window.bhBoost("enquiry");
+    }
   }, true);
 
   // ---- BookHomes Boost posts (docs/ai/BOOST.md): cookie-free counts per post with no personal data (no visitor id,

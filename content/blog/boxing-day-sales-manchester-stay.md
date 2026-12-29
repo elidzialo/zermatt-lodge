@@ -8,7 +8,9 @@ category: guests
 keyword: "boxing day sales manchester"
 date: 2026-12-18
 last_updated: 2026-12-18
-quick_answer: "After Boxing Day (Saturday 26 December 2026: Trafford Centre 8am to 8pm, Arndale shops 9am to 9pm), the sales carry on. On Sunday 27 December the Trafford Centre opens 12pm to 6pm and the Arndale 11:30am to 5:30pm; on bank holiday Monday 28 December, 10am to 8pm and 10am to 6pm. The Arndale is open 9am to 9pm on 29 and 30 December, and both open on New Year's Day (Trafford Centre 12pm to 6pm, Arndale 10am to 6pm). Over the festive period trams run every 15 minutes on selected routes, so check TfGM before you travel. If you are coming from further away, staying a night or two lets you shop early and rest in between."
+quick_answer: "The sales carry on after Boxing Day. Manchester Arndale is open 9am to 9pm on Tuesday 29 and Wednesday 30 December (check the Trafford Centre's own page for those two days). On New Year's Eve the Trafford Centre opens 9am to 5pm and the Arndale 9am to 6pm, and both open on New Year's Day (Trafford Centre 12pm to 6pm, Arndale 10am to 6pm). Earlier days, including Boxing Day itself (Trafford Centre 8am to 8pm, Arndale 9am to 9pm), are in the table below. Over the festive period trams run every 15 minutes on selected routes, so check TfGM before you travel. If you are coming from further away, staying a night or two lets you shop early and rest in between."
+season_end: 2027-01-01
+season_note: "These were the 2026 festive opening hours, which ended on New Year's Day. Normal opening hours now apply, so check the Trafford Centre and Manchester Arndale websites before you go."
 related:
   - newcastle-gateshead-christmas-market-guide
   - fill-january-february-holiday-let-bookings

@@ -397,3 +397,22 @@ Backlog:
 - Monday summary (28 Dec): top 3 (archived London home off the site with honest London guides, season notes on finished Christmas guides, cancelled-payment host message with clean URL), score 72.4 flat, decisions: importer pets fix, my-home slugs, unanswered guest message.
 
 Deployed fe2d3d5: Vercel READY; live Manchester Christmas Markets guide shows the Season update box (200).
+
+## 2026-12-29 (Tue)
+
+Data: 33 approved homes, average score 72.4 (flat); DB approved ids match data/listings.json (no listing changes since 22 Dec). Last 3 days: 50 pageviews (15 on the Boxing Day sales post, 4 on /zermatt-lodge from ChatGPT), no enquiries, messages, bookings or new hosts. Three phone visitors (27 and 28 Dec, two from ChatGPT) tapped the Zermatt Lodge bottom-bar button and left within 10 to 30 seconds with no checkout; one had searched Liverpool for 6 guests, 3 nights first. The tracking could not tell whether they had dates set. No 28 Dec (Mon) run is logged, so no Monday summary went out this week.
+
+Shipped:
+1. **Calendar hides past weeks.** In the current month the date picker now hides whole weeks already past (design/stay-tail.js wraps draw; buttons stay in the DOM so keyboard moves never break). On 29 Dec a phone visitor tapping "Check dates" saw four rows of greyed-out December days before any bookable date; now the first row is this week and January follows. All listing pages (shared stay.js). Tested at 390px and 1280px, keyboard arrows, no JS errors.
+2. **reserve_click records whether dates were set.** bh-track.js adds `dates: "1"` when the button read "Reserve" (dates priced, opens checkout) and `"0"` when it opened the date picker, so drop-offs like the three above can be split into "never picked dates" and "saw a price and left".
+3. **Boxing Day sales post kept current, plus season notes for blog posts.** Quick answer now leads with what is still ahead (Arndale 29 and 30 Dec, New Year's Eve and New Year's Day hours, all from its own verified table; Trafford Centre 29 and 30 Dec not in our sources, so readers are pointed to its page). bh_blog.py now supports the guides' `season_end` + `season_note`; set on this post (ends 1 Jan, note says normal hours apply). No new facts, last_updated left.
+
+Checked: check_pages on 15 pages at 390px and 1280px all ok; picker screenshotted at both widths; node --check on assembled stay.js and bh-track.js; JSON-LD valid on the changed post; no em/en dashes added. Build used cached listings (build box cannot reach Supabase or the live site; cache matches DB).
+
+Findings for Eli: none new. Earlier ones stand (calendar imports, duplicates 16/40 and 17/29, £199 placeholder prices, importer pets setting, 15 Dec unanswered guest message, listing 42 street name, my-home slugs).
+
+Backlog:
+- After a few days of the new `dates` prop, check Zermatt phone drop-offs: if dates=1 and no checkout_start, look at the checkout screen on phones; if dates=0, consider showing the next free 2-night dates and price in the bottom bar.
+- Guides with no home of their own still use a Zermatt Lodge hero photo with alt "Zermatt Lodge, Liverpool"; consider a neutral hero.
+- After 1 Jan: Christmas guides' season notes go live by themselves; check a few render.
+- Monday summary (4 Jan): top 3 this week, score trend, decisions (importer pets fix, my-home slugs, unanswered guest message).
