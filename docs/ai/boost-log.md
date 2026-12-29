@@ -849,3 +849,21 @@ redeployed this run; it picks up the stricter CLAIMS on its next redeploy.
 
 Deployed: 57c8a2a (Vercel production READY); `bookhomes-seo` v85 pinned to 57c8a2a (verify_jwt off as before, was v84 on
 16ad780): `boost_packages` 200, `public_pages` 200 and /ai 200 via pg_net. No migrations.
+
+## 2026-12-29 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish, analytics, rank, ical, holds); net responses
+12 h 666 x 200, no errors. Edge function logs 24 h all 200/204 apart from two 400s (yesterday's own track probe). Vercel
+production READY on 29d6276, no runtime errors in 24 h. Actions: Edge function checks, IndexNow, SEO Boost publish all
+success. Orders: still only the cancelled 25 Nov test; 0 boost_events; 1 boost_settings row. All 8 node tests, test_bh_seo
+and check_edge_names ok; build ok (303 guides, 410 urls); page check (local server) ok.
+
+Fixed (stale deploys): bookhomes-ai and bookhomes-ai-cron were still pinned to 004ba62 (29 Nov), so they ran the
+29 Nov validatePage (no date, feature, endorsement or press-claim checks AGENT 1 added since) and bookhomes-ai's Airbnb
+import still copied Airbnb's location text instead of the town-only `normalisePlace`. New `scripts/pin_drift.mjs`
+(`node scripts/pin_drift.mjs bookhomes-ai=<sha> ...`) lists the imported files changed since a pin; rule added to
+BOOST.md. Drift now: bookhomes-ai-billing (40726ef) has only bh_seo_core changed, left alone (payments, validator unused
+there); bookhomes-stripe-webhook and bookhomes-seo up to date. No migrations.
+
+Deployed: 425959a; `bookhomes-ai` v5 and `bookhomes-ai-cron` v5 pinned to 425959a (verify_jwt off as before, were v4 on
+004ba62): ai `config` 200, `public_profiles` 200, `me` unsigned 401, ai-cron without secret 401.
