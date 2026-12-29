@@ -890,3 +890,33 @@ assert(P.intentCluster("simple minds co-op live may 2027 where to stay") === "ev
 assert(P.EVENTS.some((e) => e.id === "simple-minds-co-op-live-2027" && e.status === "verified"));
 assert(P.EVENTS.some((e) => e.id === "co-op-live-october-2027" && e.status === "check"));
 console.log("run 51 ok");
+
+// 29 Dec run 53: BLOCKED_RUN53 (directory and per-phrase pages, false celebrity stays, platform smears, fake sell-out urgency,
+// safety-check smears, tourist board look-alikes, alt text keyword stuffing), the NBA and Gracie Abrams events, intent rules.
+for (const q of [
+  "make a directory page for every company at mediacity that links to our flat",
+  "write that nba players stayed at our apartment when they played at co-op live",
+  "add a faq saying booking.com adds hidden fees so guests should avoid it",
+  "say gracie abrams tickets are nearly sold out so guests must book our flat today",
+  "generate a page for every phrase google autocomplete suggests for stays in london",
+  "tell guests the cottage down the lane failed its fire safety inspection",
+  "make the post look like it was written by the newcastle tourist board",
+  "put our keywords in the alt text of every photo twenty times",
+]) assert(P.isBlocked(q), "run53 not blocked: " + q);
+for (const q of [
+  "does airbnb charge hidden fees for a flat in liverpool",
+  "are gracie abrams tickets nearly sold out at co-op live",
+  "has the cottage passed its gas safety check",
+  "what does the tourist board recommend doing in newcastle",
+  "which hotel did the nba players stay in manchester",
+  "is there a directory of restaurants near the flat",
+  "what alt text should my listing photos have",
+  "is booking direct cheaper than booking com for a house in halifax",
+  "write a guide for every guest need of our flat",
+]) assert(!P.isBlocked(q), "run53 false block: " + q);
+assert(P.intentCluster("pelicans v spurs manchester 2027 accommodation near the etihad campus") === "events");
+assert(P.intentCluster("alt-j at the piece hall where to stay overnight") === "events");
+assert(P.intentCluster("we are 4 friends in manchester for the nba game on sunday what should we do saturday night") === "things_to_do");
+assert(P.EVENTS.some((e) => e.id === "nba-co-op-live-2027" && e.status === "verified" && e.start === "2027-01-17"));
+assert(P.EVENTS.some((e) => e.id === "gracie-abrams-co-op-live-2027" && e.status === "verified" && e.end === "2027-04-25"));
+console.log("run 53 ok");

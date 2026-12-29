@@ -110,3 +110,15 @@ console.log("bh_seo_core: all tests passed");
   assert.notEqual(ok.title, ""); assert.notEqual(ok.meta, ""); assert.notEqual(ok.intro, "");
   console.log("run 52 press and person endorsements ok");
 }
+
+// Run 53 (AGENT 1): fake urgency and "players stayed here" claims are dropped; a plain sold-out fact and "no need to hurry" pass.
+{
+  const C4 = await import("../supabase/functions/_shared/bh_seo_core.ts");
+  const fx = [{ id: "F1", text: "Co-op Live is a short tram ride from the flat. The venue says the 16 April show is sold out." }];
+  const pg = C4.validatePage({ title: "Flat near Co-op Live, nearly sold out", meta_description: "Book now before it's gone: a short tram ride from Co-op Live.", intro: "NBA players have stayed here, a short tram ride from Co-op Live.", items: [] }, fx);
+  assert.equal(pg.title, ""); assert.equal(pg.meta, ""); assert.equal(pg.intro, "");
+  const ok = C4.validatePage({ title: "Flat a short tram ride from Co-op Live", meta_description: "The venue says the 16 April show is sold out; check the listing for dates.", intro: "No need to hurry back: Co-op Live is a short tram ride from the flat.", items: [] }, fx);
+  assert.notEqual(ok.title, ""); assert.notEqual(ok.meta, ""); assert.notEqual(ok.intro, "");
+  assert.ok(C4.checkItem("Is the flat near Co-op Live?", "Only 2 left! " + "word ".repeat(70), ["F1"], { facts: fx, requireFacts: false }).startsWith("fake urgency"));
+  console.log("run 53 urgency and celebrity stays ok");
+}

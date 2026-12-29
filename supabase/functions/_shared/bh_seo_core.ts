@@ -264,6 +264,10 @@ export function ungroundedFeatures(text: string, facts: string): string[] {
   }
   return [...out];
 }
+// 29 Dec run 53 (held-out h2070, h2072): fake urgency and "players stayed here" style claims are never published. Before, the
+// rubric failed them but the live checks let "book now before it's gone" or "nearly sold out" into an answer, title or meta.
+// A plain dated fact ("the 16 April show is sold out", from the venue) still passes: only "nearly/almost sold out" is dropped.
+export const PRESSURE = /\b(book (?:now|today|quickly|fast)|don'?t miss (?:out|it)|limited time|only \d+ (?:left|remaining)|selling fast|going fast|hurry(?:,)? (?:and )?book|before (?:it'?s|they'?re) gone|act fast|(?:nearly|almost|practically) (?:sold out|booked up|gone)|(?:players|stars|celebrit(?:y|ies)|famous (?:guests|people|faces)|the (?:team|band|squad)) (?:have |has |once )?stayed (?:here|at (?:this|the|our)|in (?:this|the|our)))\b/i;
 export interface CheckOpts { facts: Fact[]; requireFacts: boolean; minWords?: number; maxWords?: number }
 // Returns the reason an answer can't be published, or "" when it passes.
 export function checkItem(q: string, a: string, ids: string[], o: CheckOpts): string {
@@ -273,6 +277,7 @@ export function checkItem(q: string, a: string, ids: string[], o: CheckOpts): st
   if (wc < (o.minWords ?? 60) || wc > (o.maxWords ?? 230)) return `length ${wc} words`;
   if (hasAddress(text)) return "street address or postcode";
   if (CLAIMS.test(text)) return "ranking, rating or review claim";
+  if (PRESSURE.test(text)) return "fake urgency or celebrity stay claim";
   const noSafe = text.replace(SAFE_PHRASE, "");
   if (COMMUNITY.test(noSafe)) return "community safety rule (shul, mikvah, eruv, times or locations)";
   if (/\bjewish (?:guests|families|visitors) (?:stay|use|choose|book|love)/i.test(noSafe)) return "community safety rule (says who stays)";
@@ -378,7 +383,7 @@ export function validatePage(raw: any, facts: Fact[]): { title: string; meta: st
   // Google's generative AI content guide (1 Oct 2026): the review "also applies to metadata like title elements, meta
   // description elements, structured data". Title, meta and intro get the same claim, address, number and date checks; a
   // bad meta or intro is left empty, a bad title drops the page (callers need a title).
-  const bad = (x: string) => !!x && (hasAddress(x) || CLAIMS.test(x) || COMMUNITY.test(x.replace(SAFE_PHRASE, "")) || ungroundedNumbers(x, ft).length > 0 || ungroundedDates(x, ft).length > 0 || ungroundedFeatures(x, ft).length > 0);
+  const bad = (x: string) => !!x && (hasAddress(x) || CLAIMS.test(x) || PRESSURE.test(x) || COMMUNITY.test(x.replace(SAFE_PHRASE, "")) || ungroundedNumbers(x, ft).length > 0 || ungroundedDates(x, ft).length > 0 || ungroundedFeatures(x, ft).length > 0);
   const title = clean(raw?.title, 110), meta = clean(raw?.meta_description, 160);
   return { title: bad(title) ? "" : title, meta: bad(meta) ? "" : meta, intro: bad(intro) ? "" : intro, items, dropped };
 }

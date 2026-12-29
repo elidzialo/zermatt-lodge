@@ -243,6 +243,12 @@ targets get a bonus. Then the playbook:
   keyword engine blocks such host instructions (`BLOCKED_RUN52`, also any "say we are ... even though it is ..."), the live
   validator `CLAIMS` drops "recommended by a local councillor" and "as featured in the Manchester Evening News", and the rubric
   `PARTNER` fails them.
+- No pressure, no borrowed fame, no pages per company (run 53, 29 Dec 2026): never "nearly sold out", "selling fast" or "book
+  now before it's gone", never "players (or a band, or famous guests) stayed here", never an FAQ that says a booking platform
+  hides fees or should be avoided, never a neighbour's "failed safety check", never a post dressed as the tourist board's, and
+  never a directory page per company or a page per autocomplete phrase. The keyword engine blocks these host instructions
+  (`BLOCKED_RUN53`), the live validator `PRESSURE` in bh_seo_core drops urgency and celebrity-stay lines from answers, titles
+  and meta, and the rubric fails them as fake urgency.
 
 Status: WRITER_NOTES are ready but NOT yet added to the live writer prompts. They ship only after a model-run eval
 (sample posts written with and without them) scores at least as well. See scoreboard.
