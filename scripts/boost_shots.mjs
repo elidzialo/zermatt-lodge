@@ -27,6 +27,7 @@ function status(kind) {
   if (kind === "empty") L.length = 0;
   if (kind === "fresh") L[0].orders = [Object.assign({}, RUNO, { id: "o2", status: "paid", live: 0, paid_at: day(31) + "T10:00:00Z", drip_start: null })];
   if (kind === "writing") L[0].orders = [Object.assign({}, RUNO, { id: "o2", status: "writing", live: 0, paid_at: day(30) + "T10:00:00Z", drip_start: null })];
+  if (kind === "failed") L[0].orders = [Object.assign({}, RUNO, { id: "o4", status: "failed", live: 4 })];
   if (kind === "hold") { L[2].status = "paused"; L[2].orders = [Object.assign({}, RUNO, { id: "o3", offline_at: day(28) })]; }
   return { listings: L, packages: PK, writer_ready: false, is_admin: false,
     audiences: { families: "Families", couples: "Couples", groups: "Groups and friends", business: "Work trips", events: "Events and concerts", pets: "Dog owners" },
@@ -75,6 +76,11 @@ const SCEN = [
   // First Boost just paid (no posts yet), and a day later while posts are written.
   ["paid-first", "fresh", "none", "ok", (p) => p.waitForTimeout(1200), "", "?boost=paid&order=o2#boost=41"],
   ["results-way", "writing", "none", "ok", (p) => open(p, 41, "results")],
+  // A paid Boost the worker marked failed: Tool, Prompt and Results (no second payment offered).
+  ["failed-listings", "failed", "", "", null],
+  ["failed-tool", "failed", "", "ok", (p) => open(p, 41, "tool")],
+  ["failed-prompt", "failed", "", "ok", (p) => open(p, 41, "prompt")],
+  ["failed-results", "failed", "full", "ok", (p) => open(p, 41, "results")],
 ];
 const AIR_TXT = "Spacious family house in Allerton with free parking for two cars. Sleeps 8 in 4 bedrooms. Big kitchen, garden, fast wifi. 10 minutes to Sefton Park, 20 minutes to the city centre by bus. Self check-in with a lockbox.";
 const AIR_OUT = { title: "Allerton family house, 4 bedrooms, free parking", summary: "A calm 4-bedroom house in Allerton that sleeps 8, with free parking for two cars and a garden. Sefton Park is a 10-minute walk and the bus gets you to the city centre in about 20 minutes. Self check-in, fast wifi and a big kitchen for family meals.",

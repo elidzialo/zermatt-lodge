@@ -418,3 +418,15 @@ Weakest screens today (bh_ai.py markup, bh-ai.css and host-boost.js CSS only; no
 
 `host-boost.js?v=24` (/ai/app and /host), bh-ai.css hashed by the build.
 Next: /ai/pricing on phones is still long; revisit if hosts drop off there.
+
+## 2026-12-30 (thirty-sixth run, about 14:00 UTC)
+
+Harness (`scripts/boost_shots.mjs`) now covers a paid Boost the worker marked `failed` (`failed-listings`, `failed-tool`, `failed-prompt`, `failed-results`). Shot all scenes and the six /ai pages at 390 and 1440 before and after: no sideways scroll, no JS errors or dialogs. Other screens unchanged.
+
+Weakest screens today were the failed Boost, after AGENT 2's 30 Dec `newBoostRefusal` (host-boost.js and ai-app.js markup and copy only; same data, no logic, price or API changes):
+- Tool tab offered "Choose your Boost" and "Boost for £90" again, so the host could only learn from a server error that a second payment is refused. Now: amber strip "Boost 30 is paused: Book Homes has been told and is sorting it out. Posts already live stay live. No need to pay again." with the live bar and See results; no package chooser; footer is Done with "Changes save by themselves. Nothing to pay while Book Homes sorts out this Boost." Same on Prompt.
+- Results showed no state at all and "Going live soon: about one a day" for posts that were not going live. Now an amber card at the top ("Your Boost 30 is paused... Your 4 live posts stay live, and you still get every post you paid for. No need to pay again", cs@zugati.co.uk) and the queued list reads "Waiting until Book Homes restarts this Boost."
+- /ai/app listings said "Boost 30 finished: 4 posts live" and the host portal card said "Boost with AI · from £90". Both now say paused, Book Homes is sorting it out, with the live count (amber).
+
+`host-boost.js?v=25` (/ai/app and /host), `ai-app.js?v=8`.
+Next: on /ai/app the filled button can land on a paused home before a running one; prefer the running Boost if hosts find it odd.

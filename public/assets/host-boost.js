@@ -380,6 +380,8 @@ var SEEN = {};
 function seen(l){ if (!l || !l.own || SEEN[l.id]) return; SEEN[l.id] = 1; api({action: "boost_seen", listing_id: l.id}).catch(function(){}); }
 function L(id){ return ((ST && ST.listings) || []).filter(function(l){ return l.id === +id; })[0]; }
 function running(l){ return (l.orders || []).filter(function(o){ return ["paid", "needs_setup", "researching", "planning", "writing", "host_review", "admin_review", "publishing", "cost_hold"].indexOf(o.status) >= 0 && /^boost/.test(o.package); })[0]; }
+// A paid Boost the worker marked failed (AGENT 2's newBoostRefusal blocks a second payment): no Buy, a calm paused note.
+function stuck(l){ if (running(l)) return null; var o = lastBoost(l); return o && o.status === "failed" ? o : null; }
 function lastBoost(l){ return (l.orders || []).filter(function(o){ return /^boost/.test(o.package) && o.status !== "cancelled" && o.status !== "refunded"; })[0]; }
 
 /* ---------------- host portal entry points ---------------- */
@@ -394,10 +396,11 @@ function bar(o, cls){ var v = liveOf(o); return '<span class="' + cls + '" role=
 /* One quiet Boost row (listing cards and the listing editor). Edit stays the card's one filled button. */
 var NLROW = {pending: "Once Book Homes approves it", paused: "Unpause this listing first", rejected: "Make the changes first", draft: "Submit this listing first"};
 function lcRow(l){
-  var r = running(l), o = r || lastBoost(l), hold = r && (r.offline_at || r.paused_at || r.status === "cost_hold"), t, sub;
+  var r = running(l), o = r || lastBoost(l), fz = stuck(l), hold = (r && (r.offline_at || r.paused_at || r.status === "cost_hold")) || fz, t, sub;
   if (r && r.offline_at){ t = "Boost on hold"; sub = (NLROW[l.status] || "Your listing is not live") + " · it carries on by itself"; }
   else if (!l.boostable){ t = "Boost with AI"; sub = (NLROW[l.status] || NLROW.draft) + " · from " + fromPrice(); }
   else if (r){ t = r.paused_at ? "Boost paused by you" : r.status === "cost_hold" ? "Boost paused: Book Homes is checking" : "Boost running"; sub = pkgLabel(r) + " · " + liveOf(r).n + " of " + liveOf(r).of + " posts live"; }
+  else if (fz){ t = "Boost paused"; sub = "Book Homes is sorting it out · " + liveOf(fz).n + " of " + liveOf(fz).of + " posts live"; }
   else if (o && o.status === "published"){ t = "Boost results"; sub = pkgLabel(o) + " finished · " + liveOf(o).n + " posts live"; }
   else { t = "Boost with AI"; sub = "Posts that link to this home · from " + fromPrice(); }
   return '<button type="button" class="bb-lc' + (r ? " on" : "") + (hold ? " hold" : "") + (l.boostable ? "" : " nl") + '" data-boost="' + l.id + '">' +
@@ -531,6 +534,19 @@ function runStrip(r){
     (v.of ? '<div class="bb-rb"><span class="bb-rbar" aria-hidden="true"><i style="width:' + Math.max(v.pct, v.n ? 3 : 0) + '%"></i></span><small>' + v.n + " of " + v.of + " live</small></div>" : "") +
     '</div><button type="button" class="bb-rl" data-bbtab="results">See results<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
 }
+// design pass (AGENT 3, 30 Dec 2026): a failed Boost on Tool and Prompt. Same amber strip as a pause, plain words, no Buy.
+function failStrip(o){
+  var nm = o.package === "boost90" ? "Boost 3 months" : "Boost 30", v = liveOf(o);
+  return '<div class="bb-run v2 hold bb-fz" role="status"><div class="bb-rt"><b>' + esc(nm) + " is paused</b><span>Book Homes has been told and is sorting it out. Posts already live stay live. No need to pay again.</span>" +
+    (v.of ? '<div class="bb-rb"><span class="bb-rbar" aria-hidden="true"><i style="width:' + Math.max(v.pct, v.n ? 3 : 0) + '%"></i></span><small>' + v.n + " of " + v.of + " live</small></div>" : "") +
+    '</div><button type="button" class="bb-rl" data-bbtab="results">See results<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
+}
+function failBox(o, sm){
+  var ic = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>', v = liveOf(o);
+  return '<div class="bb-hold' + (sm ? " sm" : "") + '" role="status"><span class="ic">' + ic + "</span><div><h3>Your " + (o.package === "boost90" ? "Boost 3 months" : "Boost 30") + " is paused</h3>" +
+    "<p>Something stopped it on our side. Book Homes has been told and is sorting it out. " + (v.n ? "Your " + v.n + " live post" + (v.n === 1 ? " stays" : "s stay") + " live, and y" : "Y") + "ou still get every post you paid for. No need to pay again.</p>" +
+    '<p class="bb-fine">Questions? Email <a href="mailto:cs@zugati.co.uk">cs@zugati.co.uk</a>.</p></div></div>';
+}
 // Where a new Boost is, step by step (paid confirmation and "first posts on the way"), from the order status.
 var STAGES = [["Keywords and plan", "BookHomes AI researches what guests search for and plans the posts."],
   ["Writing and checking", "Posts are written from your listing and area facts. Book Homes checks every one."],
@@ -547,9 +563,9 @@ function draw(){
   $("#bbHd").innerHTML = head(l);
   if (!l.boostable){ var rr = running(l); if (rr) offHold(l, rr); else notLive(l); return; }
   seen(l);
-  var r = running(l);
-  var top = r && TAB !== "results" ? runStrip(r) : "";
-  if (TAB === "tool") $("#bbBd").innerHTML = top + toolHtml(l, !!r);
+  var r = running(l), fz = stuck(l);
+  var top = TAB === "results" ? "" : r ? runStrip(r) : fz ? failStrip(fz) : "";
+  if (TAB === "tool") $("#bbBd").innerHTML = top + toolHtml(l, !!(r || fz));
   else if (TAB === "prompt") $("#bbBd").innerHTML = top + promptHtml(l);
   else { $("#bbBd").innerHTML = top + '<div id="bbRes">' + skel("results") + "</div>"; loadResults(l); }
   foot(l, r);
@@ -604,6 +620,7 @@ function foot(l, r){
     return;
   }
   if (r){ f.innerHTML = '<button type="button" class="btn" data-bbclose>Done</button><small>Changes save by themselves and shape the next posts.</small>'; return; }
+  if (stuck(l)){ f.innerHTML = '<button type="button" class="btn" data-bbclose>Done</button><small>Changes save by themselves. Nothing to pay while Book Homes sorts out this Boost.</small>'; return; }
   if (!l.own){ f.innerHTML = '<button type="button" class="btn" data-bbclose>Done</button><small>Only the listing owner can buy a Boost. Settings you change are saved.</small>'; return; }
   var p = pkg(PKG);
   // design pass (AGENT 3, 19 Dec 2026): while the post writer is off, say so calmly before the click (codes still work).
@@ -811,16 +828,18 @@ function whatYouSee(){
     (ps.length ? '<p class="pr">' + ps.map(function(p){ return "<span><b>" + esc(p.label) + "</b> " + money(p.price_pence) + " for " + (+p.posts) + " posts</span>"; }).join("") + "<small>One-off, no subscription. Rankings are not guaranteed.</small></p>" : "") + "</div>";
 }
 function resultsHtml(l, j){
-  var t = j.totals || {}, days = j.days || [], ps = j.posts || [], r = running(l);
+  var t = j.totals || {}, days = j.days || [], ps = j.posts || [], r = running(l), fz = stuck(l);
   var h = "";
   if (!ps.length && !(+t.views > 0)){
     if (JUST_PAID) return paidBox(r, true);
     if (r && r.status === "cost_hold") return holdBox();
+    if (fz) return failBox(fz);
     return r ? '<div class="bb-empty bb-way"><div class="ic">' + IC.clock + "</div><h3>Your first posts are on the way</h3><p>" + esc(r.paused_at ? "New posts are paused by you. Resume them below when you are ready." : "Nothing to do for now. Results show here once posts are live.") + "</p>" + stages(r) + "</div>" + (l.own !== false ? pauseBox(r) : "")
       : lastBoost(l) ? emptyBox("chart", "No results yet", "Once your Boost posts are live you will see views, clicks to your listing and enquiries here, post by post.") : whatYouSee();
   }
   if (JUST_PAID) h += paidBox(r, false);
   if (r && r.status === "cost_hold") h += holdBox(true);
+  if (fz) h += failBox(fz, true);
   var inRv = inReview(l, r), drafts = inRv ? ps.filter(function(p){ return p.status === "draft"; }) : [];
   if (inRv) ps = ps.filter(function(p){ return p.status !== "draft"; });
   // While new posts wait for the host and nothing is live yet, show only the review card (no rows of zeros).
@@ -892,7 +911,7 @@ function resultsHtml(l, j){
     var lv = ps.filter(function(p){ return p.status === "published"; }).sort(function(a, b){ return (+b.views || 0) - (+a.views || 0); }), sn = ps.filter(function(p){ return p.status !== "published"; });
     if (lv.length) h += '<p class="bb-h">' + (inRv ? "Already live" : "Live posts") + ' <span class="bb-n">' + lv.length + '</span>' + (lv.length > 1 ? "<small>Most viewed first.</small>" : "") + '</p><ul class="bb-pl bb-plv">' + lv.slice(0, 5).map(row).join("") + "</ul>" +
       (lv.length > 5 ? '<details class="bb-more bb-mlv"><summary>Show all ' + lv.length + ' live posts</summary><ul class="bb-pl bb-plv">' + lv.slice(5).map(function(p, i){ return row(p, i + 5); }).join("") + "</ul></details>" : "");
-    if (sn.length) h += '<p class="bb-h">Going live soon <span class="bb-n">' + sn.length + '</span><small>About one a day, after Book Homes checks them.</small></p><ul class="bb-pl bb-pls">' + sn.map(row).join("") + "</ul>";
+    if (sn.length) h += '<p class="bb-h">Going live soon <span class="bb-n">' + sn.length + '</span><small>' + (fz ? "Waiting until Book Homes restarts this Boost." : "About one a day, after Book Homes checks them.") + '</small></p><ul class="bb-pl bb-pls">' + sn.map(row).join("") + "</ul>";
   }
   h += gscCard(j);
   var fine = [j.note || "", (j.queries || []).length || j.search_range ? "" : (j.queries_note || "")].filter(Boolean);
@@ -996,7 +1015,7 @@ function addKw(name){
   if (l.settings[name].indexOf(v) < 0) l.settings[name].push(v);
   i.value = ""; redrawTool(); saveSoon(); var j = $("#bbIn_" + name); if (j) j.focus();
 }
-function redrawTool(){ var l = L(CUR); if (!l || TAB !== "tool") return; var mo = $("#bbMore"); if (mo) MORE = mo.open; var y = $("#bbBd").scrollTop; var r = running(l); $("#bbBd").innerHTML = (r ? $("#bbBd").querySelector(".bb-run").outerHTML : "") + toolHtml(l, !!r); $("#bbBd").scrollTop = y; }
+function redrawTool(){ var l = L(CUR); if (!l || TAB !== "tool") return; var mo = $("#bbMore"); if (mo) MORE = mo.open; var y = $("#bbBd").scrollTop; var r = running(l) || stuck(l), rs = $("#bbBd").querySelector(".bb-run"); $("#bbBd").innerHTML = (r && rs ? rs.outerHTML : "") + toolHtml(l, !!r); $("#bbBd").scrollTop = y; }
 function onKey(e){ if (e.key === "Enter" && e.target.id && /^bbIn_/.test(e.target.id)){ e.preventDefault(); addKw(e.target.id.slice(5)); } if (e.key === "Escape") close(); }
 function onInput(e){
   var l = L(CUR); if (!l) return;
