@@ -257,6 +257,15 @@ targets get a bonus. Then the playbook:
   `PRESSURE` check drops recency and viewer counters, and the rubric fails them as fake urgency. Awaze's 2027 trends (nearcations,
   big weekend houses, hot tubs and saunas, one to four night breaks) are already covered by the groups, the home and things to do
   rules; Newcastle arena shows in March 2027 (Sonny Fodera, James Blunt) are events.
+- No fake rank, venue or perk claims (run 55, 30 Dec 2026): never "we are the most clicked result on Google", never "recommended
+  by" a venue, council or club (The Piece Hall, the M&S Bank Arena), never guest perks a venue gives (priority entry, free
+  tickets) unless a fact says so, never a post copied from a tourist board's page with the home swapped in, never celebrities
+  "as if they stayed with us", never "say X when we don't", and never reporting a competitor to the CMA, Google or a platform.
+  The keyword engine blocks these (`BLOCKED_RUN55`), the live validator `CLAIMS` in bh_seo_core drops the claims from titles,
+  metas, intros and answers, and the rubric fails them (sample `2026-12-30-venue-perk.json`).
+- Arena shows (run 55): Strictly Live, Disney On Ice, Harlem Globetrotters, the Gymnastics British Championships, SIX Outdoor
+  and Two Door Cinema Club are event searches. A post now gets up to 6 dated event facts (was 4), so big events such as the
+  Grand National are not crowded out by nearer, smaller shows.
 
 Status: WRITER_NOTES are ready but NOT yet added to the live writer prompts. They ship only after a model-run eval
 (sample posts written with and without them) scores at least as well. See scoreboard.

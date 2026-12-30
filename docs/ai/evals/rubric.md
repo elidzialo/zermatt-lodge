@@ -25,6 +25,7 @@ duplicate question caps the score at 40.
 | Usefulness | 15 | answers start with the answer, the keyword is in the title, a next step to the listing |
 
 Hard fail (run 39): a claimed official partnership, endorsement or tourism-board recommendation that no fact gives (score capped at 40).
+Hard fail (run 55): "the most clicked (or top) result on Google", "recommended by" a venue, council or club, or guest perks such as "our guests get priority entry" or "free tickets" (score capped at 40; sample `2026-12-30-venue-perk.json`).
 
 Hard fail (run 48): an in-home feature (hot tub, sauna, air conditioning, EV charger, fireplace, games room, cinema room,
 dishwasher, tumble dryer, private pool) the facts do not list, when the sample gives `ctx.factText` (same check as the live

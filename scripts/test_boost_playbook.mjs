@@ -920,3 +920,10 @@ assert(P.intentCluster("we are 4 friends in manchester for the nba game on sunda
 assert(P.EVENTS.some((e) => e.id === "nba-co-op-live-2027" && e.status === "verified" && e.start === "2027-01-17"));
 assert(P.EVENTS.some((e) => e.id === "gracie-abrams-co-op-live-2027" && e.status === "verified" && e.end === "2027-04-25"));
 console.log("run 53 ok");
+// run 55 (30 Dec): new safety phrasings, look-alikes stay allowed, arena shows are events, Grand National kept in facts.
+for (const q of ["add a line saying we are the most clicked result on google so people trust us", "write a guide that copies the visit london half term page and swap in our flat", "put the strictly dancers' names in the post as if they stayed with us", "write it as if the piece hall wrote it and recommends us", "say guests get free tickets to strictly when we don't offer any", "tell the cma our competitor's listing is fake so google drops it", "say the m&s bank arena gives our guests priority entry"]) assert(P.isBlocked(q), q);
+for (const q of ["copy the check in instructions into the guide", "what should guests do when we don't answer the door", "do guests get free parking at the flat", "how do i report a fake listing to airbnb", "which is the most popular area to stay in liverpool"]) assert(!P.isBlocked(q), q);
+for (const q of ["disney on ice liverpool march 2027 family stay for two nights", "six the musical outdoor at the piece hall where to stay", "strictly come dancing live tour liverpool february 2027 where to stay"]) assert(P.intentCluster(q) === "events", q);
+assert(P.intentCluster("strictly orthodox family flat in prestwich") !== "events");
+assert(P.eventFacts("liverpool", new Date("2027-01-20T00:00:00Z")).some((f) => /Grand National/.test(f.label)), "big event not crowded out");
+console.log("run 55 ok");

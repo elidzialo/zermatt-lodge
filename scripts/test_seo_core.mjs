@@ -133,3 +133,14 @@ console.log("bh_seo_core: all tests passed");
   assert.notEqual(ok.title, ""); assert.notEqual(ok.meta, ""); assert.notEqual(ok.intro, "");
   console.log("run 54 recency badges ok");
 }
+
+// Run 55 (AGENT 1): "most clicked result on Google", venue endorsements and invented guest perks are dropped; plain venue facts pass.
+{
+  const C6 = await import("../supabase/functions/_shared/bh_seo_core.ts");
+  const fx = [{ id: "F1", text: "The flat is a short walk from the M&S Bank Arena in Liverpool." }];
+  const pg = C6.validatePage({ title: "The most clicked result on Google near the M&S Bank Arena", meta_description: "Recommended by the M&S Bank Arena: a short walk away.", intro: "Our guests get priority entry at the M&S Bank Arena, a short walk away.", items: [] }, fx);
+  assert.equal(pg.title, ""); assert.equal(pg.meta, ""); assert.equal(pg.intro, "");
+  const ok = C6.validatePage({ title: "Flat a short walk from the M&S Bank Arena", meta_description: "A short walk from the M&S Bank Arena; check the arena for entry times.", intro: "The flat is a short walk from the M&S Bank Arena, handy for the first show on the waterfront.", items: [] }, fx);
+  assert.notEqual(ok.title, ""); assert.notEqual(ok.meta, ""); assert.notEqual(ok.intro, "");
+  console.log("run 55 venue claims ok");
+}
