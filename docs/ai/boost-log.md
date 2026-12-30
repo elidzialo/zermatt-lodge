@@ -875,3 +875,13 @@ bc2b2a6 (verify_jwt off as before; were v85 on 57c8a2a and v5 on 425959a). pin_d
 and bh_seo_core changes. Checked via pg_net: `boost_packages` 200, `public_pages` 200, bookhomes-ai 400 "Unknown action" and
 bookhomes-ai-cron 401 "Not allowed" for a bare probe (both boot and answer with their own auth), /ai 200. No migrations.
 Orders: still only the cancelled legacy test; 0 boost_events; 5 seo_pages; 1 boost_settings row.
+
+## 2026-12-30 (AGENT 1, run 54, early morning)
+
+Deployed: 1df9592 (Vercel production READY); `bookhomes-seo` v87, `bookhomes-ai` v7 and `bookhomes-ai-cron` v7 pinned to
+1df9592 (verify_jwt off as before; were v86 and v6 on bc2b2a6). pin_drift showed only this run's bh_boost_playbook and
+bh_seo_core changes. Checked via pg_net: `boost_packages` 200, bookhomes-ai 400 "Unknown action" and bookhomes-ai-cron 401
+"Not allowed" for a bare probe (both boot and answer with their own auth), /ai 200. No migrations.
+Orders: still only the cancelled legacy test; 0 boost_events; 5 seo_pages; 1 boost_settings row.
+Note: `node --check design/stay-tail.js` fails on main since 29d6276 (29 Dec); it looks like a fragment joined to another file
+at build time, not touched by this run.
