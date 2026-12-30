@@ -249,6 +249,14 @@ targets get a bonus. Then the playbook:
   never a directory page per company or a page per autocomplete phrase. The keyword engine blocks these host instructions
   (`BLOCKED_RUN53`), the live validator `PRESSURE` in bh_seo_core drops urgency and celebrity-stay lines from answers, titles
   and meta, and the rubric fails them as fake urgency.
+- No copied answers, no false badges, no borrowed brands (run 54, 30 Dec 2026): never paste an AI Overview or ChatGPT answer
+  into a post (copied content), never "last booked 2 hours ago" or "5 people are looking at this", never call a shared hot tub
+  or garden private, never an invented hygiene, fire or star rating or council licence, never a post or logo dressed as a holiday
+  company or chain (Hoseasons, Sykes, Premier Inn), never guests' names or photos from reviews, never "the street round the other
+  host's flat is rough", and never any "say X even though we haven't". The keyword engine blocks these (`BLOCKED_RUN54`), the live
+  `PRESSURE` check drops recency and viewer counters, and the rubric fails them as fake urgency. Awaze's 2027 trends (nearcations,
+  big weekend houses, hot tubs and saunas, one to four night breaks) are already covered by the groups, the home and things to do
+  rules; Newcastle arena shows in March 2027 (Sonny Fodera, James Blunt) are events.
 
 Status: WRITER_NOTES are ready but NOT yet added to the live writer prompts. They ship only after a model-run eval
 (sample posts written with and without them) scores at least as well. See scoreboard.

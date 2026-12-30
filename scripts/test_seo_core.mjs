@@ -122,3 +122,14 @@ console.log("bh_seo_core: all tests passed");
   assert.ok(C4.checkItem("Is the flat near Co-op Live?", "Only 2 left! " + "word ".repeat(70), ["F1"], { facts: fx, requireFacts: false }).startsWith("fake urgency"));
   console.log("run 53 urgency and celebrity stays ok");
 }
+
+// Run 54 (AGENT 1): fake recency and viewer counters are dropped; a plain booking fact passes.
+{
+  const C5 = await import("../supabase/functions/_shared/bh_seo_core.ts");
+  const fx = [{ id: "F1", text: "The cottage is a short walk from the Utilita Arena in Newcastle." }];
+  const pg = C5.validatePage({ title: "Cottage near the Utilita Arena, last booked 2 hours ago", meta_description: "5 people are looking at this now: a short walk from the Utilita Arena.", intro: "Just booked 10 minutes ago, a short walk from the Utilita Arena.", items: [] }, fx);
+  assert.equal(pg.title, ""); assert.equal(pg.meta, ""); assert.equal(pg.intro, "");
+  const ok = C5.validatePage({ title: "Cottage a short walk from the Utilita Arena", meta_description: "A short walk from the Utilita Arena; check the listing for dates you can book.", intro: "The cottage is a short walk from the Utilita Arena.", items: [] }, fx);
+  assert.notEqual(ok.title, ""); assert.notEqual(ok.meta, ""); assert.notEqual(ok.intro, "");
+  console.log("run 54 recency badges ok");
+}

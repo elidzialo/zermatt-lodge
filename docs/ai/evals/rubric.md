@@ -14,7 +14,7 @@ Run: `node --experimental-strip-types scripts/eval_boost.mjs` (no network). Reco
 
 ## Post rubric (`scorePost`, 0 to 100)
 
-Gates: an en or em dash, a phone number, a ranking or rating promise (incl. "award winning" and "voted best", run 47), fake urgency (incl. "nearly sold out" and "players have stayed here", run 53), a nightly price, keyword stuffing or a
+Gates: an en or em dash, a phone number, a ranking or rating promise (incl. "award winning" and "voted best", run 47), fake urgency (incl. "nearly sold out" and "players have stayed here", run 53; "last booked 2 hours ago" and "5 people are looking at this", run 54), a nightly price, keyword stuffing or a
 duplicate question caps the score at 40.
 
 | Part | Points | What |
