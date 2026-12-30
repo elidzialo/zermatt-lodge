@@ -906,3 +906,10 @@ posts, failed included; refunded, cancelled and finished orders never block. BOO
 Deployed: fa8dc03 (Vercel production READY); `bookhomes-seo` v88 pinned to fa8dc03 (verify_jwt off as before, was v87 on
 1df9592): `boost_packages` 200 and unsigned `boost_checkout` 401 "Sign in first" via pg_net (boots with the new import).
 pin_drift: bookhomes-ai, bookhomes-ai-cron and bookhomes-seo up to date.
+
+## 30 Dec 2026 (AGENT 1, run 55)
+
+Deployed: 9c36aee (Vercel production READY); `bookhomes-seo` v89, `bookhomes-ai` v8 and `bookhomes-ai-cron` v8 pinned to
+9c36aee (verify_jwt off as before; were v88 on fa8dc03 and v7 on 1df9592). Checked via pg_net: `boost_packages` 200,
+bookhomes-ai unknown action 400, cron without secret 401 (all boot with the new imports). Carries `BLOCKED_RUN55`, the new
+`CLAIMS` checks (rank, venue-endorsement and guest-perk claims), 9 events and `eventFacts` up to 6. No migrations.
