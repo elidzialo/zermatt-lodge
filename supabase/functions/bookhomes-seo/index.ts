@@ -25,7 +25,7 @@ import {
   refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
   aiCaps, costHold, spendToday, compareTotals, refreshEventAnswer, pauseRefusal, oldCheckoutStep, resumeShift, pauseEndsAt, pauseExpired, pausedDaysUsed, MAX_PAUSE_DAYS, offlineStep, pauseShiftEnd, listingLive, HOLDABLE,
   bookingCredit, STRIPE_SESSION_RE, failedNotice, MAX_ATTEMPTS, funnelCutoff, funnelDay, funnelIds, funnelSummary, offeredIds, type FunnelStep, writerOffCheckout, airbnbGate, AIRBNB_OFF_MSG, airbnbOut, AIRBNB_RETRY_MSG,
-  waitingDigest, waitingDue,
+  waitingDigest, waitingDue, BLOCKS_NEW_BOOST, newBoostRefusal,
 } from "../_shared/bh_boost_core.ts";
 import { research } from "../_shared/bh_keywords.ts";
 import { eventFacts, eventSuccessor } from "../_shared/bh_boost_playbook.ts";
@@ -819,9 +819,11 @@ async function boostCheckout(req: Request, b: Record<string, unknown>) {
   const pkg = BOOST_PACKAGES[String(b.package || "")];
   if (!pkg) throw new HttpError(400, "Choose Boost 30 or Boost 3 months");
   await rateLimit("boost_checkout", user.id, 12, 3600);
-  const open = await sql`select id from bookhomes.seo_orders where listing_id = ${l.id} and package in ('boost30', 'boost90')
-                          and status in ('paid', 'needs_setup', 'researching', 'planning', 'writing', 'host_review', 'admin_review', 'publishing', 'cost_hold')`;
-  if (open.length) throw new HttpError(409, "This listing already has a Boost running. You can buy another when it finishes.");
+  // Still owed posts (running, held or failed after payment): no second payment (newBoostRefusal, tests in test_boost_core.mjs).
+  const open = await sql`select status, paid_at, refunded_at from bookhomes.seo_orders where listing_id = ${l.id} and package in ('boost30', 'boost90')
+                          and status = any(${BLOCKS_NEW_BOOST})`;
+  const refusal = newBoostRefusal(open);
+  if (refusal) throw new HttpError(409, refusal);
   const used = (await sql`select count(*)::int n from bookhomes.seo_pages where listing_id = ${l.id} and status <> 'removed'`)[0].n;
   if (used + pkg.posts > MAX_POSTS_PER_LISTING) throw new HttpError(409, `This listing already has ${used} posts, close to the most one listing can have (${MAX_POSTS_PER_LISTING}).`);
   // Promo code (e.g. FREEAI): typed in the Boost screen and applied here; without one, Stripe Checkout shows its own code box.

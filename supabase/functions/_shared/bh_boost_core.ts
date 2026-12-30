@@ -595,6 +595,19 @@ export function pauseExpired(pausedAtIso: string | null | undefined, usedDays: n
 // post at the same pace. State on seo_orders.boost: { offline_at: ISO while held, offline_days: total so far }.
 // Time when the host's own pause and the offline hold overlap is shifted once only (by whichever ends last).
 export const HOLDABLE = ["paid", "needs_setup", ...PAUSABLE];
+// A new Boost for a listing is refused while an earlier paid one is still owed posts (AGENT 2, 30 Dec 2026). Before, a
+// `failed` order (paid, stopped after errors, host sees "Paused: Book Homes has been told") did not block checkout, so a
+// host could pay a second time for the same listing while Book Homes was still sorting out the first. Refunded or
+// cancelled orders never block.
+export const BLOCKS_NEW_BOOST = [...HOLDABLE, "failed"];
+export function newBoostRefusal(orders: { status?: unknown; paid_at?: unknown; refunded_at?: unknown }[]): string {
+  for (const o of orders || []) {
+    if (o.refunded_at) continue;
+    if (o.status === "failed") { if (o.paid_at) return "Book Homes is sorting out this listing's last Boost. You have not been charged again; you can buy another once it is fixed."; continue; }
+    if (BLOCKS_NEW_BOOST.includes(String(o.status))) return "This listing already has a Boost running. You can buy another when it finishes.";
+  }
+  return "";
+}
 export function listingLive(l: { status?: unknown; deleted_at?: unknown } | null | undefined): boolean {
   return !!l && l.status === "approved" && !l.deleted_at;
 }

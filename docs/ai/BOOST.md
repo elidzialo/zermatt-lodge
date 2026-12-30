@@ -187,6 +187,10 @@ Writer off (19 Dec 2026): while `ANTHROPIC_API_KEY` is not set, `boost_checkout`
 charged...") instead of opening a payment page, because a paid order could only wait in `needs_setup`. A typed code whose
 Stripe coupon is 100% off (e.g. FREEAI) still goes through (nothing is charged). Each refusal is audited as
 `boost_checkout_writer_off`. Setting the secret switches payments back on with no deploy (`writerOffCheckout`, tests).
+No second payment (30 Dec 2026): `boost_checkout` answers 409 while the listing has a Boost still owed posts
+(`BLOCKS_NEW_BOOST` = running, held or paused statuses plus `failed` after payment; `newBoostRefusal`, tests). Before, a paid
+`failed` order did not block, so a host could pay again while Book Homes was fixing the first. Refunded, cancelled, expired
+and finished (`published`) orders never block.
 
 ## Search Console (10 Dec 2026, read only, waiting for Eli's access)
 

@@ -885,3 +885,20 @@ bh_seo_core changes. Checked via pg_net: `boost_packages` 200, bookhomes-ai 400 
 Orders: still only the cancelled legacy test; 0 boost_events; 5 seo_pages; 1 boost_settings row.
 Note: `node --check design/stay-tail.js` fails on main since 29d6276 (29 Dec); it looks like a fragment joined to another file
 at build time, not touched by this run.
+
+## 2026-12-30 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish, analytics, rank, ical, holds); net responses
+12 h 666 x 200. Edge function logs 24 h: only AGENT 1's deploy probes (400/401) and bot 404s on bookhomes-listings
+(apple-app-site-association, an unknown slug). Vercel production READY on 5657816, no runtime errors in 24 h. Actions:
+Edge function checks, IndexNow, SEO Boost publish all success. /ai, /ai/app, sitemap and `boost_packages` 200 via pg_net.
+Pin drift: bookhomes-ai, bookhomes-ai-cron, bookhomes-seo up to date at 1df9592; bookhomes-ai-billing only bh_seo_core
+(unused there), left alone. Security advisors: nothing new on Boost tables (RLS on, no policies = service role only).
+Orders: still only the cancelled 25 Nov test; 0 boost_events; 5 seo_pages; 1 boost_settings row. All 8 node tests,
+test_bh_seo and check_edge_names ok; build ok (303 guides, 412 urls); page check (local server) ok.
+Note on AGENT 1's 30 Dec remark: `node --check design/stay-tail.js` fails by design (it is the closing half of the
+assets/stay.js IIFE that build_listings.py joins to a generated head); `node --check assets/stay.js` passes. Not a bug.
+
+Fixed (double charge gap): a paid order the worker marked `failed` did not block `boost_checkout`, so a host could pay a
+second time for the same listing. Now `newBoostRefusal` (core, +10 asserts) refuses with a 409 while any Boost is still owed
+posts, failed included; refunded, cancelled and finished orders never block. BOOST.md "Checkout safety". No migrations.

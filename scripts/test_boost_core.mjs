@@ -615,3 +615,18 @@ console.log("waiting digest ok");
   assert.ok(!/[\u2013\u2014]/.test(ai.user + ai.system), "no dashes");
   console.log("seeds and quotes ok");
 }
+
+// no second payment while an earlier Boost is still owed posts (AGENT 2, 30 Dec 2026)
+{
+  assert(K.BLOCKS_NEW_BOOST.includes("failed") && K.BLOCKS_NEW_BOOST.includes("publishing") && K.BLOCKS_NEW_BOOST.includes("paid"));
+  for (const st of ["checkout", "expired", "cancelled", "refunded", "published"]) assert(!K.BLOCKS_NEW_BOOST.includes(st), st);
+  assert.equal(K.newBoostRefusal([]), "");
+  assert.match(K.newBoostRefusal([{ status: "publishing", paid_at: "2026-12-01" }]), /already has a Boost running/);
+  assert.match(K.newBoostRefusal([{ status: "cost_hold", paid_at: "2026-12-01" }]), /already has a Boost running/);
+  assert.match(K.newBoostRefusal([{ status: "failed", paid_at: "2026-12-01" }]), /sorting out/);
+  assert.equal(K.newBoostRefusal([{ status: "failed", paid_at: null }]), "", "unpaid failed row never blocks");
+  assert.equal(K.newBoostRefusal([{ status: "failed", paid_at: "2026-12-01", refunded_at: "2026-12-02" }]), "", "refunded never blocks");
+  assert.equal(K.newBoostRefusal([{ status: "published", paid_at: "2026-12-01" }]), "", "finished Boost never blocks");
+  assert(!/[\u2013\u2014]/.test(K.newBoostRefusal([{ status: "failed", paid_at: "x" }])));
+  console.log("no second payment ok");
+}
