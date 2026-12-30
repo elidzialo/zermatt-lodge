@@ -902,3 +902,7 @@ assets/stay.js IIFE that build_listings.py joins to a generated head); `node --c
 Fixed (double charge gap): a paid order the worker marked `failed` did not block `boost_checkout`, so a host could pay a
 second time for the same listing. Now `newBoostRefusal` (core, +10 asserts) refuses with a 409 while any Boost is still owed
 posts, failed included; refunded, cancelled and finished orders never block. BOOST.md "Checkout safety". No migrations.
+
+Deployed: fa8dc03 (Vercel production READY); `bookhomes-seo` v88 pinned to fa8dc03 (verify_jwt off as before, was v87 on
+1df9592): `boost_packages` 200 and unsigned `boost_checkout` 401 "Sign in first" via pg_net (boots with the new import).
+pin_drift: bookhomes-ai, bookhomes-ai-cron and bookhomes-seo up to date.
