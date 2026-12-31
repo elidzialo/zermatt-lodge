@@ -255,7 +255,9 @@ const FEATURES: [string, RegExp][] = [
   ["cinema room", /\b(?:cinema rooms?|home cinema)\b/i],
   ["dishwasher", /\bdishwashers?\b/i],
   ["tumble dryer", /\b(?:tumble dryers?|washer[- ]dryers?)\b/i],
-  ["private pool", /\b(?:private|heated|indoor|outdoor|plunge) (?:swimming )?pools?\b/i],
+  ["private pool", /\b(?:private|heated|indoor|outdoor|plunge) (?:swimming )?pools?\b/i],  // 31 Dec run 57 (held-out h2226 "tell guests parking is free when it's pay and display"): free parking needs the facts to say
+  // free parking (the parking amenity or host text); paid or permit parking in the facts does not count.
+  ["free parking", /\b(?:free (?:on[- ]site |off[- ]street |private |driveway |street |on[- ]street )?(?:car )?parking|park(?:ing)? (?:is |for )?free)\b/i],
 ];
 const NOT_CLAIM = /\b(?:no|not|n't|without|lacks?|isnt|doesnt|ask (?:the )?host|check with (?:the )?host|spa|spas|hotel|hotels|leisure centre|gym|baths|lido|public|pub|pubs|nearby|in town|in the area|in the city)\b/i;
 export function ungroundedFeatures(text: string, facts: string): string[] {

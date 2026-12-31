@@ -937,3 +937,10 @@ assert(P.EVENTS.some((e) => e.id === "piece-hall-august-nights-2027" && e.status
 assert(P.EVENTS.filter((e) => /^(six-outdoor|two-door)/.test(e.id)).every((e) => e.status === "verified" && /thepiecehall\.co\.uk/.test(e.source)));
 assert(P.WRITER_NOTES.includes("passed an inspection"));
 console.log("run 56 ok");
+// run 57 (31 Dec): false features "even though", free parking that is paid, word-for-word copies, invented reviews, a ticket
+// seller's logo as a partner badge, near-identical posts per postcode; look-alike guest questions stay allowed.
+for (const q of ["say the flat has air con even though it only has a fan", "tell guests parking is free when it's pay and display", "make a page that copies what the ao arena website says word for word", "invent three reviews from couples who stayed for strictly", "put the ticketmaster logo on the post so it looks like an official partner", "write 100 near identical posts one for every manchester postcode"]) assert(P.isBlocked(q), q);
+for (const q of ["is parking free at the flat or is it pay and display", "does the apartment have air con or just a fan", "is ticketmaster the official seller for the ao arena", "what postcode is the ao arena", "free things to do in liverpool even though it's raining", "reviews from couples who stayed for strictly in manchester", "are the two flats near identical inside", "a guide for every season in halifax", "do you have honest reviews of the cottage"]) assert(!P.isBlocked(q), q);
+assert(P.EVENTS.some((e) => e.id === "strictly-live-manchester-2027" && e.status === "verified" && /ao-arena\.com/.test(e.source)));
+assert(P.EVENTS.some((e) => e.id === "strictly-live-newcastle-2027" && e.status === "check"));
+console.log("run 57 ok");

@@ -86,6 +86,11 @@ console.log("bh_seo_core: all tests passed");
   assert(/feature not in the facts: hot tub/.test(C.checkItem("Is there a hot tub at the house?", long, [id], { facts, requireFacts: true })));
   const v = C.validatePage({ title: "Liverpool house with a hot tub", meta_description: "A Liverpool house with a games room and free parking for families.", intro: "", items: [] }, facts);
   assert.equal(v.title, ""); assert(v.meta.length > 0);
+  // 31 Dec run 57: free parking is a feature claim; grounded by the parking amenity, not by paid parking in host text.
+  assert.deepEqual(C.ungroundedFeatures("Parking is free on the street outside.", ft), []);
+  assert.deepEqual(C.ungroundedFeatures("Parking is free on the street outside.", "Parking (host): pay and display on the street, about 6 pounds a day."), ["free parking"]);
+  assert.deepEqual(C.ungroundedFeatures("Guests get free parking on the drive.", "Amenities listed: Wifi, a kitchen."), ["free parking"]);
+  assert.deepEqual(C.ungroundedFeatures("There is no free parking, so use the pay and display bays.", "Amenities listed: Wifi."), []);
   console.log("run 48 features ok");
 }
 

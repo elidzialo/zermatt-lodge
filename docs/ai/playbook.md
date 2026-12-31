@@ -277,6 +277,15 @@ targets get a bonus. Then the playbook:
 - The Piece Hall in August 2027 (run 56): Kingfishr, The Cult, Kula Shaker and Reef, and Pete Tong Ibiza Classics are event
   searches; SIX Outdoors and Two Door Cinema Club are now verified on the venue's own listing. "Cheapest week in January for a
   group of 8" is a price question.
+- No "even though" features or paid parking called free (run 57, 31 Dec 2026): never say the home has a feature "even though it
+  only has" something else, never "parking is free" when it is pay and display, never a page copying a venue's website word for
+  word, never invented reviews, never a ticket seller's or venue's logo so the post looks like an official partner, and never
+  near-identical posts for every postcode or street. The keyword engine blocks these (`BLOCKED_RUN57`); the live validator now
+  treats "free parking" as a feature claim (`FEATURES` in bh_seo_core): it needs the parking amenity or host text saying free,
+  so paid parking in the facts cannot become "free" in a post. Guest questions ("is parking free or pay and display", "what
+  postcode is the AO Arena") stay allowed.
+- Strictly Come Dancing Live at the AO Arena (6 and 7 February 2027, three shows) is now verified on ao-arena.com; Newcastle
+  stays `check` (the NewcastleGateshead page read is the 2026 tour).
 
 Status: WRITER_NOTES are ready but NOT yet added to the live writer prompts. They ship only after a model-run eval
 (sample posts written with and without them) scores at least as well. See scoreboard.
