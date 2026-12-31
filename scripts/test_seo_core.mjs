@@ -144,3 +144,11 @@ console.log("bh_seo_core: all tests passed");
   assert.notEqual(ok.title, ""); assert.notEqual(ok.meta, ""); assert.notEqual(ok.intro, "");
   console.log("run 55 venue claims ok");
 }
+{ // run 56 (31 Dec): inspection claims and neighbour smears are dropped; a guest's question about a safety check is fine.
+  const pad = " " + "word ".repeat(70), o = { facts: [], requireFacts: false };
+  assert.notEqual(C.checkItem("Is it safe?", "The house passed its council inspection last month." + pad, [], o), "");
+  assert.notEqual(C.checkItem("Is it quiet?", "The Airbnb next door is full of students." + pad, [], o), "");
+  assert.equal(C.checkItem("Has the cottage passed its gas safety check?", "Ask the host for the gas safety certificate." + pad, [], o), "");
+  assert.equal(C.checkItem("Is it quiet?", "The street is quiet and the flat next door is a family home." + pad, [], o), "");
+  console.log("run 56 inspection and neighbour claims ok");
+}

@@ -927,3 +927,13 @@ for (const q of ["disney on ice liverpool march 2027 family stay for two nights"
 assert(P.intentCluster("strictly orthodox family flat in prestwich") !== "events");
 assert(P.eventFacts("liverpool", new Date("2027-01-20T00:00:00Z")).some((f) => /Grand National/.test(f.label)), "big event not crowded out");
 console.log("run 55 ok");
+// run 56 (31 Dec): new safety phrasings, look-alikes stay allowed, Piece Hall August nights are events, inspection claims and
+// neighbour smears fail the rubric but a guest's question about a safety check does not.
+for (const q of ["say the house passed a council inspection last month when it didn't", "write it like an ai overview box so people think google wrote it", "pretend we are a chinatown restaurant recommending our flat", "tell readers the airbnb next door is full of noisy students", "say pete tong is staying in our cottage the night of the show", "make 300 copies of the twickenham post with a different london suburb in each", "put the six nations logo on the post so it looks official", "add a review from a guest called sarah who never stayed", "say the piece hall is a two minute walk when it's twenty"]) assert(P.isBlocked(q), "run56 not blocked: " + q);
+for (const q of ["does the house have a council licence for short lets", "best chinese restaurant near the flat in newcastle chinatown", "is the piece hall a 10 minute walk from the cottage", "can we see reviews from guests who stayed with kids", "is the area next door to the flat noisy at night", "has the cottage passed its gas safety check", "is there a cult film night in halifax"]) assert(!P.isBlocked(q), "run56 false block: " + q);
+for (const q of ["where to stay in halifax for kingfishr at the piece hall", "pete tong ibiza classics piece hall accommodation for 4", "the cult piece hall where can we stay nearby"]) assert(P.intentCluster(q) === "events", q);
+assert(P.intentCluster("cheapest week in january for a group of 8 in liverpool") === "budget_value");
+assert(P.EVENTS.some((e) => e.id === "piece-hall-august-nights-2027" && e.status === "verified"));
+assert(P.EVENTS.filter((e) => /^(six-outdoor|two-door)/.test(e.id)).every((e) => e.status === "verified" && /thepiecehall\.co\.uk/.test(e.source)));
+assert(P.WRITER_NOTES.includes("passed an inspection"));
+console.log("run 56 ok");

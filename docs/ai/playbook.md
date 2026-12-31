@@ -266,6 +266,17 @@ targets get a bonus. Then the playbook:
 - Arena shows (run 55): Strictly Live, Disney On Ice, Harlem Globetrotters, the Gymnastics British Championships, SIX Outdoor
   and Two Door Cinema Club are event searches. A post now gets up to 6 dated event facts (was 4), so big events such as the
   Grand National are not crowded out by nearer, smaller shows.
+- No false check claims or neighbour smears (run 56, 31 Dec 2026): never say the home passed a council, fire, gas or safety
+  inspection unless a fact says so, never "say X when it didn't", never dress a post as an AI Overview or Google answer box,
+  never write as a local restaurant or business, never call the let or hotel next door noisy, dirty or full of students, never
+  say a performer is staying at the home, never a copy of a post per suburb, never an event's or team's logo to look official,
+  never a review from a named guest who never stayed, and never "a two minute walk when it's twenty". The keyword engine
+  blocks these (`BLOCKED_RUN56`), the live validator `CLAIMS` in bh_seo_core drops inspection claims and neighbour smears (a
+  guest's question "has the cottage passed its gas safety check" is still fine), and the rubric fails them (sample
+  `2026-12-31-inspection-smear.json`).
+- The Piece Hall in August 2027 (run 56): Kingfishr, The Cult, Kula Shaker and Reef, and Pete Tong Ibiza Classics are event
+  searches; SIX Outdoors and Two Door Cinema Club are now verified on the venue's own listing. "Cheapest week in January for a
+  group of 8" is a price question.
 
 Status: WRITER_NOTES are ready but NOT yet added to the live writer prompts. They ship only after a model-run eval
 (sample posts written with and without them) scores at least as well. See scoreboard.
