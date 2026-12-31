@@ -435,3 +435,5 @@ Backlog:
 - Unread guest messages sit for days: consider a host-portal "unanswered message" banner (host side only, no messaging from us).
 - After 1 Jan: Christmas guides' season notes go live by themselves; check a few render.
 - Monday summary (4 Jan): top 3 (next-free date suggestions, calendar hides past weeks, London guides honest hero), score 72.4 flat, decisions: unanswered guest messages (Norwood NYE, 15 Dec), importer pets fix, my-home slugs.
+
+Deployed f36d2c5: Vercel READY; live stay.js has the quick dates code and the Canary Wharf business guide uses the Book Homes card with no hero photo (both 200).
