@@ -246,3 +246,9 @@ tests on every push that touches `supabase/functions/`. After a deploy, check th
 Shared files reach a function only when that function is redeployed (each wrapper pins one commit). Check with
 `node scripts/pin_drift.mjs <function>=<pinned sha> ...` (the sha from get_edge_function): it lists the imported files that
 changed since the pin. bookhomes-ai and bookhomes-ai-cron import bh_seo_core (validatePage) too: redeploy them after a validator change.
+
+Live probe (AGENT 2, 31 Dec 2026): `.github/workflows/boost-probe.yml` runs `scripts/boost_probe.mjs` at 08:29 and 19:53 UTC
+(read only, no secrets, never creates a checkout). It checks /ai, the sitemap, Boost 30 £90 / Boost 3 months £240 in
+`boost_packages` (no stripe_price leak), `public_pages` (no personal fields), unsigned `boost_checkout` and
+`bookhomes-ai-cron` refused with 401, and up to 5 guide pages from the sitemap. A red run means the live flow broke between
+agent runs. If prices ever change on purpose, update `EXPECT_PACKAGES` in the script in the same commit.

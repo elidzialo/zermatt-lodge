@@ -1,0 +1,22 @@
+name: Boost live probe
+# Read only (AGENT 2, 31 Dec 2026): no secrets, no sign-in, never creates a checkout or an order. Checks /ai, the sitemap,
+# the Boost package prices, public_pages, that unsigned checkout and cron calls are refused, and up to 5 guide pages.
+# A failed run means the live Boost flow broke between agent runs. See scripts/boost_probe.mjs.
+on:
+  schedule:
+    - cron: "29 8 * * *"
+    - cron: "53 19 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/test_boost_probe.mjs
+      - run: node scripts/boost_probe.mjs

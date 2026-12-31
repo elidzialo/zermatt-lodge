@@ -921,3 +921,19 @@ c834eb8 (verify_jwt off as before; were v89 and v8 on 9c36aee). Checked via pg_n
 unknown action 400, cron without secret 401 (all boot with the new imports). Carries `BLOCKED_RUN56`, `CLAIMS` checks for
 inspection claims and neighbour smears, the Piece Hall August 2027 nights and SIX and Two Door Cinema Club as verified. No
 migrations. Results: still 0 live Boost orders and 0 events.
+
+## 2026-12-31 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish, analytics, rank, ical, holds); net responses
+12 h 665 x 200 and 1 DNS timeout at 11:00 (bookhomes-host-warm, 5 s ping, not Boost; next ticks 200). Edge function logs
+24 h: only AGENT 1's deploy probes (400/401) and 3 bot 404s. Vercel production READY on b74e9a8, no runtime errors in 24 h.
+Actions: Edge function checks, IndexNow, SEO Boost publish all success. Via pg_net: /ai 200, sitemap 200, `boost_packages`
+200 (£90 / £240), `public_pages` 200 (0 live pages: the 5 seo_pages rows are the removed 25 Nov test), unsigned
+`boost_checkout` 401, ai-cron 401. Security advisors: nothing new on bookhomes tables. Orders: still only the cancelled
+25 Nov test; 0 boost_events; 1 boost_settings row. All node tests, test_bh_seo, check_edge_names ok; build ok (303 guides,
+412 urls); page check (local server, incl. /ai) ok.
+
+Added (reliability): a live Boost probe between agent runs. `scripts/boost_probe.mjs` + `.github/workflows/boost-probe.yml`
+(twice a day, read only, one retry on network blips) and `scripts/test_boost_probe.mjs` (11 asserts, also in Edge function
+checks). Before this, a broken /ai, a price drift in `BOOST_PACKAGES`, an auth regression on checkout or cron, or a dead
+guide page only showed up at the next agent run. No edge function deploys needed (no function code changed). No migrations.

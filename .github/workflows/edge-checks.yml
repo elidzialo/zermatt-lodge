@@ -23,7 +23,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for t in test_boost_core test_boost_playbook test_gsc test_seo_core test_boost_track test_ai_core test_ai_scrub test_rank_core; do
+          for t in test_boost_core test_boost_playbook test_gsc test_seo_core test_boost_track test_ai_core test_ai_scrub test_rank_core test_boost_probe; do
             echo "== $t"; timeout 180 node --experimental-strip-types scripts/$t.mjs > /tmp/$t.log 2>&1 || { tail -40 /tmp/$t.log; echo "FAILED: $t"; exit 1; }
             tail -3 /tmp/$t.log
           done
