@@ -913,3 +913,11 @@ Deployed: 9c36aee (Vercel production READY); `bookhomes-seo` v89, `bookhomes-ai`
 9c36aee (verify_jwt off as before; were v88 on fa8dc03 and v7 on 1df9592). Checked via pg_net: `boost_packages` 200,
 bookhomes-ai unknown action 400, cron without secret 401 (all boot with the new imports). Carries `BLOCKED_RUN55`, the new
 `CLAIMS` checks (rank, venue-endorsement and guest-perk claims), 9 events and `eventFacts` up to 6. No migrations.
+
+## 31 Dec 2026 (AGENT 1, run 56)
+
+Deployed: c834eb8 (Vercel production READY); `bookhomes-seo` v90, `bookhomes-ai` v9 and `bookhomes-ai-cron` v9 pinned to
+c834eb8 (verify_jwt off as before; were v89 and v8 on 9c36aee). Checked via pg_net: `boost_packages` 200, bookhomes-ai
+unknown action 400, cron without secret 401 (all boot with the new imports). Carries `BLOCKED_RUN56`, `CLAIMS` checks for
+inspection claims and neighbour smears, the Piece Hall August 2027 nights and SIX and Two Door Cinema Club as verified. No
+migrations. Results: still 0 live Boost orders and 0 events.
