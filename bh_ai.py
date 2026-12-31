@@ -398,6 +398,23 @@ FAQ_SEARCH = [
 ]
 
 
+def short_html(points):
+    return '<div class="ai-short"><b>In short</b><ul>' + "".join(f"<li>{icon('check')}<span>{esc(x)}</span></li>" for x in points) + "</ul></div>"
+
+
+CONTROL = [("list", "Your facts", "Guests, bedrooms, bed types, bathrooms, parking, check-in, accessibility, pets, distances. Say them plainly."),
+           ("chat", "Your answers", "The questions guests ask in messages are the questions they ask AI. Answer them in the listing."),
+           ("home", "A page you own", "A fast public page about your home, which crawlers can read, with structured data that matches the page."),
+           ("link", "Consistency", "The same details on every site you list on."),
+           ("search", "Crawler access", "If you have your own site, check robots.txt does not block the search crawlers you want.")]
+
+GPT_STEPS = [("Check robots.txt", "If you have your own website, check robots.txt allows OAI-SearchBot."),
+             ("Keep pages open", "Make sure your important pages are plain, fast and readable without logging in."),
+             ("State the facts", "Say what guests ask about: guests, beds, parking, check-in, accessibility, distances."),
+             ("Stay consistent", "Keep details the same on every site you list on."),
+             ("Ask it yourself", "Ask ChatGPT the questions your guests would ask, and note what it says.")]
+
+
 def ai_search():
     path = "/ai/ai-search-for-holiday-lets"
     desc = "How AI search works for holiday lets: how ChatGPT, Google AI Overviews, Perplexity, Claude, Copilot and Meta AI find stays, and what hosts can do about it."
@@ -405,17 +422,14 @@ def ai_search():
 <section class="ai-sec" style="padding-top:28px"><div class="ai-w ai-prose"><span class="ai-kick">{icon("search")}Explainer</span>
 <h1 style="max-width:20ch">AI search for holiday lets</h1>
 <p class="ai-lead">More guests start with a question to an assistant instead of a list of links. Here is how those answers are put together, and what you can control as a host.</p>
+{short_html(["Assistants search the web, read a handful of pages and write a summary with links.", "Clear facts, answered questions and pages crawlers can read are the parts you control.", "No one can promise which home an assistant picks on a given day. We do not."])}
 <h2>How AI answers are built</h2>
 <p>Most AI assistants that answer travel questions search the web, read a handful of pages and write a summary with links. Google says its AI features are rooted in its core Search ranking and quality systems. OpenAI says OAI-SearchBot is used to surface websites in ChatGPT's search features. Perplexity says PerplexityBot surfaces and links websites in its results. Microsoft's Bing Webmaster Tools now reports when a site is cited in Copilot and Bing AI answers.</p>
 <p>So the basics still matter: pages that can be crawled, that state the facts clearly and that are consistent with what the rest of the web says about your home.</p>
 <h2>What hosts can control</h2>
-<ol><li><b>Your facts.</b> Guests, bedrooms, bed types, bathrooms, parking, check-in, accessibility, pets, distances. Say them plainly.</li>
-<li><b>Your answers.</b> The questions guests ask in messages are the questions they ask AI. Answer them in the listing.</li>
-<li><b>A page you own.</b> A fast public page about your home, which crawlers can read, with structured data that matches the page.</li>
-<li><b>Consistency.</b> The same details on every site you list on.</li>
-<li><b>Crawler access.</b> If you have your own site, check robots.txt does not block the search crawlers you want.</li></ol>
+<ol class="ai-ctl">{"".join(f'<li>{icon(i)}<div><b>{t}</b><p>{d}</p></div></li>' for i, t, d in CONTROL)}</ol>
 <h2>What hosts cannot control</h2>
-<p>Which listing an assistant picks for a given question, on a given day, in a given place. Anyone who guarantees a ranking or a recommendation is guessing. We do not.</p>
+<div class="ai-cant">{icon("no")}<p>Which listing an assistant picks for a given question, on a given day, in a given place. Anyone who guarantees a ranking or a recommendation is guessing. We do not.</p></div>
 <div class="ai-note">BookHomes AI Boost adds clear, factual pages about your BookHomes listing and its area, and shows you what they did. It does not guarantee rankings or bookings.</div>
 <h2>Read more</h2>
 <div class="ai-links"><a href="/guides/ai-search-for-holiday-lets-explained">AI search for holiday lets explained (full guide)</a><a href="/guides/google-ai-overviews-and-short-lets">Google AI Overviews and short lets</a>
@@ -444,16 +458,15 @@ def chatgpt():
 <section class="ai-sec" style="padding-top:28px"><div class="ai-w ai-prose"><span class="ai-kick">{icon("chat")}Explainer</span>
 <h1 style="max-width:20ch">ChatGPT visibility for holiday lets</h1>
 <p class="ai-lead">What actually decides whether ChatGPT can mention your holiday let, and the steps that are worth your time.</p>
+{short_html(["Allow OAI-SearchBot if you want your site to show up in ChatGPT search answers.", "GPTBot is for training OpenAI's models. Blocking it is a separate choice.", "Plain, consistent facts on pages anyone can read are the steps worth your time."])}
 <h2>The crawlers that matter</h2>
-<ul><li><b>OAI-SearchBot</b>: OpenAI says it is used to surface websites in ChatGPT's search features. If you want to appear in ChatGPT search answers, allow it.</li>
-<li><b>GPTBot</b>: crawls content that may be used to train OpenAI's models. Blocking it is a separate choice and does not affect OAI-SearchBot.</li>
-<li><b>ChatGPT-User</b>: visits a page when a user asks ChatGPT to, for example to read a link. OpenAI says robots.txt rules may not apply to these user-initiated visits.</li></ul>
+<div class="ai-bots">
+<div class="ai-bot"><code>OAI-SearchBot</code><span class="tag go">{icon("check")}Allow it to appear</span><p>OpenAI says it is used to surface websites in ChatGPT's search features. If you want to appear in ChatGPT search answers, allow it.</p></div>
+<div class="ai-bot"><code>GPTBot</code><span class="tag">Your choice</span><p>Crawls content that may be used to train OpenAI's models. Blocking it is a separate choice and does not affect OAI-SearchBot.</p></div>
+<div class="ai-bot"><code>ChatGPT-User</code><span class="tag">Started by a user</span><p>Visits a page when a user asks ChatGPT to, for example to read a link. OpenAI says robots.txt rules may not apply to these user-initiated visits.</p></div>
+</div>
 <h2>Practical steps for hosts</h2>
-<ol><li>If you have your own website, check robots.txt allows OAI-SearchBot.</li>
-<li>Make sure your important pages are plain, fast and readable without logging in.</li>
-<li>State the facts guests ask about: guests, beds, parking, check-in, accessibility, distances.</li>
-<li>Keep details the same on every site you list on.</li>
-<li>Ask ChatGPT the questions your guests would ask, and note what it says.</li></ol>
+<ol class="ai-chk">{"".join(f'<li><b>{t}</b><p>{d}</p></li>' for t, d in GPT_STEPS)}</ol>
 <div class="ai-note">No one can guarantee ChatGPT will recommend a particular home. ChatGPT writes answers from what it finds and what it judges useful. We work on the parts you can control.</div>
 <h2>Read more</h2>
 <div class="ai-links"><a href="/guides/how-to-get-airbnb-recommended-by-chatgpt-2026">How to get your Airbnb recommended by ChatGPT in 2026</a><a href="/guides/writing-listing-descriptions-ai-assistants-understand">Writing listing descriptions AI assistants understand</a>

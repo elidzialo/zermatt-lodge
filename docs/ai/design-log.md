@@ -430,3 +430,13 @@ Weakest screens today were the failed Boost, after AGENT 2's 30 Dec `newBoostRef
 
 `host-boost.js?v=25` (/ai/app and /host), `ai-app.js?v=8`.
 Next: on /ai/app the filled button can land on a paused home before a running one; prefer the running Boost if hosts find it odd.
+
+## 2026-12-31 (thirty-seventh run, about 14:00 UTC)
+
+Shot all harness scenes and the six /ai pages at 390 and 1440 before (`scripts/boost_shots.mjs`): no sideways scroll, no JS errors or dialogs. Boost app screens (listings, Tool, Prompt, Results, checkout return, on-hold, failed) were already clear; left as they are.
+
+Weakest screens today were the two explainer pages, still plain bullet walls (bh_ai.py markup, bh-ai.css; same facts, sources, FAQ and schema, no logic, price or API changes):
+- /ai/ai-search-for-holiday-lets: a green "In short" card under the lead (three ticked lines). "What hosts can control" is now five icon cards (facts, answers, a page you own, consistency, crawler access), two columns on desktop, one on phones. "What hosts cannot control" is a quiet dashed card with a no icon, so the honest limit stands apart from the to-do list.
+- /ai/chatgpt-visibility-for-holiday-lets: same "In short" card. The three crawlers are side by side cards with the bot name in monospace and a plain verdict pill (OAI-SearchBot "Allow it to appear", GPTBot "Your choice", ChatGPT-User "Started by a user"); stacked on phones. "Practical steps" is a numbered checklist with a short bold title per step.
+After shots at 390 and 1440: no sideways scroll, no JS errors; internal links resolve.
+Next: /ai/pricing on phones is still long; the /ai/app filled button can land on a paused home before a running one.
