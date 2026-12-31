@@ -124,7 +124,10 @@
     else {
       // dates: 1 when the button already reads "Reserve" (dates priced), 0 when it opens the date picker ("Check dates")
       var lab = (t.textContent || "").trim();
-      track("reserve_click", { listing: slug, where: t.id === "mbookBtn" ? "mobile_bar" : "booking_box", dates: /^reserve/i.test(lab) ? "1" : "0" });
+      // quick: 1 when the dates came from a "Next free" suggestion in the date picker (stay-tail.js, 31 Dec 2026)
+      var rp = { listing: slug, where: t.id === "mbookBtn" ? "mobile_bar" : "booking_box", dates: /^reserve/i.test(lab) ? "1" : "0" };
+      if (document.body && document.body.getAttribute("data-quick-dates") === "1") rp.quick = "1";
+      track("reserve_click", rp);
       if (window.bhBoost) window.bhBoost("enquiry");
     }
   }, true);

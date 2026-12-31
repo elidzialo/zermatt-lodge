@@ -416,3 +416,22 @@ Backlog:
 - Guides with no home of their own still use a Zermatt Lodge hero photo with alt "Zermatt Lodge, Liverpool"; consider a neutral hero.
 - After 1 Jan: Christmas guides' season notes go live by themselves; check a few render.
 - Monday summary (4 Jan): top 3 this week, score trend, decisions (importer pets fix, my-home slugs, unanswered guest message).
+
+## 2026-12-31 (Thu)
+
+Data: 33 approved homes, average score 72.4 (flat); DB approved ids match data/listings.json (no listing changes since 22 Dec). Since 29 Dec: 30 pageviews, 2 reserve clicks, 2 searches (Prestwich, 2 guests, 3 nights), no bookings, enquiries or new hosts. The new `dates` prop worked: one more Zermatt Lodge phone visitor tapped the bottom bar with no dates picked (dates=0) and left, the fourth since 27 Dec. A phone visitor on Norwood House (id 20) picked 31 Dec to 1 Jan for 10 guests (dates=1), then sent the host a message 50 seconds later asking for a call instead of paying; the host has not read it (host_unread 1). The stay is tonight.
+
+Shipped:
+1. **"Next free" date suggestions in the date picker.** When the picker opens with no dates chosen, it now offers the next free short stay and the next free weekend (e.g. "Next free: Sat 2 Jan to Mon 4 Jan", "Next free weekend: Fri 8 Jan to Sun 10 Jan"), worked out from the same rules the calendar uses (check-in allowed, minimum stay, checkout days, at least 2 nights). One tap picks the dates, closes the picker and shows the total and "Reserve". No prices in the chips, so nothing can differ from the server quote. Removed as soon as a date is picked by hand. design/stay-tail.js, bh-booking.css; all listing pages.
+2. **reserve_click records `quick: "1"`** when the dates came from a suggestion, so next week we can see whether the chips turn "Check dates" taps into priced Reserve clicks.
+3. **London guides no longer open with a Liverpool photo.** The 3 London guides (two Canary Wharf, the 90-night rule) showed a Zermatt Lodge hero, alt "Zermatt Lodge, Liverpool", though no London home is listed. A covered town with no live home now gets no hero photo (and no preload) and uses the Book Homes card (og-bookhomes.png) for og:image and Article image. When a London home is approved its photo appears, like Halifax.
+
+Checked: check_pages on 15 pages at 390px and 1280px all ok; quick dates tested at 390px on Zermatt Lodge and Norwood House with stubbed availability (chips show, tap sets dates, bottom bar shows total and Reserve, picker closes, no JS errors, no sideways scroll); node --check on stay.js and bh-track.js; JSON-LD valid on the London guides; no em/en dashes added. Build used cached listings (build box cannot reach Supabase; cache matches DB). Other changed files are asset version bumps only (incl. /ai pages, bh-track.js ?v=).
+
+Findings for Eli: Norwood House NYE message (10 guests, tonight) unread by the host since 29 Dec 20:46; second unanswered guest message after the 15 Dec one; the guest asked for a phone call, which the site doesn't offer. Earlier ones stand (calendar imports, duplicates 16/40 and 17/29, £199 placeholder prices, importer pets setting, listing 42 street name, my-home slugs).
+
+Backlog:
+- Week of 4 Jan: compare reserve_click dates=0 vs quick=1 on phones; if chips are used but no checkout_start follows, look at the details step on phones.
+- Unread guest messages sit for days: consider a host-portal "unanswered message" banner (host side only, no messaging from us).
+- After 1 Jan: Christmas guides' season notes go live by themselves; check a few render.
+- Monday summary (4 Jan): top 3 (next-free date suggestions, calendar hides past weeks, London guides honest hero), score 72.4 flat, decisions: unanswered guest messages (Norwood NYE, 15 Dec), importer pets fix, my-home slugs.

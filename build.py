@@ -369,6 +369,11 @@ for slug, (meta, body) in pages.items():
         hero = DOMAIN + build_listings.img(_u, 1600)
         hero_ss = build_listings.srcset(_u, (480, 720, 1080, 1600))
         hero_alt = f'{_gp[0]["title"]}, a home on Book Homes in {build_listings.area_name(_gp[0]) or _gp[0].get("city") or _gp[2]}'
+    # optimiser 31 Dec 2026: a town we cover with no live home yet (London) showed a Zermatt Lodge photo, "Zermatt Lodge,
+    # Liverpool", at the top of its guides; those guides now have no hero photo and use the Book Homes card for sharing
+    no_home_town = bool(_gp) and _gp[0] is None
+    if no_home_town:
+        hero = f"{DOMAIN}/assets/og-bookhomes.png"
     schema = {"@context": "https://schema.org", "@graph": [
         {"@type": "Article", "headline": meta["h1"], "description": meta["meta_description"], "image": hero,
          "dateModified": str(meta.get("last_updated")), "mainEntityOfPage": canon,
@@ -397,6 +402,9 @@ for slug, (meta, body) in pages.items():
               .replace("{{SCHEMA_JSON}}", json.dumps(schema, ensure_ascii=False).replace("</", "<\\/")))
     if not faqs:
         out = strip_empty_faq(out)
+    if no_home_town:
+        out = re.sub(r'\s*<link rel="preload" as="image"[^>]*>', "", out, count=1)
+        out = re.sub(r'\s*<figure class="hero-fig">.*?</figure>', "", out, count=1, flags=re.S)
     out = regionalise(out, region, slug, meta["title"] + " " + meta["h1"])
     assert "{{" not in out, slug
     d = os.path.join(ROOT, "guides", slug); os.makedirs(d, exist_ok=True)

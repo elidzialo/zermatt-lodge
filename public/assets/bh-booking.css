@@ -101,6 +101,10 @@
 .dp-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .dp-foot .btn{min-height:44px;padding:10px 22px}
 .dp-grab{display:none}
+.dp-quick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.dp-qbtn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:7px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font-weight:600;font-size:14.5px;color:inherit;text-align:left;cursor:pointer}
+.dp-qbtn small{font-weight:500;font-size:12px;color:var(--muted)}
+.dp-qbtn:hover,.dp-qbtn:focus-visible{border-color:var(--brand)}
 .dp-scrim{display:none}
 @media (max-width:760px){
   .dp.sheet{position:fixed;left:0!important;right:0;bottom:0;top:auto!important;width:auto!important;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;padding:8px 16px calc(14px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s ease-out,opacity .1s}

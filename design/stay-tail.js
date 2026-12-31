@@ -96,6 +96,50 @@ draw = function(inst){
   if (cut < 7) return;
   for (var k = 0, kids = days.children; k < cut && k < kids.length; k++) kids[k].style.display = "none";
 };
+/* Quick dates (optimiser, 31 Dec 2026): phone visitors who tap "Check dates" and see a blank calendar often leave
+   (four on Zermatt Lodge between 27 and 29 Dec, all with no dates picked). When the picker opens with no dates chosen,
+   offer the next free short stay and the next free weekend, worked out from the same availability rules the calendar
+   uses (check-in allowed, minimum stay, checkout days). Tapping one picks those dates; the price then shows as usual.
+   No prices here, so nothing can differ from the server quote. */
+function nextStay(from, fridayOnly){
+  for (var s = from, k = 0; k < 120; k++, s = addDays(s, 1)){
+    if (fridayOnly && parse(s).getDay() !== 5) continue;
+    if (!canCheckIn(s)) continue;
+    var n = Math.max(2, minStay(s)), o = addDays(s, n);
+    if (canCheckOut(o, s)) return [s, o];
+  }
+  return null;
+}
+var _openDp = openDp;
+openDp = function(form, which){
+  _openDp(form, which);
+  var old = $("#dpQuick"); if (old) old.parentNode.removeChild(old);
+  if (B.ci || !B.loaded) return;
+  var a = nextStay(todayIso, false), b = nextStay(todayIso, true), picks = [];
+  if (a) picks.push(["Next free", a]);
+  if (b && (!a || b[0] !== a[0])) picks.push(["Next free weekend", b]);
+  if (!picks.length) return;
+  var box = document.createElement("div");
+  box.id = "dpQuick"; box.className = "dp-quick"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "Suggested dates");
+  picks.forEach(function(p){
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "dp-qbtn";
+    btn.innerHTML = "<small>" + p[0] + "</small>" + fmtShort.format(parse(p[1][0])) + " to " + fmtShort.format(parse(p[1][1]));
+    btn.addEventListener("click", function(){
+      B.ci = p[1][0]; B.co = p[1][1]; hideBkErr(); note(null);
+      dpCal.view = firstOfMonth(B.ci); dpCal.focus = B.ci;
+      try { document.body.setAttribute("data-quick-dates", "1"); } catch (e) {}
+      draw(dpCal); afterChange();
+      mainCal.view = firstOfMonth(B.ci); draw(mainCal);
+      setTimeout(closeDp, 250);
+    });
+    box.appendChild(btn);
+  });
+  var head = dp.querySelector(".dp-head");
+  if (head) head.insertAdjacentElement("afterend", box);
+};
+var _afterChange = afterChange;
+afterChange = function(){ _afterChange(); if (B.ci){ var q = $("#dpQuick"); if (q) q.parentNode.removeChild(q); } };
 var _summary = summary;
 summary = function(){ _summary(); mbar(); };
 var _setBusy = setBusy;
