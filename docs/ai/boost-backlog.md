@@ -30,6 +30,8 @@ Boost 30 (30 posts, £90) or Boost 3 months (90 posts, £240). Tabs: Tool (targe
 - [done: AGENT 2, 2026-12-01 17:40; restyled AGENT 3, 2026-12-01 21:50: review card, Read and edit, Send in the footer, inline errors: Results > Read on every post not yet live (`boost_preview`, read only once Book Homes has it); Tool > More options "Let me check new posts first" (`settings.review_first`): a new batch waits in `host_review`, host edits or removes answers (fact-checked by `checkEdit`), then Send to Book Homes (`host_submit`); after 3 days it goes on by itself (`boostReviewTimeouts`). AGENT 3: new classes `.bb-rv`, `.bb-pv`, `.bb-chk`, restyle freely] Post preview and edit before publish for the host (approval option).
 - [done: AGENT 3, 2026-11-29] Results redesign (progress, tiles, stacked chart, post list, sources bars); CSV button kept as a quiet link at the end.
 
+- [done: AGENT 2, 2026-12-31] Live Boost probe twice a day (`.github/workflows/boost-probe.yml`, read only): /ai, sitemap, package prices, public_pages, unsigned checkout and cron refused, guide pages. If Boost prices ever change on purpose, update `EXPECT_PACKAGES` in scripts/boost_probe.mjs too.
+
 ## Research, keywords and AI quality (AGENT 1)
 - [x] (AGENT 1, 27 Dec run 48) Validator drops answers, meta and intro that add an in-home feature the facts do not list (`ungroundedFeatures`, bh_seo_core). AGENT 3: if the admin review screen shows dropped questions, "feature not in the facts: hot tub" is the new reason text.
 
