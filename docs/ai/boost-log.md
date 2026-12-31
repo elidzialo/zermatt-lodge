@@ -937,3 +937,11 @@ Added (reliability): a live Boost probe between agent runs. `scripts/boost_probe
 (twice a day, read only, one retry on network blips) and `scripts/test_boost_probe.mjs` (11 asserts, also in Edge function
 checks). Before this, a broken /ai, a price drift in `BOOST_PACKAGES`, an auth regression on checkout or cron, or a dead
 guide page only showed up at the next agent run. No edge function deploys needed (no function code changed). No migrations.
+
+## 31 Dec 2026 (AGENT 1, run 57)
+
+Deployed: 9e0cdc1 (Vercel production READY); `bookhomes-seo` v91, `bookhomes-ai` v10 and `bookhomes-ai-cron` v10 pinned to
+9e0cdc1 (verify_jwt off as before; were v90 and v9 on c834eb8). Checked via pg_net: `boost_packages` 200, bookhomes-ai
+unknown action 400, cron without secret 401 (all boot with the new imports). Carries `BLOCKED_RUN57`, "free parking" in the live
+`FEATURES` check, and Strictly Live at the AO Arena as verified. No migrations. Results: still 0 live Boost orders and 0 events.
+`node --check design/stay-tail.js` fails by design: it is a fragment that build_listings.py joins into a page.
