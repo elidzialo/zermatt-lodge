@@ -989,3 +989,7 @@ Evals: fresh held-out h2279 to h2318, 90.0% before tuning, 100% after; 0 false b
 gap 49 (new `bad-inflated-rating` sample scores 40). Fixes: `BLOCKED_RUN59` (inflated ratings and review counts), intent rules
 for Dermot Kennedy, Lunar New Year stays and challah/cholent/glatt; live `CLAIMS` now drops quoted ratings and review counts
 (+3 asserts in test_seo_core, a 4 star hotel comparison still passes). Results: 0 boost_events, 1 cancelled seo_order, 5 seo_pages.
+
+Deployed: f4c45cd (Vercel production READY); `bookhomes-seo` v94, `bookhomes-ai` v12 and `bookhomes-ai-cron` v12 pinned to
+f4c45cd (verify_jwt off as before; were v93 on be3d041 and v11 on 1d9b051). Checked via pg_net: `boost_packages` 200,
+bookhomes-ai unknown action 400, cron without secret 401 (all boot with the new imports).
