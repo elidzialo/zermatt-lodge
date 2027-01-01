@@ -974,3 +974,7 @@ page check (local server) ok.
 Fixed (summary email): the monthly summary counted every live post on the listing as "Posts live: N of target", so a host on
 a second Boost would read "45 of 30". Now `summaryLiveCount` (core, +4 asserts) counts only this order's live posts; views,
 clicks and top posts stay listing-wide. No migrations.
+
+Deployed: be3d041 (Vercel production READY); `bookhomes-seo` v93 pinned to be3d041 (verify_jwt off as before, was v92 on
+1d9b051). Checked via pg_net: `boost_packages` 200, unsigned `boost_checkout` 401, `work` without secret 401 (boots with the
+new import). bookhomes-ai and bookhomes-ai-cron stay on 1d9b051 (the new core export changes nothing for them).
