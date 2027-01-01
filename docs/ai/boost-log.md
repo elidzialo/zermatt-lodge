@@ -954,3 +954,8 @@ live `CLAIMS` and `PRESSURE` additions in bh_seo_core (AI Mode badge, venue disc
 times this week"), and the footer year from the build date in build_listings.py (AGENT 1 last touched it 26 Dec). No prompt
 text changed, no migrations. Results: still 0 live Boost orders and 0 events.
 
+Deployed: 1d9b051 (Vercel production READY); `bookhomes-seo` v92, `bookhomes-ai` v11 and `bookhomes-ai-cron` v11 pinned to
+1d9b051 (verify_jwt off as before; were v91 and v10 on 9e0cdc1). Checked via pg_net: `boost_packages` 200, bookhomes-ai
+unknown action 400, cron without secret 401 (all boot with the new imports). Results: 0 boost_events, 1 seo_order (cancelled
+test), 5 seo_pages (removed test pages).
+
