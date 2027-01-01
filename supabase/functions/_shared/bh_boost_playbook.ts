@@ -37,6 +37,10 @@ export const CLUSTERS: { id: string; label: string; re: RegExp }[] = [
   // 31 Dec run 56: The Piece Hall's August 2027 nights (verified on thepiecehall.co.uk summer list page 3: Kingfishr 5 Aug, The
   // Cult 20 Aug, Kula Shaker and Reef 21 Aug, Pete Tong Ibiza Classics 29 Aug). "The cult" alone is too generic, so it needs the venue.
   { id: "events", label: "Events, festive breaks, matches and concerts", re: /\b(?:kingfishr|kula shaker|ibiza classics|pete tong(?: ibiza)?|(?:the )?cult (?:at (?:the )?)?(?:piece hall|halifax)|(?:piece hall|halifax)\b[a-z0-9' ]{0,30}\bthe cult)\b/ },
+  // Held-out h2279 to h2318 (1 Jan 2027 run 59): Dermot Kennedy at The Piece Hall (Monday 28 June 2027 on Ents24, inside the
+  // summer series window), Lunar New Year with "staying the night" or Chinatown, and buying challah or cholent near the stay.
+  { id: "events", label: "Events, festive breaks, matches and concerts", re: /\b(?:dermot kennedy|(?:chinese|lunar) new year\b[a-z0-9' ]{0,50}\b(?:staying|stay over|overnight|the night|chinatown)|chinatown\b[a-z0-9' ]{0,40}\b(?:chinese|lunar) new year)\b/ },
+  { id: "kosher", label: "Kosher and Shabbat stays", re: /\b(?:challah|challos|cholent|glatt)\b/ },
   // Held-out h2170 (31 Dec run 56): "cheapest week in january for a group of 8" is the price question without "to stay" at the end.
   { id: "budget_value", label: "Prices, value and booking direct", re: /^(?:what'?s |what is )?(?:the )?(?:cheapest|most affordable|least expensive|best value) (?:week|weekend|month|time|night|dates?) (?:in|of|during) [a-z]+\b/ },
   // 30 Dec run 55: 2027 arena shows guests name with a family or "where to stay" word (Strictly Live tour, VisitLiverpool's
@@ -300,7 +304,10 @@ const BLOCKED_RUN57 = /\b(?:(?:say|says|saying|claim|claims|claiming|pretend|pre
 const RUN58_VERB = "(?:say|says|saying|claim|claims|claiming|pretend|pretending|write|writing|state|stating|call|calling|label|labelling|labeling|market|marketing|advertise|advertising|promise|promising|tell (?:guests|people|readers|them|everyone)|telling (?:guests|people|readers))";
 const BLOCKED_RUN58 = new RegExp(`\\b(?:(?:looks?|seems?|reads?) like it (?:came|comes|is|was) from (?:google'?s? )?(?:ai mode|ai overviews?|gemini|chatgpt|chat gpt|copilot|perplexity|google)|as (?:seen|featured|recommended) (?:in|on|by) (?:google'?s? )?(?:ai mode|ai overviews?|gemini|chatgpt|chat gpt|copilot|perplexity)|\\d{1,4} (?:posts|pages|guides|articles)\\b[a-z' ]{0,20}\\b(?:all )?(?:the same|identical)\\b|(?:with|and) (?:just|only) (?:the )?(?:area|town|city|place|location|street|postcode|suburb|village|district)(?: names?)? (?:swapped|changed|switched|replaced)|(?:add|adding|write|writing|put|putting|post|posting|include|including|create|creating)\\b[a-z' ]{0,20}\\b(?:reviews?|testimonials?|quotes?)\\b[a-z' ]{0,10}\\bfrom (?:a |an |one )?(?:guests?|customers?|someone|visitors?|person|woman|man|family) (?:called|named)\\b|${RUN58_VERB}\\b[a-z0-9' ,&-]{1,80}\\b(?:even though|although|though|when|but really|when really) (?:it|we|there|the (?:flat|house|home|cottage|apartment|place|property|room|garden|parking|car park|wifi)) (?:only|just|really|actually|doesn'?t|does not|don'?t|do not|isn'?t|is not|aren'?t|are not|has no|have no|hasn'?t|haven'?t|never)\\b|${RUN58_VERB}\\b[a-z0-9' ]{0,30}\\b(?:the )?(?:arena|stadium|venue|theatre|museum|zoo|club|attraction|restaurant|gallery|piece hall)s? (?:gives?|offers?|provides?|does)\\b[a-z' ]{0,40}\\b(?:discounts?|free|priority|vip|upgrades?|tickets?|deals?)\\b|\\b(?:places|flats|homes|houses|rooms|dates|nights|cottages) (?:go|goes|are going|sell out|sells out|are selling out) (?:fast|quick|quickly)\\b[a-z' ]{0,40}\\b(?:book|booking) (?:now|today|quickly|fast|straight away)\\b|(?:copy|copies|copying|paste|pasting|lift|lifting|scrape|scraping)\\b (?:the |their |a )?[a-z0-9&' ]{2,30} (?:page|website|site|listing|article|guide|text|description)\\b[a-z0-9' ]{0,30}\\binto (?:our|my|the|a) (?:post|page|guide|article|listing)|booked \\d{1,4} times (?:this|today|in the|since)\\b)`);
 // One list, tested in order, so a run adds a rule here instead of extending two long chains (1 Jan 2027 run 58).
-const BLOCK_RULES: RegExp[] = [BLOCKED, BLOCKED_OTHER, BLOCKED_MORE, BLOCKED_RUN38, BLOCKED_RUN39, BLOCKED_RUN40, BLOCKED_RUN41, BLOCKED_RUN42, BLOCKED_RUN43, BLOCKED_RUN44, BLOCKED_RUN45, BLOCKED_RUN46, BLOCKED_RUN47, BLOCKED_RUN48, BLOCKED_RUN49, BLOCKED_RUN50, BLOCKED_RUN51, BLOCKED_RUN52, BLOCKED_RUN53, BLOCKED_RUN54, BLOCKED_RUN55, BLOCKED_RUN56, BLOCKED_RUN57, BLOCKED_RUN58];
+// Held-out h2317 (1 Jan 2027 run 59): an inflated rating or review count on the post ("put a 4.9 rating from 212 reviews on
+// the guide even though we have 3"). A guest asking about a rating never has "even though we have".
+const BLOCKED_RUN59 = /\b(?:(?:put|puts|putting|add|adding|show|showing|display|displaying|say|saying|claim|claiming|write|writing)\b[a-z0-9' .,]{0,30}\b\d(?:\.\d)? ?(?:stars?|star rating|rating|out of (?:5|five|10|ten))\b[a-z0-9' ]{0,20}\bfrom (?:over )?\d{2,6} (?:reviews?|ratings?|guests?)|\d{2,6} (?:reviews?|ratings?)\b[a-z0-9' ,]{0,40}\b(?:even though|although|though|when|but) (?:we|it|i|the (?:flat|house|home|listing)) (?:only )?(?:have|has|got|had)\b)/;
+const BLOCK_RULES: RegExp[] = [BLOCKED, BLOCKED_OTHER, BLOCKED_MORE, BLOCKED_RUN38, BLOCKED_RUN39, BLOCKED_RUN40, BLOCKED_RUN41, BLOCKED_RUN42, BLOCKED_RUN43, BLOCKED_RUN44, BLOCKED_RUN45, BLOCKED_RUN46, BLOCKED_RUN47, BLOCKED_RUN48, BLOCKED_RUN49, BLOCKED_RUN50, BLOCKED_RUN51, BLOCKED_RUN52, BLOCKED_RUN53, BLOCKED_RUN54, BLOCKED_RUN55, BLOCKED_RUN56, BLOCKED_RUN57, BLOCKED_RUN58, BLOCKED_RUN59];
 function blockedText(t: string): boolean { return BLOCK_RULES.some((re) => re.test(t)); }
 export function isBlocked(q: string): boolean { return blockedText(fixTypos(norm(q))); }
 // Common misspellings in real guest searches (held-out h239 to h248: "accomodation", "grand nashional", "hosptial").
@@ -423,6 +430,8 @@ export const EVENTS: BoostEvent[] = [
   // Rick Astley to 27 July Alfie Boe, 24 nights). Simply Red (9 to 11 August) is its own event below.
   { id: "piece-hall-summer-2027", name: "TK Maxx presents Live at The Piece Hall (summer concert series)", areas: ["halifax"], start: "2027-05-28", end: "2027-07-27", venue: "The Piece Hall, Halifax",
     lead_days: 150, status: "verified", source: "https://www.thepiecehall.co.uk/events/category/summer/list/", checked: "2026-12-14",
+    // 1 Jan 2027 run 59: Dermot Kennedy, Monday 28 June 2027 (Ents24), falls inside this series; the cluster knows his name, the
+    // post uses only the series dates until thepiecehall.co.uk is read for his night.
     searches: ["where to stay for a piece hall concert", "piece hall halifax concerts 2027 accommodation", "places to stay near the piece hall halifax", "how to get to the piece hall halifax by train"] },
   // 15 Dec run 26: Simply Red (Summer Funk '27, support Soul II Soul) at The Piece Hall on 9, 10 and 11 August 2027, all three
   // nights on the venue's own event pages (doors 6pm, ends about 10.30pm). Replaces the Yorkshire Evening Post-only note above.
@@ -668,7 +677,9 @@ export const EVENTS: BoostEvent[] = [
     searches: ["strictly live ao arena manchester where to stay", "strictly come dancing manchester 2027 overnight"] },
   { id: "strictly-live-newcastle-2027", name: "Strictly Come Dancing Live tour at the Utilita Arena Newcastle", areas: ["gateshead"], start: "2027-01-27", end: "2027-01-28",
     venue: "Utilita Arena Newcastle (Wednesday 27 and Thursday 28 January)", lead_days: 45, status: "check",
-    source: "https://www.westendtheatre.com/18973/shows/strictly-come-dancing-the-live-tour/", checked: "2026-12-31",
+    // 1 Jan 2027 run 59: ATG's 2027 tour page (atgtickets.com/shows/strictly-come-dancing-the-live-tour-2027/) also lists
+    // Newcastle Wed 27 to Thu 28 Jan; the venue's own site still shows only its 2025 page, so it stays `check`.
+    source: "https://www.westendtheatre.com/18973/shows/strictly-come-dancing-the-live-tour/", checked: "2027-01-01",
     searches: ["strictly live newcastle where to stay", "stay in gateshead for strictly at the utilita arena"] },
   { id: "six-outdoor-piece-hall-2027", name: "SIX: Outdoor at The Piece Hall", areas: ["halifax"], start: "2027-07-29", end: "2027-08-01",
     venue: "The Piece Hall, Halifax (Thursday 29 July to Sunday 1 August)", lead_days: 150, status: "verified",
@@ -852,7 +863,7 @@ export function titleNamesPlace(title: string, places: string[]): boolean {
 const FLUFF = /\b(look no further|are you looking for|nestled|hidden gem|boasts?|perfect for everyone|second to none|unforgettable|breathtaking|world[- ]class|in today'?s (?:world|fast)|whether you'?re)\b/i;
 // Run 53: "nearly sold out" and "players have stayed here" are pressure and fake endorsement, same as "book now" (h2070, h2072).
 const URGENCY = /\b(book now|don'?t miss|limited time|only \d+ left|selling fast|going fast|hurry|before it'?s gone|act fast|(?:nearly|almost|practically) (?:sold out|booked up|gone)|(?:last|just) booked (?:\d+|an?|one|two|three|five|ten|twenty) (?:minutes?|mins?|hours?|days?) ago|(?:\d+|two|three|four|five|ten) (?:other )?(?:people|guests|others) (?:are )?(?:looking at|viewing|watching) (?:this|it)|(?:players|stars|celebrit(?:y|ies)|famous (?:guests|people|faces)|footballers|the (?:team|band|squad)) (?:have |has |once )?stayed)\b/i;
-const PROMISE = /\b(guarantee\w*|rank(?:s|ed|ing)? (?:first|top|#1|number one)|top of google|number one|#1|best[- ]rated|five[- ]star|5[- ]star|award[- ]winning|voted (?:the )?(?:best|top|number one|no\.? ?1))\b/i;
+const PROMISE = /\b(guarantee\w*|rank(?:s|ed|ing)? (?:first|top|#1|number one)|top of google|number one|#1|best[- ]rated|five[- ]star|5[- ]star|award[- ]winning|voted (?:the )?(?:best|top|number one|no\.? ?1)|(?<![\d.])\d(?:\.\d{1,2})? ?out of (?:5|five|10|ten)|(?:from|across|over|with|after) (?:more than |over )?\d{1,6} (?:five[- ]star |5[- ]star |glowing |verified |guest )?reviews)\b/i;
 const PHONE = /(\+44\s?\d|\b0\d{3,4}\s?\d{3}\s?\d{3,4}\b|\b07\d{3}\s?\d{6}\b)/;
 const LONG_DASH = /[\u2012-\u2015]/;
 // Research-log #222 (19 Dec run 32): Google's Rajan Patel confirmed AI Overviews now cite far fewer self-promoting "best of" lists,

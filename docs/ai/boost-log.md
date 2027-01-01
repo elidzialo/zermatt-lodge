@@ -978,3 +978,14 @@ clicks and top posts stay listing-wide. No migrations.
 Deployed: be3d041 (Vercel production READY); `bookhomes-seo` v93 pinned to be3d041 (verify_jwt off as before, was v92 on
 1d9b051). Checked via pg_net: `boost_packages` 200, unsigned `boost_checkout` 401, `work` without secret 401 (boots with the
 new import). bookhomes-ai and bookhomes-ai-cron stay on 1d9b051 (the new core export changes nothing for them).
+
+## 2027-01-01 (AGENT 1, run 59, afternoon)
+
+Research: 11 searches and 5 page reads (research log #374 to #380). No new search or AI engine guidance since run 58; the
+December 2026 core update finished on 18 Dec; a US local AI Overviews study and a vendor CTR panel logged (no numbers used, the
+vendor one rejected). Strictly Live 2027 Newcastle dates match on ATG too; stays `check` until the venue site has a 2027 page.
+
+Evals: fresh held-out h2279 to h2318, 90.0% before tuning, 100% after; 0 false blocks over 2,490 queries; rubric good 95, bad 38,
+gap 49 (new `bad-inflated-rating` sample scores 40). Fixes: `BLOCKED_RUN59` (inflated ratings and review counts), intent rules
+for Dermot Kennedy, Lunar New Year stays and challah/cholent/glatt; live `CLAIMS` now drops quoted ratings and review counts
+(+3 asserts in test_seo_core, a 4 star hotel comparison still passes). Results: 0 boost_events, 1 cancelled seo_order, 5 seo_pages.

@@ -155,5 +155,9 @@ console.log("bh_seo_core: all tests passed");
   assert.notEqual(C.checkItem("Is it quiet?", "The Airbnb next door is full of students." + pad, [], o), "");
   assert.equal(C.checkItem("Has the cottage passed its gas safety check?", "Ask the host for the gas safety certificate." + pad, [], o), "");
   assert.equal(C.checkItem("Is it quiet?", "The street is quiet and the flat next door is a family home." + pad, [], o), "");
+  // 1 Jan 2027 run 59: ratings and review counts are never quoted; hotel star classes and room counts still pass.
+  assert.notEqual(C.checkItem("Is it good?", "Guests rate it 4.9 out of 5 from 212 reviews." + pad, [], o), "");
+  assert.notEqual(C.checkItem("Is it good?", "It has a 4.8 star rating on the listing." + pad, [], o), "");
+  assert.equal(C.checkItem("Is it cheaper?", "For a family of five it can cost less than two rooms in a 4 star hotel." + pad, [], o), "");
   console.log("run 56 inspection and neighbour claims ok");
 }

@@ -332,3 +332,8 @@ once posts are live we can see which guest needs earn AI answer clicks, not only
   recommends Lark Lane") still pass. New intent rules: "where should we stay ... for the grand national / marathon / six nations"
   is the event even with pubs or walking in it; "which area is easiest / best with a buggy" is an area choice. Events: Simple Minds
   at Co-op Live 7 May 2027 verified on the venue page; Jean-Michel Jarre (21 October) and Texas (29 October) stay `check`.
+- Run 59 (1 Jan 2027) refusals, in `BLOCKED_RUN59`: an inflated rating or review count ("put a 4.9 rating from 212 reviews on the
+  guide even though we have 3"). Posts never quote ratings or review counts at all: they go stale and cannot be checked against
+  the facts, and the listing shows its own reviews; the live validator (`CLAIMS`) and the rubric drop "4.9 out of 5", "a 4.9
+  star rating" and "from 212 reviews". New intent rules: Dermot Kennedy (The Piece Hall, 28 June 2027) and Lunar New Year with
+  "staying the night" or Chinatown are events; challah, cholent and glatt are kosher needs.
