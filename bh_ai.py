@@ -188,7 +188,7 @@ def steps_html():
 FEATURES = [
     ("search", "Keyword research for you", "Google suggestions, questions guests ask AI assistants and your own listing facts, scored and sorted. Tick the ones you want."),
     ("book", "Guide and Q&A posts", "Each post answers real questions about your home and area: parking, getting there, who it suits, what is nearby."),
-    ("chat", "Tell it what you want", "A Prompt box: for example \"focus on Christmas family stays and parking for vans\". It is saved and used for every post."),
+    ("chat", "Tell it what you want", "A Prompt box: for example \"focus on families visiting for a long weekend, and mention parking\". It is saved and used for every post."),
     ("link", "Every post links to your listing", "Posts live on bookhomes.co.uk with clean structured data, and each one has a clear button to book or enquire."),
     ("gauge", "Results you can see", "Views, clicks to your listing, enquiries and bookings for each post over the last 30 days. Cookie-free counting."),
     ("check", "Facts only", "Posts are written only from your listing, your own words and our area guides. Anything we cannot back up is left out."),

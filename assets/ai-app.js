@@ -170,9 +170,11 @@ function draw(st){
   // design pass (AGENT 3, 17 Dec 2026): a home not boosted yet says what Boost costs, so the price is clear before opening it.
   var pk = (st.packages || [])[0];
   if (pk) S.forEach(function(x){ if (x.k === "new") x.t = "Not boosted yet · from " + money(pk.price_pence); });
-  // Exactly one filled button: the first live home not boosted yet, else the first running Boost, else the first live home.
+  // Exactly one filled button: the first live home not boosted yet, else the first running Boost, else a paused one, else the first live home.
   var pi = S.findIndex(function(x){ return x.k === "new"; });
-  if (pi < 0) pi = S.findIndex(function(x){ return x.k === "on" || x.k === "hold"; });
+  // design pass (AGENT 3, 1 Jan 2027): a running Boost gets the filled button before a paused or on-hold one.
+  if (pi < 0) pi = S.findIndex(function(x){ return x.k === "on"; });
+  if (pi < 0) pi = S.findIndex(function(x){ return x.k === "hold"; });
   if (pi < 0) pi = S.findIndex(function(x){ return x.k !== "off"; });
   $("#body").innerHTML = '<section class="ai-card ai-dash"><h1>Your listings</h1><p class="lead">Choose a home to boost. BookHomes AI writes guide and Q&amp;A posts that help guests find it. Rankings are not guaranteed.</p>' +
     '<ul class="bl2">' + ls.map(function(l, i){ var s = S[i], prim = i === pi;

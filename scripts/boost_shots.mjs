@@ -33,7 +33,7 @@ function status(kind) {
     audiences: { families: "Families", couples: "Couples", groups: "Groups and friends", business: "Work trips", events: "Events and concerts", pets: "Dog owners" },
     tones: { warm: "Warm, friendly and welcoming", calm: "Calm, clear and simple", lively: "Lively, upbeat and fun", premium: "Premium, polished and quiet" } };
 }
-const KW = ["family house liverpool with parking", "where to stay near anfield", "liverpool christmas markets 2026", "dog friendly stay allerton", "things to do in allerton",
+const KW = ["family house liverpool with parking", "where to stay near anfield", "liverpool february half term", "dog friendly stay allerton", "things to do in allerton",
   "is sefton park safe at night", "best area to stay in liverpool for families", "liverpool one parking overnight", "self catering liverpool sleeps 8", "allerton to city centre bus",
   "holiday home with garden liverpool", "group stay liverpool 8 people", "quiet stay near sefton park"].map((q, i) => ({ q, kind: i % 4 === 1 ? "question" : "keyword" }));
 const RESEARCH = { keywords: KW, sources: [{ id: "autocomplete", used: true }, { id: "site", used: true }, { id: "events", used: true }] };

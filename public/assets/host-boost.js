@@ -54,6 +54,8 @@ var CSS = "#boostToday{margin:0 0 18px}" +
   ".bb-rl{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 14px;border:0;border-radius:999px;background:#fff;color:var(--brand,#1f4d3a);font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}" +
   ".bb-rl:hover{background:#f4f8f6}.bb-rl:focus-visible{outline:2px solid var(--brand,#1f4d3a);outline-offset:2px}" +
   ".bb-run.v2.hold{background:#fbf3e4;color:#5c3d0c}.bb-run.v2.hold .bb-rt>b,.bb-run.v2.hold .bb-rb small,.bb-run.v2.hold .bb-rl{color:#7a4e0e}.bb-run.v2.hold .bb-rt>span{color:#7a5a2a}.bb-run.v2.hold .bb-rbar{background:rgba(122,78,14,.15)}.bb-run.v2.hold .bb-rbar i{background:#b7791f}" +
+  /* design pass (AGENT 3, 1 Jan 2027): on phones a paused or on-hold strip gives its sentence the full width (was squeezed to four lines beside See results); the bar runs full width and See results sits under it */
+  "@media (max-width:520px){.bb-run.v2.hold{flex-wrap:wrap;gap:10px;padding:14px 14px 10px}.bb-run.v2.hold .bb-rt{flex:1 1 100%}.bb-run.v2.hold .bb-rbar{max-width:none}.bb-run.v2.hold .bb-rl{margin-left:-14px}}" +
   ".bb-tl.v2{margin:4px 0 0;padding:18px 18px 4px;background:#fff}.bb-tl.v2 li{padding:0 0 16px 34px}.bb-tl.v2 li::before{display:none}" +
   ".bb-tl.v2 .d{position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;border:2px solid #c9d8cf;background:#fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal}" +
   ".bb-tl.v2 li.dn .d{background:var(--brand,#1f4d3a);border-color:var(--brand,#1f4d3a)}.bb-tl.v2 li.on .d{border:6px solid var(--brand,#1f4d3a);box-shadow:0 0 0 5px var(--brand-tint,#e9f1ec)}" +

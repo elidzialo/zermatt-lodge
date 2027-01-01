@@ -440,3 +440,16 @@ Weakest screens today were the two explainer pages, still plain bullet walls (bh
 - /ai/chatgpt-visibility-for-holiday-lets: same "In short" card. The three crawlers are side by side cards with the bot name in monospace and a plain verdict pill (OAI-SearchBot "Allow it to appear", GPTBot "Your choice", ChatGPT-User "Started by a user"); stacked on phones. "Practical steps" is a numbered checklist with a short bold title per step.
 After shots at 390 and 1440: no sideways scroll, no JS errors; internal links resolve.
 Next: /ai/pricing on phones is still long; the /ai/app filled button can land on a paused home before a running one.
+
+## 2027-01-01 (thirty-eighth run, about 14:00 UTC)
+
+Shot all harness scenes and the six /ai pages at 390 and 1440 before and after (`scripts/boost_shots.mjs`): no sideways scroll, no JS errors or dialogs. `check_pages.mjs` clean on /ai, /ai/pricing, /ai/for-airbnb-hosts; internal links on /ai and /ai/pricing resolve. Results, Prompt, checkout return and empty states were already clear; left as they are.
+
+Weakest screens today (bh-ai.css, host-boost.js CSS, ai-app.js button choice and one line of bh_ai.py copy; no logic, price or API changes):
+- /ai/pricing and the pricing block on /ai, phones: the two plans were stacked full-width cards (about 860px), so the second price was a long scroll away. Under 560px they now sit side by side as compact tiles: price, then each fact with its label above the value, one button each. "Save £30" sits on the top edge of the 3-month tile so both tiles line up row for row. The pricing page is about 440px shorter on a phone. Desktop unchanged.
+- Paused, on-hold and failed strips on Tool and Prompt, phones: the sentence was squeezed into about 190px beside See results and wrapped to four or five lines. Under 521px the sentence takes the full width, the bar runs full width, and See results sits underneath. The running strip keeps its one-row layout.
+- /ai/app listings: the filled button landed on a paused Boost before a running one. A running Boost now gets it first, then a paused one.
+- /ai "Tell it what you want" example no longer mentions Christmas ("focus on families visiting for a long weekend, and mention parking"). The harness's fake keyword suggestions no longer include Christmas markets either.
+
+`host-boost.js?v=26` (/ai/app and /host), `ai-app.js?v=9`, bh-ai.css hashed by the build.
+Next: /ai on phones repeats "What you get" and "Both include"; try a shorter pricing block there (cards plus a link) if the page feels long.
