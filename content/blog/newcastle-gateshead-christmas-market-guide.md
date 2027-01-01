@@ -8,6 +8,8 @@ category: guests
 keyword: "newcastle gateshead christmas market"
 date: 2026-12-03
 last_updated: 2026-12-03
+season_end: 2026-12-23
+season_note: "The 2026 Newcastle Christmas Market ended on 23 December. This guide shows the 2026 dates; the market usually returns in late November, so check the official Newcastle Christmas sites for next year's dates before you plan a trip."
 quick_answer: "Newcastle Christmas Market 2026 runs from Thursday 19 November to Wednesday 23 December, with over 70 traders on Grey Street, Grainger Street, Nelson Street and around Grey's Monument. The Christmas Village with its carousel and Ferris wheel is on Old Eldon Square, and there is an open-air ice rink at Times Square. Smaller weekend markets run on both sides of the Tyne, including at The Glasshouse in Gateshead on 12 and 13 December. Check daily opening hours on the official sites before you travel."
 related:
   - get-holiday-let-on-google-vacation-rentals

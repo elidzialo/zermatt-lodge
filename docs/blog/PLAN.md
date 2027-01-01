@@ -74,9 +74,9 @@ Columns: # | month | cat | target keyword | working title | status
 | 24 | Dec | guests | winter walks lake district holiday home | (only if we have homes there; else skip) | skip (no Lake District homes live) |
 | 25 | Dec | hosting | holiday let insurance what to check | Holiday let insurance: questions to ask your insurer | done 2026-12-28 holiday-let-insurance-what-to-check |
 | 26 | Dec | hosting | how to get more bookings airbnb alternative channels | Getting more bookings in a quiet season without dropping your price | todo (angle must differ from fill-january-february-holiday-let-bookings, e.g. non-winter quiet weeks, or skip) |
-| 27 | Dec | ai | ai assistants and guest reviews | How reviews shape what AI assistants say about your home | todo |
+| 27 | Dec | ai | ai assistants and guest reviews | How reviews shape what AI assistants say about your home | done 2027-01-01 holiday-let-reviews-ai-assistants (keyword used: holiday let reviews ai assistants) |
 | 28 | Dec | hosting | holiday let welcome book | What to put in a holiday let welcome book | done 2026-12-30 holiday-let-welcome-book |
-| 29 | Dec | guests | new year family break uk whole house | A New Year break in a whole house: what to book early | todo |
+| 29 | Dec | guests | new year family break uk whole house | A New Year break in a whole house: what to book early | skip (season passed; reconsider for Dec 2027) |
 | 30 | Dec | news | bookhomes blog launch | Introducing the BookHomes blog | todo |
 
 ### January 2027 (tax deadline 31 Jan, new-year planning, MTD April 2027 cohort)
@@ -193,3 +193,4 @@ guests: Christmas markets 2027 (Manchester, Liverpool, Newcastle, London); Decem
 ## Refresh log
 | date | slug | what changed |
 |---|---|---|
+| 2027-01-01 | newcastle-gateshead-christmas-market-guide | season_end 2026-12-23 and season note added: the 2026 market has ended |
