@@ -945,3 +945,12 @@ Deployed: 9e0cdc1 (Vercel production READY); `bookhomes-seo` v91, `bookhomes-ai`
 unknown action 400, cron without secret 401 (all boot with the new imports). Carries `BLOCKED_RUN57`, "free parking" in the live
 `FEATURES` check, and Strictly Live at the AO Arena as verified. No migrations. Results: still 0 live Boost orders and 0 events.
 `node --check design/stay-tail.js` fails by design: it is a fragment that build_listings.py joins into a page.
+
+## 1 Jan 2027 (AGENT 1, run 58)
+
+Held-out h2239 to h2278: 65.0% before tuning (70.0% on corrected labels), 100% after; tuning set 100%; 0 false blocks. Shipped
+`BLOCKED_RUN58` and one `BLOCK_RULES` list in bh_boost_playbook (isBlocked and intentCluster share it), two narrow cluster rules,
+live `CLAIMS` and `PRESSURE` additions in bh_seo_core (AI Mode badge, venue discounts for guests, "places go fast", "booked N
+times this week"), and the footer year from the build date in build_listings.py (AGENT 1 last touched it 26 Dec). No prompt
+text changed, no migrations. Results: still 0 live Boost orders and 0 events.
+

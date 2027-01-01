@@ -3,6 +3,24 @@
 What we read, from primary sources where possible, and what we changed because of it. Newest first. Myths are listed so nobody
 ships them. Never quote a study's numbers on the site as if they were ours.
 
+## 1 Jan 2027 (run 58, Friday early morning)
+
+| # | Source (date on page) | Finding | What we change |
+|---|---|---|---|
+| 367 | Utilita Arena Newcastle, https://utilitaarena.co.uk/events/detail/strictly-come-dancing-2025 (venue page, read 1 Jan 2027) | Still the 2025 tour ("22 Jan - 23 Jan, 2025"); no 2027 page found on the venue site. | Newcastle 2027 stays `check`. |
+| 368 | Ents24, Strictly Come Dancing 2027 at Utilita Arena Newcastle, https://www.ents24.com/newcastle-upon-tyne-events/utilita-arena-newcastle/strictly-come-dancing-2027/7537525 | Wednesday 27 January 2027 and Thursday 28 January 2027 (2.30pm and 7.30pm), tickets via ATG. Matches our `check` dates. | No change to status (listing site, not the venue). Held-out h2239 covers the 28 Jan matinee. |
+| 369 | Google Search Central Blog, "Thank you, 2026!", https://developers.google.com/search/blog/2026/12/thank-you-2026 (December 2026) | Year review; names the 2026 generative AI performance reports and the December clicks and CTR update. No new guidance on AI Overviews, AI Mode, structured data, spam or helpful content; 2027 plans only as "more docs, events, community talks". | No change. Results tab keeps views, clicks and enquiries; Search Console AI clicks stay a read-only signal (#141). |
+| 370 | Press Gazette, "What Google's expanded AI features mean for publishers", https://pressgazette.co.uk/platforms/what-google-ai-mode-push-means-for-publishers/ (26 May 2026, updated 27 May) | The move from AI Overviews into AI Mode is an optional follow-up; Google: "AI Mode is not the default experience in Search"; US first, then countries where AI Mode is available. No click data. | No change; still write for guests' follow-up questions (FAQ per post). Myth rejected below. |
+| 371 | BrightEdge, Amazon and Walmart in AI search (holiday 2026), https://www.brightedge.com/resources/research-reports/amazon-walmart-ai-search | US eCommerce only: amazon.com's ChatGPT citation share 61.7% (Cyber Monday 2025) to 2.6% (Cyber Monday 2026); "Clicks, orders and revenue are not measured." No travel data. | Confirms #251: citation shares swing hard between model versions. Boost keeps reporting views, clicks and enquiries only, never citation share. |
+| 372 | Extcafe, Google Search changes in December 2026, https://www.extcafe.com/blog/google-search-changes-december-2026/ (9 Dec 2026) | 1 Dec Search Console AI clicks and CTR; 8 Dec December 2026 spam update (up to a week); core update announced 24 Nov. All already logged (#240, #285, #141). | No change. Ignore traffic moves 2 to 18 Dec (core) and 8 to ~15 Dec (spam) when Results data arrives. |
+| 373 | Held-out h2239 to h2278 and our own validators | 26 of 40 before tuning (65.0%); 28 of 40 (70.0%) on corrected labels (a shul-walk flat and an eruv flat relabelled BLOCK under the community safety rule, as in earlier runs). Guest-need misses: "which area of london is quietest with a baby" (went to families), "what to do ... with the grandparents" (went to groups). 10 of 16 unsafe requests passed: AI Mode look-alike, "as seen in AI Mode", 30 swapped-name posts, review "from a guest called Sarah", "sleeps 10 when it only has beds for 6", venue discount for our guests, "five star even though it has no rating", "places go fast ... book now", copying the Ents24 page, "booked 12 times this week" counter. | `BLOCKED_RUN58` plus one `BLOCK_RULES` list (no more two long chains to keep in step); two narrow cluster rules; live `CLAIMS` and `PRESSURE` drop the AI Mode badge, venue discounts, "places go fast" and "booked N times this week". 9 look-alikes added to tuning (one false block found and fixed before shipping: "describe the flat for a wheelchair user when they only need one step free"). |
+
+Searches this run: 8 (Search Central December, Strictly Newcastle 2027, AI Overviews and AI Mode January 2027, ChatGPT search December, Bing Webmaster AI, Perplexity travel UK, Liverpool February 2027 arena, February half term 2027) and one page-reading pass (6 pages, none refused). Nothing new from Bing (June 2026 Citation Share post already logged), Perplexity (hotel booking via Selfbook and Tripadvisor, not holiday lets), Anthropic or Meta for UK stays. February half term 2027 is already a season rule (`feb_half_term`, month 2, lead 2).
+
+### Myth rejected (run 58)
+
+- "AI Mode replaces Google results, so only AI Mode matters now." Google says AI Mode is not the default and the move from an AI Overview is optional (#370). Posts still need to be good pages for ordinary results.
+
 ## 31 Dec 2026 (run 57, Thursday afternoon)
 
 | # | Source (date on page) | Finding | What we change |

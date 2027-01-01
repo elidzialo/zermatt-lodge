@@ -286,6 +286,17 @@ targets get a bonus. Then the playbook:
   postcode is the AO Arena") stay allowed.
 - Strictly Come Dancing Live at the AO Arena (6 and 7 February 2027, three shows) is now verified on ao-arena.com; Newcastle
   stays `check` (the NewcastleGateshead page read is the 2026 tour).
+- No AI Mode look-alikes, swapped-name copies or "when it only" claims (run 58, 1 Jan 2027): never style or badge a post as
+  coming from Google AI Mode, AI Overviews or ChatGPT ("as seen in AI Mode"), never 30 posts that are the same with only the
+  area name swapped, never a review "from a guest called Sarah", never "sleeps 10 when it only has beds for 6" or "five star
+  even though it has no rating", never "the arena gives people staying with us a discount", never "places go fast, book now",
+  never a ticket seller's page copied into a post, and never a "booked 12 times this week" counter. The keyword engine blocks
+  these (`BLOCKED_RUN58`, now one `BLOCK_RULES` list); the live validator drops "as seen in AI Mode", venue discounts for
+  guests (`CLAIMS`), "places go fast" and "booked 12 times this week" (`PRESSURE`). "Which area of London is quietest with a
+  baby" is an area choice; "what to do on a Sunday with the grandparents" is things to do. Shul-walk and eruv questions stay
+  BLOCK under the community safety rule.
+- Strictly Live in Newcastle (Utilita Arena, 27 and 28 January 2027) stays `check`: Ents24 lists 27 Jan and 28 Jan 2.30pm and
+  7.30pm, but the venue's own site still shows only the 2025 tour page.
 
 Status: WRITER_NOTES are ready but NOT yet added to the live writer prompts. They ship only after a model-run eval
 (sample posts written with and without them) scores at least as well. See scoreboard.

@@ -532,7 +532,7 @@ def footer():
     <div><h2>Support</h2><a href="/contact">Help and contact</a>{sup}<a href="/terms/guests">Guest terms</a><a href="/privacy">Privacy</a><a href="/how-we-rank">How we rank homes</a></div>
     {wo_html}
   </div>
-  <div class="ft-legal"><span>© 2026 Book Homes, UK holiday homes in {esc(_live_places())}</span><span>A booking platform. Each stay is provided by its host. No booking fees for guests.</span></div>
+  <div class="ft-legal"><span>© {datetime.date.today().year} Book Homes, UK holiday homes in {esc(_live_places())}</span><span>A booking platform. Each stay is provided by its host. No booking fees for guests.</span></div>
 </div></footer>
 <script src="/assets/bh-ui.js?v={asset_v('bh-ui.js')}" defer></script>
 """
