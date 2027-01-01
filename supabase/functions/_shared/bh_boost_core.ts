@@ -421,6 +421,13 @@ export function summaryDue(o: { drip_start: string | null; period_days: number |
 }
 export interface SummaryPost { title: string; url: string | null; views: number; clicks: number; enquiries: number; bookings: number }
 // Plain lines for adminNotice(). Counts only, no visitor data, no promises.
+// Live posts that belong to one order (the monthly summary's "Posts live: N of target"). Ids compared as strings, so a
+// uuid from the database and one from a test both match.
+export function summaryLiveCount(posts: { status?: unknown; order_id?: unknown }[], orderId: unknown): number {
+  const id = String(orderId ?? "");
+  return id ? posts.filter((p) => p.status === "published" && String(p.order_id ?? "") === id).length : 0;
+}
+
 export function summaryLines(o: { name: string; listingTitle: string; n: number; total: number; postsLive: number; postsTarget: number; periodDays: number },
   t: { views: number; clicks: number; enquiries: number; bookings: number }, top: SummaryPost[], site: string): string[] {
   const pl = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;

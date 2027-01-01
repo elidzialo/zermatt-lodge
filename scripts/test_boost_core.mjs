@@ -177,6 +177,11 @@ assert(r1.keywords.some((k) => /park near anfield/.test(k.q)));
   assert(!/Zero/.test(all)); assert(/once a month/.test(all)); assert(/not guaranteed/.test(all)); assert(!/[\u2013\u2014]/.test(all)); assert(!/\b0\d{9,10}\b/.test(all));
   const last = K.summaryLines({ name: "", listingTitle: "X", n: 1, total: 1, postsLive: 3, postsTarget: 30, periodDays: 30 }, { views: 0, clicks: 0, enquiries: 0, bookings: 0 }, [], "https://bookhomes.co.uk");
   assert(/^Hi, /.test(last[0])); assert(/last summary/.test(last.join(" "))); assert(/No views yet/.test(last.join(" ")));
+  // second Boost on the same listing: only this order's live posts count towards "N of target"
+  const ps = [{ status: "published", order_id: "a" }, { status: "published", order_id: "a" }, { status: "published", order_id: "b" },
+    { status: "unpublished", order_id: "b" }, { status: "published", order_id: null }];
+  assert.equal(K.summaryLiveCount(ps, "b"), 1); assert.equal(K.summaryLiveCount(ps, "a"), 2);
+  assert.equal(K.summaryLiveCount(ps, null), 0); assert.equal(K.summaryLiveCount([], "a"), 0);
 }
 // event posts after the event: stale answers dropped, mostly-event pages noindex
 {

@@ -104,7 +104,7 @@ that did not happen. Views, clicks and enquiries stay as before (capped per post
 
 Transactional, to the paying host about their own Boost only: every 30 days from the drip start while the Boost runs
 (Boost 30: day 30; Boost 3 months: days 30, 60, 90; `summaryDue`). Posts live, 30-day views, clicks, enquiries, bookings,
-top 3 posts, one tip, "rankings are not guaranteed". Totals include posts the host took down (as Results does); top posts and "posts live" are live posts only. Claimed before sending with a compare-and-set on
+top 3 posts, one tip, "rankings are not guaranteed". Totals include posts the host took down (as Results does); top posts and "posts live" are live posts only. "Posts live: N of target" counts this order's posts (`summaryLiveCount`, 1 Jan 2027), so a second Boost on the same listing no longer reads "45 of 30"; traffic and top posts stay listing-wide. Claimed before sending with a compare-and-set on
 `seo_orders.boost.summary_n` (never twice), at most 3 per worker run, logged in email_log (`bh_boost_summary`) and audit.
 Off switch: `bookhomes.settings` key `boost_summary_emails` = false.
 

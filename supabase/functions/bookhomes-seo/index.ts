@@ -22,7 +22,7 @@ import {
 import {
   airbnbPrompt, type AreaInfo, areaFacts, BATCH, BOOST_AUDIENCES, BOOST_PACKAGES, boostPlanPrompt, type BoostSettings, cleanSettings, dedupeKey,
   crossListingFilter, hitsExclude, isBoost, matchArea, MAX_POSTS_PER_LISTING, promptFact, publicPackages, toneLine, TONES, TRACK_CAPS, boostAdminSummary,
-  refSource, summaryDue, summaryLines, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
+  refSource, summaryDue, summaryLines, summaryLiveCount, type SummaryPost, eventEnds, staleEventItems, MADE_WITH_AI_LINE, afterWriting, reviewTimedOut, REVIEW_WAIT_DAYS,
   aiCaps, costHold, spendToday, compareTotals, refreshEventAnswer, pauseRefusal, oldCheckoutStep, resumeShift, pauseEndsAt, pauseExpired, pausedDaysUsed, MAX_PAUSE_DAYS, offlineStep, pauseShiftEnd, listingLive, HOLDABLE,
   bookingCredit, STRIPE_SESSION_RE, failedNotice, MAX_ATTEMPTS, funnelCutoff, funnelDay, funnelIds, funnelSummary, offeredIds, type FunnelStep, writerOffCheckout, airbnbGate, AIRBNB_OFF_MSG, airbnbOut, AIRBNB_RETRY_MSG,
   waitingDigest, waitingDue, BLOCKS_NEW_BOOST, newBoostRefusal,
@@ -1155,7 +1155,7 @@ async function boostSummaries() {
     n++;
     const h = await hostEmail(o.id);
     if (!h?.email) continue;
-    const posts = await sql`select p.title, p.topic_slug, p.status,
+    const posts = await sql`select p.title, p.topic_slug, p.status, p.order_id,
         count(e.*) filter (where e.event = 'view')::int as views, count(e.*) filter (where e.event = 'click')::int as clicks,
         count(e.*) filter (where e.event = 'enquiry')::int as enquiries, count(e.*) filter (where e.event = 'booking')::int as bookings
       from bookhomes.seo_pages p left join bookhomes.boost_events e on e.page_id = p.id and e.created_at > now() - interval '30 days'
@@ -1163,8 +1163,11 @@ async function boostSummaries() {
     // Totals include posts the host took down (their views happened, and Results counts them too); top posts and "live" are live only.
     const t = (f: string) => posts.reduce((m: number, p: Row) => m + (p[f] || 0), 0);
     const live = posts.filter((p: Row) => p.status === "published");
+    // "Posts live: N of target" is this order's pages only: a listing on its second Boost still has the first Boost's
+    // posts live, and before 1 Jan 2027 they were counted too ("45 of 30"). Traffic totals and top posts stay listing-wide.
+    const liveThis = summaryLiveCount(posts, o.id);
     const top: SummaryPost[] = live.slice(0, 3).map((p: Row) => ({ title: p.title, url: h.slug ? `/${h.slug}/guide/${p.topic_slug}` : null, views: p.views, clicks: p.clicks, enquiries: p.enquiries, bookings: p.bookings }));
-    const lines = summaryLines({ name: h.name, listingTitle: h.title, n: k, total: Math.floor(Math.max(30, o.period_days || 30) / 30), postsLive: live.length, postsTarget: o.pages_target, periodDays: o.period_days || 30 },
+    const lines = summaryLines({ name: h.name, listingTitle: h.title, n: k, total: Math.floor(Math.max(30, o.period_days || 30) / 30), postsLive: liveThis, postsTarget: o.pages_target, periodDays: o.period_days || 30 },
       { views: t("views"), clicks: t("clicks"), enquiries: t("enquiries"), bookings: t("bookings") }, top, siteUrl());
     const status = await sendLogged(adminClient(), { toRole: "guest", to: h.email, template: "bh_boost_summary", email: adminNotice(`Your Boost summary - ${h.title}`.slice(0, 120), lines, siteUrl(), `/host/#boost=${o.listing_id}`) });
     await audit(null, "boost_summary", "seo_order", o.id, { month: k, status });

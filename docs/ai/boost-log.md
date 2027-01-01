@@ -959,3 +959,18 @@ Deployed: 1d9b051 (Vercel production READY); `bookhomes-seo` v92, `bookhomes-ai`
 unknown action 400, cron without secret 401 (all boot with the new imports). Results: 0 boost_events, 1 seo_order (cancelled
 test), 5 seo_pages (removed test pages).
 
+
+## 2027-01-01 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 721, ai-cron 24, seo-publish, analytics, rank, ical, holds); net responses
+12 h 665 x 200 and 1 DNS timeout at 07:15 (bookhomes-host-warm 5 s ping again, not Boost; next ticks 200). Edge function logs
+24 h: all 200/204 apart from deploy probes (401/400). Vercel production READY on 8b8c16a, no runtime errors in 24 h. Actions:
+Edge function checks, IndexNow, SEO Boost publish, Boost live probe all success (the 19:53 probe ran at 00:58; GitHub delays
+scheduled runs, the 08:29 one had not started by 11:17). Via pg_net: /ai 200, sitemap 200, `boost_packages` 200 (£90 / £240),
+unsigned `boost_checkout` and `boost_status` 401. Orders: still only the cancelled 25 Nov test; 0 boost_events; 1
+boost_settings row; 5 removed seo_pages. All node tests, test_bh_seo, check_edge_names ok; build ok (303 guides, 413 urls);
+page check (local server) ok.
+
+Fixed (summary email): the monthly summary counted every live post on the listing as "Posts live: N of target", so a host on
+a second Boost would read "45 of 30". Now `summaryLiveCount` (core, +4 asserts) counts only this order's live posts; views,
+clicks and top posts stay listing-wide. No migrations.
