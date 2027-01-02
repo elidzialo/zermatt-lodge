@@ -1006,3 +1006,7 @@ queries; rubric good 95, bad 38, gap 49 (new `bad-official-accommodation` sample
 walk times, unreviewed mass AI pages, ChatGPT-only sections), 2 intent rules; live `CLAIMS` drops "official accommodation of
 <event>" (+3 asserts in test_seo_core, "buy tickets from the official event website" still passes). Results: 0 boost_events,
 1 cancelled seo_order, 5 seo_pages. Build also added the dated season note to the Boxing Day sales post (ended 1 Jan).
+
+Deployed: 0c6feea (Vercel production READY); `bookhomes-seo` v95, `bookhomes-ai` v13 and `bookhomes-ai-cron` v13 pinned to
+0c6feea (verify_jwt off as before; were v94 and v12 on f4c45cd). Checked via pg_net: `boost_packages` 200, bookhomes-ai unknown
+action 400, cron without secret 401 (all boot with the new imports).
