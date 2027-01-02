@@ -11,6 +11,8 @@ secondary_keywords:
   - "christmas airbnb liverpool"
   - "self catering christmas liverpool"
 last_updated: 2026-11-21
+season_end: 2026-12-26
+season_note: "Christmas 2026 has passed; the checklist still applies to next Christmas, but the dates above are for 2026. For a winter stay now, see [things to do in Liverpool in winter](/guides/liverpool-winter-things-to-do)."
 related:
   - christmas-family-stay-liverpool
   - boxing-day-liverpool-2026

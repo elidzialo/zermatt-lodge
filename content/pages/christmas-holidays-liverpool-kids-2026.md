@@ -10,6 +10,8 @@ secondary_keywords:
   - "liverpool christmas holidays 2026 kids"
   - "family christmas break liverpool 2026"
 last_updated: 2026-11-19
+season_end: 2027-01-09
+season_note: "The Christmas 2026 holidays are over. For the weeks ahead, see [Liverpool events in January 2027](/guides/liverpool-january-2027-events) and [things to do in Liverpool in winter](/guides/liverpool-winter-things-to-do)."
 related:
   - christmas-family-stay-liverpool
   - liverpool-christmas-lights-and-grotto

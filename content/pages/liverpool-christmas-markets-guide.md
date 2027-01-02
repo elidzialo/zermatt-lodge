@@ -10,6 +10,8 @@ secondary_keywords:
   - "skate st george's liverpool"
   - "pier head christmas liverpool"
 last_updated: 2026-11-18
+season_end: 2027-01-03
+season_note: "The 2026 Christmas market and Skate St George's have closed. For what's on next, see [Liverpool events in January 2027](/guides/liverpool-january-2027-events)."
 related:
   - christmas-family-stay-liverpool
   - liverpool-ice-skating-winter

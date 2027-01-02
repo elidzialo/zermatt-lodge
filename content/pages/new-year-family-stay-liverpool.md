@@ -11,6 +11,8 @@ secondary_keywords:
   - "new years eve fireworks liverpool"
   - "new year break liverpool"
 last_updated: 2026-11-19
+season_end: 2026-12-31
+season_note: "New Year's Eve 2026 has passed. For the weeks ahead, see [Liverpool events in January 2027](/guides/liverpool-january-2027-events) and [things to do in Liverpool in winter](/guides/liverpool-winter-things-to-do)."
 related:
   - christmas-family-stay-liverpool
   - liverpool-december-2026-events

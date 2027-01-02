@@ -11,6 +11,8 @@ secondary_keywords:
   - "bank holidays december 2026 england"
   - "contractor stay new year liverpool"
 last_updated: 2026-11-21
+season_end: 2027-01-01
+season_note: "The 2026 Christmas and New Year holidays are over, so shops and transport are back to normal hours. For crew houses in Liverpool now, see [contractor accommodation in Liverpool](/contractors/liverpool)."
 related:
   - contractor-accommodation-liverpool
   - shutdown-turnaround-crew-accommodation-north-west

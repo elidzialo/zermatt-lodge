@@ -12,6 +12,8 @@ secondary_keywords:
   - "manchester trams christmas 2026"
   - "where to stay visiting relatives manchester"
 last_updated: 2026-11-25
+season_end: 2027-01-01
+season_note: "The 2026 Christmas and New Year holidays are over and trams and buses are back to normal timetables. For winter plans, see [a winter family weekend in Manchester](/guides/manchester-family-weekend-winter-itinerary)."
 related:
   - manchester-december-2026-events
   - new-years-eve-manchester-2026

@@ -12,6 +12,8 @@ secondary_keywords:
   - "are supermarkets open christmas day uk"
   - "christmas dinner for a group in a rental"
 last_updated: 2026-11-25
+season_end: 2026-12-26
+season_note: "Christmas 2026 has passed; the kitchen tips still apply, but the dates above are for 2026. For a winter stay now, see [things to do in Liverpool in winter](/guides/liverpool-winter-things-to-do)."
 related:
   - booking-holiday-home-christmas-liverpool
   - christmas-family-stay-liverpool

@@ -11,6 +11,8 @@ secondary_keywords:
   - "new years day proms liverpool"
   - "liverpool new year weekend 2027"
 last_updated: 2026-11-21
+season_end: 2027-01-01
+season_note: "New Year's Day 2027 has passed. For what's on next, see [Liverpool events in January 2027](/guides/liverpool-january-2027-events) and [things to do in Liverpool in winter](/guides/liverpool-winter-things-to-do)."
 related:
   - new-year-family-stay-liverpool
   - liverpool-january-2027-events

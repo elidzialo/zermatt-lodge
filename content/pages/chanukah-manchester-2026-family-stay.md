@@ -12,6 +12,8 @@ secondary_keywords:
   - "kosher holiday home chanukah"
   - "chanukah family trip manchester"
 last_updated: 2026-11-23
+season_end: 2026-12-12
+season_note: "Chanukah 2026 ended on Saturday 12 December. For family stays at other times of year, see [kosher-friendly holiday homes in Manchester](/guides/kosher-friendly-holiday-homes-manchester)."
 related:
   - kosher-friendly-holiday-homes-manchester
   - shabbat-in-manchester-visitor-guide

@@ -11,6 +11,8 @@ secondary_keywords:
   - "everton home games december 2026"
   - "boxing day anfield 2026"
 last_updated: 2026-11-19
+season_end: 2027-01-01
+season_note: "Most of the Christmas games have now been played. Liverpool v Coventry (Sat 2 Jan), Everton v Aston Villa (Tue 5 Jan) and the rest of the month are in [Liverpool and Everton home games in January 2027](/guides/liverpool-everton-january-2027-fixtures)."
 related:
   - anfield-match-day-accommodation
   - everton-stadium-accommodation

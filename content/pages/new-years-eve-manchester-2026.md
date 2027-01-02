@@ -12,6 +12,8 @@ secondary_keywords:
   - "st peters square fireworks"
   - "where to stay new years eve manchester"
 last_updated: 2026-11-25
+season_end: 2026-12-31
+season_note: "New Year's Eve 2026 has passed. For winter plans in Manchester, see [a winter family weekend in Manchester](/guides/manchester-family-weekend-winter-itinerary) and [February half term in Manchester 2027](/guides/february-half-term-manchester-2027)."
 related:
   - manchester-december-2026-events
   - manchester-january-february-2027-events

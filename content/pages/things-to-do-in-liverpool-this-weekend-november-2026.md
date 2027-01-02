@@ -11,6 +11,8 @@ secondary_keywords:
   - "liverpool black friday weekend 2026"
   - "merseyside derby weekend 2026"
 last_updated: 2026-11-19
+season_end: 2026-11-29
+season_note: "These November 2026 weekends have passed. For what's on now, see [Liverpool events in January 2027](/guides/liverpool-january-2027-events)."
 related:
   - liverpool-december-2026-events
   - liverpool-ice-skating-winter

@@ -12,6 +12,8 @@ secondary_keywords:
   - "kosher shopping christmas week uk"
   - "winter break liverpool jewish families"
 last_updated: 2026-11-21
+season_end: 2027-01-02
+season_note: "Christmas and New Year 2026 are over. For kosher-friendly stays at other times of year, see [kosher-friendly homes](/kosher-homes)."
 related:
   - shabbat-in-liverpool-visitor-guide
   - kosher-food-liverpool

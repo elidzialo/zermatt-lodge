@@ -10,6 +10,8 @@ secondary_keywords:
   - "aintree december racing"
   - "becher chase weekend liverpool"
 last_updated: 2026-11-18
+season_end: 2026-12-05
+season_note: "Becher Chase Day 2026 has passed. The next big date at Aintree is the Grand National in April; see [Grand National accommodation](/guides/grand-national-accommodation)."
 related:
   - aintree-racecourse-accommodation
   - getting-to-aintree-racecourse-from-fazakerley

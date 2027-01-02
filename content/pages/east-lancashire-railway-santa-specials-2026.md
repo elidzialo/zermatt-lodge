@@ -12,6 +12,8 @@ secondary_keywords:
   - "santa train manchester 2026"
   - "christmas train ride greater manchester"
 last_updated: 2026-11-24
+season_end: 2026-12-24
+season_note: "The 2026 Santa Specials have finished. For winter days out in Manchester, see [a winter family weekend in Manchester](/guides/manchester-family-weekend-winter-itinerary)."
 related:
   - bury-town-visitor-guide
   - christmas-light-trails-manchester-2026

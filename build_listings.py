@@ -1513,8 +1513,12 @@ def cut_words(t, n):
     t = " ".join(t.split())
     if len(t) <= n:
         return t
-    t = t[:n].rsplit(" ", 1)[0].rstrip(",;:. ")
-    return t + "..." if len(t) + 3 <= n else t
+    # Whole sentences when they fill most of the space (optimiser, 2 Jan 2027: the Salford hub ended "Total prices, no").
+    end = max(t.rfind(". ", 0, n), t.rfind("! ", 0, n), t.rfind("? ", 0, n))
+    if end >= n * 0.6:
+        return t[:end + 1]
+    # Otherwise cut at a word and always leave room for "...", so a cut never reads as a finished phrase.
+    return t[:n - 3].rsplit(" ", 1)[0].rstrip(",;:. ") + "..."
 
 
 def meta_cut(t, n=158):

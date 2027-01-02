@@ -9,6 +9,8 @@ secondary_keywords:
   - "liverpool christmas house rental"
   - "christmas family holiday liverpool"
 last_updated: 2026-11-18
+season_end: 2026-12-26
+season_note: "Christmas 2026 has passed. For a family stay in Liverpool this winter, see [things to do in Liverpool in winter](/guides/liverpool-winter-things-to-do) and [Liverpool events in January 2027](/guides/liverpool-january-2027-events)."
 related:
   - liverpool-christmas-markets-guide
   - liverpool-ice-skating-winter

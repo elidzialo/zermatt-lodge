@@ -11,6 +11,8 @@ secondary_keywords:
   - "lighting a menorah in a holiday rental"
   - "chanukah friday candles before shabbat"
 last_updated: 2026-11-21
+season_end: 2026-12-12
+season_note: "Chanukah 2026 ended on Saturday 12 December. For kosher-friendly stays at other times of year, see [kosher-friendly homes](/kosher-homes)."
 related:
   - shabbat-in-liverpool-visitor-guide
   - kosher-food-liverpool
