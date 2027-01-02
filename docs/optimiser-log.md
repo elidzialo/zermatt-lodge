@@ -437,3 +437,23 @@ Backlog:
 - Monday summary (4 Jan): top 3 (next-free date suggestions, calendar hides past weeks, London guides honest hero), score 72.4 flat, decisions: unanswered guest messages (Norwood NYE, 15 Dec), importer pets fix, my-home slugs.
 
 Deployed f36d2c5: Vercel READY; live stay.js has the quick dates code and the Canary Wharf business guide uses the Book Homes card with no hero photo (both 200).
+
+## 2027-01-02 (Sat)
+
+Data: 33 approved homes, average score 72.4 (flat); DB approved ids match data/listings.json (no listing changes since 22 Dec). No 1 Jan run logged. Since 31 Dec: 24 pageviews, 1 search (Manchester, from ChatGPT), 2 listing views, no reserve clicks, messages, bookings, enquiries or new hosts. On 1 Jan two Google visitors landed on the Christmas fixtures guide and three on the New Year's Day guide, both now past their dates.
+
+Shipped:
+1. **Season notes on 17 more finished guides.** Added `season_end` + `season_note` to the Christmas fixtures, New Year's Day Liverpool, New Year's Eve Liverpool and Manchester, contractor Christmas, Chanukah Liverpool and Manchester, Shabbat over Christmas, Christmas checklist, Christmas dinner, Christmas family stay Liverpool, Christmas family visit Manchester, Christmas kids Liverpool, ELR Santa Specials, Liverpool Christmas market, late-November weekends and Becher Chase guides. Each note links to the current guide (January 2027 fixtures, January events, winter guides, /contractors/liverpool, /kosher-homes, Grand National). 14 show from today; Shabbat over Christmas (after 2 Jan), Christmas market (after 3 Jan) and Christmas kids (after 9 Jan) appear by themselves on later builds. No facts changed, last_updated left.
+2. **Meta descriptions never end mid-phrase.** build_listings.cut_words returned a cut with no "..." when there was no room, so the Salford hub read "Total prices, no" and Prestwich contractors "company receipts, no". It now keeps whole sentences when they fill at least 60% of the limit, else cuts at a word and always leaves room for "...". 85 pages changed (hubs, contractor hubs, host area pages, listings, guides); no description on the site now ends without ".", "...", "?", "!" or ")".
+
+Checked: check_pages on 16 pages at 390px and 1280px all ok; season notes render on the changed guides; no em/en dashes added. Build used cached listings (build box cannot reach Supabase; cache matches DB).
+
+Findings for Eli: none new. Earlier ones stand (Norwood NYE and 15 Dec unanswered guest messages, calendar imports, duplicates 16/40 and 17/29, £199 placeholder prices, importer pets setting, listing 42 street name, my-home slugs).
+
+Backlog:
+- Week of 4 Jan: compare reserve_click dates=0 vs quick=1 on phones.
+- Still seasonal without notes: Knowsley Safari winter, Chester Christmas market day trip, Everyman/Philharmonic/Royal Court Christmas shows, Southport Christmas, St George's Hall skating, Dunham Massey Christmas trail; mixed content, needs a per-guide date check before adding notes.
+- Unread guest messages: host-portal "unanswered message" banner (host side only).
+- Monday summary (4 Jan): top 3 (next-free date suggestions, season notes on finished holiday guides, clean meta descriptions / London guides honest hero), score 72.4 flat, decisions: unanswered guest messages, importer pets fix, my-home slugs.
+
+Deployed 8c19609: Vercel READY; live Christmas fixtures guide shows the Season update note (200).
