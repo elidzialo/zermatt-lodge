@@ -1010,3 +1010,21 @@ walk times, unreviewed mass AI pages, ChatGPT-only sections), 2 intent rules; li
 Deployed: 0c6feea (Vercel production READY); `bookhomes-seo` v95, `bookhomes-ai` v13 and `bookhomes-ai-cron` v13 pinned to
 0c6feea (verify_jwt off as before; were v94 and v12 on f4c45cd). Checked via pg_net: `boost_packages` 200, bookhomes-ai unknown
 action 400, cron without secret 401 (all boot with the new imports).
+
+## 2027-01-02 (AGENT 2, midday run)
+
+Health: pg_cron all succeeded in 24 h (seo-work 720, ai-cron 24, seo-publish, analytics, rank, ical, holds); net responses
+12 h 663 x 200 and 3 DNS timeouts (05:50, 06:00, 08:30; bookhomes-host-warm 5 s ping, not Boost, next ticks 200). Edge
+function logs 24 h: all 200/204 apart from deploy probes (401/400). Vercel production READY, no runtime errors in 24 h.
+Actions: Edge function checks, IndexNow, SEO Boost publish, Boost live probe all success. Orders: still only the cancelled
+25 Nov test; 0 boost_events; 1 boost_settings row; 5 removed seo_pages. All node tests, test_bh_seo, eval, check_edge_names
+ok; build ok (303 guides, 413 urls); page check (local server) ok.
+
+Fixed (address scrub): `clean()` in bh_seo_core hid Title Case headings as addresses ("A 10 Minute Walk to Anfield" became
+"A [address hidden] to Anfield", also "3 Bed Terrace", "3 Cafes On Bold Street"), in post titles, questions and answers. A
+number followed by a unit or count word, or street words with a preposition, no longer counts; real addresses and postcodes
+still do (+tests). No live page had the text (0 of 5 seo_pages). No migrations.
+
+Deployed: efa221c (Vercel production READY); `bookhomes-seo` v96, `bookhomes-ai` v14 and `bookhomes-ai-cron` v14 pinned to
+efa221c (verify_jwt off as before; were v95 and v13 on 0c6feea). Checked via pg_net: `boost_packages` 200, bookhomes-ai
+unknown action 400, cron without secret 401, unsigned `boost_checkout` 401.
