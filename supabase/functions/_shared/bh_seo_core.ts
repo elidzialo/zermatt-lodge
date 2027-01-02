@@ -41,7 +41,12 @@ function clampInt(v: unknown, min: number, max: number, d: number): number {
 export function noDashes(s: string): string { return String(s ?? "").replace(/[\u2013\u2014\u2012\u2015]/g, "-"); }
 const POSTCODE = /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i;
 const STREET_SUFFIX = "(?:Road|Rd|Street|St|Avenue|Ave|Lane|Ln|Close|Drive|Dr|Crescent|Grove|Terrace|Mews|Way|Place|Court|Walk|Row|Square|Hill|Vale|Rise|View|Parade|Gardens)";
-const NUMBERED_STREET = new RegExp(`\\b\\d{1,4}[a-z]?,?\\s+(?:[A-Z][a-z']+\\s+){1,3}${STREET_SUFFIX}\\b`);
+// 2 Jan 2027 (AGENT 2): Title Case headings ("A 10 Minute Walk", "3 Bed Terrace", "3 Cafes On Bold Street") matched as
+// addresses, so clean() turned them into "[address hidden]" in titles and questions. A number followed by a unit or count
+// word, or street words that include a preposition, is not a street address.
+const NOT_HOUSE_NO = "(?!(?:Minutes?|Mins?|Minute's|Hours?|Hrs?|Seconds?|Secs?|Miles?|Metres?|Meters?|Yards?|Km|Days?|Nights?|Weeks?|Months?|Years?|Bedrooms?|Beds?|Bed|Bathrooms?|Baths?|Guests?|People|Persons?|Stops?|Steps?|Stars?|Floors?|Storeys?|Acres?|Rooms?|Reasons?|Ways?|Things?|Places?|Best|Top)\\b)";
+const STREET_WORD = "(?!(?:On|In|Near|At|To|From|Off|By|Along|Of|And|For|With|Around|Across|Past|Into|Onto|Over|Under|Via|Beside|Behind|Opposite|Up|Down)\\b)[A-Z][a-z']+\\s+";
+const NUMBERED_STREET = new RegExp(`\\b\\d{1,4}[a-z]?,?\\s+${NOT_HOUSE_NO}(?:${STREET_WORD}){1,3}${STREET_SUFFIX}\\b`);
 export function hasAddress(s: string): boolean { return POSTCODE.test(s) || NUMBERED_STREET.test(s); }
 export function scrubAddress(s: string): string {
   return String(s ?? "").replace(new RegExp(NUMBERED_STREET.source, "g"), "[address hidden]")

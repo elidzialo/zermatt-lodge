@@ -165,3 +165,20 @@ console.log("bh_seo_core: all tests passed");
   assert.equal(C.checkItem("How do we get tickets?", "Buy tickets only from the official event website and check the times there before you travel." + pad, [], o), "");
   console.log("run 56 inspection and neighbour claims ok");
 }
+
+// 2 Jan 2027 (AGENT 2): Title Case headings are not addresses; real ones still are.
+{
+  for (const s of ["Homes a 10 Minute Walk From Anfield", "A 5 Minute Walk to the Beach", "3 Bed Terrace Near Anfield",
+    "3 Cafes On Bold Street", "7 Days In Penny Lane", "Top 5 Places To Stay", "2 Nights Up Everton Hill"]) {
+    assert.equal(C.hasAddress(s), false, s);
+    assert.equal(C.clean(s), s, s);
+  }
+  for (const s of ["12 Smithdown Road, Liverpool", "Flat 2, 41 Hawksmoor Rd", "Park at 14 Queens Drive", "12 The Grove",
+    "221b Baker Street", "2 Great Homer Street", "9 Penny Lane View", "L18 1AB"]) {
+    assert.equal(C.hasAddress(s), true, s);
+    assert.match(C.clean(s), /\[(address|postcode) hidden\]/, s);
+  }
+  const v = C.validatePage({ title: "A 10 Minute Walk to Anfield: Family Stays", intro: "", items: [] }, [{ id: "F1", label: "Area", text: "Anfield is a 10 minute walk from the house." }]);
+  assert.equal(v.title, "A 10 Minute Walk to Anfield: Family Stays");
+  console.log("address scrub ok");
+}
