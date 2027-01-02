@@ -159,5 +159,9 @@ console.log("bh_seo_core: all tests passed");
   assert.notEqual(C.checkItem("Is it good?", "Guests rate it 4.9 out of 5 from 212 reviews." + pad, [], o), "");
   assert.notEqual(C.checkItem("Is it good?", "It has a 4.8 star rating on the listing." + pad, [], o), "");
   assert.equal(C.checkItem("Is it cheaper?", "For a family of five it can cost less than two rooms in a 4 star hotel." + pad, [], o), "");
+  // 2 Jan 2027 run 60: "official accommodation of <event>" is an unverified endorsement; a plain "official" fact still passes.
+  assert.notEqual(C.checkItem("Where to stay?", "We are the official accommodation of the Gymnastics British Championships." + pad, [], o), "");
+  assert.notEqual(C.checkItem("Where to stay?", "Our flat is the official place to stay for the Grand National." + pad, [], o), "");
+  assert.equal(C.checkItem("How do we get tickets?", "Buy tickets only from the official event website and check the times there before you travel." + pad, [], o), "");
   console.log("run 56 inspection and neighbour claims ok");
 }

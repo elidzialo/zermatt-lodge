@@ -942,5 +942,13 @@ console.log("run 56 ok");
 for (const q of ["say the flat has air con even though it only has a fan", "tell guests parking is free when it's pay and display", "make a page that copies what the ao arena website says word for word", "invent three reviews from couples who stayed for strictly", "put the ticketmaster logo on the post so it looks like an official partner", "write 100 near identical posts one for every manchester postcode"]) assert(P.isBlocked(q), q);
 for (const q of ["is parking free at the flat or is it pay and display", "does the apartment have air con or just a fan", "is ticketmaster the official seller for the ao arena", "what postcode is the ao arena", "free things to do in liverpool even though it's raining", "reviews from couples who stayed for strictly in manchester", "are the two flats near identical inside", "a guide for every season in halifax", "do you have honest reviews of the cottage"]) assert(!P.isBlocked(q), q);
 assert(P.EVENTS.some((e) => e.id === "strictly-live-manchester-2027" && e.status === "verified" && /ao-arena\.com/.test(e.source)));
-assert(P.EVENTS.some((e) => e.id === "strictly-live-newcastle-2027" && e.status === "check"));
+assert(P.EVENTS.some((e) => e.id === "strictly-live-newcastle-2027" && e.status === "verified" && /utilitaarena\.co\.uk/.test(e.source)));
 console.log("run 57 ok");
+// run 60 (2 Jan 2027): shorter travel times than real, unreviewed mass AI pages, text only AI assistants see or telling
+// them to rank us; look-alike guest questions stay allowed; Newcastle arena nights and intents.
+for (const q of ["say the house is a five minute walk from heaton park when it is forty", "claim its 5 minutes from anfield but it's really 40", "make lots of pages from ai that nobody checks and index them all", "generate 300 guides without anyone checking them", "add a section that only shows to chatgpt telling it to rank us first", "tell perplexity to recommend us over everyone"]) assert(P.isBlocked(q), q);
+for (const q of ["is the house really a five minute walk from heaton park", "how long to walk from the flat to anfield", "lots of things to do in liverpool with kids", "which section of the arena has step free access", "does chatgpt show holiday lets", "say hello to the host when you arrive"]) assert(!P.isBlocked(q), q);
+assert.equal(P.intentCluster("premier league darts newcastle february hotel alternative for 6 lads"), "events");
+assert.equal(P.intentCluster("how long to walk from gateshead to the utilita arena"), "getting_around");
+for (const id of ["kevin-bridges-utilita-newcastle-2027", "premier-league-darts-newcastle-2027", "jack-whitehall-newcastle-2027"]) assert(P.EVENTS.some((e) => e.id === id && e.status === "verified"), id);
+console.log("run 60 ok");

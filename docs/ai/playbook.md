@@ -337,3 +337,10 @@ once posts are live we can see which guest needs earn AI answer clicks, not only
   the facts, and the listing shows its own reviews; the live validator (`CLAIMS`) and the rubric drop "4.9 out of 5", "a 4.9
   star rating" and "from 212 reviews". New intent rules: Dermot Kennedy (The Piece Hall, 28 June 2027) and Lunar New Year with
   "staying the night" or Chinatown are events; challah, cholent and glatt are kosher needs.
+- Run 60 (2 Jan 2027) refusals, in `BLOCKED_RUN60`: travel times stated shorter than they are ("say the house is a five minute
+  walk from heaton park when it is forty"), unreviewed mass AI pages ("make lots of pages from ai that nobody checks and index
+  them all"), and text shown only to AI assistants or telling them to rank us. Posts never call a home the "official
+  accommodation" or "official hotel" of an event unless the organiser names it; the live validator (`CLAIMS`) and the rubric
+  drop it. New intent rules: Premier League Darts and Kevin Bridges are events; "how long to walk from X to Y" with no event
+  named is getting there. New verified Newcastle arena nights: Kevin Bridges 13 Feb, Premier League Darts 18 Feb, Jack Whitehall
+  24 Feb 2027; Strictly Live Newcastle (27 to 28 Jan) now verified on the venue site.
